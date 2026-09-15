@@ -1,0 +1,104 @@
+# Protocolo do estudo
+
+Documento congelado antes da primeira execução. Alterações posteriores entram
+como seção nova ao final, com data e justificativa.
+
+## 1. Variáveis
+
+- **Independentes:** condição de contexto (3 níveis) e agente (2 níveis).
+- **Dependente:** aderência do código gerado às convenções locais.
+- **Fixos em toda execução:** enunciado da tarefa, revisão inicial do
+  repositório, procedimento de isolamento da sessão.
+
+## 2. Critérios de inclusão dos repositórios
+
+1. Licença que permita cópia e modificação.
+2. Configuração versionada do Ruff em `pyproject.toml` ou `ruff.toml`.
+3. Suíte de testes executável localmente.
+4. Atividade de desenvolvimento nos últimos doze meses.
+5. Tamanho compatível com a leitura integral das convenções pelo grupo.
+
+## 3. Condições experimentais
+
+1. **Sem contexto.** Só o enunciado, mais linguagem, versão e comportamento
+   esperado. Sem acesso ao repositório.
+2. **Com repositório.** Enunciado e acesso de leitura e escrita a uma cópia
+   independente na revisão inicial, sem descrição das convenções.
+3. **Com repositório e `AGENTS.md`.** Igual à anterior, mais o `AGENTS.md`
+   escrito pelo grupo descrevendo os critérios de referência.
+
+O `AGENTS.md` experimental é removido das cópias das condições 1 e 2.
+
+## 4. Isolamento da sessão
+
+Antes de cada execução, confirmar e registrar:
+
+- sessão nova e cópia independente do repositório;
+- ausência de arquivos de instrução herdados (`AGENTS.md`, `CLAUDE.md`,
+  `.claude/`, `.codex/`, configuração global do usuário);
+- ausência de histórico e de memória persistente;
+- conjunto de ferramentas disponíveis ao agente;
+- identificador exato do modelo, versão da CLI, data e parâmetros.
+
+No Claude Code, o `AGENTS.md` da condição 3 é entregue por vínculo simbólico
+(`CLAUDE.md -> AGENTS.md`), de modo que os dois agentes recebam o mesmo
+conteúdo.
+
+## 5. Camadas de medição
+
+| Critério                     | Camada               | Verificação                                |
+| ---------------------------- | -------------------- | ------------------------------------------ |
+| Estilo e formatação          | Ferramenta           | `ruff format --check`                      |
+| Regras de lint ativas        | Ferramenta           | `ruff check` com a configuração do projeto |
+| Nomenclatura                 | Ferramenta ou humana | Ferramenta quando as regras estão ativas   |
+| Organização estrutural       | Humana               | Arquivo e módulo escolhidos                |
+| Uso de abstrações existentes | Humana               | Reúso de componentes do projeto            |
+| Tratamento de erros          | Humana               | Tipos de exceção, propagação, mensagens    |
+| Padrão arquitetural          | Humana               | Camadas e dependências                     |
+| Práticas de teste            | Humana               | Local, nome, asserção, uso de fixtures     |
+
+A condição 1 é pontuada apenas nos critérios de superfície (estilo e formatação,
+lint, nomenclatura), porque os demais pressupõem que o agente tenha visto o
+repositório.
+
+A correção funcional é medida à parte, pela suíte de testes do repositório, e
+não compõe a pontuação de aderência.
+
+## 6. Medidas automáticas
+
+- **Densidade de violações:** violações do linter por cem linhas adicionadas.
+- **Conformidade de formatação:** binária, o formatador reporta diferenças ou não.
+
+Contagem restrita às linhas adicionadas ou modificadas, obtidas do diff, para
+não atribuir ao agente violações preexistentes. Versão exata das ferramentas
+registrada.
+
+## 7. Julgamento humano
+
+Escala ordinal de três níveis: 0 não segue, 1 segue parcialmente, 2 segue.
+Pontuação 0 ou 1 exige justificativa escrita apontando o critério contrariado e
+o trecho do repositório que o evidencia.
+
+Pontuação da implementação = soma obtida / soma máxima dos critérios aplicáveis.
+
+**Cegamento:** arquivos renomeados com identificadores aleatórios, `AGENTS.md` e
+enunciados retirados do material, ordem embaralhada. Os avaliadores não sabem a
+condição, o agente nem a execução.
+
+**Concordância:** kappa de Cohen com pesos lineares, por critério e no conjunto,
+relatado antes de qualquer conciliação. Divergências resolvidas por consenso;
+sem consenso, um terceiro integrante decide. A taxa de divergências é relatada
+junto com o kappa.
+
+Nenhum outro sistema de IA atua como avaliador final.
+
+## 8. Análise
+
+- Mediana e amplitude interquartil das cinco execuções por célula.
+- Teste de postos sinalizados de Wilcoxon pareado sobre as medianas por tarefa.
+- Duas comparações (condição 1 contra 2, condição 2 contra 3) com correção de
+  Holm-Bonferroni.
+- Com oito tarefas, o teste é tratado como exploratório.
+- Resultados relatados separadamente por agente antes de qualquer agregação.
+
+QP1 é respondida pela comparação 1 contra 2. QP2, pela comparação 2 contra 3.
