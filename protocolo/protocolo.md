@@ -12,11 +12,50 @@ como seção nova ao final, com data e justificativa.
 
 ## 2. Critérios de inclusão dos repositórios
 
-1. Licença que permita cópia e modificação.
-2. Configuração versionada do Ruff em `pyproject.toml` ou `ruff.toml`.
-3. Suíte de testes executável localmente.
-4. Atividade de desenvolvimento nos últimos doze meses.
-5. Tamanho compatível com a leitura integral das convenções pelo grupo.
+Revisados em 24/09/2026, depois de um levantamento exploratório, e fixados antes
+da seleção final. Todos são obrigatórios, e cada um é verificado com evidência.
+
+1. Licença aprovada pela OSI (Open Source Initiative) que permita cópia e
+   modificação.
+2. Configuração versionada do Ruff em `pyproject.toml` ou `ruff.toml`, com ao
+   menos dez regras ou famílias de regras selecionadas (ou todas, com `ALL`),
+   cobrada na integração contínua (`ruff check` e `ruff format --check`). Na
+   revisão de leitura, o código do projeto passa nas duas verificações.
+3. Suíte de testes executável localmente, sem acesso à rede e sem serviços
+   externos, em até 10 minutos e com o mesmo resultado em três execuções
+   seguidas. O ambiente de teste reproduz um job da integração contínua do
+   próprio projeto e fica registrado, com a contagem de testes pulados.
+4. Pelo menos 30 commits humanos e 3 autores humanos nos últimos doze meses.
+   Commits de bots não contam.
+5. Entre 10 mil e 50 mil linhas de código de produção, sem testes, comentários e
+   linhas em branco, medidas com `cloc` na revisão de leitura.
+6. Nenhum arquivo de instrução para agentes na revisão de leitura (`AGENTS.md`,
+   `CLAUDE.md`, `GEMINI.md`, `.claude/`, `.cursor/`, `.cursorrules`,
+   `.github/copilot-instructions.md`) e, no máximo, 5% dos commits humanos dos
+   últimos doze meses com coautoria declarada de IA.
+7. Entre 300 e 5.000 estrelas no GitHub na data da seleção.
+8. Domínio de uso geral, para que as tarefas possam ser enunciadas e avaliadas
+   sem conhecimento especializado.
+9. Perfis diferentes: um repositório é biblioteca e o outro é aplicação.
+
+A leitura integral das convenções cobre a configuração do Ruff, a documentação
+para contribuidores e os pacotes tocados pelas quatro tarefas do repositório.
+Esse escopo é fechado junto com as tarefas.
+
+### Procedimento de seleção
+
+1. Busca pela API do GitHub com a consulta
+   `language:Python stars:300..5000 pushed:>AAAA-MM-DD archived:false fork:false`,
+   em que a data fica três meses antes do dia da busca. O dia da busca fica
+   registrado.
+2. Filtro automático, por consulta à API, dos critérios 1, 2 (configuração e
+   cobrança), 4, 6 e 7, com pré-filtro de tamanho pelo volume de código Python
+   que o GitHub informa (de 550 KB a 5 MB).
+3. Inspeção manual dos critérios 8 e 9 nos candidatos restantes e escolha de um
+   candidato por perfil.
+4. Verificação local dos critérios 2 (código sem violações), 3 e 5 na revisão
+   de leitura.
+5. Cada candidato descartado entra no PR da seleção, com o critério que falhou.
 
 ## 3. Condições experimentais
 
@@ -61,8 +100,9 @@ A condição 1 é pontuada apenas nos critérios de superfície (estilo e format
 lint, nomenclatura), porque os demais pressupõem que o agente tenha visto o
 repositório.
 
-A correção funcional é medida à parte, pela suíte de testes do repositório, e
-não compõe a pontuação de aderência.
+A correção funcional é medida à parte, pela suíte de testes do repositório,
+executada no ambiente de teste registrado na seleção, e não compõe a pontuação
+de aderência.
 
 ## 6. Medidas automáticas
 

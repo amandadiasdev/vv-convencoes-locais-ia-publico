@@ -2,8 +2,16 @@
 
 - **Repositório:**
 - **Commit original da alteração:**
+- **Data do commit original:** comparada com a data de corte dos modelos
 - **Revisão inicial usada nas execuções:** commit imediatamente anterior
 - **Critérios de referência exercitados:**
+
+## Verificação do commit de origem
+
+- [ ] A mensagem do commit não declara coautoria de IA.
+- [ ] Os testes dos módulos tocados rodam no ambiente de teste registrado.
+- [ ] A data do commit foi comparada com a data de corte de treinamento
+      declarada para cada modelo usado.
 
 ## Enunciado entregue ao agente
 

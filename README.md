@@ -17,13 +17,13 @@ Estudo de caso comparativo com múltiplas unidades de análise. A unidade de
 análise é uma implementação gerada: o conjunto de arquivos que um agente produz
 para uma tarefa, em uma condição, em uma execução independente.
 
-| Fator       | Níveis                                                             |
-| ----------- | ------------------------------------------------------------------ |
-| Repositório | 2 projetos Python com configuração versionada do Ruff              |
-| Tarefa      | 4 por repositório, derivadas de commits reais                      |
-| Condição    | 1 sem contexto, 2 com repositório, 3 com repositório e `AGENTS.md` |
-| Execução    | 5 repetições independentes por célula                              |
-| Agente      | Codex CLI, Claude Code                                             |
+| Fator       | Níveis                                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| Repositório | 2 projetos Python (biblioteca e aplicação), de 10 mil a 50 mil linhas, com Ruff cobrado na integração contínua |
+| Tarefa      | 4 por repositório, derivadas de commits reais                                                                  |
+| Condição    | 1 sem contexto, 2 com repositório, 3 com repositório e `AGENTS.md`                                             |
+| Execução    | 5 repetições independentes por célula                                                                          |
+| Agente      | Codex CLI, Claude Code                                                                                         |
 
 2 × 4 × 3 × 5 × 2 = **240 implementações geradas**. Todas passam pela
 verificação automática. O julgamento humano cobre uma subamostra estratificada

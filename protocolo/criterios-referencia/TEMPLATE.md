@@ -1,10 +1,21 @@
 # Critérios de referência: <nome do repositório>
 
 - **URL:**
+- **Perfil:** biblioteca ou aplicação
 - **Licença:**
 - **Revisão de leitura (commit):**
 - **Configuração do Ruff:** arquivo e linhas
-- **Comando de teste:**
+- **Ruff na integração contínua:** workflow e linha que rodam `ruff check` e
+  `ruff format --check`
+- **Tamanho:** linhas de código de produção medidas com `cloc` (comando e total)
+- **Ambiente e comando de teste:** job da integração contínua reproduzido e
+  comando usado
+- **Suíte:** tempo sem rede, testes pulados e resultado das três execuções
+- **Atividade (12 meses):** commits humanos e autores humanos
+- **Coautoria de IA (12 meses):** commits com coautoria declarada / commits
+  humanos
+- **Arquivos de instrução para agentes:** ausentes na revisão de leitura
+- **Estrelas na data da seleção:**
 - **Versões:** Python, Ruff, pytest
 
 ## Critérios cobertos pela ferramenta
