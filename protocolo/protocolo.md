@@ -49,7 +49,10 @@ Esse escopo é fechado junto com as tarefas.
    em que a data fica três meses antes do dia da busca. O dia da busca fica
    registrado.
 2. Filtro automático, por consulta à API, dos critérios 1, 2 (configuração e
-   cobrança), 4, 6 e 7, com pré-filtro de tamanho pelo volume de código Python
+   cobrança), 4, 6 e 7. Os arquivos do critério 6 são procurados em toda a
+   árvore do repositório, não só na raiz. Entram só projetos empacotados (com
+   `[project]` ou `[tool.poetry]` no `pyproject.toml`), em que Python é pelo
+   menos 60% do código, com pré-filtro de tamanho pelo volume de código Python
    que o GitHub informa (de 550 KB a 5 MB).
 3. Inspeção manual dos critérios 8 e 9 nos candidatos restantes e escolha de um
    candidato por perfil.
