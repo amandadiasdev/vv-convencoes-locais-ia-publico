@@ -50,9 +50,9 @@ primeiro critério em que falhou.
 | `fsspec/filesystem_spec` | biblioteca | escolhido pelo grupo em 24/09/2026, no levantamento exploratório: classe-base comum a todas as implementações e muitos autores                       |
 | `saga-soft/novelWriter`  | aplicação  | escolhido pelo grupo em 24/09/2026, no levantamento exploratório: exige anotação de tipo, docstring e cabeçalho de copyright, que o fsspec não exige |
 
-O protocolo não fixa critério de desempate entre candidatos elegíveis. Os
-elegíveis abaixo passaram nas etapas automáticas e na inspeção manual, mas não
-foram verificados localmente.
+A escolha entre os elegíveis é intencional, com o motivo registrado (protocolo,
+seção 2, passo 3). Os elegíveis abaixo passaram nas etapas automáticas e na
+inspeção manual, mas não foram verificados localmente.
 
 ### Elegíveis não escolhidos
 

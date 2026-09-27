@@ -54,8 +54,9 @@ Esse escopo é fechado junto com as tarefas.
    `[project]` ou `[tool.poetry]` no `pyproject.toml`), em que Python é pelo
    menos 60% do código, com pré-filtro de tamanho pelo volume de código Python
    que o GitHub informa (de 550 KB a 5 MB).
-3. Inspeção manual dos critérios 8 e 9 nos candidatos restantes e escolha de um
-   candidato por perfil.
+3. Inspeção manual dos critérios 8 e 9 nos candidatos restantes e escolha
+   intencional de um candidato por perfil, com o motivo registrado. Os elegíveis
+   não escolhidos também ficam registrados.
 4. Verificação local dos critérios 2 (código sem violações), 3 e 5 na revisão
    de leitura.
 5. Cada candidato descartado entra no PR da seleção, com o critério que falhou.
