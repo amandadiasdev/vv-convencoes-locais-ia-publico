@@ -60,6 +60,9 @@ Esse escopo é fechado junto com as tarefas.
    de leitura.
 5. Cada candidato descartado entra no PR da seleção, com o critério que falhou.
 
+Os passos 1 e 2 rodam com os scripts de `scripts/selecao/`. O registro de cada
+busca e as saídas das verificações locais ficam em `dados/brutos/selecao/`.
+
 ## 3. Condições experimentais
 
 1. **Sem contexto.** Só o enunciado, mais linguagem, versão e comportamento
