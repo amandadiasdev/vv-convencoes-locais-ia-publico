@@ -23,7 +23,7 @@ para uma tarefa, em uma condição, em uma execução independente.
 | Tarefa      | 4 por repositório, derivadas de commits reais                                                                  |
 | Condição    | 1 sem contexto, 2 com repositório, 3 com repositório e `AGENTS.md`                                             |
 | Execução    | 5 repetições independentes por célula                                                                          |
-| Agente      | Codex CLI, Claude Code                                                                                         |
+| Agente      | Antigravity CLI, Claude Code                                                                                   |
 
 2 × 4 × 3 × 5 × 2 = **240 implementações geradas**. Todas passam pela
 verificação automática. O julgamento humano cobre uma subamostra estratificada

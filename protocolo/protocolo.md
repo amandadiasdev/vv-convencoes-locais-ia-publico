@@ -80,11 +80,15 @@ O `AGENTS.md` experimental é removido das cópias das condições 1 e 2.
 Antes de cada execução, confirmar e registrar:
 
 - sessão nova e cópia independente do repositório;
-- ausência de arquivos de instrução herdados (`AGENTS.md`, `CLAUDE.md`,
-  `.claude/`, `.codex/`, configuração global do usuário);
+- ausência de arquivos de instrução herdados na cópia (`AGENTS.md`, `CLAUDE.md`,
+  `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`) e na configuração global do
+  usuário (`~/.claude/` no Claude Code e as regras globais de `~/.gemini/` no
+  Antigravity CLI);
 - ausência de histórico e de memória persistente;
 - conjunto de ferramentas disponíveis ao agente;
-- identificador exato do modelo, versão da CLI, data e parâmetros.
+- identificador exato do modelo, versão da CLI, data e parâmetros. No
+  Antigravity CLI, o modelo é fixado com `--model`, porque a saída JSON da
+  ferramenta não traz o identificador.
 
 No Claude Code, o `AGENTS.md` da condição 3 é entregue por vínculo simbólico
 (`CLAUDE.md -> AGENTS.md`), de modo que os dois agentes recebam o mesmo
