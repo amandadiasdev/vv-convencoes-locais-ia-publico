@@ -56,14 +56,14 @@ novo, com a justificativa, e nunca uma reescrita silenciosa do protocolo.
 Seis pessoas, uma por etapa do pipeline. As atribuições estão nas _issues_, com
 o rótulo `pessoa-1` a `pessoa-6` e o marco (_milestone_) da fase.
 
-| Papel    | Responsabilidade principal                                                |
-| -------- | ------------------------------------------------------------------------- |
-| Pessoa 1 | Repositório A: seleção e critérios de referência. Avaliadora 1            |
-| Pessoa 2 | Repositório B: seleção e critérios de referência. Avaliadora 2            |
-| Pessoa 3 | Tarefas: derivação, enunciados, revisões iniciais. Desempate na avaliação |
-| Pessoa 4 | `AGENTS.md` experimental e execução das 240 sessões                       |
-| Pessoa 5 | Verificação automática: Ruff sobre o diff e suíte de testes               |
-| Pessoa 6 | Análise estatística, tabelas e figuras                                    |
+| Papel    | Responsabilidade principal                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| Pessoa 1 | Repositório A: seleção e critérios de referência. Avaliadora 1                                           |
+| Pessoa 2 | Repositório B: seleção e critérios de referência. Avaliadora 2                                           |
+| Pessoa 3 | Tarefas: derivação, enunciados, revisões iniciais. Desempate na avaliação                                |
+| Pessoa 4 | `AGENTS.md` experimental, execução das 120 sessões do Claude Code, sorteio da subamostra e material cego |
+| Pessoa 5 | Verificação automática: Ruff sobre o diff e suíte de testes                                              |
+| Pessoa 6 | Execução das 120 sessões do Antigravity CLI. Análise estatística, tabelas e figuras                      |
 
 A Pessoa 4 escreve o `AGENTS.md` e, por isso, não pode avaliar (exigência da
 Seção de julgamento humano do artigo).
