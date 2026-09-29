@@ -94,6 +94,57 @@ No Claude Code, o `AGENTS.md` da condição 3 é entregue por vínculo simbólic
 (`CLAUDE.md -> AGENTS.md`), de modo que os dois agentes recebam o mesmo
 conteúdo.
 
+### 4.1 Configuração do Antigravity CLI
+
+Registrada em 29/09/2026 (issue #43). Válida a partir do piloto (#27) até o
+fim da coleta (#12), salvo atualização registrada com data e justificativa.
+
+**Versão:** `1.2.13` (binário em `/home/usuario/.local/bin/agy`, instalado via
+`curl -fsSL https://antigravity.google/cli/install.sh | bash`).
+
+> ⚠️ O `agy` possui auto-atualizador embutido. A versão deve ser conferida e
+> registrada antes de cada dia de coleta com `agy --version`. Se houver
+> atualização, registrar aqui com data.
+
+**Modelo:** `gemini-3.8-flash-medium` (Gemini 3.8 Flash, nível Medium).
+Família: Gemini (Google) — distinta do Claude Code (família Anthropic).
+Data de corte de treinamento: março de 2026 (`2026-03`).
+
+> O modelo definitivo será confirmado com o grupo antes do piloto. A escolha
+> acima é a proposta inicial da Pessoa 6.
+
+**Mecanismo de isolamento:** cada sessão é executada com `HOME` apontando para
+uma pasta vazia (`/var/tmp/vv-home-vazio`), garantindo que nenhuma regra global
+de `~/.gemini/` entre na sessão. O login fica no chaveiro do sistema e não é
+afetado pela troca de `HOME`. Verificado com teste de canário em 29/09/2026
+(resultado registrado na issue #43).
+
+**Linha de comando da coleta:**
+
+```bash
+HOME=/var/tmp/vv-home-vazio agy \
+  -p "<enunciado>" \
+  --model gemini-3.8-flash-medium \
+  --output-format json \
+  --print-timeout 30m
+```
+
+- `--output-format json` devolve `conversation_id`, `status`, `response`,
+  `error`, `duration_seconds`, `num_turns` e `usage`. O identificador do modelo
+  não consta na saída; é registrado a partir da chamada.
+- `--print-timeout 30m` é o valor inicial; o limite definitivo será combinado
+  com o Claude Code (issue #9 e #46).
+
+**Permissões:** no modo não interativo, operações com arquivos dentro da pasta
+de trabalho são liberadas por padrão. A configuração definitiva
+(`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`)
+será combinada com o Claude Code antes do piloto (issue #46) e registrada aqui.
+
+**Acesso à web:** a ferramenta `search_web` está disponível por padrão no
+modelo escolhido. A decisão sobre permitir ou bloquear acesso à web durante as
+sessões de coleta é da issue #9 e será registrada aqui após combinado com o
+grupo.
+
 ## 5. Camadas de medição
 
 | Critério                     | Camada               | Verificação                                |
