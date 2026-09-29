@@ -165,7 +165,7 @@ $$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\
    notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
    0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
 
-*Justificativa:* cobre as três dimensões de superfície sem excluir nomenclatura
+_Justificativa:_ cobre as três dimensões de superfície sem excluir nomenclatura
 (que é crucial para convenções locais de código) e sem inflar o número de testes
 de hipótese independentes, o que penalizaria excessivamente o poder estatístico.
 
@@ -183,7 +183,7 @@ $$\text{score\_humano} = \frac{\sum \text{notas obtidas}}{\sum \text{notas máxi
   violações) são apresentadas como **análises descritivas separadas** em tabelas,
   não integrando o teste de Wilcoxon da QP2.
 
-*Justificativa:* convenções profundas (padrões arquiteturais, tratamento de
+_Justificativa:_ convenções profundas (padrões arquiteturais, tratamento de
 erros, abstrações) dependem da avaliação humana. Mesclar notas humanas ordinais
 com contagens de linter criaria um índice com ponderação arbitrária de difícil
 interpretação.
@@ -224,13 +224,14 @@ erros, arquitetura, testes), aproveitando estritamente a nota de nomenclatura.
 - Células com execuções faltantes são explicitamente sinalizadas nas tabelas de
   resultados.
 
-*Justificativa:* descartar a célula inteira por falhas pontuais quebraria o
+_Justificativa:_ descartar a célula inteira por falhas pontuais quebraria o
 pareamento de tarefas ($N=8$) no Wilcoxon, reduzindo drasticamente o poder
 estatístico.
 
 ### 8.7 Agregação e fator de controle
 
 O agente (Antigravity e Claude Code) atua como fator de controle:
+
 1. **Análise primária:** todos os testes estatísticos e tabelas descritivas são
    relatados separadamente por agente.
 2. **Agregação secundária:** uma mediana combinada entre os agentes por tarefa é
@@ -241,12 +242,14 @@ O agente (Antigravity e Claude Code) atua como fator de controle:
 
 Com os testes separados por agente, realizam-se **4 testes de hipótese** no
 total:
+
 - $T_1$: Condição 1 vs. 2 (QP1) no Antigravity;
 - $T_2$: Condição 2 vs. 3 (QP2) no Antigravity;
 - $T_3$: Condição 1 vs. 2 (QP1) no Claude Code;
 - $T_4$: Condição 2 vs. 3 (QP2) no Claude Code.
 
 Os valores $p$ são ajustados pelo método sequencial de Holm-Bonferroni:
+
 - 1º menor $p$: comparado a $\alpha / 4 = 0{,}05 / 4 = 0{,}0125$;
 - 2º menor $p$: comparado a $\alpha / 3 = 0{,}05 / 3 \approx 0{,}0167$;
 - 3º menor $p$: comparado a $\alpha / 2 = 0{,}05 / 2 = 0{,}0250$;
@@ -283,4 +286,3 @@ Para o cálculo de quartis e da amplitude interquartil ($\text{IQR} = Q_3 - Q_1$
 das cinco execuções por célula, adota-se o **método de interpolação linear**
 (padrão `method='linear'` do NumPy e pandas). A versão da biblioteca NumPy será
 registrada no ambiente de análise.
-

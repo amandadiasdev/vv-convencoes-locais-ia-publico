@@ -7,6 +7,7 @@
 Escala: 0 não segue, 1 segue parcialmente, 2 segue.
 
 **Regras para marcação e pré-marcação de `n/a`:**
+
 - Critérios inaplicáveis à tarefa são **pré-marcados como `n/a`** pelo preparador
   do material cego (#16), com base nos critérios de referência exercitados da
   tarefa (`TEMPLATE.md`). O avaliador não deve alterar esses campos pré-marcados.
@@ -36,4 +37,3 @@ Escala: 0 não segue, 1 segue parcialmente, 2 segue.
 
 - [ ] Não sei a condição, o agente nem o número da execução desta implementação.
 - [ ] Não participei da redação do `AGENTS.md` experimental.
-
