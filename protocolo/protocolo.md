@@ -143,13 +143,144 @@ junto com o kappa.
 
 Nenhum outro sistema de IA atua como avaliador final.
 
-## 8. Análise
+## 8. Plano de análise estatística e regras de decisão
 
-- Mediana e amplitude interquartil das cinco execuções por célula.
-- Teste de postos sinalizados de Wilcoxon pareado sobre as medianas por tarefa.
-- Duas comparações (condição 1 contra 2, condição 2 contra 3) com correção de
-  Holm-Bonferroni.
-- Com oito tarefas, o teste é tratado como exploratório.
-- Resultados relatados separadamente por agente antes de qualquer agregação.
+### 8.1 Variável dependente para QP1 (condição 1 vs. 2)
 
-QP1 é respondida pela comparação 1 contra 2. QP2, pela comparação 2 contra 3.
+A QP1 avalia convenções de superfície (estilo e formatação, regras de lint e
+nomenclatura). A variável dependente principal é a **pontuação de superfície
+composta** ($S_{\text{sup}} \in [0, 1]$), calculada pela média com pesos iguais
+das três dimensões:
+
+$$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\_norm}}}{3}$$
+
+1. **Proporção de conformidade de formatação ($P_{\text{form}}$):** proporção de
+   execuções conformes na célula ($n_{\text{conformes}} / n_{\text{válidas}}$,
+   tipicamente sobre 5 execuções), variando de 0,0 a 1,0.
+2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a
+   partir da mediana da densidade de violações do linter ($V$, violações por 100
+   linhas modificadas), normalizada como $1 - \min(V / 100, 1)$. Zero violações
+   corresponde a 1,0; 100 ou mais violações por 100 linhas correspondem a 0,0.
+3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** mediana das
+   notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
+   0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
+
+*Justificativa:* cobre as três dimensões de superfície sem excluir nomenclatura
+(que é crucial para convenções locais de código) e sem inflar o número de testes
+de hipótese independentes, o que penalizaria excessivamente o poder estatístico.
+
+### 8.2 Variável dependente para QP2 (condição 2 vs. 3)
+
+A QP2 avalia o efeito do arquivo `AGENTS.md` considerando todos os critérios
+(superfície e convenções profundas). A variável dependente principal do teste
+inferencial é a **pontuação humana composta**:
+
+$$\text{score\_humano} = \frac{\sum \text{notas obtidas}}{\sum \text{notas máximas dos critérios aplicáveis}}$$
+
+- Calculada para cada execução sorteada e avaliada por humanos (#11); a mediana
+  das execuções da célula compõe o valor da tarefa.
+- As medidas automáticas (proporção de conformidade de formatação e densidade de
+  violações) são apresentadas como **análises descritivas separadas** em tabelas,
+  não integrando o teste de Wilcoxon da QP2.
+
+*Justificativa:* convenções profundas (padrões arquiteturais, tratamento de
+erros, abstrações) dependem da avaliação humana. Mesclar notas humanas ordinais
+com contagens de linter criaria um índice com ponderação arbitrária de difícil
+interpretação.
+
+### 8.3 Conformidade de formatação
+
+A conformidade de formatação (originalmente binária: 0 ou 1 por execução) é
+agregada por célula como uma **proporção contínua** ($n_{\text{conformes}} /
+n_{\text{válidas}}$). Ela compõe o score de superfície da QP1 e é relatada
+descritivamente em tabelas.
+
+### 8.4 Nomenclatura e prevenção de dupla contagem
+
+Nos dois repositórios do estudo, a nomenclatura permanece na camada de avaliação
+humana, visto que nenhum ativa a família `N` do Ruff. Caso as issues #2 ou #4
+ativem regras automáticas de nomenclatura antes da tag `protocolo-v1`, o
+critério "Nomenclatura" na ficha de avaliação humana será pré-marcado como `n/a`
+pelo preparador do material cego (#16) naquele repositório, garantindo que a
+métrica não seja computada duas vezes.
+
+### 8.5 Condição 1 no julgamento humano e preservação de cegamento
+
+Para manter o cegamento dos avaliadores íntegro, os avaliadores atribuem nota a
+todos os critérios não pré-marcados da ficha, sem conhecer a condição da
+implementação. O script de análise descarta, nos dados da condição 1, os
+critérios que não são de superfície (organização estrutural, abstrações,
+erros, arquitetura, testes), aproveitando estritamente a nota de nomenclatura.
+
+### 8.6 Tratamento de execuções com falha
+
+- Uma execução individual com falha (timeout, erro de API, saída vazia ou erro
+  de compilação/sintaxe) é registrada pontualmente como `n/a`.
+- A célula não é descartada: suas métricas são calculadas sobre as execuções
+  válidas restantes (ex.: 4 em vez de 5 para métricas automáticas). A célula só
+  seria descartada se todas as repetições falhassem.
+- Se uma execução sorteada para avaliação humana falhar, aplica-se a regra de
+  reposição por sorteio da issue #11.
+- Células com execuções faltantes são explicitamente sinalizadas nas tabelas de
+  resultados.
+
+*Justificativa:* descartar a célula inteira por falhas pontuais quebraria o
+pareamento de tarefas ($N=8$) no Wilcoxon, reduzindo drasticamente o poder
+estatístico.
+
+### 8.7 Agregação e fator de controle
+
+O agente (Antigravity e Claude Code) atua como fator de controle:
+1. **Análise primária:** todos os testes estatísticos e tabelas descritivas são
+   relatados separadamente por agente.
+2. **Agregação secundária:** uma mediana combinada entre os agentes por tarefa é
+   apresentada apenas de forma descritiva e exploratória, sem inferência
+   estatística conjunta.
+
+### 8.8 Número de testes e correção de Holm-Bonferroni
+
+Com os testes separados por agente, realizam-se **4 testes de hipótese** no
+total:
+- $T_1$: Condição 1 vs. 2 (QP1) no Antigravity;
+- $T_2$: Condição 2 vs. 3 (QP2) no Antigravity;
+- $T_3$: Condição 1 vs. 2 (QP1) no Claude Code;
+- $T_4$: Condição 2 vs. 3 (QP2) no Claude Code.
+
+Os valores $p$ são ajustados pelo método sequencial de Holm-Bonferroni:
+- 1º menor $p$: comparado a $\alpha / 4 = 0{,}05 / 4 = 0{,}0125$;
+- 2º menor $p$: comparado a $\alpha / 3 = 0{,}05 / 3 \approx 0{,}0167$;
+- 3º menor $p$: comparado a $\alpha / 2 = 0{,}05 / 2 = 0{,}0250$;
+- 4º menor $p$: comparado a $\alpha / 1 = 0{,}05 / 1 = 0{,}0500$.
+
+### 8.9 Empates no teste de Wilcoxon e caráter exploratório
+
+- **Tratamento de empates:** utiliza-se `zero_method="wilcox"` da função
+  `scipy.stats.wilcoxon`, descartando diferenças nulas ($d_i = 0$) do cômputo
+  dos postos. A versão exata do SciPy será registrada na análise
+  (`scipy.__version__`).
+- **Poder estatístico e caráter exploratório:** com $N=8$ tarefas, o menor valor
+  $p$ bilateral exato possível (sem empates) é $2 \times (1/2)^8 = 0{,}0078$.
+  Com o limiar corrigido de 0,0125 pelo Holm, a ocorrência de apenas 1 empate
+  eleva o $p$ mínimo para $0{,}0156$, impedindo significância estatística formal.
+  Dessa forma, o teste é categorizado estritamente como **exploratório**, e a
+  interpretação repousa primordialmente nas grandezas de efeito, na análise
+  descritiva e na discussão qualitativa.
+
+### 8.10 Tratamento de `n/a` na avaliação humana e no cálculo do kappa
+
+1. **Definição de `n/a`:** os critérios inaplicáveis à tarefa são pré-marcados
+   como `n/a` pelo preparador do material cego (#16) com base no campo
+   "Critérios de referência exercitados" do `TEMPLATE.md` da tarefa. O avaliador
+   recebe a ficha com os critérios já marcados e não altera essas marcações.
+2. **Cálculo do kappa de Cohen:** se ocorrer divergência em que uma avaliação
+   atribuiu nota numérica e a outra marcou `n/a`, o par é excluído do cômputo
+   do kappa daquele critério, por se tratar de divergência de aplicabilidade e
+   não de gradação da conformidade.
+
+### 8.11 Método de cálculo da amplitude interquartil (IQR)
+
+Para o cálculo de quartis e da amplitude interquartil ($\text{IQR} = Q_3 - Q_1$)
+das cinco execuções por célula, adota-se o **método de interpolação linear**
+(padrão `method='linear'` do NumPy e pandas). A versão da biblioteca NumPy será
+registrada no ambiente de análise.
+
