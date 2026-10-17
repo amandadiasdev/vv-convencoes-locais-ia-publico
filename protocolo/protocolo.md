@@ -86,6 +86,7 @@ Antes de cada execução, confirmar e registrar:
   Antigravity CLI);
 - ausência de histórico e de memória persistente;
 - conjunto de ferramentas disponíveis ao agente;
+- acesso à web bloqueado, com o mecanismo de cada ferramenta registrado;
 - identificador exato do modelo, versão da CLI, data e parâmetros. No
   Antigravity CLI, o modelo é fixado com `--model`, porque a saída JSON da
   ferramenta não traz o identificador.
@@ -140,10 +141,24 @@ de trabalho são liberadas por padrão. A configuração definitiva
 (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`)
 será combinada com o Claude Code antes do piloto (issue #46) e registrada aqui.
 
-**Acesso à web:** a ferramenta `search_web` está disponível por padrão no
-modelo escolhido. A decisão sobre permitir ou bloquear acesso à web durante as
-sessões de coleta é da issue #9 e será registrada aqui após combinado com o
-grupo.
+**Acesso à web:** bloqueado em todas as sessões, nas três condições, para que
+o agente não consulte o repositório na condição 1 nem encontre a alteração
+original da tarefa. A ferramenta `search_web` vem disponível por padrão no
+modelo escolhido. Mecanismo de bloqueio: `<preencher>`. Verificado com teste de
+canário em `<data>`.
+
+### 4.2 Configuração do Claude Code
+
+Registrada em `<data>` (issue #46), com os mesmos campos da Seção 4.1: versão
+(`claude --version`), modelo fixado na chamada, mecanismo de isolamento, linha
+de comando da coleta, permissões e bloqueio da web.
+
+### 4.3 Ordem das execuções
+
+As 120 execuções de cada agente formam 40 blocos (2 repositórios × 4 tarefas ×
+5 repetições). Cada bloco reúne as três condições de uma tarefa e repetição, em
+ordem sorteada com semente registrada antes da coleta. Um bloco começado é
+terminado no mesmo dia e com a mesma versão da ferramenta.
 
 ## 5. Camadas de medição
 
@@ -177,7 +192,14 @@ registrada.
 
 ## 7. Julgamento humano
 
-Escala ordinal de três níveis: 0 não segue, 1 segue parcialmente, 2 segue.
+Escala ordinal de três níveis, aplicada aos trechos do código gerado que o
+critério alcança:
+
+- **2, segue:** todos os trechos seguem a convenção de referência;
+- **1, segue parcialmente:** pelo menos um trecho segue e pelo menos um a
+  contraria;
+- **0, não segue:** nenhum trecho segue.
+
 Pontuação 0 ou 1 exige justificativa escrita apontando o critério contrariado e
 o trecho do repositório que o evidencia.
 
@@ -337,3 +359,8 @@ Para o cálculo de quartis e da amplitude interquartil ($\text{IQR} = Q_3 - Q_1$
 das cinco execuções por célula, adota-se o **método de interpolação linear**
 (padrão `method='linear'` do NumPy e pandas). A versão da biblioteca NumPy será
 registrada no ambiente de análise.
+
+## 9. Regra de corte
+
+Se até `<data>` a avaliação humana não tiver chegado à metade, ela fica restrita
+a `<critérios>`, e o corte é relatado no artigo.
