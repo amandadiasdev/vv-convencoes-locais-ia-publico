@@ -364,3 +364,24 @@ registrada no ambiente de análise.
 
 Se até `<data>` a avaliação humana não tiver chegado à metade, ela fica restrita
 a `<critérios>`, e o corte é relatado no artigo.
+
+## 10. Estabilidade da camada humana (20/10/2026)
+
+Registrado em 20/10/2026, a partir da devolutiva do Andamento 2. Para as
+células do julgamento humano, que têm duas execuções sorteadas, relatam-se os
+dois valores e a diferença absoluta entre eles. Mediana e amplitude interquartil
+(Seção 8.11) ficam restritas às cinco execuções das medidas automáticas, porque
+mediana e amplitude interquartil de duas observações não existem como
+estatística.
+
+## 11. Tamanho de efeito (20/10/2026)
+
+Registrado em 20/10/2026, a partir da devolutiva do Andamento 2. Com $N = 8$
+tarefas e a correção de Holm-Bonferroni, só os dois desfechos mais extremos do
+Wilcoxon alcançam o limiar (Seção 8.9); o teste entra como formalidade. Para
+cada uma das quatro comparações relata-se o delta de Cliff, medida não
+paramétrica de tamanho de efeito para amostras pequenas e dados não normais
+(Kitchenham et al., 2017, Empirical Software Engineering, 22(2),
+doi:10.1007/s10664-016-9437-5), ao lado das tabelas descritivas por célula e
+de exemplos qualitativos das divergências. A biblioteca e a versão usadas no
+cálculo ficam registradas na análise.
