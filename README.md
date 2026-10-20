@@ -13,7 +13,7 @@ um repositório.
 
 ## Desenho do estudo
 
-Estudo de caso comparativo com múltiplas unidades de análise. A unidade de
+Experimento com três condições de contexto e dois agentes. A unidade de
 análise é uma implementação gerada: o conjunto de arquivos que um agente produz
 para uma tarefa, em uma condição, em uma execução independente.
 

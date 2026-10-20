@@ -4,7 +4,12 @@
 - **Avaliador:**
 - **Data:**
 
-Escala: 0 não segue, 1 segue parcialmente, 2 segue.
+Escala, aplicada aos trechos do código gerado que o critério alcança:
+
+- **2, segue:** todos os trechos seguem a convenção de referência;
+- **1, segue parcialmente:** pelo menos um trecho segue e pelo menos um a
+  contraria;
+- **0, não segue:** nenhum trecho segue.
 
 **Regras para marcação e pré-marcação de `n/a`:**
 
