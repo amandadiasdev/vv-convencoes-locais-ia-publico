@@ -44,6 +44,50 @@ dados/processados/         tabelas derivadas e resultados da análise
 artigo/                    fonte LaTeX do paper (formato sigconf da ACM)
 ```
 
+## Rodar uma execução
+
+Uma execução é uma rodada de um agente numa tarefa, numa condição. O
+`scripts/executar.py` prepara a cópia, roda a sessão sem intervenção humana e
+grava os seis arquivos da execução em
+`dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/`.
+
+```bash
+python scripts/executar.py \
+  --repo a --tarefa a-1 --condicao 3 --agente claude-code --execucao 3 \
+  --origem ~/clones/filesystem_spec \
+  --revisao-inicial fadea95319b2eeeb87dd78e84a63fc56b2595dff \
+  --enunciado /var/tmp/vv-enunciados/a-1.txt \
+  --agents-md protocolo/agents-md/repositorio-a.md \
+  --modelo <identificador exato do modelo>
+```
+
+- `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de
+  `protocolo/tarefas/a-1.md`. Na condição 1 é o bloco "Informações mínimas da
+  condição 1"; nas demais, o bloco "Enunciado entregue ao agente".
+- `--origem` é um clone local do projeto. A cópia é criada sem o histórico do
+  git, para que o commit original da tarefa, que é a resposta humana, não exista
+  dentro dela.
+- `--condicao 1` não tem projeto: não leva `--origem` nem `--revisao-inicial`.
+- `--condicao 3` leva o `AGENTS.md` experimental, entregue ao Claude Code pelo
+  vínculo `CLAUDE.md -> AGENTS.md`.
+- As cópias moram em `/var/tmp/vv-execucoes/` por padrão (`--base`), fora da
+  pasta pessoal, para que nenhuma pasta acima delas tenha arquivo de instrução.
+- O script cancela a execução quando acha arquivo de instrução acima da cópia ou
+  regra global do agente, e se recusa a gravar numa pasta de saída que já existe.
+  Dado bruto é imutável.
+- A sessão tem 30 minutos (`--limite-min`, Seção 4.6 do protocolo) e roda sem a
+  configuração global do usuário: `CLAUDE_CONFIG_DIR` numa pasta limpa e
+  `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` no Claude Code, `HOME` numa pasta vazia no
+  Antigravity. Se a pasta limpa do Claude Code deixar a sessão sem credencial,
+  aponte `--config-claude` para uma pasta que só tenha a credencial.
+- As ferramentas de busca e de leitura de páginas ficam desligadas (Seção 4.4 do
+  protocolo). No Antigravity, passe a opção em `--bloqueio-web` enquanto a #43
+  não a fixar no script; sem ela, o script não roda.
+- Para testar a preparação sem gastar cota, troque `--modelo` por
+  `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
+
+Os testes rodam com `pytest scripts/tests -v`.
+
 ## Regra que não pode ser quebrada
 
 Tudo que define o experimento (critérios de referência, enunciados, alocação de
