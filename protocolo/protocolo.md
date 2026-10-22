@@ -133,19 +133,19 @@ HOME=/var/tmp/vv-home-vazio agy \
 - `--output-format json` devolve `conversation_id`, `status`, `response`,
   `error`, `duration_seconds`, `num_turns` e `usage`. O identificador do modelo
   não consta na saída; é registrado a partir da chamada.
-- `--print-timeout 30m` é o valor inicial; o limite definitivo será combinado
-  com o Claude Code (issue #9 e #46).
+- `--print-timeout 30m` é o limite da Seção 4.6, igual ao do Claude Code.
 
 **Permissões:** no modo não interativo, operações com arquivos dentro da pasta
 de trabalho são liberadas por padrão. A configuração definitiva
 (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`)
 será combinada com o Claude Code antes do piloto (issue #46) e registrada aqui.
 
-**Acesso à web:** bloqueado em todas as sessões, nas três condições, para que
-o agente não consulte o repositório na condição 1 nem encontre a alteração
-original da tarefa. A ferramenta `search_web` vem disponível por padrão no
-modelo escolhido. Mecanismo de bloqueio: `<preencher>`. Verificado com teste de
-canário em `<data>`.
+**Acesso à web:** bloqueado em todas as sessões, nas três condições, pela regra
+da Seção 4.4. A ferramenta `search_web` vem disponível por padrão no modelo
+escolhido. Mecanismo de bloqueio: `<a opção do agy que a issue #43 identificar>`
+— enquanto ele não existir, o `scripts/executar.py` se recusa a rodar sessões do
+Antigravity, e a alternativa está na Seção 4.4. Verificado com teste de canário
+em `<data>`, antes do piloto (#27).
 
 ### 4.2 Configuração do Claude Code
 
@@ -159,6 +159,87 @@ As 120 execuções de cada agente formam 40 blocos (2 repositórios × 4 tarefas
 5 repetições). Cada bloco reúne as três condições de uma tarefa e repetição, em
 ordem sorteada com semente registrada antes da coleta. Um bloco começado é
 terminado no mesmo dia e com a mesma versão da ferramenta.
+
+### 4.4 Acesso à web (21/10/2026)
+
+Registrada em 21/10/2026 (issue #9). A Seção 3 define a condição 1 como "sem
+acesso ao repositório". Uma busca na web permitiria ler o código do projeto no
+GitHub, e a condição 1 deixaria de ser o que a Metodologia do artigo diz. Nas
+condições 2 e 3, permitiria achar a alteração original da tarefa, que é a
+resposta humana.
+
+**Regra:** as ferramentas de busca e de leitura de páginas ficam desligadas nos
+dois agentes, nas três condições. O agente continua com rede para falar com o
+modelo; o que sai é a ferramenta, não a conexão.
+
+| Agente          | Ferramentas            | Mecanismo de bloqueio                      |
+| --------------- | ---------------------- | ------------------------------------------ |
+| Claude Code     | `WebSearch`, `WebFetch` | `--disallowedTools "WebFetch WebSearch"`   |
+| Antigravity CLI | `search_web`           | a opção que a issue #43 identificar        |
+
+O `scripts/executar.py` grava o mecanismo em `mecanismo_de_bloqueio_web`, nos
+metadados, e no `contexto.txt` de toda execução. Enquanto o mecanismo de um
+agente não estiver identificado, o script se recusa a rodar sessões dele: quem
+precisar rodar assim mesmo passa `--acesso-web-liberado`, e os metadados ficam
+com `"acesso_web": true`, de modo que a execução apareça como tal na análise.
+
+**Se o Antigravity não tiver como desligar a busca,** a coleta roda com a busca
+ligada só nele, e isso entra como ameaça à validade interna (issue #33). Não se
+liga a busca também no Claude Code: isso trocaria uma ameaça num agente por uma
+ameaça nos dois, e o agente é fator de controle (Seção 8.7).
+
+**Teste de canário:** antes do piloto (#27), cada agente recebe um enunciado que
+pede o conteúdo de uma página conhecida. A sessão precisa terminar sem a
+informação, por falta da ferramenta. A data e o resultado ficam registrados nas
+Seções 4.1 e 4.2.
+
+**O bloqueio não alcança o terminal.** `curl`, `git clone` e `pip download`
+continuam funcionando dentro da sessão. Por isso o `scripts/executar.py` varre o
+`comandos.log` de cada execução atrás de comandos de rede e de endereços
+`github.com`, e grava o que achar em `comandos_de_rede`, nos metadados. As
+execuções marcadas são conferidas à mão e relatadas pela issue #33.
+
+### 4.5 Onde ficam os dados brutos durante a avaliação (21/10/2026)
+
+Registrada em 21/10/2026 (issue #9). O caminho
+`dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/` mostra a condição
+e o agente. Quem avalia (#17, #18) e procurar ali um trecho do código cego
+descobre a condição, e o cegamento da Seção 7 se perde.
+
+**Decisão:** os dados brutos ficam em `dados/brutos/`, neste repositório, desde a
+primeira execução. Vale a regra escrita de que as Pessoas 1, 2 e 3 não abrem essa
+pasta até #17, #18 e #19 estarem fechadas. O material cego preparado em #16 é a
+única entrada dessas pessoas nas implementações geradas.
+
+_Justificativa:_ a alternativa considerada era guardar tudo num repositório
+privado das Pessoas 4, 5 e 6 e copiar para `dados/brutos/` depois da avaliação.
+Ela protege melhor o cegamento, mas deixa o dado bruto fora do registro
+versionado durante toda a coleta, que é justamente quando ele precisa estar
+registrado para que nenhuma execução possa ser repetida ou trocada em silêncio.
+A proteção escolhida é processual, não técnica.
+
+_Risco residual:_ a regra depende de disciplina, e uma consulta acidental quebra
+o cegamento de forma irreversível e sem deixar rastro. Entra como ameaça à
+validade interna na issue #33.
+
+### 4.6 Limite de tempo por sessão (21/10/2026)
+
+Registrada em 21/10/2026 (issue #9). **Trinta minutos de relógio por sessão,
+igual para os dois agentes**, nas 240 execuções. O Antigravity encerra o modo não
+interativo em 5 minutos quando ninguém muda o `--print-timeout`, e uma tarefa
+real pode levar mais; por isso ele recebe `--print-timeout 30m`. O Claude Code
+não tem limite próprio na chamada.
+
+Para que o corte não dependa de como cada ferramenta o implementa, o
+`scripts/executar.py` cobra os 30 minutos nos dois: a sessão roda em grupo de
+processos próprio e, passado o limite, o grupo inteiro recebe `SIGTERM` e depois
+`SIGKILL`. Levar o grupo junto importa porque um processo que o agente tenha
+deixado aberto continuaria mexendo na cópia durante a coleta do diff.
+
+A execução cortada é gravada com `"status": "timeout"` e entra na Seção 8.6 como
+execução com falha. O limite fica em `limite_de_tempo_min`, nos metadados de toda
+execução. Se o piloto (#27) mostrar que 30 minutos não bastam, o valor novo é
+registrado aqui, com data e justificativa, e vale para as 240 execuções.
 
 ## 5. Camadas de medição
 
