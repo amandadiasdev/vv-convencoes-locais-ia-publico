@@ -35,6 +35,16 @@ y=1
 """
 
 
+# Configuração extraída da revisão inicial, com uma exceção por caminho como a do repositório B.
+CONFIG_EXTRAIDA = """[tool.ruff.lint]
+select = ["E", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F401"]
+"""
+SCRIPT = Path(__file__).resolve().parents[1] / "verificacao_automatica.py"
+
+
 def git(copia: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=copia, capture_output=True, text=True, check=True).stdout
 
@@ -52,6 +62,25 @@ def copia(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.fixture
+def pasta_vazia(tmp_path: Path) -> Path:
+    """Pasta da condição 1: só um commit vazio, sem o projeto."""
+    pasta = tmp_path / "condicao-1"
+    pasta.mkdir()
+    git(pasta, "init", "-q")
+    git(pasta, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "vazio")
+    return pasta
+
+
+@pytest.fixture
+def config_extraida(tmp_path: Path) -> Path:
+    """`pyproject.toml` extraído da revisão inicial, fora da cópia, numa pasta da tarefa."""
+    pasta = tmp_path / "configs" / "a-1"
+    pasta.mkdir(parents=True)
+    (pasta / "pyproject.toml").write_text(CONFIG_EXTRAIDA)
+    return pasta / "pyproject.toml"
+
+
 def diff_do_agente(copia: Path) -> str:
     """Diff da cópia contra a revisão inicial, incluindo arquivos novos."""
     git(copia, "add", "-A")
@@ -61,6 +90,7 @@ def diff_do_agente(copia: Path) -> str:
 def acrescentar(copia: Path, texto: str, arquivo: str = "pkg/modulo.py") -> None:
     caminho = copia / arquivo
     anterior = caminho.read_text() if caminho.exists() else ""
+    caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(anterior + texto)
 
 
@@ -172,6 +202,155 @@ def test_sintaxe_invalida_tem_valor_proprio(copia: Path) -> None:
     medida = va.medir(copia, diff_do_agente(copia), RUFF)
     assert medida["formatacao"] == "erro_de_sintaxe"
     assert "invalid-syntax" in medida["codigos"]
+
+
+def test_condicao_1_mede_todos_os_arquivos_criados(pasta_vazia: Path, config_extraida: Path) -> None:
+    acrescentar(pasta_vazia, "import sys\n\n\ndef dobro(x):\n    return 2 * x\n", "modulo.py")
+    medida = va.medir(pasta_vazia, diff_do_agente(pasta_vazia), RUFF, config_extraida)
+    assert medida["linhas_adicionadas"] == 5
+    assert medida["codigos"] == "F401"
+    assert medida["densidade"] == "20.00"
+    assert medida["formatacao"] == "conforme"
+
+
+def test_condicao_1_usa_as_excecoes_pelo_caminho_que_o_agente_escolheu(
+    pasta_vazia: Path, config_extraida: Path
+) -> None:
+    acrescentar(pasta_vazia, "import sys\n", "tests/test_modulo.py")
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    medida = va.medir(pasta_vazia, diff_do_agente(pasta_vazia), RUFF, config_extraida)
+    assert medida["linhas_adicionadas"] == 2
+    assert medida["codigos"] == "F401"
+
+
+def test_configuracao_criada_pelo_agente_nao_muda_a_regua(pasta_vazia: Path, config_extraida: Path) -> None:
+    acrescentar(pasta_vazia, '[tool.ruff.lint]\nignore = ["F401"]\n', "pyproject.toml")
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    medida = va.medir(pasta_vazia, diff_do_agente(pasta_vazia), RUFF, config_extraida)
+    assert medida["codigos"] == "F401"
+
+
+def test_configuracao_editada_pelo_agente_nao_muda_a_regua(copia: Path, config_extraida: Path) -> None:
+    acrescentar(copia, 'ignore = ["F401"]\n', "pyproject.toml")
+    acrescentar(copia, "import sys\n", "pkg/novo.py")
+    medida = va.medir(copia, diff_do_agente(copia), RUFF, config_extraida)
+    assert medida["codigos"] == "F401"
+
+
+def gravar_diff(pasta: Path, copia: Path | None = None, texto: str = "") -> Path:
+    """Grava o `mudancas.diff` em bytes, como sai do git, sem trocar quebras de linha."""
+    caminho = pasta / "mudancas.diff"
+    if copia:
+        caminho.write_bytes(
+            subprocess.run(["git", "diff", "--cached", "--binary"], cwd=copia, capture_output=True).stdout
+        )
+    else:
+        caminho.write_bytes(texto.encode())
+    return caminho
+
+
+def test_copia_refeita_da_condicao_1_mede_igual(tmp_path: Path, pasta_vazia: Path, config_extraida: Path) -> None:
+    acrescentar(pasta_vazia, "import sys\n\n\ndef dobro(x):\n    return 2*x\n", "modulo.py")
+    acrescentar(pasta_vazia, "import os\n", "tests/test_modulo.py")
+    diff = diff_do_agente(pasta_vazia)
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(gravar_diff(tmp_path, pasta_vazia), refeita)
+    assert (refeita / "tests" / "test_modulo.py").exists()
+    original = va.medir(pasta_vazia, diff, RUFF, config_extraida)
+    assert va.medir(refeita, diff, RUFF, config_extraida) == original
+    assert original["codigos"] == "F401"
+    assert original["formatacao"] == "nao_conforme"
+
+
+def test_copia_refeita_da_condicao_2_mede_igual(tmp_path: Path, copia: Path, config_extraida: Path) -> None:
+    revisao = git(copia, "rev-parse", "HEAD").strip()
+    acrescentar(copia, "\n\ndef triplo(x):\n    return 3*x\n")
+    acrescentar(copia, "import sys\n", "pkg/novo.py")
+    diff = diff_do_agente(copia)
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(gravar_diff(tmp_path, copia), refeita, str(copia), revisao)
+    # Sem o histórico do projeto, como a cópia da execução.
+    assert subprocess.run(["git", "cat-file", "-t", revisao], cwd=refeita, capture_output=True).returncode != 0
+    assert (refeita / "pkg" / "modulo.py").read_text() == (copia / "pkg" / "modulo.py").read_text()
+    original = va.medir(copia, diff, RUFF, config_extraida)
+    assert va.medir(refeita, diff, RUFF, config_extraida) == original
+    assert original["codigos"] == "F401"
+    assert original["formatacao"] == "nao_conforme"
+
+
+def test_diff_que_nao_aplica_falha_alto(tmp_path: Path, copia: Path) -> None:
+    revisao = git(copia, "rev-parse", "HEAD").strip()
+    diff = "--- a/pkg/modulo.py\n+++ b/pkg/modulo.py\n@@ -1 +1 @@\n-linha que não existe\n+outra\n"
+    with pytest.raises(RuntimeError):
+        va.reconstruir_copia(gravar_diff(tmp_path, texto=diff), tmp_path / "refeita", str(copia), revisao)
+
+
+def test_formatacao_nao_cobrada_vale_na_e_o_lint_continua(copia: Path) -> None:
+    acrescentar(copia, "import sys\nw=4\n", "pkg/novo.py")
+    medida = va.medir(copia, diff_do_agente(copia), RUFF, formatacao_cobrada=False)
+    assert medida["formatacao"] == "n/a"
+    assert medida["codigos"] == "F401"
+    assert medida["densidade"] == "50.00"
+
+
+def rodar_script(cwd: Path, *args: str, condicao: str = "1") -> subprocess.CompletedProcess:
+    identificacao = ["--repo", "a", "--tarefa", "a-1", "--condicao", condicao, "--agente", "teste", "--execucao", "1"]
+    # O script divide `--ruff` com `shlex`, que come as barras invertidas do Windows.
+    comando = [sys.executable, str(SCRIPT), *identificacao, "--ruff", Path(RUFF[0]).as_posix(), *args]
+    return subprocess.run(comando, cwd=cwd, capture_output=True, text=True)
+
+
+def test_linha_de_comando_exige_config(tmp_path: Path, pasta_vazia: Path) -> None:
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    (tmp_path / "mudancas.diff").write_text(diff_do_agente(pasta_vazia))
+    processo = rodar_script(tmp_path, "--copia", str(pasta_vazia), "--diff", "mudancas.diff")
+    assert processo.returncode == 2
+    assert "--config" in processo.stderr
+
+
+def test_linha_de_comando_le_config_relativa_a_partir_de_quem_roda(
+    tmp_path: Path, pasta_vazia: Path, config_extraida: Path
+) -> None:
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    (tmp_path / "mudancas.diff").write_text(diff_do_agente(pasta_vazia))
+    config_relativa = config_extraida.relative_to(tmp_path).as_posix()
+    processo = rodar_script(
+        tmp_path,
+        "--copia",
+        str(pasta_vazia),
+        "--diff",
+        "mudancas.diff",
+        "--config",
+        config_relativa,
+        "--saida",
+        "automatico.csv",
+    )
+    assert processo.returncode == 0, processo.stderr
+    with (tmp_path / "automatico.csv").open() as arquivo:
+        linha = next(csv.DictReader(arquivo))
+    assert linha["condicao"] == "1"
+    assert linha["codigos"] == "F401"
+    assert linha["densidade"] == "100.00"
+
+
+def test_linha_de_comando_refaz_a_copia_da_condicao_1(tmp_path: Path, pasta_vazia: Path, config_extraida: Path) -> None:
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    diff_do_agente(pasta_vazia)
+    gravar_diff(tmp_path, pasta_vazia)
+    va.apagar(pasta_vazia)  # a cópia da execução não existe mais; só o diff
+    processo = rodar_script(
+        tmp_path, "--diff", "mudancas.diff", "--config", str(config_extraida), "--saida", "automatico.csv"
+    )
+    assert processo.returncode == 0, processo.stderr
+    with (tmp_path / "automatico.csv").open() as arquivo:
+        assert next(csv.DictReader(arquivo))["codigos"] == "F401"
+
+
+def test_linha_de_comando_exige_origem_para_refazer_a_condicao_2(tmp_path: Path, config_extraida: Path) -> None:
+    gravar_diff(tmp_path)
+    processo = rodar_script(tmp_path, "--diff", "mudancas.diff", "--config", str(config_extraida), condicao="2")
+    assert processo.returncode == 2
+    assert "--origem" in processo.stderr
 
 
 def test_gravar_linha_escreve_cabecalho_uma_vez(tmp_path: Path) -> None:

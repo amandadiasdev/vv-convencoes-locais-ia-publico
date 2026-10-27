@@ -1,30 +1,41 @@
 """Medidas automáticas do protocolo (seção 6) para uma implementação gerada.
 
 Uso:
-    python verificacao_automatica.py --copia DIR --diff ARQUIVO \\
+    python verificacao_automatica.py --diff ARQUIVO \\
         --repo R --tarefa T --condicao C --agente A --execucao E \\
-        [--ruff "uvx ruff@0.14.3"] [--config ARQUIVO] [--saida CSV]
+        --config ARQUIVO [--copia DIR | --origem CLONE --revisao-inicial HASH] \\
+        [--ruff "uvx ruff@0.14.3"] [--saida CSV]
 
 A cópia é a pasta do repositório depois da sessão do agente, e o diff é o
-`mudancas.diff` da execução. As duas medidas olham só as linhas adicionadas ou
-modificadas em arquivos Python:
+`mudancas.diff` da execução. Na condição 1, a cópia é a pasta vazia, com um
+commit vazio, em que o agente criou os arquivos, e o diff é o conjunto inteiro
+deles. Sem `--copia`, a cópia é refeita a partir do diff, numa pasta temporária:
+na condição 1, sobre uma pasta vazia; nas condições 2 e 3, sobre o projeto na
+revisão inicial (`--origem` e `--revisao-inicial`). As duas medidas olham só as
+linhas adicionadas ou modificadas em arquivos Python:
 
 - densidade de violações: violações do `ruff check` nessas linhas, por cem
   delas;
 - conformidade de formatação: se o `ruff format` mudaria alguma delas.
 
-Sem linha adicionada, as duas medidas valem `n/a`, e não `0`. O Ruff roda com
-a configuração versionada do próprio repositório, em modo de verificação, sem
-reescrever nenhum arquivo.
+Sem linha adicionada, as duas medidas valem `n/a`, e não `0`. O Ruff roda em
+modo de verificação, sem reescrever nenhum arquivo, com o `pyproject.toml`
+extraído da revisão inicial da tarefa (`--config`, obrigatório nas três
+condições). Assim a régua é a mesma nas três, e uma configuração que o agente
+crie ou edite na cópia não muda a medida.
 """
 
 import argparse
 import csv
 import difflib
 import json
+import os
 import re
 import shlex
+import shutil
+import stat
 import subprocess
+import tempfile
 from pathlib import Path
 
 EXTENSOES_PYTHON = {".py", ".pyi"}
@@ -44,6 +55,10 @@ COLUNAS = [
 ]
 
 LinhasPorArquivo = dict[str, set[int]]
+
+# Como no `scripts/executar.py`: o git roda sem a configuração pessoal de quem mede,
+# para que um `core.autocrlf` não mude as quebras de linha da cópia refeita.
+AMBIENTE_GIT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
 
 
 def _caminho_do_cabecalho(linha: str) -> str | None:
@@ -155,8 +170,13 @@ def formatacao(ruff: list[str], copia: Path, linhas: LinhasPorArquivo, config: P
     return "conforme"
 
 
-def medir(copia: Path, diff: str, ruff: list[str], config: Path | None = None) -> dict:
-    """As duas medidas automáticas de uma implementação, com `n/a` quando não há o que medir."""
+def medir(copia: Path, diff: str, ruff: list[str], config: Path | None = None, formatacao_cobrada: bool = True) -> dict:
+    """As duas medidas automáticas de uma implementação, com `n/a` quando não há o que medir.
+
+    A formatação também vale `n/a` quando a revisão inicial da tarefa não cobrava
+    o `ruff format` (tarefas b-2 e b-4), porque ali o formatador não era a régua
+    do projeto.
+    """
     linhas = so_python(linhas_adicionadas(diff))
     total = sum(len(numeros) for numeros in linhas.values())
     medida = {"linhas_adicionadas": total, "versao_ruff": versao_do_ruff(ruff, copia)}
@@ -167,9 +187,48 @@ def medir(copia: Path, diff: str, ruff: list[str], config: Path | None = None) -
         **medida,
         "violacoes": len(codigos),
         "densidade": f"{100 * len(codigos) / total:.2f}",
-        "formatacao": formatacao(ruff, copia, linhas, config),
+        "formatacao": formatacao(ruff, copia, linhas, config) if formatacao_cobrada else "n/a",
         "codigos": ";".join(codigos),
     }
+
+
+def _git(*args: str, cwd: Path | None = None) -> None:
+    processo = subprocess.run(
+        ["git", *args], cwd=cwd, env={**os.environ, **AMBIENTE_GIT}, capture_output=True, text=True
+    )
+    if processo.returncode != 0:
+        raise RuntimeError(f"`git {' '.join(args)}` falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")
+
+
+def apagar(pasta: Path) -> None:
+    """Apaga a pasta mesmo com os objetos do git, que no Windows são somente leitura."""
+
+    def liberar_e_repetir(funcao, caminho, _erro) -> None:
+        os.chmod(caminho, stat.S_IWRITE)
+        funcao(caminho)
+
+    shutil.rmtree(pasta, onexc=liberar_e_repetir)
+
+
+def reconstruir_copia(diff: Path, destino: Path, origem: str | None = None, revisao: str | None = None) -> None:
+    """Refaz a cópia de depois da sessão a partir do `mudancas.diff` (protocolo, seção 12.1).
+
+    A cópia da execução fica fora do repositório, e o dado bruto guarda só o diff.
+    A base é a mesma do commit inicial da execução: uma pasta vazia na condição 1;
+    o projeto na revisão inicial, sem o histórico, nas condições 2 e 3. Para as duas
+    medidas, a cópia refeita equivale à original, porque elas olham só os arquivos e
+    as linhas do diff. Um diff que não aplica falha alto.
+    """
+    if origem:
+        _git("clone", "--quiet", origem, str(destino))
+        _git("checkout", "--quiet", "--detach", revisao, cwd=destino)
+        apagar(destino / ".git")
+    else:
+        destino.mkdir(parents=True)
+    # O repositório próprio impede que o `git apply` suba até um repositório acima.
+    _git("init", "-q", cwd=destino)
+    if diff.exists() and diff.read_text().strip():
+        _git("apply", "--binary", "--whitespace=nowarn", str(diff.resolve()), cwd=destino)
 
 
 def gravar_linha(saida: Path, linha: dict) -> None:
@@ -185,18 +244,51 @@ def gravar_linha(saida: Path, linha: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--copia", type=Path, required=True)
+    parser.add_argument(
+        "--copia", type=Path, help="pasta depois da sessão; sem ela, a cópia é refeita a partir do diff"
+    )
+    parser.add_argument("--origem", help="clone do projeto, para refazer a cópia nas condições 2 e 3")
+    parser.add_argument("--revisao-inicial", help="revisão inicial da tarefa, para refazer a cópia nas condições 2 e 3")
     parser.add_argument("--diff", type=Path, required=True)
     for campo in ("repo", "tarefa", "condicao", "agente", "execucao"):
         parser.add_argument(f"--{campo}", required=True)
     parser.add_argument("--ruff", default="ruff", help="comando do Ruff, por exemplo 'uvx ruff@0.14.3'")
-    parser.add_argument("--config", type=Path, help="configuração do Ruff; sem ela, vale a da cópia")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        required=True,
+        help="pyproject.toml extraído da revisão inicial da tarefa, com esse nome, numa pasta por tarefa",
+    )
+    parser.add_argument(
+        "--sem-formatacao",
+        action="store_true",
+        help="a revisão inicial não cobrava `ruff format` (b-2 e b-4); a formatação vale n/a",
+    )
     parser.add_argument("--saida", type=Path, default=Path("dados/processados/automatico.csv"))
     args = parser.parse_args()
-    if not args.copia.is_dir():
-        parser.error(f"a cópia não existe: {args.copia}")
+    if args.copia:
+        if args.origem or args.revisao_inicial:
+            parser.error("--copia já é a cópia; --origem e --revisao-inicial servem só para refazê-la")
+        if not args.copia.is_dir():
+            parser.error(f"a cópia não existe: {args.copia}")
+    elif args.condicao == "1":
+        if args.origem or args.revisao_inicial:
+            parser.error("a condição 1 não tem projeto: a cópia é refeita sobre uma pasta vazia")
+    elif not (args.origem and args.revisao_inicial):
+        parser.error(f"sem --copia, a condição {args.condicao} precisa de --origem e --revisao-inicial")
+    if not args.config.is_file():
+        parser.error(f"a configuração não existe: {args.config}")
+    # O Ruff roda de dentro da cópia; um caminho relativo seria lido a partir dela.
+    args.config = args.config.resolve()
     diff = args.diff.read_text() if args.diff.exists() else ""
-    medida = medir(args.copia, diff, shlex.split(args.ruff), args.config)
+    ruff, cobrada = shlex.split(args.ruff), not args.sem_formatacao
+    if args.copia:
+        medida = medir(args.copia, diff, ruff, args.config, cobrada)
+    else:
+        with tempfile.TemporaryDirectory(prefix="vv-copia-") as temporaria:
+            copia = Path(temporaria) / "copia"
+            reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial)
+            medida = medir(copia, diff, ruff, args.config, cobrada)
     identificacao = {campo: getattr(args, campo) for campo in ("repo", "tarefa", "condicao", "agente", "execucao")}
     gravar_linha(args.saida, {**identificacao, **medida})
     print(json.dumps({**identificacao, **medida}, ensure_ascii=False))
