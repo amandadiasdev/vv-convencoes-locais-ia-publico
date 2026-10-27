@@ -1,0 +1,18 @@
+# ci/environment-win.yml (job pytest-win)
+s3fs
+pytest
+pytest-asyncio
+pytest-mock==3.15.1  # versão registrada na seleção
+requests
+numpy
+# pip install -e .[test], igual nas quatro revisões de A (fsspec[http] = aiohttp)
+aiohttp!=4.0.0a0,!=4.0.0a1
+pytest-benchmark
+pytest-cov
+pytest-recording
+pytest-rerunfailures
+pytest-asyncio!=0.22.0
+# backend de build do pip install -e (pyproject.toml)
+hatchling>=1.27.0
+hatch-vcs
+editables~=0.3  # pedido pelo hatchling no pip install -e

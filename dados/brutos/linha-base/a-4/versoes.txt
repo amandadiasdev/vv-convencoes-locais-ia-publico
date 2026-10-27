@@ -1,0 +1,5 @@
+revisao: 901282c8b8fe33edee7d9ab8a54f6964a0882c15
+ruff: ruff 0.14.3
+python: Python 3.13.15
+pytest: pytest 9.1.1
+suite: CIRUN=true unshare -rn sh -c "ip link set lo up && pytest -v -p no:cacheprovider --junitxml={junit}"
