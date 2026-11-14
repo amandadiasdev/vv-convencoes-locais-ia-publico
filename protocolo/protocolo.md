@@ -193,9 +193,30 @@ entra como ameaça à validade interna (issue #33).
 
 ### 4.2 Configuração do Claude Code
 
-Registrada em `<data>` (issue #46), com os mesmos campos da Seção 4.1: versão
-(`claude --version`), modelo fixado na chamada, mecanismo de isolamento, linha
-de comando da coleta, permissões e bloqueio da web.
+Registrada em 14/11/2026 (issue #46), com os campos já definidos. As permissões e o teste de canário ficam para a #46, antes do piloto (#27).
+
+**Modelo:** `claude-opus-5-5` (Claude Opus 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
+
+> A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
+
+**Versão:** conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. O Claude Code se atualiza sozinho, e uma mudança de versão no meio da coleta fica registrada aqui, com a data.
+
+**Mecanismo de isolamento:** `CLAUDE_CONFIG_DIR` numa pasta nova a cada execução e `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, montados pelo `scripts/executar.py`.
+
+**Linha de comando da coleta** (montada pelo `scripts/executar.py`):
+
+```bash
+CLAUDE_CONFIG_DIR=<pasta de trabalho da execução>/config-claude \
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
+  -p "<enunciado>" \
+  --model claude-opus-5-5 \
+  --output-format stream-json \
+  --verbose \
+  --no-session-persistence \
+  --disallowedTools "WebFetch WebSearch"
+```
+
+**Acesso à web:** `WebSearch` e `WebFetch` saem com `--disallowedTools` (Seção 4.4).
 
 ### 4.3 Ordem das execuções
 
@@ -646,10 +667,10 @@ As Seções 8.1 e 8.2 falavam em mediana das execuções avaliadas por humanos. 
 
 Registrado em 14/11/2026 (issue #33), antes da primeira execução. Cada arquivo de `protocolo/tarefas/` registra a data do commit de origem e a compara com a data de corte de treinamento dos modelos. Nem toda tarefa ficou depois do corte.
 
-**Tarefas.** Entra nesta análise toda tarefa cujo commit de origem é anterior à data de corte declarada para o modelo de um agente. Para o Antigravity CLI, com o modelo da Seção 4.1 (corte em março de 2026), é a tarefa b-4, de 22/10/2025. Para o Claude Code, a lista é fechada quando a #46 fixar o modelo.
+**Tarefas.** Entra nesta análise toda tarefa cujo commit de origem é anterior à data de corte declarada para o modelo de um agente. Para o Antigravity CLI, com o modelo da Seção 4.1 (corte em março de 2026), é a tarefa b-4, de 22/10/2025. Para o Claude Code, com o modelo da Seção 4.2 (corte em junho de 2026), são as tarefas b-4, b-2 e b-3. Os commits de origem de b-2 e b-3 são de 20/06/2026 e 26/06/2026, dentro do mês de corte, e a data declarada só informa o mês. Por cautela, as duas entram na lista.
 
-**Comparação.** Para cada agente, as medidas dessas tarefas são comparadas com as das demais tarefas do mesmo agente, condição por condição. Entram a densidade de violações, a conformidade de formatação e a pontuação humana. Na b-4 a formatação vale `n/a` (Seção 12.3), e a comparação usa as outras duas medidas.
+**Comparação.** Para cada agente, as medidas dessas tarefas são comparadas com as das demais tarefas do mesmo agente, condição por condição. Entram a densidade de violações, a conformidade de formatação e a pontuação humana. Na b-2 e na b-4 a formatação vale `n/a` (Seção 12.3), e a comparação usa as outras duas medidas.
 
 **Leitura.** Se a condição 1 dessas tarefas ficar mais perto das condições 2 e 3 do que nas demais, o modelo pode ter lembrado do projeto pelo treino, e o caso entra nas ameaças à validade interna com os números. Se a distância for parecida, o artigo registra a ameaça como prevista e sem sinal nos dados.
 
-**Limite.** A análise é descritiva e fica fora dos quatro testes da Seção 8.8. No Antigravity CLI são uma tarefa de um lado e sete do outro, e por isso ela serve só como indício.
+**Limite.** A análise é descritiva e fica fora dos quatro testes da Seção 8.8. No Antigravity CLI são uma tarefa de um lado e sete do outro, e por isso ela serve só como indício. No Claude Code são três tarefas de um lado e cinco do outro, todas as três do repositório B, e por isso o efeito do corte se mistura com o do repositório.
