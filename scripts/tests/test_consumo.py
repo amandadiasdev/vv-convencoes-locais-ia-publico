@@ -47,3 +47,24 @@ def test_antigravity_guarda_a_ultima_contagem_do_trace() -> None:
     lido = consumo.consumo_da_sessao("antigravity", objetos)
     assert lido == {"campos_do_trace": {"totalTokenCount": 30}}
     assert consumo.texto_do_consumo(lido) == "totalTokenCount 30"
+
+
+def evento_de_cota(cinco: float, sete: float) -> dict:
+    janelas = {"five_hour": {"utilization": cinco}, "seven_day": {"utilization": sete}}
+    return {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "unifiedWindows": janelas}}
+
+
+def test_cota_le_primeira_e_ultima_leitura_do_trace() -> None:
+    objetos = [evento_de_cota(0.77, 0.18), {"type": "assistant"}, evento_de_cota(0.78, 0.19), FINAL_DO_CLAUDE]
+    cota = consumo.cota_da_sessao(objetos)
+    assert cota == {
+        "primeira": {"cinco_horas": 0.77, "sete_dias": 0.18},
+        "ultima": {"cinco_horas": 0.78, "sete_dias": 0.19},
+        "leituras": 2,
+    }
+    assert consumo.texto_da_cota(cota) == "5 h 77%, semana 18% (início da sessão)"
+
+
+def test_trace_sem_evento_de_cota_fica_none() -> None:
+    assert consumo.cota_da_sessao([FINAL_DO_CLAUDE]) is None
+    assert consumo.texto_da_cota(None) == "não informada pelo agente"

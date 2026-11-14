@@ -196,6 +196,7 @@ def resumo_da_execucao(metadados: dict, destino: Path, coleta: dict | None, pint
         campo("Rede", rede),
         campo("Web", web),
         campo("Tokens", consumo.texto_do_consumo(m.get("consumo"))),
+        campo("Cota", consumo.texto_da_cota(m.get("cota"))),
         *_sobras(m, pintar),
         campo("Gravado em", caminho_curto(destino)),
     ]

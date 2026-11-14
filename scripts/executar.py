@@ -826,6 +826,7 @@ def _executar_numa_pasta_nova(
         "comandos_de_rede": rede,
         "chamadas_de_web": web["chamadas"],
         "consumo": consumo.consumo_da_sessao(args.agente, objetos),
+        "cota": consumo.cota_da_sessao(objetos),
         **restos,
         "codigo_de_saida": codigo,
         "status": status,

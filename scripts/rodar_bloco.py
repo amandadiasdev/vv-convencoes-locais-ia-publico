@@ -3,7 +3,7 @@
 Uso, pelo `Makefile` da raiz (`make bloco`, `make piloto`) ou direto:
 
     python3 scripts/rodar_bloco.py --agente claude-code --executor P4 \\
-        [--saida dados/brutos] [--blocos 1] [--tarefa a-1 --execucao 1] [--sem-cota]
+        [--saida dados/brutos] [--blocos 1] [--tarefa a-1 --execucao 1] [--perguntar-cota]
 
 Para cada bloco, na ordem de `dados/processados/ordem-blocos.csv`:
 
@@ -21,10 +21,13 @@ Para cada bloco, na ordem de `dados/processados/ordem-blocos.csv`:
 5. Para tudo num Ctrl+C. O `executar.py` grava a tentativa interrompida e limpa a
    cópia antes de sair (Seção 23), e nenhuma tentativa nova começa.
 
-Antes do primeiro bloco e depois do último, pergunta quanto da cota do plano já
-foi usado, como aparece na página de uso da ferramenta. No fim, grava uma linha em
-`<saida>/lotes.csv` com os blocos, as sessões, a soma de tokens e as duas leituras
-da cota, e mostra a situação da coleta do agente.
+No fim, grava uma linha em `<saida>/lotes.csv` com os blocos, as sessões, a soma
+de tokens e a cota do plano, e mostra a situação da coleta do agente. A cota sai
+sozinha do trace (campo `cota` dos metadados): a leitura do início da primeira
+sessão do lote e a última leitura da última sessão. Como o agente só informa a
+cota no início da sessão, a última leitura não inclui o gasto da última sessão.
+Com `--perguntar-cota`, o script também pergunta a cota antes e depois do lote,
+para o agente que não a informa no trace.
 """
 
 import argparse
@@ -58,8 +61,12 @@ COLUNAS_DOS_LOTES = [
     "sessoes",
     "tokens_total",
     "custo_usd_tabela",
-    "cota_antes",
-    "cota_depois",
+    "cota_5h_primeira",
+    "cota_5h_ultima",
+    "cota_7d_primeira",
+    "cota_7d_ultima",
+    "cota_anotada_antes",
+    "cota_anotada_depois",
     "parou_por",
 ]
 
@@ -148,7 +155,7 @@ def rodar_posicao(p: situacao_coleta.Posicao, args: argparse.Namespace) -> None:
 
 
 def ler_cota(momento: str, args: argparse.Namespace) -> str:
-    if args.sem_cota or not sys.stdin.isatty():
+    if not args.perguntar_cota or not sys.stdin.isatty():
         return ""
     pergunta = f"Cota do plano usada {momento} (como aparece na página de uso, por exemplo 37%), ou Enter para pular: "
     try:
@@ -158,18 +165,27 @@ def ler_cota(momento: str, args: argparse.Namespace) -> str:
         return ""
 
 
-def somar_consumo(saida: Path, inicio: str) -> tuple[int, int, float]:
-    """Sessões e consumo das tentativas gravadas desde `inicio`, válidas ou não."""
-    sessoes, tokens, custo = 0, 0, 0.0
-    for arquivo in saida.rglob("metadados.json"):
-        metadados = json.loads(arquivo.read_text(encoding="utf-8"))
-        if metadados.get("inicio", "") < inicio:
-            continue
-        sessoes += 1
-        uso = metadados.get("consumo") or {}
-        tokens += uso.get("total") or 0
-        custo += uso.get("custo_usd_tabela") or 0.0
-    return sessoes, tokens, custo
+def metadados_do_lote(saida: Path, inicio: str) -> list[dict]:
+    """Metadados das tentativas gravadas desde `inicio`, válidas ou não, em ordem de início."""
+    lidos = (json.loads(arquivo.read_text(encoding="utf-8")) for arquivo in saida.rglob("metadados.json"))
+    return sorted((m for m in lidos if m.get("inicio", "") >= inicio), key=lambda m: m["inicio"])
+
+
+def resumo_do_lote(lote: list[dict]) -> dict:
+    """Sessões, tokens, custo e cota do lote, nas colunas do `lotes.csv`."""
+    usos = [m.get("consumo") or {} for m in lote]
+    cotas = [m["cota"] for m in lote if m.get("cota")]
+    primeira = cotas[0]["primeira"] if cotas else {}
+    ultima = cotas[-1]["ultima"] if cotas else {}
+    return {
+        "sessoes": len(lote),
+        "tokens_total": sum(uso.get("total") or 0 for uso in usos),
+        "custo_usd_tabela": f"{sum(uso.get('custo_usd_tabela') or 0.0 for uso in usos):.4f}",
+        "cota_5h_primeira": primeira.get("cinco_horas", ""),
+        "cota_5h_ultima": ultima.get("cinco_horas", ""),
+        "cota_7d_primeira": primeira.get("sete_dias", ""),
+        "cota_7d_ultima": ultima.get("sete_dias", ""),
+    }
 
 
 def registrar_lote(args: argparse.Namespace, linha: dict) -> Path:
@@ -216,7 +232,7 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ordem", type=Path, default=situacao_coleta.ORDEM_PADRAO)
     parser.add_argument("--tarefas", type=Path, default=RAIZ / "protocolo" / "tarefas")
     parser.add_argument("--enunciados", type=Path, default=situacao_coleta.ENUNCIADOS)
-    parser.add_argument("--sem-cota", action="store_true", help="não pergunta a cota antes e depois")
+    parser.add_argument("--perguntar-cota", action="store_true", help="pergunta também a cota antes e depois do lote")
     parser.add_argument("--base", type=Path, help="onde as cópias moram; sem ela, o padrão do executar.py")
     parser.add_argument("--agente-falso", action="store_true", help="ensaio sem gastar cota, com o agente de mentira")
     return parser
@@ -246,7 +262,7 @@ def main(argv: list[str] | None = None) -> str:
     cota_antes = ler_cota("agora, antes do lote", args)
     inicio = executar.agora()
     feitos, parou_por = rodar_lote(args)
-    sessoes, tokens, custo = somar_consumo(args.saida, inicio)
+    resumo = resumo_do_lote(metadados_do_lote(args.saida, inicio))
     cota_depois = ler_cota("agora, depois do lote", args)
     linha = {
         "inicio": inicio,
@@ -254,18 +270,17 @@ def main(argv: list[str] | None = None) -> str:
         "agente": args.agente,
         "executor": args.executor,
         "blocos": ";".join(feitos),
-        "sessoes": sessoes,
-        "tokens_total": tokens,
-        "custo_usd_tabela": f"{custo:.4f}",
-        "cota_antes": cota_antes,
-        "cota_depois": cota_depois,
+        **resumo,
+        "cota_anotada_antes": cota_antes,
+        "cota_anotada_depois": cota_depois,
         "parou_por": parou_por,
     }
     registro = registrar_lote(args, linha)
     situacao_coleta.main(["--agente", args.agente, "--brutos", str(args.saida)])
     pintar = terminal.Pintor(terminal.cores_ligadas(False))
     print(terminal.faixa())
-    print(pintar(f" LOTE: {len(feitos)} bloco(s), {sessoes} sessão(ões), {consumo.milhar(tokens)} tokens", "negrito"))
+    sessoes, tokens = resumo["sessoes"], consumo.milhar(resumo["tokens_total"])
+    print(pintar(f" LOTE: {len(feitos)} bloco(s), {sessoes} sessão(ões), {tokens} tokens", "negrito"))
     print(f" Parou por: {parou_por}" if parou_por else " Terminou todos os blocos pedidos.")
     print(f" Registro: {terminal.caminho_curto(registro)}")
     print(terminal.faixa())

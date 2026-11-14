@@ -63,7 +63,7 @@ def estudo(projeto: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> di
     argv = ["--agente", "claude-code", "--executor", "P4", "--saida", str(projeto["saida"])]
     argv += ["--base", str(projeto["base"]), "--ordem", str(ordem), "--tarefas", str(tarefas)]
     argv += ["--enunciados", str(tmp_path / "enunciados"), "--origem-a", str(projeto["origem"])]
-    argv += ["--config-claude", str(tmp_path / "config"), "--sem-cota", "--agente-falso"]
+    argv += ["--config-claude", str(tmp_path / "config"), "--agente-falso"]
     return {"argv": argv, "chamadas": chamadas, "saida": projeto["saida"]}
 
 
@@ -128,3 +128,34 @@ def test_terminal_com_variavel_do_claude_recusa(estudo: dict, monkeypatch: pytes
 def test_agente_falso_roda_de_qualquer_terminal(estudo: dict, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CLAUDECODE", "1")
     assert rb.main(estudo["argv"]) == ""
+
+
+def test_resumo_do_lote_pega_a_cota_da_primeira_e_da_ultima_sessao() -> None:
+    lote = [
+        {"inicio": "1", "consumo": {"total": 10, "custo_usd_tabela": 0.5}, "cota": None},
+        {
+            "inicio": "2",
+            "consumo": {"total": 20, "custo_usd_tabela": 0.25},
+            "cota": {"primeira": {"cinco_horas": 0.77, "sete_dias": 0.18}, "ultima": {"cinco_horas": 0.77}},
+        },
+        {
+            "inicio": "3",
+            "consumo": None,
+            "cota": {"primeira": {"cinco_horas": 0.78}, "ultima": {"cinco_horas": 0.79, "sete_dias": 0.19}},
+        },
+    ]
+    assert rb.resumo_do_lote(lote) == {
+        "sessoes": 3,
+        "tokens_total": 30,
+        "custo_usd_tabela": "0.7500",
+        "cota_5h_primeira": 0.77,
+        "cota_5h_ultima": 0.79,
+        "cota_7d_primeira": 0.18,
+        "cota_7d_ultima": 0.19,
+    }
+
+
+def test_lote_sem_cota_no_trace_deixa_colunas_vazias(estudo: dict) -> None:
+    rb.main(estudo["argv"])
+    linha = lotes(estudo["saida"])[0]
+    assert linha["cota_5h_primeira"] == "" and linha["cota_anotada_antes"] == ""

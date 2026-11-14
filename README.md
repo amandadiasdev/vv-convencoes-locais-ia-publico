@@ -60,12 +60,11 @@ make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
 O alvo `bloco` faz, nesta ordem:
 
 1. Confere o terminal e gera os enunciados em `/var/tmp/vv-enunciados/`.
-2. Pergunta quanto da cota do plano já foi usado (Enter pula).
-3. Roda as três condições do próximo bloco da ordem sorteada, com origem, revisão inicial, enunciado, `AGENTS.md` e modelo montados sozinhos. Pula a condição que já tem execução válida.
-4. Repete na hora a tentativa inválida, até dar válida ou a célula parar com três inválidas.
-5. Pergunta a cota de novo, grava uma linha em `<saída>/lotes.csv` (blocos, sessões, tokens, custo pela tabela da API e as duas leituras da cota) e mostra a situação da coleta.
+2. Roda as três condições do próximo bloco da ordem sorteada, com origem, revisão inicial, enunciado, `AGENTS.md` e modelo montados sozinhos. Pula a condição que já tem execução válida.
+3. Repete na hora a tentativa inválida, até dar válida ou a célula parar com três inválidas.
+4. Grava uma linha em `<saída>/lotes.csv` (blocos, sessões, tokens, custo pela tabela da API e a cota de 5 horas e da semana) e mostra a situação da coleta.
 
-`BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
+A cota sai sozinha do trace do Claude Code, que a informa no início de cada sessão. A coluna da última leitura, por isso, não inclui o gasto da última sessão do lote. Para anotar a cota à mão antes e depois do lote, como no Antigravity, passe `OPCOES=--perguntar-cota`. `BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
 
 ## Rodar uma execução
 
@@ -120,7 +119,7 @@ python scripts/executar.py \
 
 ### O que aparece no terminal
 
-No fim de cada sessão, o script mostra um resumo entre linhas de `=====`, com a tarefa, a condição, a execução e a tentativa, o resultado (`VÁLIDA` em verde, `INVÁLIDA` em vermelho), a duração, os arquivos Python alterados, os comandos de rede, os tokens gastos, as sobras em `/tmp`, onde os arquivos foram gravados, o contador da coleta e o próximo passo. As cores só aparecem num terminal, e `--sem-cor` ou a variável `NO_COLOR` as desligam. O `metadados.json` completo continua na pasta da execução, e `--mostrar-metadados` também o imprime.
+No fim de cada sessão, o script mostra um resumo entre linhas de `=====`, com a tarefa, a condição, a execução e a tentativa, o resultado (`VÁLIDA` em verde, `INVÁLIDA` em vermelho), a duração, os arquivos Python alterados, os comandos de rede, os tokens gastos, a cota do plano no início da sessão, as sobras em `/tmp`, onde os arquivos foram gravados, o contador da coleta e o próximo passo. As cores só aparecem num terminal, e `--sem-cor` ou a variável `NO_COLOR` as desligam. O `metadados.json` completo continua na pasta da execução, e `--mostrar-metadados` também o imprime.
 
 Para ver a coleta inteira, com contadores, cores e o comando da próxima execução:
 

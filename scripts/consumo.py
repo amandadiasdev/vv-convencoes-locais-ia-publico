@@ -13,7 +13,17 @@ sessão, porque os dois agentes contam o consumo no próprio trace.
   valor inteiro), sem renomear as chaves. O piloto da P6 confere o que aparece.
 
 Quando o trace não traz nada, o campo fica `None`.
+
+A cota do plano vem do mesmo trace. No Claude Code, o `stream-json` traz um evento
+`rate_limit_event` no início da sessão, com a fração já usada da janela de 5
+horas e da semana (`unifiedWindows.five_hour.utilization` e
+`seven_day.utilization`, de 0 a 1, conferidos no piloto de 14/11/2026).
+`cota_da_sessao` guarda a primeira e a última leitura no campo `cota` do
+`metadados.json`. No Antigravity, o campo fica `None` até alguém achar o
+equivalente no trace.
 """
+
+JANELAS = (("cinco_horas", "five_hour"), ("sete_dias", "seven_day"))
 
 CAMPOS_DO_CLAUDE = {
     "entrada": "input_tokens",
@@ -76,3 +86,34 @@ def texto_do_consumo(consumo: dict | None) -> str:
     if consumo.get("custo_usd_tabela") is not None:
         texto += f" (US$ {consumo['custo_usd_tabela']:.2f} pela tabela da API)"
     return texto
+
+
+def leituras_de_cota(objetos: list) -> list[dict]:
+    """Cada `rate_limit_event` do trace, com a fração usada de cada janela."""
+    leituras = []
+    for objeto in objetos:
+        if not (isinstance(objeto, dict) and objeto.get("type") == "rate_limit_event"):
+            continue
+        janelas = (objeto.get("rate_limit_info") or {}).get("unifiedWindows") or {}
+        leituras.append({nome: (janelas.get(chave) or {}).get("utilization") for nome, chave in JANELAS})
+    return leituras
+
+
+def cota_da_sessao(objetos: list) -> dict | None:
+    """Primeira e última leitura da cota na sessão, ou `None` quando o trace não traz."""
+    leituras = leituras_de_cota(objetos)
+    if not leituras:
+        return None
+    return {"primeira": leituras[0], "ultima": leituras[-1], "leituras": len(leituras)}
+
+
+def porcentagem(fracao: float | None) -> str:
+    return "?" if fracao is None else f"{fracao * 100:.0f}%"
+
+
+def texto_da_cota(cota: dict | None) -> str:
+    """Uma linha para o resumo do terminal, com a leitura do início da sessão."""
+    if not cota:
+        return "não informada pelo agente"
+    primeira = cota["primeira"]
+    return f"5 h {porcentagem(primeira['cinco_horas'])}, semana {porcentagem(primeira['sete_dias'])} (início da sessão)"
