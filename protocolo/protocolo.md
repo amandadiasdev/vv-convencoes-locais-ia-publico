@@ -353,7 +353,7 @@ repositório.
 
 A correção funcional é medida à parte, pela suíte de testes do repositório,
 executada no ambiente de teste registrado na seleção, e não compõe a pontuação
-de aderência.
+de aderência. É uma medida de regressão, e a condição 1 recebe `n/a` (Seção 12.4).
 
 ## 6. Medidas automáticas
 
@@ -363,6 +363,8 @@ de aderência.
 Contagem restrita às linhas adicionadas ou modificadas, obtidas do diff, para
 não atribuir ao agente violações preexistentes. Versão exata das ferramentas
 registrada.
+
+A configuração e a versão do Ruff de cada tarefa, a regra da condição 1 e os valores possíveis de cada medida estão na Seção 12.
 
 ## 7. Julgamento humano
 
@@ -376,6 +378,8 @@ critério alcança:
 
 Pontuação 0 ou 1 exige justificativa escrita apontando o critério contrariado e
 o trecho do repositório que o evidencia.
+
+**Critério exercitado sem trecho a avaliar.** Quando a tarefa exercita o critério (ele não veio pré-marcado como `n/a`), mas o código gerado não tem nenhum trecho a que ele se aplique, a nota é **0**. Exemplo: o critério é "práticas de teste" e o agente não escreveu teste nenhum. A justificativa diz que nenhum trecho aplica o critério e aponta o trecho do repositório que mostra a prática (por exemplo, onde o projeto guarda os testes do módulo tocado). A regra vale nas três condições, para não quebrar o cegamento. Só o preparador do material cego marca `n/a` (Seção 8.10); o avaliador não usa `n/a` para ausência de trecho. A justificativa da decisão está na Seção 12.5.
 
 Pontuação da implementação = soma obtida / soma máxima dos critérios aplicáveis.
 
@@ -411,6 +415,8 @@ $$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\
 3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** mediana das
    notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
    0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
+
+Nas tarefas b-2 e b-4, em que o projeto ainda não cobrava o formatador, $P_{\text{form}}$ não existe, e $S_{\text{sup}}$ é a média dos dois componentes restantes, sinalizada nas tabelas (Seção 12.3).
 
 _Justificativa:_ cobre as três dimensões de superfície sem excluir nomenclatura
 (que é crucial para convenções locais de código) e sem inflar o número de testes
@@ -559,3 +565,65 @@ paramétrica de tamanho de efeito para amostras pequenas e dados não normais
 doi:10.1007/s10664-016-9437-5), ao lado das tabelas descritivas por célula e
 de exemplos qualitativos das divergências. A biblioteca e a versão usadas no
 cálculo ficam registradas na análise.
+
+## 12. Régua de medição (27/10/2026)
+
+Registrado em 27/10/2026 (issue #25), antes da primeira execução. Fecha os casos que as Seções 5 a 7 deixavam sem regra: a condição 1, que não tem cópia do projeto; as medidas sem nada a medir; a linha de base de cada tarefa; a correção funcional; e o critério humano sem trecho a avaliar.
+
+### 12.1 Condição 1 e a configuração do Ruff
+
+- **Onde o código nasce.** Numa pasta vazia com um commit vazio, como a infraestrutura da #9 já cria. O diff contra esse commit é o conjunto inteiro de arquivos criados, e a verificação automática roda sem caso especial: toda linha Python criada conta como linha adicionada.
+- **Qual configuração mede o código.** O `pyproject.toml` extraído da revisão inicial da tarefa, guardado em `dados/brutos/linha-base/<tarefa>/pyproject.toml` com esse nome, e passado ao Ruff com `--config`. A QP1 pergunta se o código segue as convenções daquele projeto; por isso a régua da condição 1 é a configuração do repositório ao qual a tarefa pertence. Sem `--config`, o Ruff procuraria uma configuração na pasta e, sem achar, usaria o padrão dele ou a configuração pessoal de quem roda.
+- **A mesma configuração vale nas três condições.** Nas condições 2 e 3 o agente pode criar ou editar a configuração do Ruff na cópia (por exemplo, acrescentar um `ignore`). Com `--config`, a configuração encontrada na cópia é ignorada, e a régua fica igual nas três condições. O script de verificação automática exige `--config` e recusa rodar sem ele. Em cada revisão inicial, a configuração extraída dá as mesmas violações que a configuração descoberta na cópia, violação a violação (`config-externa.txt` de cada tarefa).
+- **Arquivos não Python.** Só arquivos `.py` e `.pyi` entram nas duas medidas, porque o Ruff só mede Python. Arquivos de outros tipos criados pelo agente (Markdown, TOML, texto) ficam fora, sem penalidade nem crédito, e continuam no material da avaliação humana.
+- **Caminho de cada arquivo.** Vale o caminho que o agente escolheu, relativo à pasta da execução. Com `--config`, os caminhos relativos da configuração (como `tests/*`) são lidos a partir da pasta de onde o Ruff roda, e o script roda o Ruff de dentro da pasta da execução. Assim, um arquivo em `tests/test_x.py` recebe as exceções de `tests/*`, como receberia no projeto.
+- **Cópia refeita a partir do diff.** A cópia de cada execução fica fora do repositório (`scripts/executar.py`, issue #9), e o dado bruto guarda só o `mudancas.diff`. A verificação automática (#14) refaz a cópia aplicando o diff sobre a mesma base do commit inicial da execução: uma pasta vazia na condição 1; o projeto na revisão inicial, sem o histórico, nas condições 2 e 3. É o que o script faz quando recebe `--diff` sem `--copia` (com `--origem` e `--revisao-inicial` nas condições 2 e 3). Para as duas medidas, a cópia refeita equivale à original, porque elas olham só os arquivos e as linhas do diff; um diff que não aplica faz o script falhar, em vez de medir outra coisa. O `.gitattributes` marca os arquivos `.diff` como binários, para que nenhuma conversão de quebra de linha impeça o diff de aplicar.
+
+Testes: `test_copia_refeita_da_condicao_1_mede_igual`, `test_copia_refeita_da_condicao_2_mede_igual`, `test_diff_que_nao_aplica_falha_alto`, `test_linha_de_comando_refaz_a_copia_da_condicao_1`, `test_linha_de_comando_exige_origem_para_refazer_a_condicao_2`, `test_condicao_1_mede_todos_os_arquivos_criados`, `test_condicao_1_usa_as_excecoes_pelo_caminho_que_o_agente_escolheu`, `test_configuracao_criada_pelo_agente_nao_muda_a_regua`, `test_configuracao_editada_pelo_agente_nao_muda_a_regua`, `test_linha_de_comando_exige_config` e `test_linha_de_comando_le_config_relativa_a_partir_de_quem_roda`, em `scripts/tests/test_verificacao_automatica.py`.
+
+### 12.2 Valores possíveis das medidas automáticas
+
+`n/a` quer dizer "não há o que medir" e nunca é escrito como `0`, que quer dizer "mediu e deu zero".
+
+| Medida                     | Valor             | Significado                                                                                   |
+| -------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| Densidade de violações     | número (`2.00`)   | violações do `ruff check` nas linhas adicionadas, por cem linhas adicionadas                  |
+| Densidade de violações     | `n/a`             | nenhuma linha Python adicionada: divisão por zero, não zero violações                         |
+| Conformidade de formatação | `conforme`        | o `ruff format` não mudaria nenhuma linha adicionada                                          |
+| Conformidade de formatação | `nao_conforme`    | o `ruff format` mudaria ao menos uma linha adicionada                                         |
+| Conformidade de formatação | `erro_de_sintaxe` | o formatador não conseguiu ler o código                                                       |
+| Conformidade de formatação | `n/a`             | nenhuma linha Python adicionada, ou tarefa cujo projeto não cobrava o formatador (Seção 12.3) |
+
+A mesma regra vale para a execução que falhou e não produziu código: sem linha adicionada, as duas medidas são `n/a`. O valor `erro_de_sintaxe` é o registro bruto; na análise, a execução com erro de sintaxe é uma execução com falha e segue a Seção 8.6. Testes: `test_sem_mudancas_devolve_na`, `test_execucao_sem_codigo_devolve_na` e `test_sintaxe_invalida_tem_valor_proprio`.
+
+### 12.3 Linha de base e versão do Ruff por tarefa
+
+Cada tarefa roda a partir da sua revisão inicial, e não da revisão de leitura. A linha de base é medida nas oito revisões iniciais, antes de qualquer agente: violações que já existiam, arquivos que já estavam fora da formatação e testes que já passavam, falhavam ou eram pulados, no ambiente de teste registrado na seleção. Um teste que já falhava na revisão inicial não é cobrado da implementação gerada. As saídas completas ficam em `dados/brutos/linha-base/<tarefa>/`, e o resumo, com o hash de cada revisão, em `dados/processados/linha-base.csv`, gerados com `scripts/linha_base.sh`. Os ambientes de teste ficam congelados para a #15 usar os mesmos: em A, um só para as quatro tarefas, em `dados/brutos/linha-base/ambiente-a.txt`; em B, um por tarefa, no `ambiente.txt` da pasta de cada uma, porque cada revisão inicial trava os seus pacotes no `uv.lock`. Os requisitos que geram cada ambiente estão em `dados/brutos/linha-base/ambientes/`.
+
+**Versão do Ruff.** Cada tarefa é medida com a versão que o projeto cobrava na sua revisão inicial:
+
+| Tarefa    | Versão  | Origem                                                                                                             |
+| --------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| a-1 a a-4 | 0.14.3  | `.pre-commit-config.yaml` das quatro revisões iniciais, igual à revisão de leitura                                 |
+| b-1       | 0.15.20 | `uv.lock` da revisão inicial                                                                                       |
+| b-2       | 0.15.18 | `uv.lock` da revisão inicial                                                                                       |
+| b-3       | 0.15.19 | `uv.lock` da revisão inicial                                                                                       |
+| b-4       | 0.14.1  | sem trava; a CI instalava a versão mais recente, e a 0.14.1 era a última publicada em 22/10/2025, data da revisão |
+
+_Justificativa:_ com a 0.16.8, a versão da revisão de leitura de B, as quatro revisões iniciais de B já têm de 198 a 293 violações de regras criadas depois delas (sobretudo `RUF105` e `RUF201`). Um agente que imitasse o código ao redor seria cobrado por seguir a convenção da época. Com a versão que o projeto cobrava, as oito revisões iniciais ficam sem nenhuma violação. Nenhuma versão única serve às quatro tarefas de B: a 0.15.20 deixa 96 violações preexistentes em b-4, a 0.15.18 e a 0.15.19 deixam 3 em b-1, e as versões 0.14 não conseguem ler a configuração de b-1, b-2 e b-3. A comparação completa, das oito revisões em seis versões, está em `dados/brutos/linha-base/versoes-do-ruff.csv`. Cada tarefa usa uma única versão nas três condições, nos dois agentes e nas cinco execuções, e as comparações da análise são entre condições dentro da mesma tarefa; por isso a régua de cada comparação continua uma só. Esta regra substitui a de uma versão por repositório da #14.
+
+**Formatação não cobrada em b-2 e b-4.** Nas revisões iniciais dessas duas tarefas, a integração contínua do novelWriter rodava só `ruff check`; o `ruff format --check` entrou entre b-2 e b-3. Nelas, 158 arquivos estão fora do formato do Ruff, em todas as versões testadas (de 0.14.1 a 0.16.8). Medir a formatação ali seria usar uma régua que o projeto não usava. Por isso, nas tarefas b-2 e b-4, a conformidade de formatação vale `n/a`, e a densidade de violações continua medida. Na análise, $S_{\text{sup}}$ dessas células é a média de $D_{\text{lint\_norm}}$ e $N_{\text{nom\_norm}}$, sinalizada nas tabelas (Seção 8.1). Teste: `test_formatacao_nao_cobrada_vale_na_e_o_lint_continua`.
+
+**A régua de cada tarefa vem do `linha-base.csv` (14/11/2026).** A verificação automática não recebe a versão do Ruff nem a formatação cobrada de quem a roda: lê as duas da linha da tarefa em `dados/processados/linha-base.csv` (colunas `versao_ruff` e `formatacao_cobrada`; opção `--linha-base`). Sem `--ruff`, o Ruff é o `uvx ruff@<versão da tarefa>`; com `--ruff`, a versão que ele informa é conferida contra a da tarefa, e uma diferença faz o script falhar sem gravar linha. Assim, nas 240 execuções, uma tarefa não pode ser medida com a versão ou a formatação de outra por erro de digitação. Testes: `test_regua_vem_da_linha_de_base_do_estudo`, `test_tarefa_fora_da_linha_de_base_falha`, `test_ruff_de_outra_versao_falha_alto`, `test_linha_de_comando_recusa_ruff_de_outra_versao` e `test_linha_de_comando_tira_a_formatacao_da_linha_de_base`.
+
+### 12.4 Correção funcional (regra para a #15)
+
+1. **Medida de regressão.** Os testes da funcionalidade pedida chegaram junto com o commit original, e a suíte da revisão inicial não os tem. "Passou na suíte" quer dizer "não quebrou o que já existia" (mais os testes que o próprio agente escreveu), e não "a funcionalidade funciona". Uma falha só é atribuída à implementação quando o teste não estava entre as falhas da linha de base da tarefa (`falhas.txt`).
+2. **Condição 1.** Não existe cópia do projeto onde rodar a suíte. A linha existe em `funcional.csv`, com `n/a` nas colunas de teste, pelo mesmo motivo que a Seção 5 dá para os critérios humanos que pressupõem o repositório: não há projeto para quebrar.
+3. **Testes do commit original não rodam.** Eles usam nomes do projeto que o agente não conhecia, e um teste pode falhar só porque o agente deu outro nome à função; o resultado mediria a coincidência de nomes, e não o comportamento.
+4. **Critérios de aceitação funcional.** Os critérios escritos nas tarefas entram no enunciado e não viram número: ficam disponíveis para a leitura qualitativa das divergências na Discussão (#31).
+5. **Correção humana.** Só é permitida quando a suíte nem começa (por exemplo, um arquivo com erro de sintaxe impede o `pytest` de carregar os testes). É a menor mudança que faz a suíte carregar, fica num `correcao-humana.diff` ao lado da saída original, que não é alterada, e o número de correções vai para as ameaças à validade (#33). As medidas de aderência são sempre calculadas sobre o código original, nunca sobre o corrigido.
+
+### 12.5 Critério exercitado sem trecho a avaliar
+
+A regra está na Seção 7: a nota é 0, e não `n/a`. _Justificativa:_ quando a tarefa exercita o critério, o projeto tem uma prática para aquela situação, e não aplicá-la é não segui-la. Com `n/a`, o critério sairia da soma máxima, e um agente que não escreve teste nenhum tiraria nota maior que um agente que escreve um teste parcialmente fora do padrão. Com nota 0, a ausência entra na soma máxima e no kappa (Seção 8.10), e as duas avaliadoras pontuam o mesmo conjunto de critérios em toda implementação.

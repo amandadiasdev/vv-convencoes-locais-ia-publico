@@ -21,6 +21,7 @@ Escala, aplicada aos trechos do código gerado que o critério alcança:
   para verificação automática via linter (#2, #4) antes da tag `protocolo-v1`,
   esta linha será pré-marcada como `n/a` pelo preparador para evitar dupla
   contagem com a camada automática.
+- **Critério sem trecho a avaliar:** se o critério não veio pré-marcado como `n/a`, mas o código não tem nenhum trecho a que ele se aplique (por exemplo, "práticas de teste" sem nenhum teste escrito), a nota é **0**, com a justificativa "nenhum trecho aplica o critério" e o trecho do repositório que mostra a prática (protocolo, seção 7). O avaliador não usa `n/a` para ausência de trecho.
 - **Cegamento da condição:** o avaliador pontua todos os critérios não marcados
   com `n/a`, independentemente da condição da implementação. Nas implementações
   da condição 1 (sem contexto), o descarte dos critérios que não são de

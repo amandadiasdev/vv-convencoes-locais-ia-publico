@@ -1,0 +1,1037 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0 -- <pasta-local>/b-2/copia/.venv/bin/python
+PyQt6 6.11.0 -- Qt runtime 6.11.1 -- Qt compiled 6.11.0
+rootdir: <pasta-local>/b-2/copia
+configfile: pyproject.toml
+plugins: timeout-2.4.0, qt-4.5.0
+timeout: 60.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 503 items
+
+tests/test_base/test_base_common.py::testBaseCommon_checkStringNone PASSED [  0%]
+tests/test_base/test_base_common.py::testBaseCommon_checkString PASSED   [  0%]
+tests/test_base/test_base_common.py::testBaseCommon_checkInt PASSED      [  0%]
+tests/test_base/test_base_common.py::testBaseCommon_checkFloat PASSED    [  0%]
+tests/test_base/test_base_common.py::testBaseCommon_checkBool PASSED     [  0%]
+tests/test_base/test_base_common.py::testBaseCommon_checkUuid PASSED     [  1%]
+tests/test_base/test_base_common.py::testBaseCommon_checkPath PASSED     [  1%]
+tests/test_base/test_base_common.py::testBaseCommon_isHandle PASSED      [  1%]
+tests/test_base/test_base_common.py::testBaseCommon_isTitleTag PASSED    [  1%]
+tests/test_base/test_base_common.py::testBaseCommon_isItemClass PASSED   [  1%]
+tests/test_base/test_base_common.py::testBaseCommon_isItemType PASSED    [  2%]
+tests/test_base/test_base_common.py::testBaseCommon_isItemLayout PASSED  [  2%]
+tests/test_base/test_base_common.py::testBaseCommon_isListInstance PASSED [  2%]
+tests/test_base/test_base_common.py::testBaseCommon_hexToInt PASSED      [  2%]
+tests/test_base/test_base_common.py::testBaseCommon_minmax PASSED        [  2%]
+tests/test_base/test_base_common.py::testBaseCommon_checkIntTuple PASSED [  3%]
+tests/test_base/test_base_common.py::testBaseCommon_firstFloat PASSED    [  3%]
+tests/test_base/test_base_common.py::testBaseCommon_formatTimeStamp PASSED [  3%]
+tests/test_base/test_base_common.py::testBaseCommon_formatTime PASSED    [  3%]
+tests/test_base/test_base_common.py::testBaseCommon_formatVersion PASSED [  3%]
+tests/test_base/test_base_common.py::testBaseCommon_formatFileFilter PASSED [  4%]
+tests/test_base/test_base_common.py::testBaseCommon_formatLink PASSED    [  4%]
+tests/test_base/test_base_common.py::testBaseCommon_simplified PASSED    [  4%]
+tests/test_base/test_base_common.py::testBaseCommon_compact PASSED       [  4%]
+tests/test_base/test_base_common.py::testBaseCommon_uniqueCompact PASSED [  4%]
+tests/test_base/test_base_common.py::testBaseCommon_joinLines PASSED     [  5%]
+tests/test_base/test_base_common.py::testBaseCommon_appendIfSet PASSED   [  5%]
+tests/test_base/test_base_common.py::testBaseCommon_processDialogSymbols PASSED [  5%]
+tests/test_base/test_base_common.py::testBaseCommon_processLangCode PASSED [  5%]
+tests/test_base/test_base_common.py::testBaseCommon_languageName PASSED  [  5%]
+tests/test_base/test_base_common.py::testBaseCommon_elide PASSED         [  6%]
+tests/test_base/test_base_common.py::testBaseCommon_yesNo PASSED         [  6%]
+tests/test_base/test_base_common.py::testBaseCommon_formatInt PASSED     [  6%]
+tests/test_base/test_base_common.py::testBaseCommon_transferCase PASSED  [  6%]
+tests/test_base/test_base_common.py::testBaseCommon_fuzzyTime PASSED     [  6%]
+tests/test_base/test_base_common.py::testBaseCommon_numberToRoman PASSED [  7%]
+tests/test_base/test_base_common.py::testBaseCommon_safeIterDir PASSED   [  7%]
+tests/test_base/test_base_common.py::testBaseCommon_safeExists PASSED    [  7%]
+tests/test_base/test_base_common.py::testBaseCommon_safeIsFile PASSED    [  7%]
+tests/test_base/test_base_common.py::testBaseCommon_safeIsDir PASSED     [  7%]
+tests/test_base/test_base_common.py::testBaseCommon_describeFont PASSED  [  8%]
+tests/test_base/test_base_common.py::testBaseCommon_fontMatcher PASSED   [  8%]
+tests/test_base/test_base_common.py::testBaseCommon_encodeDecodeMimeHandles PASSED [  8%]
+tests/test_base/test_base_common.py::testBaseCommon_utf16CharMap PASSED  [  8%]
+tests/test_base/test_base_common.py::testBaseCommon_jsonEncode PASSED    [  8%]
+tests/test_base/test_base_common.py::testBaseCommon_jsonCombine PASSED   [  9%]
+tests/test_base/test_base_common.py::testBaseCommon_xmlIndent PASSED     [  9%]
+tests/test_base/test_base_common.py::testBaseCommon_xmlElement PASSED    [  9%]
+tests/test_base/test_base_common.py::testBaseCommon_xmlSubElem PASSED    [  9%]
+tests/test_base/test_base_common.py::testBaseCommon_readTextFile PASSED  [  9%]
+tests/test_base/test_base_common.py::testBaseCommon_makeFileNameSafe PASSED [ 10%]
+tests/test_base/test_base_common.py::testBaseCommon_getFileSize PASSED   [ 10%]
+tests/test_base/test_base_common.py::testBaseCommon_openExternalPath PASSED [ 10%]
+tests/test_base/test_base_common.py::testBaseCommon_NWConfigParser PASSED [ 10%]
+tests/test_base/test_base_config.py::testBaseConfig_Constructor PASSED   [ 10%]
+tests/test_base/test_base_config.py::testBaseConfig_InitLoadSave PASSED  [ 11%]
+tests/test_base/test_base_config.py::testBaseConfig_Localisation PASSED  [ 11%]
+tests/test_base/test_base_config.py::testBaseConfig_Methods PASSED       [ 11%]
+tests/test_base/test_base_config.py::testBaseConfig_SettersGetters PASSED [ 11%]
+tests/test_base/test_base_config.py::testBaseConfig_Internal PASSED      [ 11%]
+tests/test_base/test_base_config.py::testBaseConfig_RecentCache PASSED   [ 12%]
+tests/test_base/test_base_config.py::testBaseConfig_RecentPaths PASSED   [ 12%]
+tests/test_base/test_base_config.py::testBaseConfig_IOError PASSED       [ 12%]
+tests/test_base/test_base_error.py::testBaseError_Dialog PASSED          [ 12%]
+tests/test_base/test_base_error.py::testBaseError_Handler PASSED         [ 12%]
+tests/test_base/test_base_init.py::testBaseInit_Launch PASSED            [ 13%]
+tests/test_base/test_base_init.py::testBaseInit_CreateApp PASSED         [ 13%]
+tests/test_base/test_base_init.py::testBaseInit_Options PASSED           [ 13%]
+tests/test_base/test_base_init.py::testBaseInit_Imports PASSED           [ 13%]
+tests/test_base/test_base_shared.py::testBaseSharedData_Init PASSED      [ 13%]
+tests/test_base/test_base_shared.py::testBaseSharedData_Functions PASSED [ 14%]
+tests/test_base/test_base_shared.py::testBaseSharedData_Projects PASSED  [ 14%]
+tests/test_base/test_base_shared.py::testBaseSharedData_Alerts PASSED    [ 14%]
+tests/test_base/test_base_shared.py::testBaseSharedData_GuiAlert PASSED  [ 14%]
+tests/test_core/test_core_buildsettings.py::testCoreBuildSettings_ClassAttributes PASSED [ 14%]
+tests/test_core/test_core_buildsettings.py::testCoreBuildSettings_BuildValues PASSED [ 15%]
+tests/test_core/test_core_buildsettings.py::testCoreBuildSettings_Filters PASSED [ 15%]
+tests/test_core/test_core_buildsettings.py::testCoreBuildSettings_Collection PASSED [ 15%]
+tests/test_core/test_core_buildsettings.py::testCoreBuildSettings_Duplicate PASSED [ 15%]
+tests/test_core/test_core_coretools.py::testCoreTools_DocMerger PASSED   [ 15%]
+tests/test_core/test_core_coretools.py::testCoreTools_DocSplitter PASSED [ 16%]
+tests/test_core/test_core_coretools.py::testCoreTools_DocDuplicator PASSED [ 16%]
+tests/test_core/test_core_coretools.py::testCoreTools_DocSearch PASSED   [ 16%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderWrapper PASSED [ 16%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderA PASSED [ 16%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderB PASSED [ 17%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderCopyPlain PASSED [ 17%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderCopyZipped PASSED [ 17%]
+tests/test_core/test_core_coretools.py::testCoreTools_ProjectBuilderSample PASSED [ 17%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_OpenDocument FAILED [ 17%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_HTML PASSED      [ 18%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_Markdown PASSED  [ 18%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_DocX PASSED      [ 18%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_PDF PASSED       [ 18%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_NWD PASSED       [ 18%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_Custom PASSED    [ 19%]
+tests/test_core/test_core_docbuild.py::testCoreDocBuild_IterBuild PASSED [ 19%]
+tests/test_core/test_core_document.py::testCoreDocument_LoadSave PASSED  [ 19%]
+tests/test_core/test_core_document.py::testCoreDocument_Methods PASSED   [ 19%]
+tests/test_core/test_core_index.py::testCoreIndex_LoadSave PASSED        [ 19%]
+tests/test_core/test_core_index.py::testCoreIndex_ScanThis PASSED        [ 20%]
+tests/test_core/test_core_index.py::testCoreIndex_CheckThese PASSED      [ 20%]
+tests/test_core/test_core_index.py::testCoreIndex_ScanText PASSED        [ 20%]
+tests/test_core/test_core_index.py::testCoreIndex_CommentKeys PASSED     [ 20%]
+tests/test_core/test_core_index.py::testCoreIndex_ExtractData PASSED     [ 20%]
+tests/test_core/test_core_index.py::testCoreIndex_TagsIndex PASSED       [ 21%]
+tests/test_core/test_core_index.py::testCoreIndex_ItemIndex PASSED       [ 21%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexNode PASSED [ 21%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexNodePackUnpack PASSED [ 21%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexHeading PASSED [ 21%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexHeadingReferences PASSED [ 22%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexHeadingUnpackMeta PASSED [ 22%]
+tests/test_core/test_core_indexdata.py::testCoreIndexData_IndexHeadingUnpackRefs PASSED [ 22%]
+tests/test_core/test_core_item.py::testCoreItem_Setters PASSED           [ 22%]
+tests/test_core/test_core_item.py::testCoreItem_Methods PASSED           [ 22%]
+tests/test_core/test_core_item.py::testCoreItem_TypeSetter PASSED        [ 23%]
+tests/test_core/test_core_item.py::testCoreItem_ClassSetter PASSED       [ 23%]
+tests/test_core/test_core_item.py::testCoreItem_LayoutSetter PASSED      [ 23%]
+tests/test_core/test_core_item.py::testCoreItem_ClassDefaults PASSED     [ 23%]
+tests/test_core/test_core_item.py::testCoreItem_PackUnpack PASSED        [ 23%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectNode_Root PASSED [ 24%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectNode_Children PASSED [ 24%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectNode_Modify PASSED [ 24%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectNode_Data PASSED [ 24%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_ModelTest PASSED [ 24%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_Interface PASSED [ 25%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_DragNDrop PASSED [ 25%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_Data PASSED [ 25%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_Edit PASSED [ 25%]
+tests/test_core/test_core_itemmodel.py::testCoreItemModel_ProjectModel_Other PASSED [ 25%]
+tests/test_core/test_core_novelmodel.py::testCoreNovelModel_ModelTest PASSED [ 26%]
+tests/test_core/test_core_novelmodel.py::testCoreNovelModel_Interface PASSED [ 26%]
+tests/test_core/test_core_novelmodel.py::testCoreNovelModel_Extra PASSED [ 26%]
+tests/test_core/test_core_novelmodel.py::testCoreNovelModel_Data PASSED  [ 26%]
+tests/test_core/test_core_options.py::testCoreOptions_LoadSave PASSED    [ 26%]
+tests/test_core/test_core_options.py::testCoreOptions_SetGet PASSED      [ 27%]
+tests/test_core/test_core_project.py::testCoreProject_NewRoot PASSED     [ 27%]
+tests/test_core/test_core_project.py::testCoreProject_NewFileFolder PASSED [ 27%]
+tests/test_core/test_core_project.py::testCoreProject_Open PASSED        [ 27%]
+tests/test_core/test_core_project.py::testCoreProject_Save PASSED        [ 27%]
+tests/test_core/test_core_project.py::testCoreProject_Methods PASSED     [ 28%]
+tests/test_core/test_core_project.py::testCoreProject_Backup PASSED      [ 28%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadCurrent PASSED [ 28%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadLegacy10 PASSED [ 28%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadLegacy11 PASSED [ 28%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadLegacy12 PASSED [ 29%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadLegacy13 PASSED [ 29%]
+tests/test_core/test_core_projectxml.py::testCoreProjectXML_ReadLegacy14 PASSED [ 29%]
+tests/test_core/test_core_sessions.py::testCoreSessions_Main PASSED      [ 29%]
+tests/test_core/test_core_spellcheck.py::testCoreSpell_UserDictionary PASSED [ 29%]
+tests/test_core/test_core_spellcheck.py::testCoreSpell_FakeEnchant PASSED [ 30%]
+tests/test_core/test_core_spellcheck.py::testCoreSpell_Enchant PASSED    [ 30%]
+tests/test_core/test_core_status.py::testCoreStatus_StatusEntry PASSED   [ 30%]
+tests/test_core/test_core_status.py::testCoreStatus_Internal PASSED      [ 30%]
+tests/test_core/test_core_status.py::testCoreStatus_Iterator PASSED      [ 30%]
+tests/test_core/test_core_status.py::testCoreStatus_Entries PASSED       [ 31%]
+tests/test_core/test_core_status.py::testCoreStatus_RefreshIcons_Theme PASSED [ 31%]
+tests/test_core/test_core_status.py::testCoreStatus_RefreshIcons_Custom PASSED [ 31%]
+tests/test_core/test_core_status.py::testCoreStatus_Pack PASSED          [ 31%]
+tests/test_core/test_core_status.py::testCoreStatus_ShapeCache PASSED    [ 31%]
+tests/test_core/test_core_storage.py::testCoreStorage_CreateNewProject PASSED [ 32%]
+tests/test_core/test_core_storage.py::testCoreStorage_InitProjectStorage PASSED [ 32%]
+tests/test_core/test_core_storage.py::testCoreStorage_InitProjectStorage_Invalid PASSED [ 32%]
+tests/test_core/test_core_storage.py::testCoreStorage_LockFile PASSED    [ 32%]
+tests/test_core/test_core_storage.py::testCoreStorage_ZipIt PASSED       [ 32%]
+tests/test_core/test_core_storage.py::testCoreStorage_LegacyDataFolder PASSED [ 33%]
+tests/test_core/test_core_storage.py::testCoreStorage_DeprecatedFiles PASSED [ 33%]
+tests/test_core/test_core_storage.py::testCoreStorage_OldFormatConvert PASSED [ 33%]
+tests/test_core/test_core_tree.py::testCoreTree_Populate PASSED          [ 33%]
+tests/test_core/test_core_tree.py::testCoreTree_ManipulateTree PASSED    [ 33%]
+tests/test_core/test_core_tree.py::testCoreTree_PickParent PASSED        [ 33%]
+tests/test_core/test_core_tree.py::testCoreTree_ItemMethods PASSED       [ 34%]
+tests/test_core/test_core_tree.py::testCoreTree_OtherMethods PASSED      [ 34%]
+tests/test_core/test_core_tree.py::testCoreTree_CheckConsistency PASSED  [ 34%]
+tests/test_core/test_core_tree.py::testCoreTree_MakeHandles PASSED       [ 34%]
+tests/test_core/test_core_tree.py::testCoreTree_ToCFile PASSED           [ 34%]
+tests/test_dialogs/test_dlg_about.py::testDlgAbout_NWDialog PASSED       [ 35%]
+tests/test_dialogs/test_dlg_about.py::testDlgAbout_QtDialog PASSED       [ 35%]
+tests/test_dialogs/test_dlg_dialogs.py::testDlgOther_QuoteSelect PASSED  [ 35%]
+tests/test_dialogs/test_dlg_dialogs.py::testDlgOther_EditLabel PASSED    [ 35%]
+tests/test_dialogs/test_dlg_docmerge.py::testDlgMerge_Main PASSED        [ 35%]
+tests/test_dialogs/test_dlg_docsplit.py::testDlgSplit_Main PASSED        [ 36%]
+tests/test_dialogs/test_dlg_preferences.py::testDlgPreferences_Main PASSED [ 36%]
+tests/test_dialogs/test_dlg_preferences.py::testDlgPreferences_Actions PASSED [ 36%]
+tests/test_dialogs/test_dlg_preferences.py::testDlgPreferences_Settings PASSED [ 36%]
+tests/test_dialogs/test_dlg_projectsettings.py::testDlgProjSettings_Dialog PASSED [ 36%]
+tests/test_dialogs/test_dlg_projectsettings.py::testDlgProjSettings_SettingsPage PASSED [ 37%]
+tests/test_dialogs/test_dlg_projectsettings.py::testDlgProjSettings_StatusImport PASSED [ 37%]
+tests/test_dialogs/test_dlg_projectsettings.py::testDlgProjSettings_StatusImportExport PASSED [ 37%]
+tests/test_dialogs/test_dlg_projectsettings.py::testDlgProjSettings_Replace PASSED [ 37%]
+tests/test_dialogs/test_dlg_wordlist.py::testDlgWordList_Dialog PASSED   [ 37%]
+tests/test_ext/test_ext_eventfilters.py::testExtEventFilters_WheelEventFilter PASSED [ 38%]
+tests/test_ext/test_ext_modified.py::testExtModified_NDialog PASSED      [ 38%]
+tests/test_ext/test_ext_modified.py::testExtModified_NFontDialog PASSED  [ 38%]
+tests/test_ext/test_ext_modified.py::testExtModified_NTreeView PASSED    [ 38%]
+tests/test_ext/test_ext_modified.py::testExtModified_NComboBox PASSED    [ 38%]
+tests/test_ext/test_ext_modified.py::testExtModified_NSpinBox PASSED     [ 39%]
+tests/test_ext/test_ext_modified.py::testExtModified_NDoubleSpinBox PASSED [ 39%]
+tests/test_ext/test_ext_modified.py::testExtModified_NClickableLabel PASSED [ 39%]
+tests/test_ext/test_ext_modified.py::testExtModified_ToolButtons PASSED  [ 39%]
+tests/test_ext/test_ext_progressbars.py::testExtProgressBars_NProgressCircle PASSED [ 39%]
+tests/test_ext/test_ext_progressbars.py::testExtProgressBars_NProgressSimple PASSED [ 40%]
+tests/test_ext/test_ext_switch.py::testExtSwitch_Main PASSED             [ 40%]
+tests/test_ext/test_ext_versioninfo.py::testExtVersionInfo_Main PASSED   [ 40%]
+tests/test_ext/test_ext_versioninfo.py::testExtVersionInfo_Retriever PASSED [ 40%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_NovelHeadingStyles PASSED [ 40%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_NotesHeadingStyles PASSED [ 41%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_ParagraphStyles PASSED [ 41%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_Links PASSED        [ 41%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_ParagraphFormatting PASSED [ 41%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_TextFormatting PASSED [ 41%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_Footnotes PASSED    [ 42%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_Fields PASSED       [ 42%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_SaveDocument PASSED [ 42%]
+tests/test_formats/test_fmt_todocx.py::testFmtToDocX_MkTag PASSED        [ 42%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_ConvertHeaders PASSED [ 42%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_ConvertParagraphs PASSED [ 43%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_ConvertMeta PASSED  [ 43%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_Alignment PASSED    [ 43%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_Dialog PASSED       [ 43%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_Footnotes PASSED    [ 43%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_CloseTags PASSED    [ 44%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_ConvertDirect PASSED [ 44%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_SpecialCases PASSED [ 44%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_Save PASSED         [ 44%]
+tests/test_formats/test_fmt_tohtml.py::testFmtToHtml_Methods PASSED      [ 44%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_Abstracts PASSED  [ 45%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_Setters PASSED    [ 45%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_TextOps PASSED    [ 45%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_StripEscape PASSED [ 45%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderFormat PASSED [ 45%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderStyleNone PASSED [ 46%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderStyleCenter PASSED [ 46%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderStylePageBreak PASSED [ 46%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderStylePageBreakCenter PASSED [ 46%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderStyleSeparation PASSED [ 46%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_MetaFormat PASSED [ 47%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_MarginFormat PASSED [ 47%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_ExtractFormats[True] PASSED [ 47%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_ExtractFormats[False] PASSED [ 47%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_Paragraphs PASSED [ 47%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_BreakAlignIndent PASSED [ 48%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_BreakJustify PASSED [ 48%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_TextFormat PASSED [ 48%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_LineBreak PASSED  [ 48%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_LineForMargin PASSED [ 48%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_ShortcodeValue PASSED [ 49%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_Dialogue PASSED   [ 49%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_SpecialFormat PASSED [ 49%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_TextIndent PASSED [ 49%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_ProcessHeaders PASSED [ 49%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_FormatComment PASSED [ 50%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_FormatMeta PASSED [ 50%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_BuildOutline PASSED [ 50%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_CountStats PASSED [ 50%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_SceneSeparators PASSED [ 50%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeaderVisibility PASSED [ 51%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_CounterHandling PASSED [ 51%]
+tests/test_formats/test_fmt_tokenizer.py::testFmtToken_HeadingFormatter PASSED [ 51%]
+tests/test_formats/test_fmt_tomarkdown.py::testFmtToMarkdown_ConvertHeaders PASSED [ 51%]
+tests/test_formats/test_fmt_tomarkdown.py::testFmtToMarkdown_ConvertParagraphs PASSED [ 51%]
+tests/test_formats/test_fmt_tomarkdown.py::testFmtToMarkdown_ConvertDirect PASSED [ 52%]
+tests/test_formats/test_fmt_tomarkdown.py::testFmtToMarkdown_Save PASSED [ 52%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_Init PASSED           [ 52%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_TextFormatting PASSED [ 52%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_Fields PASSED         [ 52%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_DialogueFormatting PASSED [ 53%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ConvertNovelHeadings PASSED [ 53%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ConvertNotesHeadings PASSED [ 53%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ConvertParagraphs PASSED [ 53%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ConvertDirect PASSED  [ 53%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFlat FAILED       [ 54%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFlatWithEmptyLines FAILED [ 54%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFull FAILED       [ 54%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ODTParagraphStyle PASSED [ 54%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ODTBorderStyle PASSED [ 54%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_ODTTextStyle PASSED   [ 55%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_XMLParagraph PASSED   [ 55%]
+tests/test_formats/test_fmt_toodt.py::testFmtToOdt_MkTag PASSED          [ 55%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_ConvertHeaders PASSED [ 55%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_SeparatorSkip PASSED [ 55%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_HorizontalRule PASSED [ 56%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_NovelMeta PASSED [ 56%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_NoteMeta PASSED [ 56%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_TextBlockFormats PASSED [ 56%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_TextCharFormats PASSED [ 56%]
+tests/test_formats/test_fmt_toqdoc.py::testFmtToQTextDocument_Footnotes PASSED [ 57%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Init PASSED          [ 57%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_LoadText PASSED      [ 57%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_SaveText PASSED      [ 57%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_DragAndDrop PASSED   [ 57%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_MetaData PASSED      [ 58%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_ContextMenu PASSED   [ 58%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_SpellChecking PASSED [ 58%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Actions PASSED       [ 58%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Navigation PASSED    [ 58%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_ToolBar PASSED       [ 59%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Insert PASSED        [ 59%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_TextManipulation PASSED [ 59%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_BlockFormatting PASSED [ 59%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_MultiBlockFormatting PASSED [ 59%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Tags PASSED          [ 60%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_MoveTextToNewDocument PASSED [ 60%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Links PASSED         [ 60%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Completer PASSED     [ 60%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_CursorVisibility PASSED [ 60%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_WordCounters PASSED  [ 61%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Search PASSED        [ 61%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_TextAutoReplaceSymbols PASSED [ 61%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_TextAutoReplaceProcess PASSED [ 61%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_BigFixes PASSED      [ 61%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Vim_EnableVimMode PASSED [ 62%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Vim_InsertMode PASSED [ 62%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Vim_DeleteYankPaste PASSED [ 62%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Vim_VisualMode PASSED [ 62%]
+tests/test_gui/test_gui_doceditor.py::testGuiEditor_Vim_NormalMode PASSED [ 62%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Basic PASSED [ 63%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Keywords PASSED [ 63%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Titles PASSED [ 63%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Comments PASSED [ 63%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Special PASSED [ 63%]
+tests/test_gui/test_gui_dochighlighter.py::testGuiDocHighlighter_Text PASSED [ 64%]
+tests/test_gui/test_gui_docviewer.py::testGuiViewer_Main PASSED          [ 64%]
+tests/test_gui/test_gui_docviewer.py::testGuiViewer_DragAndDrop PASSED   [ 64%]
+tests/test_gui/test_gui_docviewerpanel.py::testGuiViewerPanel_BackRefs PASSED [ 64%]
+tests/test_gui/test_gui_docviewerpanel.py::testGuiViewerPanel_Tags PASSED [ 64%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_ProjectBlocker PASSED    [ 65%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_Launch PASSED            [ 65%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_ProjectTreeItems PASSED  [ 65%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_UpdateTheme PASSED       [ 65%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_Editing PASSED           [ 65%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_Viewing PASSED           [ 66%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_Features PASSED          [ 66%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_OpenClose PASSED         [ 66%]
+tests/test_gui/test_gui_guimain.py::testGuiMain_FocusView PASSED         [ 66%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[cs_CZ] PASSED  [ 66%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[de_DE] PASSED  [ 66%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[en_GB] PASSED  [ 67%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[en_US] PASSED  [ 67%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[es_419] PASSED [ 67%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[fr_FR] PASSED  [ 67%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[it_IT] PASSED  [ 67%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[ja_JP] PASSED  [ 68%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[nb_NO] PASSED  [ 68%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[nl_NL] PASSED  [ 68%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[pl_PL] PASSED  [ 68%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[pt_BR] PASSED  [ 68%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[ru_RU] PASSED  [ 69%]
+tests/test_gui/test_gui_i18n.py::testGuiI18n_Localisation[zh_CN] PASSED  [ 69%]
+tests/test_gui/test_gui_mainmenu.py::testGuiMainMenu_Slots PASSED        [ 69%]
+tests/test_gui/test_gui_mainmenu.py::testGuiMainMenu_EditFormat PASSED   [ 69%]
+tests/test_gui/test_gui_mainmenu.py::testGuiMainMenu_Insert PASSED       [ 69%]
+tests/test_gui/test_gui_noveltree.py::testGuiNovelView_Content PASSED    [ 70%]
+tests/test_gui/test_gui_outline.py::testGuiOutline_Main PASSED           [ 70%]
+tests/test_gui/test_gui_outline.py::testGuiOutline_Content PASSED        [ 70%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_NewTreeItem PASSED  [ 70%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_SimpleOperations PASSED [ 70%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_MouseClicks PASSED  [ 71%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_DeleteRequest PASSED [ 71%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_MergeDocuments PASSED [ 71%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_SplitDocument PASSED [ 71%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_Duplicate PASSED    [ 71%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_Other PASSED        [ 72%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_ContextMenu PASSED  [ 72%]
+tests/test_gui/test_gui_projtree.py::testGuiProjTree_Templates PASSED    [ 72%]
+tests/test_gui/test_gui_search.py::testGuiDocSearch_Main PASSED          [ 72%]
+tests/test_gui/test_gui_sidebar.py::testGuiSideBar_CycleColourTheme PASSED [ 72%]
+tests/test_gui/test_gui_statusbar.py::testGuiStatusBar_Main PASSED       [ 73%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_ParseColor PASSED         [ 73%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_ScanThemes PASSED         [ 73%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_LoadThemes PASSED         [ 73%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_SpecialColors PASSED      [ 73%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_Methods PASSED            [ 74%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_ScanIcons PASSED          [ 74%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_IconThemes PASSED         [ 74%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_LoadIcons PASSED          [ 74%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_LoadDecorations PASSED    [ 74%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[ruby_day] PASSED [ 75%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[paragon] PASSED [ 75%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[sultana_light] PASSED [ 75%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[sepia_light] PASSED [ 75%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[primer_night] PASSED [ 75%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[waterlily_light] PASSED [ 76%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[chalky_soil] PASSED [ 76%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[vivid_white_red] PASSED [ 76%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b4t_modern_c_dark] PASSED [ 76%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[floral_daydream] PASSED [ 76%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[otium_light] PASSED [ 77%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[night_owl] PASSED [ 77%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[today_deuteranopia] PASSED [ 77%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[blue_streak_dark] PASSED [ 77%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[today_tritanopia] PASSED [ 77%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b2t_garden_dark] PASSED [ 78%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[aura_soft] PASSED [ 78%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[otium_dark] PASSED [ 78%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b4t_classic_o_light] PASSED [ 78%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[vivid_black_red] PASSED [ 78%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[espresso] PASSED [ 79%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[noctis_lux] PASSED [ 79%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[everforest_dark] PASSED [ 79%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[nordlicht] PASSED [ 79%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[nord] PASSED   [ 79%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[ruby_night] PASSED [ 80%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[floral_midnight] PASSED [ 80%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[cyberpunk_night] PASSED [ 80%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[jewel_case_light] PASSED [ 80%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[solarized_light] PASSED [ 80%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[solarized_dark] PASSED [ 81%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b4t_modern_c_light] PASSED [ 81%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[castle_night] PASSED [ 81%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[lcars] PASSED  [ 81%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[vivid_black_green] PASSED [ 81%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[rose_pine_dawn] PASSED [ 82%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[grey_dark] PASSED [ 82%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[noctis] PASSED [ 82%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[full_moon] PASSED [ 82%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[catppuccin_mocha] PASSED [ 82%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[snazzy] PASSED [ 83%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tango_light] PASSED [ 83%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[horizon_dark] PASSED [ 83%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[aura] PASSED   [ 83%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b2t_suburb_dark] PASSED [ 83%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[warpgate] PASSED [ 84%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[catppuccin_latte] PASSED [ 84%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tango_dark] PASSED [ 84%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[aura_bright] PASSED [ 84%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[light_owl] PASSED [ 84%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b2t_garden_light] PASSED [ 85%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b2t_suburb_light] PASSED [ 85%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[sultana_night] PASSED [ 85%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[everforest_light] PASSED [ 85%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tomorrow_night_blue] PASSED [ 85%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[rose_pine] PASSED [ 86%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[castle_day] PASSED [ 86%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[primer_light] PASSED [ 86%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[blue_streak_light] PASSED [ 86%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[new_moon] PASSED [ 86%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tomorrow_night] PASSED [ 87%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[waterlily_dark] PASSED [ 87%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[selenium_dark] PASSED [ 87%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[sepia_dark] PASSED [ 87%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[selenium_light] PASSED [ 87%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tomorrow_night_eighties] PASSED [ 88%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[horizon_light] PASSED [ 88%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tomorrow] PASSED [ 88%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[chernozem] PASSED [ 88%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[b4t_classic_o_dark] PASSED [ 88%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[dracula] PASSED [ 89%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[default_light] PASSED [ 89%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[jewel_case_dark] PASSED [ 89%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[grey_light] PASSED [ 89%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[default_dark] PASSED [ 89%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[tomorrow_night_bright] PASSED [ 90%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckTheme[vivid_white_green] PASSED [ 90%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_filled_thin] PASSED [ 90%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_sharp_normal] PASSED [ 90%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_sharp_thin] PASSED [ 90%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_rounded_normal] PASSED [ 91%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_filled_normal] PASSED [ 91%]
+tests/test_gui/test_gui_theme.py::testGuiTheme_CheckIcons[material_rounded_thin] PASSED [ 91%]
+tests/test_text/test_text_counting.py::testTextCounting_preProcessText PASSED [ 91%]
+tests/test_text/test_text_counting.py::testTextCounting_standardCounter PASSED [ 91%]
+tests/test_text/test_text_counting.py::testTextCounting_bodyTextCounter PASSED [ 92%]
+tests/test_text/test_text_formats.py::testTextFormats_checkModKey PASSED [ 92%]
+tests/test_text/test_text_formats.py::testTextFormats_processComment PASSED [ 92%]
+tests/test_text/test_text_formats.py::testTextFormats_processHeading PASSED [ 92%]
+tests/test_text/test_text_patterns.py::testTextPatterns_Urls PASSED      [ 92%]
+tests/test_text/test_text_patterns.py::testTextPatterns_Words PASSED     [ 93%]
+tests/test_text/test_text_patterns.py::testTextPatterns_Markdown PASSED  [ 93%]
+tests/test_text/test_text_patterns.py::testTextPatterns_ShortcodesPlain PASSED [ 93%]
+tests/test_text/test_text_patterns.py::testTextPatterns_LineBreakReplace PASSED [ 93%]
+tests/test_text/test_text_patterns.py::testTextPatterns_ShortcodesValue PASSED [ 93%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogueStyle PASSED [ 94%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialoguePlain PASSED [ 94%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogueSpecial PASSED [ 94%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogParserEnglish PASSED [ 94%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogParserSpanish PASSED [ 94%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogParserPortuguese PASSED [ 95%]
+tests/test_text/test_text_patterns.py::testTextPatterns_DialogParserPolish PASSED [ 95%]
+tests/test_tools/test_tools_dictionaries.py::testToolDictionaries_Main PASSED [ 95%]
+tests/test_tools/test_tools_lipsum.py::testToolLipsum_Main PASSED        [ 95%]
+tests/test_tools/test_tools_manusbuild.py::testToolManuscriptBuild_Main PASSED [ 95%]
+tests/test_tools/test_tools_manuscript.py::testToolManuscript_Init PASSED [ 96%]
+tests/test_tools/test_tools_manuscript.py::testToolManuscript_Builds PASSED [ 96%]
+tests/test_tools/test_tools_manuscript.py::testToolManuscript_Features PASSED [ 96%]
+tests/test_tools/test_tools_manuscript.py::testToolManuscript_Print PASSED [ 96%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_Init PASSED [ 96%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_Filter PASSED [ 97%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_Headings PASSED [ 97%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatTextContent PASSED [ 97%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatTextFormat PASSED [ 97%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatHeadingFormat PASSED [ 97%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatFirstLineIndent PASSED [ 98%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_SizeAndMargins PASSED [ 98%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatPageLayout PASSED [ 98%]
+tests/test_tools/test_tools_manussettings.py::testToolBuildSettings_FormatOutput PASSED [ 98%]
+tests/test_tools/test_tools_noveldetails.py::testToolNovelDetails_Main PASSED [ 98%]
+tests/test_tools/test_tools_welcome.py::testToolWelcome_Main PASSED      [ 99%]
+tests/test_tools/test_tools_welcome.py::testToolWelcome_Open PASSED      [ 99%]
+tests/test_tools/test_tools_welcome.py::testToolWelcome_New PASSED       [ 99%]
+tests/test_tools/test_tools_writingstats.py::testToolWritingStats_Main PASSED [ 99%]
+tests/test_tools/test_tools_writingstats.py::testToolWritingStats_Export PASSED [ 99%]
+tests/test_tools/test_tools_writingstats.py::testToolWritingStats_Filters PASSED [100%]
+
+=================================== FAILURES ===================================
+________________________ testCoreDocBuild_OpenDocument _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7244dcfb0910>
+mockGUI = <tests.mocked.MockGuiMain object at 0x7244dee7ed50>
+prjLipsum = PosixPath('<pasta-local>/b-2/copia/tests/temp/lipsum')
+fncPath = PosixPath('<pasta-local>/b-2/copia/tests/temp/function')
+tstPaths = <conftest.tstPaths.<locals>._Store object at 0x7244deaef0e0>
+
+    @pytest.mark.core
+    def testCoreDocBuild_OpenDocument(monkeypatch, mockGUI, prjLipsum, fncPath, tstPaths):
+        """Test building an open document manuscript."""
+        project = NWProject()
+        project.openProject(prjLipsum)
+    
+        build = BuildSettings()
+        build.unpack(BUILD_CONF)
+    
+        docBuild = NWBuildDocument(project, build)
+        docBuild._outline = True
+        docBuild.queueAll()
+    
+        assert docBuild._outline is True
+    
+        assert len(docBuild) == 22
+    
+        # Check FODT Build
+        # ================
+    
+        docFile = fncPath / "Lorem Ipsum.fodt"
+        tstFile = tstPaths.outDir / "mBuildDocBuild_OpenDocument_Lorem_Ipsum.fodt"
+        cmpFile = tstPaths.refDir / "mBuildDocBuild_OpenDocument_Lorem_Ipsum.fodt"
+    
+        count = 0
+        error = []
+        for _, success in docBuild.iterBuildDocument(docFile, nwBuildFmt.FODT):
+            count += 1 if success else 0
+            if docBuild.error:
+                error.append(docBuild.error)
+    
+        assert count == 19
+        assert error == []
+    
+        copyfile(docFile, tstFile)
+>       assert cmpFiles(tstFile, cmpFile, ignoreStart=ODT_IGNORE)
+E       AssertionError: assert False
+E        +  where False = cmpFiles(PosixPath('<pasta-local>/b-2/copia/tests/temp/results/mBuildDocBuild_OpenDocument_Lorem_Ipsum.fodt'), PosixPath('<pasta-local>/b-2/copia/tests/reference/mBuildDocBuild_OpenDocument_Lorem_Ipsum.fodt'), ignoreStart=('<meta:generator', '<meta:creation-date', '<dc:date', '<meta:editing'))
+
+tests/test_core/test_core_docbuild.py:116: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[2026-10-27 20:23:49,653]           config.py:567   [92mINFO[0m  Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:23:49,653]           config.py:570   [92mINFO[0m  Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:23:49,654]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:23:49,654]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:23:49,654]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+[2026-10-27 20:23:49,654]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:23:49,654]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:23:49,654]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+------------------------------ Captured log setup ------------------------------
+INFO     novelwriter.config:config.py:567 Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+INFO     novelwriter.config:config.py:570 Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+----------------------------- Captured stdout call -----------------------------
+Files are not the same length
+----------------------------- Captured stderr call -----------------------------
+[2026-10-27 20:23:49,658]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'noncheckable'
+[2026-10-27 20:23:49,658]          project.py:283   [92mINFO[0m  Opening project: <pasta-local>/b-2/copia/tests/temp/lipsum
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'cls_novel'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_title'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'checked'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_document'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_chapter'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_folder'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_scene'
+[2026-10-27 20:23:49,661]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'unchecked'
+[2026-10-27 20:23:49,662]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'cls_character'
+[2026-10-27 20:23:49,662]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'prj_note'
+[2026-10-27 20:23:49,662]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'cls_plot'
+[2026-10-27 20:23:49,662]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'cls_world'
+[2026-10-27 20:23:49,662]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'cls_trash'
+[2026-10-27 20:23:49,662]             tree.py:340   [92mINFO[0m  Checked project files: OK
+[2026-10-27 20:23:49,663]            index.py:272   [93mWARNING[0m  Item 'eb103bc70c90c' is not in the index
+[2026-10-27 20:23:49,663]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'more_arrow'
+[2026-10-27 20:23:49,663]            theme.py:296   [93mWARNING[0m  No colour named 'file'
+[2026-10-27 20:23:49,663]            theme.py:296   [93mWARNING[0m  No colour named 'title'
+[2026-10-27 20:23:49,663]            theme.py:296   [93mWARNING[0m  No colour named 'chapter'
+[2026-10-27 20:23:49,663]            theme.py:296   [93mWARNING[0m  No colour named 'scene'
+[2026-10-27 20:23:49,663]            theme.py:296   [93mWARNING[0m  No colour named 'file'
+[2026-10-27 20:23:49,663]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,664]            index.py:272   [93mWARNING[0m  Item '7a992350f3eb6' is not in the index
+[2026-10-27 20:23:49,664]            index.py:229   [92mINFO[0m  Updating novel model data '7a992350f3eb6'
+[2026-10-27 20:23:49,664]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '7a992350f3eb6'
+[2026-10-27 20:23:49,664]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,664]            index.py:272   [93mWARNING[0m  Item 'f8c0562e50f1b' is not in the index
+[2026-10-27 20:23:49,664]            index.py:229   [92mINFO[0m  Updating novel model data 'f8c0562e50f1b'
+[2026-10-27 20:23:49,664]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for 'f8c0562e50f1b'
+[2026-10-27 20:23:49,664]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,664]            index.py:272   [93mWARNING[0m  Item '8c58a65414c23' is not in the index
+[2026-10-27 20:23:49,665]            index.py:229   [92mINFO[0m  Updating novel model data '8c58a65414c23'
+[2026-10-27 20:23:49,665]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '8c58a65414c23'
+[2026-10-27 20:23:49,665]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,665]            index.py:272   [93mWARNING[0m  Item 'f96ec11c6a3da' is not in the index
+[2026-10-27 20:23:49,665]            index.py:229   [92mINFO[0m  Updating novel model data 'f96ec11c6a3da'
+[2026-10-27 20:23:49,665]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for 'f96ec11c6a3da'
+[2026-10-27 20:23:49,665]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,665]            index.py:272   [93mWARNING[0m  Item '4c4f28287af27' is not in the index
+[2026-10-27 20:23:49,665]            index.py:272   [93mWARNING[0m  Item 'db7e733775d4d' is not in the index
+[2026-10-27 20:23:49,666]            index.py:229   [92mINFO[0m  Updating novel model data 'db7e733775d4d'
+[2026-10-27 20:23:49,666]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for 'db7e733775d4d'
+[2026-10-27 20:23:49,666]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,666]            index.py:272   [93mWARNING[0m  Item '04468803b92e1' is not in the index
+[2026-10-27 20:23:49,666]            index.py:272   [93mWARNING[0m  Item '846352075de7d' is not in the index
+[2026-10-27 20:23:49,666]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,666]            index.py:272   [93mWARNING[0m  Item '88243afbe5ed8' is not in the index
+[2026-10-27 20:23:49,667]            index.py:229   [92mINFO[0m  Updating novel model data '88243afbe5ed8'
+[2026-10-27 20:23:49,667]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '88243afbe5ed8'
+[2026-10-27 20:23:49,667]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,667]            index.py:272   [93mWARNING[0m  Item '441420a886d82' is not in the index
+[2026-10-27 20:23:49,667]            index.py:229   [92mINFO[0m  Updating novel model data '441420a886d82'
+[2026-10-27 20:23:49,667]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '441420a886d82'
+[2026-10-27 20:23:49,667]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,667]            index.py:272   [93mWARNING[0m  Item 'fb609cd8319dc' is not in the index
+[2026-10-27 20:23:49,667]            index.py:229   [92mINFO[0m  Updating novel model data 'fb609cd8319dc'
+[2026-10-27 20:23:49,668]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for 'fb609cd8319dc'
+[2026-10-27 20:23:49,668]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,668]            index.py:272   [93mWARNING[0m  Item '2426c6f0ca922' is not in the index
+[2026-10-27 20:23:49,668]            index.py:272   [93mWARNING[0m  Item '47666c91c7ccf' is not in the index
+[2026-10-27 20:23:49,668]            index.py:229   [92mINFO[0m  Updating novel model data '47666c91c7ccf'
+[2026-10-27 20:23:49,668]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '47666c91c7ccf'
+[2026-10-27 20:23:49,668]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,669]            index.py:272   [93mWARNING[0m  Item '88d59a277361b' is not in the index
+[2026-10-27 20:23:49,669]            index.py:229   [92mINFO[0m  Updating novel model data '88d59a277361b'
+[2026-10-27 20:23:49,669]       novelmodel.py:162   [93mWARNING[0m  No novel model entries for '88d59a277361b'
+[2026-10-27 20:23:49,669]            index.py:213   [92mINFO[0m  Refreshing novel model 'b3643d0f92e32'
+[2026-10-27 20:23:49,669]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'alert_info'
+[2026-10-27 20:23:49,670]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Arial', but got 'DejaVu Sans'
+[2026-10-27 20:23:49,671]           common.py:551   [93mWARNING[0m  Could not find a font match in the font database
+[2026-10-27 20:23:49,671]           common.py:552   [93mWARNING[0m  If you just changed font, you may need to restart the application
+[2026-10-27 20:23:49,700]            toodt.py:483   [92mINFO[0m  Wrote file: <pasta-local>/b-2/copia/tests/temp/function/Lorem Ipsum.fodt
+------------------------------ Captured log call -------------------------------
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'noncheckable'
+INFO     novelwriter.core.project:project.py:283 Opening project: <pasta-local>/b-2/copia/tests/temp/lipsum
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'cls_novel'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_title'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'checked'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_document'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_chapter'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_folder'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_scene'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'unchecked'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'cls_character'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'prj_note'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'cls_plot'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'cls_world'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'cls_trash'
+INFO     novelwriter.core.tree:tree.py:340 Checked project files: OK
+WARNING  novelwriter.core.index:index.py:272 Item 'eb103bc70c90c' is not in the index
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'more_arrow'
+WARNING  novelwriter.gui.theme:theme.py:296 No colour named 'file'
+WARNING  novelwriter.gui.theme:theme.py:296 No colour named 'title'
+WARNING  novelwriter.gui.theme:theme.py:296 No colour named 'chapter'
+WARNING  novelwriter.gui.theme:theme.py:296 No colour named 'scene'
+WARNING  novelwriter.gui.theme:theme.py:296 No colour named 'file'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '7a992350f3eb6' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '7a992350f3eb6'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '7a992350f3eb6'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item 'f8c0562e50f1b' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data 'f8c0562e50f1b'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for 'f8c0562e50f1b'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '8c58a65414c23' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '8c58a65414c23'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '8c58a65414c23'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item 'f96ec11c6a3da' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data 'f96ec11c6a3da'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for 'f96ec11c6a3da'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '4c4f28287af27' is not in the index
+WARNING  novelwriter.core.index:index.py:272 Item 'db7e733775d4d' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data 'db7e733775d4d'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for 'db7e733775d4d'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '04468803b92e1' is not in the index
+WARNING  novelwriter.core.index:index.py:272 Item '846352075de7d' is not in the index
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '88243afbe5ed8' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '88243afbe5ed8'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '88243afbe5ed8'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '441420a886d82' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '441420a886d82'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '441420a886d82'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item 'fb609cd8319dc' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data 'fb609cd8319dc'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for 'fb609cd8319dc'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '2426c6f0ca922' is not in the index
+WARNING  novelwriter.core.index:index.py:272 Item '47666c91c7ccf' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '47666c91c7ccf'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '47666c91c7ccf'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.core.index:index.py:272 Item '88d59a277361b' is not in the index
+INFO     novelwriter.core.index:index.py:229 Updating novel model data '88d59a277361b'
+WARNING  novelwriter.core.novelmodel:novelmodel.py:162 No novel model entries for '88d59a277361b'
+INFO     novelwriter.core.index:index.py:213 Refreshing novel model 'b3643d0f92e32'
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'alert_info'
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Arial', but got 'DejaVu Sans'
+WARNING  novelwriter.common:common.py:551 Could not find a font match in the font database
+WARNING  novelwriter.common:common.py:552 If you just changed font, you may need to restart the application
+INFO     novelwriter.formats.toodt:toodt.py:483 Wrote file: <pasta-local>/b-2/copia/tests/temp/function/Lorem Ipsum.fodt
+____________________________ testFmtToOdt_SaveFlat _____________________________
+
+mockGUI = <tests.mocked.MockGuiMain object at 0x7244df3ef070>
+fncPath = PosixPath('<pasta-local>/b-2/copia/tests/temp/function')
+tstPaths = <conftest.tstPaths.<locals>._Store object at 0x7244deaef0e0>
+ipsumText = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc maximus justo non dictum commodo. Curabitur lacinia te... ullamcorper malesuada ut a nisl. Etiam eget tristique dui. Nulla sed mi finibus, venenatis tellus non, maximus enim.']
+
+    @pytest.mark.core
+    def testFmtToOdt_SaveFlat(mockGUI, fncPath, tstPaths, ipsumText):
+        """Test the document save functions."""
+        project = NWProject()
+        project.data.setAuthor("Jane Smith")
+        project.data.setName("Test Project")
+        project.data.setSaveCount(1234)
+        project.data.setEditTime(3674096)
+    
+        odt = ToOdt(project, isFlat=True)
+        odt._isNovel = True
+        odt.setHeaderFormat(nwHeadFmt.DOC_AUTO, 1)
+        assert odt._headerFormat == nwHeadFmt.DOC_AUTO
+    
+        odt.setPageLayout(148, 210, 20, 18, 17, 15)
+        assert odt._mDocWidth  == "14.800cm"
+        assert odt._mDocHeight == "21.000cm"
+        assert odt._mDocTop    == "2.000cm"
+        assert odt._mDocBtm    == "1.800cm"
+        assert odt._mDocLeft   == "1.700cm"
+        assert odt._mDocRight  == "1.500cm"
+    
+        odt._text = (
+            "#! My Novel\n\n"
+            "**Word Count: [field:allWords]**\n"
+            "[field:paragraphCount] paragrphs\n"
+            "Web: http://example.com\n\n"
+            "## Chapter One\n\n"
+            f"{ipsumText[0]}\n\n"
+            "## Chapter Two\n\n"
+            f"{ipsumText[1]}[footnote:abc]\n\n"
+            "%Footnote.abc: Lorem ipsum\n\n"
+        )
+        odt.tokenizeText()
+        odt.initDocument()
+        odt.doConvert()
+        odt.countStats()
+        odt.closeDocument()
+    
+        flatFile = fncPath / "document.fodt"
+        testFile = tstPaths.outDir / "fmtToOdt_SaveFlat_document.fodt"
+        compFile = tstPaths.refDir / "fmtToOdt_SaveFlat_document.fodt"
+    
+        odt.saveDocument(flatFile)
+        assert flatFile.exists()
+    
+        copyfile(flatFile, testFile)
+>       assert cmpFiles(testFile, compFile, ignoreStart=ODT_IGNORE)
+E       AssertionError: assert False
+E        +  where False = cmpFiles(PosixPath('<pasta-local>/b-2/copia/tests/temp/results/fmtToOdt_SaveFlat_document.fodt'), PosixPath('<pasta-local>/b-2/copia/tests/reference/fmtToOdt_SaveFlat_document.fodt'), ignoreStart=('<meta:generator', '<meta:creation-date', '<dc:date', '<meta:editing'))
+
+tests/test_formats/test_fmt_toodt.py:920: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[2026-10-27 20:24:00,269]           config.py:567   [92mINFO[0m  Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,270]           config.py:570   [92mINFO[0m  Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,271]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,271]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,271]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,271]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,271]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,271]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+------------------------------ Captured log setup ------------------------------
+INFO     novelwriter.config:config.py:567 Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+INFO     novelwriter.config:config.py:570 Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+----------------------------- Captured stdout call -----------------------------
+Files are not the same length
+----------------------------- Captured stderr call -----------------------------
+[2026-10-27 20:24:00,274]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'noncheckable'
+[2026-10-27 20:24:00,281]            toodt.py:483   [92mINFO[0m  Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.fodt
+------------------------------ Captured log call -------------------------------
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'noncheckable'
+INFO     novelwriter.formats.toodt:toodt.py:483 Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.fodt
+_____________________ testFmtToOdt_SaveFlatWithEmptyLines ______________________
+
+mockGUI = <tests.mocked.MockGuiMain object at 0x7244dd96f4d0>
+fncPath = PosixPath('<pasta-local>/b-2/copia/tests/temp/function')
+tstPaths = <conftest.tstPaths.<locals>._Store object at 0x7244deaef0e0>
+ipsumText = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc maximus justo non dictum commodo. Curabitur lacinia te... ullamcorper malesuada ut a nisl. Etiam eget tristique dui. Nulla sed mi finibus, venenatis tellus non, maximus enim.']
+
+    @pytest.mark.core
+    def testFmtToOdt_SaveFlatWithEmptyLines(mockGUI, fncPath, tstPaths, ipsumText):
+        """Test the document save functions."""
+        project = NWProject()
+        project.data.setAuthor("Jane Smith")
+        project.data.setName("Test Project")
+        project.data.setSaveCount(1234)
+        project.data.setEditTime(3674096)
+    
+        odt = ToOdt(project, isFlat=True)
+        odt._isNovel = True
+        odt.setHeaderFormat(nwHeadFmt.DOC_AUTO, 1)
+        odt.setLineForMargin(True)
+        odt.setJustify(True, False)
+        assert odt._headerFormat == nwHeadFmt.DOC_AUTO
+    
+        odt.setPageLayout(148, 210, 20, 18, 17, 15)
+        assert odt._mDocWidth  == "14.800cm"
+        assert odt._mDocHeight == "21.000cm"
+        assert odt._mDocTop    == "2.000cm"
+        assert odt._mDocBtm    == "1.800cm"
+        assert odt._mDocLeft   == "1.700cm"
+        assert odt._mDocRight  == "1.500cm"
+    
+        odt._text = (
+            "#! My Novel\n\n"
+            "**Word Count: [field:allWords]**\n"
+            "[field:paragraphCount] paragrphs\n"
+            "Web: http://example.com\n\n"
+            "## Chapter One\n\n"
+            f"{ipsumText[0]}\n\n"
+            "## Chapter Two\n\n"
+            f"{ipsumText[1]}[footnote:abc]\n\n"
+            "%Footnote.abc: Lorem ipsum\n\n"
+        )
+        odt.tokenizeText()
+        odt.initDocument()
+        odt.doConvert()
+        odt.countStats()
+        odt.closeDocument()
+    
+        flatFile = fncPath / "document.fodt"
+        testFile = tstPaths.outDir / "fmtToOdt_SaveFlatWithEmptyLines_document.fodt"
+        compFile = tstPaths.refDir / "fmtToOdt_SaveFlatWithEmptyLines_document.fodt"
+    
+        odt.saveDocument(flatFile)
+        assert flatFile.exists()
+    
+        copyfile(flatFile, testFile)
+>       assert cmpFiles(testFile, compFile, ignoreStart=ODT_IGNORE)
+E       AssertionError: assert False
+E        +  where False = cmpFiles(PosixPath('<pasta-local>/b-2/copia/tests/temp/results/fmtToOdt_SaveFlatWithEmptyLines_document.fodt'), PosixPath('<pasta-local>/b-2/copia/tests/reference/fmtToOdt_SaveFlatWithEmptyLines_document.fodt'), ignoreStart=('<meta:generator', '<meta:creation-date', '<dc:date', '<meta:editing'))
+
+tests/test_formats/test_fmt_toodt.py:972: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[2026-10-27 20:24:00,338]           config.py:567   [92mINFO[0m  Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,338]           config.py:570   [92mINFO[0m  Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,339]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,339]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,340]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,340]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,340]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,340]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+------------------------------ Captured log setup ------------------------------
+INFO     novelwriter.config:config.py:567 Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+INFO     novelwriter.config:config.py:570 Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+----------------------------- Captured stdout call -----------------------------
+Files are not the same length
+----------------------------- Captured stderr call -----------------------------
+[2026-10-27 20:24:00,344]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'noncheckable'
+[2026-10-27 20:24:00,356]            toodt.py:483   [92mINFO[0m  Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.fodt
+------------------------------ Captured log call -------------------------------
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'noncheckable'
+INFO     novelwriter.formats.toodt:toodt.py:483 Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.fodt
+____________________________ testFmtToOdt_SaveFull _____________________________
+
+mockGUI = <tests.mocked.MockGuiMain object at 0x7244dd96f6b0>
+fncPath = PosixPath('<pasta-local>/b-2/copia/tests/temp/function')
+tstPaths = <conftest.tstPaths.<locals>._Store object at 0x7244deaef0e0>
+ipsumText = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc maximus justo non dictum commodo. Curabitur lacinia te... ullamcorper malesuada ut a nisl. Etiam eget tristique dui. Nulla sed mi finibus, venenatis tellus non, maximus enim.']
+
+    @pytest.mark.core
+    def testFmtToOdt_SaveFull(mockGUI, fncPath, tstPaths, ipsumText):
+        """Test the document save functions."""
+        project = NWProject()
+        project.data.setAuthor("Jane Smith")
+        project.data.setName("Test Project")
+        project.data.setSaveCount(1234)
+        project.data.setEditTime(3674096)
+    
+        odt = ToOdt(project, isFlat=False)
+        odt._isNovel = True
+    
+        # Set a format without page number
+        odt.setHeaderFormat(f"{nwHeadFmt.DOC_PROJECT} - {nwHeadFmt.DOC_AUTHOR}", 0)
+    
+        odt._text = (
+            "#! My Novel\n\n"
+            "**Word Count: [field:allWords]**\n"
+            "[field:paragraphCount] paragrphs\n"
+            "Web: http://example.com\n\n"
+            "## Chapter One\n\n"
+            f"{ipsumText[0]}\n\n"
+            "## Chapter Two\n\n"
+            f"{ipsumText[1]}[footnote:abc]\n\n"
+            "%Footnote.abc: Lorem ipsum\n\n"
+        )
+        odt.tokenizeText()
+        odt.initDocument()
+        odt.doConvert()
+        odt.countStats()
+        odt.closeDocument()
+    
+        fullFile = fncPath / "document.odt"
+    
+        odt.saveDocument(fullFile)
+        assert fullFile.exists()
+        assert zipfile.is_zipfile(fullFile)
+    
+        maniFile = tstPaths.outDir / "fmtToOdt_SaveFull_manifest.xml"
+        settFile = tstPaths.outDir / "fmtToOdt_SaveFull_settings.xml"
+        contFile = tstPaths.outDir / "fmtToOdt_SaveFull_content.xml"
+        metaFile = tstPaths.outDir / "fmtToOdt_SaveFull_meta.xml"
+        stylFile = tstPaths.outDir / "fmtToOdt_SaveFull_styles.xml"
+    
+        maniComp = tstPaths.refDir / "fmtToOdt_SaveFull_manifest.xml"
+        settComp = tstPaths.refDir / "fmtToOdt_SaveFull_settings.xml"
+        contComp = tstPaths.refDir / "fmtToOdt_SaveFull_content.xml"
+        metaComp = tstPaths.refDir / "fmtToOdt_SaveFull_meta.xml"
+        stylComp = tstPaths.refDir / "fmtToOdt_SaveFull_styles.xml"
+    
+        extaxtTo = tstPaths.outDir / "fmtToOdt_SaveFull"
+    
+        with zipfile.ZipFile(fullFile, mode="r") as zipObj:
+            zipObj.extract("META-INF/manifest.xml", extaxtTo)
+            zipObj.extract("settings.xml", extaxtTo)
+            zipObj.extract("content.xml", extaxtTo)
+            zipObj.extract("meta.xml", extaxtTo)
+            zipObj.extract("styles.xml", extaxtTo)
+    
+        maniOut = tstPaths.outDir / "fmtToOdt_SaveFull" / "META-INF" / "manifest.xml"
+        settOut = tstPaths.outDir / "fmtToOdt_SaveFull" / "settings.xml"
+        contOut = tstPaths.outDir / "fmtToOdt_SaveFull" / "content.xml"
+        metaOut = tstPaths.outDir / "fmtToOdt_SaveFull" / "meta.xml"
+        stylOut = tstPaths.outDir / "fmtToOdt_SaveFull" / "styles.xml"
+    
+        def prettifyXml(inFile, outFile):
+            with open(outFile, mode="wb") as fStream:
+                xml = ET.parse(inFile)
+                xmlIndent(xml.getroot())
+                xml.write(fStream, encoding="utf-8", xml_declaration=True)
+    
+        prettifyXml(maniOut, maniFile)
+        prettifyXml(settOut, settFile)
+        prettifyXml(contOut, contFile)
+        prettifyXml(metaOut, metaFile)
+        prettifyXml(stylOut, stylFile)
+    
+        assert cmpFiles(maniFile, maniComp)
+        assert cmpFiles(settFile, settComp)
+        assert cmpFiles(contFile, contComp)
+        assert cmpFiles(metaFile, metaComp, ignoreStart=ODT_IGNORE)
+>       assert cmpFiles(stylFile, stylComp)
+E       AssertionError: assert False
+E        +  where False = cmpFiles(PosixPath('<pasta-local>/b-2/copia/tests/temp/results/fmtToOdt_SaveFull_styles.xml'), PosixPath('<pasta-local>/b-2/copia/tests/reference/fmtToOdt_SaveFull_styles.xml'))
+
+tests/test_formats/test_fmt_toodt.py:1056: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[2026-10-27 20:24:00,457]           config.py:567   [92mINFO[0m  Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,457]           config.py:570   [92mINFO[0m  Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+[2026-10-27 20:24:00,458]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,458]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,458]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,459]           common.py:541   [93mWARNING[0m  Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+[2026-10-27 20:24:00,459]           common.py:544   [92mINFO[0m  Lookup: Sans Serif, , 9 pt
+[2026-10-27 20:24:00,459]           common.py:549   [92mINFO[0m  Found: Sans Serif, , 9 pt
+------------------------------ Captured log setup ------------------------------
+INFO     novelwriter.config:config.py:567 Setting alternative config path: <pasta-local>/b-2/copia/tests/temp/conf
+INFO     novelwriter.config:config.py:570 Setting alternative data path: <pasta-local>/b-2/copia/tests/temp/conf
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+WARNING  novelwriter.common:common.py:541 Font mismatch: Requested 'Sans Serif', but got 'DejaVu Sans'
+INFO     novelwriter.common:common.py:544 Lookup: Sans Serif, , 9 pt
+INFO     novelwriter.common:common.py:549 Found: Sans Serif, , 9 pt
+----------------------------- Captured stdout call -----------------------------
+Ignoring line 4
+Ignoring line 5
+Ignoring line 7
+Ignoring line 8
+Ignoring line 10
+Files are not the same length
+----------------------------- Captured stderr call -----------------------------
+[2026-10-27 20:24:00,462]            theme.py:1020  [93mWARNING[0m  Did not load an icon for 'noncheckable'
+[2026-10-27 20:24:00,466]            toodt.py:483   [92mINFO[0m  Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.odt
+------------------------------ Captured log call -------------------------------
+WARNING  novelwriter.gui.theme:theme.py:1020 Did not load an icon for 'noncheckable'
+INFO     novelwriter.formats.toodt:toodt.py:483 Wrote file: <pasta-local>/b-2/copia/tests/temp/function/document.odt
+- generated xml file: junit.xml -
+=========================== short test summary info ============================
+FAILED tests/test_core/test_core_docbuild.py::testCoreDocBuild_OpenDocument
+FAILED tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFlat - Assertio...
+FAILED tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFlatWithEmptyLines
+FAILED tests/test_formats/test_fmt_toodt.py::testFmtToOdt_SaveFull - Assertio...
+=================== 4 failed, 499 passed in 76.92s (0:01:16) ===================

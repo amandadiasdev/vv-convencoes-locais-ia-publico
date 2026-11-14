@@ -1,0 +1,5 @@
+# Scripts de shell rodam no Linux; com CRLF, o bash para na primeira linha.
+*.sh text eol=lf
+# O diff de cada execução é aplicado de novo para refazer a cópia (protocolo, seção
+# 12.1); qualquer troca de quebra de linha faria o patch deixar de aplicar.
+*.diff -text
