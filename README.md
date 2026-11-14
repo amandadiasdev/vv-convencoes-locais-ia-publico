@@ -54,6 +54,7 @@ O `Makefile` da raiz roda blocos inteiros com um comando só, pelo `scripts/roda
 make -C "<pasta do repositório>" piloto
 make -C "<pasta do repositório>" bloco BLOCOS=3
 make -C "<pasta do repositório>" situacao
+make -C "<pasta do repositório>" medir
 make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
 ```
 
@@ -64,7 +65,7 @@ O alvo `bloco` faz, nesta ordem:
 3. Repete na hora a tentativa inválida, até dar válida ou a célula parar com três inválidas.
 4. Grava uma linha em `<saída>/lotes.csv` (blocos, sessões, tokens, custo pela tabela da API e a cota de 5 horas e da semana) e mostra a situação da coleta.
 
-A cota sai sozinha do trace do Claude Code, que a informa no início de cada sessão. A coluna da última leitura, por isso, não inclui o gasto da última sessão do lote. Para anotar a cota à mão antes e depois do lote, como no Antigravity, passe `OPCOES=--perguntar-cota`. `BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
+A cota sai sozinha do trace do Claude Code, que a informa no início de cada sessão. A coluna da última leitura, por isso, não inclui o gasto da última sessão do lote. Para anotar a cota à mão antes e depois do lote, como no Antigravity, passe `OPCOES=--perguntar-cota`. `BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `medir` roda o Ruff e a suíte do projeto em toda execução válida ainda sem linha em `dados/processados/automatico.csv` e `funcional.csv`, e o `medir-piloto` faz o mesmo em `dados/piloto`. Ele extrai sozinho o `pyproject.toml` da revisão inicial e usa os ambientes `~/venvs/teste-a` e `~/venvs/teste-<tarefa>` da seção abaixo. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
 
 ## Rodar uma execução
 

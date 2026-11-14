@@ -15,13 +15,15 @@ BLOCOS ?= 1
 PY ?= python3
 PEDIDO = $(if $(TAREFA),--tarefa $(TAREFA) --execucao $(EXECUCAO))
 
-.PHONY: ajuda bloco piloto situacao situacao-piloto enunciados testes
+.PHONY: ajuda bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes
 
 ajuda:
 	@echo "make bloco      roda o próximo bloco da ordem sorteada (BLOCOS=n para vários)"
 	@echo "make piloto     roda o bloco a-1, execução 1, em dados/piloto"
 	@echo "make situacao   mostra a coleta do agente em dados/brutos"
 	@echo "make situacao-piloto   mostra o piloto"
+	@echo "make medir      mede (Ruff e suíte) as execuções válidas ainda sem medida"
+	@echo "make medir-piloto      mede o piloto, com os CSV em dados/piloto"
 	@echo "make enunciados gera os enunciados em /var/tmp/vv-enunciados"
 	@echo "make testes     roda a suíte dos scripts"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
@@ -37,6 +39,12 @@ situacao:
 
 situacao-piloto:
 	$(MAKE) situacao SAIDA=dados/piloto
+
+medir:
+	$(PY) scripts/medir.py --brutos $(SAIDA) $(OPCOES)
+
+medir-piloto:
+	$(PY) scripts/medir.py --brutos dados/piloto --automatico dados/piloto/automatico.csv --funcional dados/piloto/funcional.csv $(OPCOES)
 
 enunciados:
 	$(PY) scripts/gerar_enunciados.py
