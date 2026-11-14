@@ -111,8 +111,7 @@ fim da coleta (#12), salvo atualização registrada com data e justificativa.
 Família: Gemini (Google) — distinta do Claude Code (família Anthropic).
 Data de corte de treinamento: março de 2026 (`2026-03`).
 
-> O modelo definitivo será confirmado com o grupo antes do piloto. A escolha
-> acima é a proposta inicial da Pessoa 6.
+Modelo definido em 14/11/2026 e usado nas 120 sessões do Antigravity CLI.
 
 **Mecanismo de isolamento:** cada sessão é executada com `HOME` apontando para
 uma pasta vazia, garantindo que nenhuma regra global de `~/.gemini/` entre na
@@ -193,7 +192,7 @@ Registrada em 14/11/2026 (issue #46). As permissões e a atualização automáti
 
 **Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. O Sonnet é o modelo intermediário da família, de porte próximo ao do Gemini Flash da Seção 4.1, e por isso foi preferido ao Opus. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
-> A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
+> A escolha precisa da confirmação do grupo antes do piloto.
 
 **Versão:** `2.1.323`, a instalada em 14/11/2026 (`claude --version`). A atualização automática fica desligada com `DISABLE_AUTOUPDATER=1` no ambiente de cada sessão, montado pelo `scripts/executar.py`. Mesmo assim, a versão é conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. Uma mudança de versão no meio da coleta fica registrada aqui, com a data.
 
