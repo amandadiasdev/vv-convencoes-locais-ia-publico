@@ -408,15 +408,16 @@ $$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\
 1. **Proporção de conformidade de formatação ($P_{\text{form}}$):** proporção de
    execuções conformes na célula ($n_{\text{conformes}} / n_{\text{válidas}}$,
    tipicamente sobre 5 execuções), variando de 0,0 a 1,0.
-2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a
-   partir da mediana da densidade de violações do linter ($V$, violações por 100
-   linhas modificadas), normalizada como $1 - \min(V / 100, 1)$. Zero violações
-   corresponde a 1,0; 100 ou mais violações por 100 linhas correspondem a 0,0.
+2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a partir da mediana da densidade de violações do linter ($V$, violações por 100 linhas modificadas) e normalizada pela faixa observada, como $1-(V-V_{\min})/(V_{\max}-V_{\min})$. $V_{\min}$ e $V_{\max}$ são a menor e a maior densidade mediana entre as células do mesmo agente nas duas condições comparadas. A célula com $V_{\min}$ recebe 1,0 e a célula com $V_{\max}$ recebe 0,0. Quando $V_{\min} = V_{\max}$, o componente vale 1,0 em todas as células.
 3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** mediana das
    notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
    0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
 
 Nas tarefas b-2 e b-4, em que o projeto ainda não cobrava o formatador, $P_{\text{form}}$ não existe, e $S_{\text{sup}}$ é a média dos dois componentes restantes, sinalizada nas tabelas (Seção 12.3).
+
+Os três componentes também são relatados separados, ao lado de $S_{\text{sup}}$.
+
+_Mudança de 14/11/2026:_ a normalização anterior, $1-\min(V/100, 1)$, deixava $D_{\text{lint\_norm}}$ quase constante, porque uma violação a cada vinte linhas ($V = 5$) mudava o componente em só 0,05. A troca atende ao apontamento do Andamento 3 e acompanha a Seção 3.7 do artigo.
 
 _Justificativa:_ cobre as três dimensões de superfície sem excluir nomenclatura
 (que é crucial para convenções locais de código) e sem inflar o número de testes
