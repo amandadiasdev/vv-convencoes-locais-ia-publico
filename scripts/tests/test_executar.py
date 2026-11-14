@@ -7,6 +7,7 @@ quantas vezes for preciso sem gastar cota.
 
 import hashlib
 import json
+import os
 import shlex
 import shutil
 import subprocess
@@ -93,6 +94,8 @@ def argumentos(projeto: dict, condicao: str = "2", execucao: str = "3", **trocas
         "claude-code",
         "--execucao",
         execucao,
+        "--executor",
+        "P4",
         "--enunciado",
         str(projeto["enunciado"]),
         "--base",
@@ -295,6 +298,90 @@ def test_configuracao_do_claude_code_desliga_memoria_e_sessao(projeto: dict, tmp
     assert "--no-session-persistence" in comando
     assert comando[comando.index("--disallowedTools") + 1] == "WebFetch WebSearch"
     assert comando[comando.index("--effort") + 1] == "medium"
+
+
+def test_claude_code_roda_com_tudo_liberado_e_sem_atualizacao(tmp_path: Path) -> None:
+    """Permissões e versão decididas em 14/11/2026 (protocolo, seção 4.2)."""
+    ambiente = ex.ambiente_da_sessao("claude-code", tmp_path, None, tmp_path / "home")
+    assert ambiente["DISABLE_AUTOUPDATER"] == "1"
+    bloqueio = ex.BLOQUEIO_DE_WEB["claude-code"]
+    comando = ex.montar_comando("claude-code", "faça", "modelo-x", 30, bloqueio, [])
+    assert comando.count("--dangerously-skip-permissions") == 1
+    # A negação das ferramentas de web continua na linha, depois da permissão.
+    assert comando.index("--dangerously-skip-permissions") < comando.index("--disallowedTools")
+
+
+def test_antigravity_roda_com_tudo_liberado(projeto: dict) -> None:
+    parser = ex.construir_parser()
+    argv = argumentos(projeto)
+    argv[argv.index("claude-code")] = "antigravity"
+    argv[argv.index("--agente-falso")] = "--modelo"
+    args = parser.parse_args(argv + ["modelo-x"])
+    bloqueio = ex._bloqueio_de_web(parser, args)
+    comando = ex.montar_comando("antigravity", "faça", "modelo-x", 30, bloqueio, [])
+    assert comando.count("--dangerously-skip-permissions") == 1
+    assert comando[-2:] == bloqueio  # as regras de negação de web vêm por último
+
+
+# --- terminal de quem roda e papel de quem executa ---------------------------
+
+
+def limpar_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tira do ambiente do teste as variáveis que um terminal do Claude Code traz."""
+    for nome in ex.variaveis_do_terminal(os.environ):
+        monkeypatch.delenv(nome)
+
+
+def test_terminal_com_variavel_do_claude_cancela_agente_real(
+    projeto: dict, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """A conferência vem antes de tudo, então o `claude` de verdade nunca é chamado."""
+    limpar_terminal(monkeypatch)
+    monkeypatch.setenv("CLAUDE_EFFORT", "valor-secreto")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://outro.servidor")
+    argv = argumentos(projeto)
+    argv[argv.index("--agente-falso")] = "--modelo"
+    with pytest.raises(SystemExit):
+        ex.main(argv + ["modelo-x"])
+    erro = capsys.readouterr().err
+    assert "ANTHROPIC_BASE_URL, CLAUDE_EFFORT" in erro
+    assert "valor-secreto" not in erro and "outro.servidor" not in erro
+    assert not pasta_de_saida(projeto).exists()
+    assert not (projeto["base"] / "a").exists()
+
+
+def test_terminal_limpo_vai_para_o_contexto(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    limpar_terminal(monkeypatch)
+    rodar(projeto)
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert "[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:\n  nenhuma" in contexto
+
+
+def test_agente_de_mentira_so_registra_o_terminal(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    limpar_terminal(monkeypatch)
+    monkeypatch.setenv("CLAUDE_CODE_ENTRYPOINT", "cli")
+    rodar(projeto)
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert "ignoradas (agente de mentira): CLAUDE_CODE_ENTRYPOINT" in contexto
+
+
+def test_executor_vai_para_metadados_e_contexto(projeto: dict) -> None:
+    metadados = rodar(projeto)
+    assert metadados["executor"] == "P4"
+    assert metadados["modo_de_permissao"] == "n/a"  # o agente falso não tem permissão a registrar
+    assert "executor: P4" in (pasta_de_saida(projeto) / "contexto.txt").read_text()
+
+
+def test_executor_e_obrigatorio_e_so_aceita_p4_p5_p6(projeto: dict) -> None:
+    argv = argumentos(projeto)
+    posicao = argv.index("--executor")
+    with pytest.raises(SystemExit):
+        ex.main(argv[:posicao] + argv[posicao + 2 :])
+    for papel in ("P1", "Pessoa 4", "p4"):
+        argv[posicao + 1] = papel
+        with pytest.raises(SystemExit):
+            ex.main(argv)
+    assert not pasta_de_saida(projeto).exists()
 
 
 def test_configuracao_do_antigravity_usa_home_vazio(tmp_path: Path) -> None:

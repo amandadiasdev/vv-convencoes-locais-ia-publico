@@ -2,7 +2,7 @@
 
 Uso:
     python executar.py --repo R --tarefa T --condicao C --agente A --execucao E \\
-        --enunciado ARQUIVO [--origem DIR --revisao-inicial HASH] \\
+        --executor P4 --enunciado ARQUIVO [--origem DIR --revisao-inicial HASH] \\
         [--agents-md ARQUIVO] [--modelo ID] [--base DIR] [--saida DIR] \\
         [--limite-min 30] [--comando "..."] [--agente-falso]
 
@@ -21,7 +21,9 @@ pelo mesmo procedimento, sempre nesta ordem:
 
 Qualquer instrução que sobre de outro lugar entra no prompt do agente e contamina
 a medida: por isso os passos 1, 4 e 6 cancelam a execução quando encontram algo, e
-o resultado das três conferências vai para o `contexto.txt`.
+o resultado das três conferências vai para o `contexto.txt`. Antes do passo 1, com
+agente de verdade, o script também cancela a execução quando o terminal de quem
+roda tem variável `CLAUDE*` ou `ANTHROPIC*`, que mudaria a sessão do Claude Code.
 
 Dado bruto é imutável: o script se recusa a gravar numa pasta de saída que já
 existe, em vez de sobrescrever.
@@ -37,11 +39,15 @@ import shutil
 import signal
 import subprocess
 import sys
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
 CONDICOES = ("1", "2", "3")
 AGENTES = ("antigravity", "claude-code")
+# Papéis de quem roda sessões (README, "Divisão do trabalho"). A execução registra
+# o papel, nunca o nome da pessoa.
+EXECUTORES = ("P4", "P5", "P6")
 
 # Arquivos e pastas que os dois agentes leem sozinhos como ordem.
 ARQUIVOS_DE_INSTRUCAO = ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md", "GEMINI.md")
@@ -85,6 +91,21 @@ BLOQUEIO_DE_WEB: dict[str, list[str] | None] = {
     "antigravity": ["--settings", json.dumps(REGRAS_DE_WEB_ANTIGRAVITY, separators=(",", ":"))],
 }
 COMANDO_DE_VERSAO = {"claude-code": ["claude", "--version"], "antigravity": ["agy", "--version"]}
+
+# Modo de permissão das sessões reais, decidido em 14/11/2026 (protocolo, seções 4.1
+# e 4.2): tudo liberado nos dois agentes. No modo não interativo ninguém responde a
+# um pedido de permissão, e uma regra diferente em cada agente daria a um deles
+# liberdades que o outro não tem. As regras de negação de `--disallowedTools` e de
+# `--settings` continuam valendo nesse modo.
+OPCOES_DE_PERMISSAO = {
+    "claude-code": ["--dangerously-skip-permissions"],
+    "antigravity": ["--dangerously-skip-permissions"],
+}
+
+# Variáveis do terminal de quem roda que mudam a sessão do Claude Code. Um terminal
+# aberto de dentro do Claude Code traz `CLAUDE_EFFORT`, `ANTHROPIC_BASE_URL` e várias
+# `CLAUDE_CODE_*`, e o ambiente da sessão parte do ambiente de quem roda.
+PREFIXOS_PROIBIDOS_NO_TERMINAL = ("CLAUDE", "ANTHROPIC")
 
 # Desligar as ferramentas não impede o uso da internet pelo terminal. O que casar
 # aqui vira uma marca na execução, para a issue #33 conferir à mão; não é veredito.
@@ -266,11 +287,36 @@ def ambiente_da_sessao(
         config.mkdir(parents=True, exist_ok=True)
         ambiente["CLAUDE_CONFIG_DIR"] = str(config)
         ambiente["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+        # A versão fica a mesma durante a coleta (protocolo, seção 4.2).
+        ambiente["DISABLE_AUTOUPDATER"] = "1"
     else:
         home = home_vazio or (trabalho / "home")
         home.mkdir(parents=True, exist_ok=True)
         ambiente["HOME"] = str(home)
     return ambiente
+
+
+def variaveis_do_terminal(ambiente: Mapping[str, str]) -> list[str]:
+    """Nomes, sem os valores, das variáveis `CLAUDE*` e `ANTHROPIC*` de um ambiente."""
+    return sorted(nome for nome in ambiente if nome.upper().startswith(PREFIXOS_PROIBIDOS_NO_TERMINAL))
+
+
+def conferir_terminal(de_mentira: bool) -> list[str]:
+    """Linhas do `contexto.txt` sobre o terminal de quem roda. Cancela se houver sobra.
+
+    Com agente de mentira, a conferência só registra os nomes: os testes rodam de
+    qualquer terminal, inclusive de dentro do Claude Code.
+    """
+    nomes = variaveis_do_terminal(os.environ)
+    if not nomes:
+        return ["  nenhuma"]
+    if de_mentira:
+        return [f"  ignoradas (agente de mentira): {', '.join(nomes)}"]
+    raise ErroDeIsolamento(
+        f"o terminal de quem roda tem variáveis que mudam a sessão: {', '.join(nomes)}. "
+        "Abra um terminal comum, fora do Claude Code, e confira que "
+        "`env | grep -E '^(ANTHROPIC|CLAUDE)'` sai vazio."
+    )
 
 
 def caminhos_globais(agente: str, ambiente: dict[str, str]) -> list[Path]:
@@ -343,6 +389,7 @@ def montar_comando(
             "stream-json",
             "--verbose",
             "--no-session-persistence",
+            *OPCOES_DE_PERMISSAO["claude-code"],
         ]
     else:
         base = [
@@ -358,6 +405,7 @@ def montar_comando(
             "stream-json",
             "--print-timeout",
             f"{limite_min:g}m",
+            *OPCOES_DE_PERMISSAO["antigravity"],
         ]
     return [*base, *bloqueio, *extra]
 
@@ -397,6 +445,10 @@ def rodar_sessao(
         except subprocess.TimeoutExpired:
             _encerrar_grupo(processo)
             return processo.wait(), "timeout"
+        except KeyboardInterrupt:
+            # O grupo próprio não recebe o Ctrl+C do terminal, então sai junto aqui.
+            _encerrar_grupo(processo)
+            raise
     return codigo, "concluida" if codigo == 0 else "falha"
 
 
@@ -587,15 +639,10 @@ def executar(args: argparse.Namespace) -> dict:
     return metadados
 
 
-def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: Path, saida: Path) -> dict:
-    contexto = [
-        f"execucao: {args.repo}/{args.tarefa}/{args.condicao}/{args.agente}/{args.execucao}",
-        f"copia: {copia}",
-        f"saida: {saida}",
-    ]
-
+def _preparar_passos_1_a_5(args: argparse.Namespace, trabalho: Path, copia: Path) -> tuple[list[str], str, str | None]:
+    """Passos 1 a 5 da execução. Devolve as linhas do contexto, o commit e o sha256."""
     achados = heranca_acima(copia)
-    contexto += ["", "[passo 1] arquivos de instrução nas pastas acima da cópia:"]
+    contexto = ["", "[passo 1] arquivos de instrução nas pastas acima da cópia:"]
     contexto += [f"  PROBLEMA: {achado}" for achado in achados] or ["  nenhum"]
     if achados:
         raise ErroDeIsolamento(
@@ -615,22 +662,72 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
     contexto += ["", "[passo 3] arquivos de instrução removidos da cópia:"]
     contexto += [f"  {removido}" for removido in removidos] or ["  nenhum"]
 
-    sha_agents_md = None
-    contexto += ["", "[passo 4] AGENTS.md e vínculo CLAUDE.md:"]
-    if args.condicao == "3":
-        sha_agents_md = instalar_agents_md(copia, args.agents_md)
-        contexto += [f"  AGENTS.md de {args.agents_md}", f"  sha256: {sha_agents_md}", "  CLAUDE.md -> AGENTS.md"]
-    else:
-        sobras = sobras_de_agents_md(copia)
-        contexto += [f"  PROBLEMA: {sobra}" for sobra in sobras] or [
-            f"  ausentes, como a condição {args.condicao} exige"
-        ]
-        if sobras:
-            raise ErroDeIsolamento(f"a condição {args.condicao} não pode ter {sobras} na cópia")
+    linhas, sha_agents_md = _passo_4(args, copia)
+    contexto += linhas
 
     commit = commit_inicial(copia)
     (trabalho / "commit-inicial.txt").write_text(commit + "\n")
     contexto += ["", f"[passo 5] commit inicial da cópia: {commit}"]
+    return contexto, commit, sha_agents_md
+
+
+def _passo_4(args: argparse.Namespace, copia: Path) -> tuple[list[str], str | None]:
+    contexto = ["", "[passo 4] AGENTS.md e vínculo CLAUDE.md:"]
+    if args.condicao == "3":
+        sha_agents_md = instalar_agents_md(copia, args.agents_md)
+        contexto += [f"  AGENTS.md de {args.agents_md}", f"  sha256: {sha_agents_md}", "  CLAUDE.md -> AGENTS.md"]
+        return contexto, sha_agents_md
+    sobras = sobras_de_agents_md(copia)
+    contexto += [f"  PROBLEMA: {sobra}" for sobra in sobras] or [f"  ausentes, como a condição {args.condicao} exige"]
+    if sobras:
+        raise ErroDeIsolamento(f"a condição {args.condicao} não pode ter {sobras} na cópia")
+    return contexto, None
+
+
+def _comando_da_sessao(args: argparse.Namespace, enunciado: str, bloqueio: list[str]) -> list[str]:
+    if args.comando:
+        return [parte.replace("{enunciado}", enunciado) for parte in shlex.split(args.comando)]
+    if args.agente_falso:
+        return [sys.executable, "-c", FONTE_DO_AGENTE_FALSO]
+    return montar_comando(args.agente, enunciado, args.modelo, args.limite_min, bloqueio, args.extra)
+
+
+def _registro_de_web(agente: str, bloqueio: list[str], de_mentira: bool, bruto: str) -> dict:
+    """Mecanismo de bloqueio, ferramentas de web ligadas e desligadas e chamadas feitas."""
+    bloqueou = bool(bloqueio) and not de_mentira
+    contexto = ["", "[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:"]
+    contexto += [f"  {shlex.join(bloqueio)}" if bloqueou else "  nenhum"]
+    if bloqueou:
+        ligadas = list(WEB_SEM_BLOQUEIO[agente])
+        desligadas = [nome for nome in FERRAMENTAS_DE_WEB[agente] if nome not in ligadas]
+    else:
+        ligadas, desligadas = list(FERRAMENTAS_DE_WEB[agente]), []
+    contexto += [f"  ligadas mesmo assim: {', '.join(ligadas)}"] if bloqueou and ligadas else []
+    chamadas = chamadas_de_web(bruto, agente)
+    contexto += ["", "[web] chamadas às ferramentas de busca e de leitura de páginas:"]
+    contexto += [f"  {chamada}" for chamada in chamadas] or ["  nenhuma"]
+    return {
+        "contexto": contexto,
+        "ligadas": ligadas,
+        "desligadas": desligadas,
+        "chamadas": chamadas,
+        "mecanismo": shlex.join(bloqueio) if bloqueou else "nenhum",
+    }
+
+
+def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: Path, saida: Path) -> dict:
+    de_mentira = bool(args.comando or args.agente_falso)
+    contexto = [
+        f"execucao: {args.repo}/{args.tarefa}/{args.condicao}/{args.agente}/{args.execucao}",
+        f"executor: {args.executor}",
+        f"copia: {copia}",
+        f"saida: {saida}",
+        "",
+        "[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:",
+        *conferir_terminal(de_mentira),
+    ]
+    preparacao, commit, sha_agents_md = _preparar_passos_1_a_5(args, trabalho, copia)
+    contexto += preparacao
 
     ambiente = ambiente_da_sessao(args.agente, trabalho, args.config_claude, args.home_vazio)
     linhas = conferir_configuracao_global(args.agente, ambiente)
@@ -639,14 +736,8 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
         raise ErroDeIsolamento(f"há regra global para o agente {args.agente}: {linhas}")
 
     enunciado = args.enunciado.read_text()
-    de_mentira = bool(args.comando or args.agente_falso)
     bloqueio = list(args.bloqueio_web or [])
-    if args.comando:
-        comando = [parte.replace("{enunciado}", enunciado) for parte in shlex.split(args.comando)]
-    elif args.agente_falso:
-        comando = [sys.executable, "-c", FONTE_DO_AGENTE_FALSO]
-    else:
-        comando = montar_comando(args.agente, enunciado, args.modelo, args.limite_min, bloqueio, args.extra)
+    comando = _comando_da_sessao(args, enunciado, bloqueio)
     comando_de_versao = None if de_mentira else COMANDO_DE_VERSAO[args.agente]
 
     inicio = agora()
@@ -666,24 +757,15 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
     contexto += ["", "[rede] comandos do agente que alcançam a internet pelo terminal:"]
     contexto += [f"  {comando_de_rede}" for comando_de_rede in rede] or ["  nenhum"]
 
-    bloqueou = bool(bloqueio) and not de_mentira
-    contexto += ["", "[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:"]
-    contexto += [f"  {shlex.join(bloqueio)}" if bloqueou else "  nenhum"]
-    if bloqueou:
-        ligadas = list(WEB_SEM_BLOQUEIO[args.agente])
-        desligadas = [nome for nome in FERRAMENTAS_DE_WEB[args.agente] if nome not in ligadas]
-    else:
-        ligadas, desligadas = list(FERRAMENTAS_DE_WEB[args.agente]), []
-    contexto += [f"  ligadas mesmo assim: {', '.join(ligadas)}"] if bloqueou and ligadas else []
-    web = chamadas_de_web(bruto, args.agente)
-    contexto += ["", "[web] chamadas às ferramentas de busca e de leitura de páginas:"]
-    contexto += [f"  {chamada}" for chamada in web] or ["  nenhuma"]
+    web = _registro_de_web(args.agente, bloqueio, de_mentira, bruto)
+    contexto += web["contexto"]
     metadados = {
         "repo": args.repo,
         "tarefa": args.tarefa,
         "condicao": args.condicao,
         "agente": args.agente,
         "execucao": args.execucao,
+        "executor": args.executor,
         "revisao_inicial": args.revisao_inicial,
         "commit_inicial_da_copia": commit,
         "modelo": args.modelo,
@@ -693,18 +775,19 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
         "fim": fim,
         "comando": shlex.join(comando),
         "limite_de_tempo_min": args.limite_min,
+        "modo_de_permissao": "n/a" if de_mentira else shlex.join(OPCOES_DE_PERMISSAO[args.agente]),
         "ferramentas": {
             "habilitadas": args.ferramenta_habilitada or ["padrao-da-cli"],
-            "desabilitadas": desligadas,
+            "desabilitadas": web["desligadas"],
         },
-        "acesso_web": bool(ligadas),
-        "ferramentas_de_web_ligadas": ligadas,
-        "mecanismo_de_bloqueio_web": shlex.join(bloqueio) if bloqueou else "nenhum",
+        "acesso_web": bool(web["ligadas"]),
+        "ferramentas_de_web_ligadas": web["ligadas"],
+        "mecanismo_de_bloqueio_web": web["mecanismo"],
         "sha256_agents_md": sha_agents_md,
         "copia": str(copia),
         "copia_removida": False,
         "comandos_de_rede": rede,
-        "chamadas_de_web": web,
+        "chamadas_de_web": web["chamadas"],
         "codigo_de_saida": codigo,
         "status": status,
     }
@@ -719,6 +802,9 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--condicao", required=True, choices=CONDICOES)
     parser.add_argument("--agente", required=True, choices=AGENTES)
     parser.add_argument("--execucao", required=True, choices=("1", "2", "3", "4", "5"))
+    parser.add_argument(
+        "--executor", required=True, choices=EXECUTORES, help="papel de quem roda a sessão, nunca o nome"
+    )
     parser.add_argument("--enunciado", type=Path, required=True, help="arquivo com o texto exato enviado ao agente")
     parser.add_argument("--origem", help="clone local do projeto; obrigatório nas condições 2 e 3")
     parser.add_argument("--revisao-inicial", help="revisão inicial da tarefa; obrigatória nas condições 2 e 3")
