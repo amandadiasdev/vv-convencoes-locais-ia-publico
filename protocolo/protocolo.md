@@ -859,3 +859,21 @@ Registrado em 14/11/2026 (issue #27), a partir da revisão dos scripts feita dep
 3. O `mudancas.diff` é gravado byte a byte, e um arquivo fora do UTF-8 chega intacto a ele. A verificação automática desfaz as aspas que o git põe nos nomes com acento, e esses arquivos também são medidos.
 
 _Risco residual:_ um processo que o agente separa do grupo de propósito (com `setsid`, por exemplo) escapa da regra 1. A #33 confere o trace de cada execução.
+
+## 24. Coleta por um comando só, pasta temporária e consumo (14/11/2026)
+
+Registrado em 14/11/2026 (issue #27), a partir do piloto do Claude Code e antes da primeira execução da coleta, por decisão da P4. Completa as Seções 4.7, 19 e 22.
+
+**O que o piloto mostrou.** Rodar um bloco pedia oito comandos encadeados, com origem, revisão, enunciado e `AGENTS.md` escritos à mão em cada um. A cota gasta era anotada fora do script. E a condição 3 deixou 89 entradas novas em `/tmp` que nenhum comando citava, como pastas `tmp*` dos testes, travas do `uv`, `/tmp/__pycache__` e `/tmp/.pytest_cache`.
+
+**Regra.**
+
+1. A coleta roda pelo `Makefile` da raiz (`make bloco`, `make piloto`), que chama o `scripts/rodar_bloco.py`. Ele roda o próximo bloco da ordem sorteada (Seção 4.3), com as três condições na ordem do `ordem-blocos.csv`, e repete na hora a tentativa inválida (Seção 19) até a execução dar válida ou a célula parar. O `executar.py` continua sendo quem prepara, roda e grava cada execução.
+2. Cada sessão recebe `TMPDIR`, `TMP` e `TEMP` apontando para uma pasta dentro da pasta de trabalho da execução, apagada no fim com ela.
+3. Os caches `__pycache__`, `.pytest_cache`, `.ruff_cache` e `.mypy_cache` que aparecem durante a sessão direto em `/tmp` ou `/var/tmp` são apagados mesmo sem citação, e vão para `sobras_apagadas`.
+4. O consumo de tokens de cada sessão vai para o campo `consumo` do `metadados.json`, lido do trace do próprio agente. No Claude Code, vem do evento `result` do `stream-json` (tokens de entrada, de saída, de escrita e de leitura do cache, de raciocínio, custo pela tabela da API e número de turnos). No Antigravity, o formato ainda não foi conferido, e o campo guarda as contagens de tokens que o trace trouxer.
+5. Antes do primeiro bloco e depois do último, o `rodar_bloco.py` pergunta quanto da cota do plano já foi usado e grava as duas leituras, a soma de tokens e as sessões em `<saída>/lotes.csv`.
+
+_Justificativa:_ o comando único tira da mão de quem executa a montagem de cada chamada, que era a parte mais sujeita a erro de digitação. A pasta temporária própria faz o lixo da sessão sair junto com a cópia, sem depender de o agente citar o caminho. O custo pela tabela da API não é cobrado nos planos de assinatura, mas serve para comparar sessões.
+
+_Risco residual:_ um caminho explícito em `/tmp` escrito pelo agente (como `/tmp/t.py` no piloto) continua dependendo da citação da Seção 22.

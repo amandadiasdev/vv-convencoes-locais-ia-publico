@@ -46,6 +46,27 @@ dados/processados/         tabelas derivadas e resultados da análise
 
 O artigo (LaTeX, formato sigconf da ACM) fica no Overleaf do Squad 04 e não é versionado aqui.
 
+## Rodar a coleta com um comando
+
+O `Makefile` da raiz roda blocos inteiros com um comando só, pelo `scripts/rodar_bloco.py` (protocolo, Seção 24). Abra um terminal comum, fora de qualquer agente, e rode de qualquer pasta, com `-C` apontando para o repositório:
+
+```bash
+make -C "<pasta do repositório>" piloto
+make -C "<pasta do repositório>" bloco BLOCOS=3
+make -C "<pasta do repositório>" situacao
+make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
+```
+
+O alvo `bloco` faz, nesta ordem:
+
+1. Confere o terminal e gera os enunciados em `/var/tmp/vv-enunciados/`.
+2. Pergunta quanto da cota do plano já foi usado (Enter pula).
+3. Roda as três condições do próximo bloco da ordem sorteada, com origem, revisão inicial, enunciado, `AGENTS.md` e modelo montados sozinhos. Pula a condição que já tem execução válida.
+4. Repete na hora a tentativa inválida, até dar válida ou a célula parar com três inválidas.
+5. Pergunta a cota de novo, grava uma linha em `<saída>/lotes.csv` (blocos, sessões, tokens, custo pela tabela da API e as duas leituras da cota) e mostra a situação da coleta.
+
+`BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
+
 ## Rodar uma execução
 
 Uma execução é uma rodada de um agente numa tarefa, numa condição. O
@@ -99,7 +120,7 @@ python scripts/executar.py \
 
 ### O que aparece no terminal
 
-No fim de cada sessão, o script mostra um resumo entre linhas de `=====`, com a tarefa, a condição, a execução e a tentativa, o resultado (`VÁLIDA` em verde, `INVÁLIDA` em vermelho), a duração, os arquivos Python alterados, os comandos de rede, as sobras em `/tmp`, onde os arquivos foram gravados, o contador da coleta e o próximo passo. As cores só aparecem num terminal, e `--sem-cor` ou a variável `NO_COLOR` as desligam. O `metadados.json` completo continua na pasta da execução, e `--mostrar-metadados` também o imprime.
+No fim de cada sessão, o script mostra um resumo entre linhas de `=====`, com a tarefa, a condição, a execução e a tentativa, o resultado (`VÁLIDA` em verde, `INVÁLIDA` em vermelho), a duração, os arquivos Python alterados, os comandos de rede, os tokens gastos, as sobras em `/tmp`, onde os arquivos foram gravados, o contador da coleta e o próximo passo. As cores só aparecem num terminal, e `--sem-cor` ou a variável `NO_COLOR` as desligam. O `metadados.json` completo continua na pasta da execução, e `--mostrar-metadados` também o imprime.
 
 Para ver a coleta inteira, com contadores, cores e o comando da próxima execução:
 
@@ -109,7 +130,7 @@ python3 scripts/situacao_coleta.py --agente claude-code
 
 ### Sobras fora da cópia
 
-O agente pode criar pastas fora da cópia, como o `/tmp/venv` que apareceu no piloto. O script guarda a lista de `/tmp` e `/var/tmp` antes da sessão e compara depois (protocolo, Seção 22). Uma entrada nova que aparece nos comandos do agente, do mesmo dono e direto numa dessas pastas, é apagada e vai para `sobras_apagadas`. As outras entradas novas não são apagadas, porque podem ser de outro programa, e vão para `sobras_fora_da_copia`. As duas listas ficam nos metadados e no `contexto.txt`.
+O agente pode criar pastas fora da cópia, como o `/tmp/venv` que apareceu no piloto. O script guarda a lista de `/tmp` e `/var/tmp` antes da sessão e compara depois (protocolo, Seção 22). Uma entrada nova que aparece nos comandos do agente, do mesmo dono e direto numa dessas pastas, é apagada e vai para `sobras_apagadas`. As outras entradas novas não são apagadas, porque podem ser de outro programa, e vão para `sobras_fora_da_copia`. As duas listas ficam nos metadados e no `contexto.txt`. Desde a Seção 24, a sessão tem uma pasta temporária própria (`TMPDIR`) dentro da pasta de trabalho, apagada no fim, e os caches `__pycache__`, `.pytest_cache`, `.ruff_cache` e `.mypy_cache` novos em `/tmp` também saem.
 
 ### Repetir a tentativa inválida
 
