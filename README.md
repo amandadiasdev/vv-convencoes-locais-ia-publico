@@ -96,6 +96,22 @@ python scripts/executar.py \
 
 Os testes rodam com `pytest scripts/tests -v`.
 
+## Preparar o material cego
+
+Depois da coleta, quem não avalia (issue #16) monta o material do julgamento humano com `scripts/preparar_material_cego.py`. O pacote e a chave ficam fora deste repositório, e o script se recusa a gravar dentro dele.
+
+```bash
+python3 scripts/preparar_material_cego.py \
+  --origem a=~/clones/filesystem_spec --origem b=~/clones/novelWriter \
+  --saida ~/vv-cego/material --chave ~/vv-cego-chave
+```
+
+- Em cada célula entram as duas primeiras execuções da `ordem_sorteio` do `dados/processados/subamostra.csv` que produziram código (status `concluida` e diff que muda algum arquivo depois da limpeza). As 6 de treino da calibração (#24) saem de fora dessas 96, 3 por repositório.
+- `--saida` recebe `pacote-cego/` (96 pastas e `ordem.txt`) e `pacote-treino/` (6 pastas e `ordem-treino.txt`). Cada pasta tem `tarefa.txt`, `revisao.txt`, `mudancas.diff`, `arquivos/` e `ficha.md`, com os `n/a` já marcados.
+- `--chave` recebe `mapeamento-cego.csv`, `registro-limpeza.csv` (o que saiu do material e o que falta revisar à mão) e `preparo.json`, com a semente e as substituições feitas pela regra de falha. Ela vai para `dados/processados/` só depois da conciliação (#19).
+- Sem `--semente`, o script sorteia uma com `secrets` e a grava em `preparo.json`. Para refazer o mesmo material, passe essa semente. Ela é segredo até a conciliação, porque com ela, o script e os dados brutos qualquer pessoa refaz o mapeamento.
+- Antes de enviar o pacote, revise cada linha `revisar` do `registro-limpeza.csv`. Compacte com `zip -r -X`, mande o treino primeiro e as 96 depois da calibração.
+
 ## Regra que não pode ser quebrada
 
 Tudo que define o experimento (critérios de referência, enunciados, alocação de
