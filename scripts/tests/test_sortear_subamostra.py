@@ -25,9 +25,7 @@ def test_mesma_semente_gera_os_mesmos_arquivos(tmp_path: Path) -> None:
     ss.main(tmp_path / "primeira")
     ss.main(tmp_path / "segunda")
     for saida in (ss.SAIDA_SUBAMOSTRA, ss.SAIDA_BLOCOS):
-        assert sha256(tmp_path / "primeira" / saida) == sha256(
-            tmp_path / "segunda" / saida
-        )
+        assert sha256(tmp_path / "primeira" / saida) == sha256(tmp_path / "segunda" / saida)
 
 
 def test_outra_semente_gera_outra_subamostra() -> None:
@@ -39,9 +37,7 @@ def test_subamostra_tem_240_linhas_e_2_por_celula(tmp_path: Path) -> None:
     linhas = ler(tmp_path / ss.SAIDA_SUBAMOSTRA)
     assert len(linhas) == 240
     sorteadas = collections.Counter(
-        (x["repo"], x["tarefa"], x["condicao"], x["agente"])
-        for x in linhas
-        if x["subamostra"] == "1"
+        (x["repo"], x["tarefa"], x["condicao"], x["agente"]) for x in linhas if x["subamostra"] == "1"
     )
     assert len(sorteadas) == 48
     assert set(sorteadas.values()) == {2}
