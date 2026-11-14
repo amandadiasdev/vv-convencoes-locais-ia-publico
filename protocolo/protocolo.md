@@ -806,3 +806,11 @@ _Risco:_ repetir até dar certo guarda só as tentativas que deram certo. Se uma
 - Seção 8.6. O `n/a` por execução com falha deixa de existir nas células completas. A regra continua valendo só para uma célula parada pelo limite para revisão.
 - Seção 12.2. O valor `erro_de_sintaxe` não aparece em execução válida e fica como proteção do script de verificação.
 - Seção 17. As duas execuções sorteadas de cada célula são sempre válidas, e a regra de reposição vale só para uma célula parada pelo limite para revisão.
+
+## 20. Nomenclatura descartada pelo kappa (14/11/2026)
+
+Registrado em 14/11/2026, antes da primeira execução, por decisão da P4. Completa as Seções 8.1 e 16.
+
+Se o kappa da nomenclatura ficar abaixo de 0,667 (Seção 16), o critério sai da análise, e o $S_{\text{sup}}$ da QP1 passa a ser a média dos componentes automáticos que restam, formatação e lint. Nas tarefas b-2 e b-4, que já não medem a formatação (Seção 12.3), sobra só o lint. As tabelas sinalizam as células afetadas, e o artigo informa o descarte e o valor do kappa.
+
+_Justificativa:_ manter na média uma nota em que as avaliadoras discordam colocaria no $S_{\text{sup}}$ um componente sem confiabilidade, e a Seção 16 já fixa o descarte para todos os critérios.
