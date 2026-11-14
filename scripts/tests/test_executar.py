@@ -294,6 +294,7 @@ def test_configuracao_do_claude_code_desliga_memoria_e_sessao(projeto: dict, tmp
     comando = ex.montar_comando("claude-code", "faça", "modelo-x", 30, bloqueio, [])
     assert "--no-session-persistence" in comando
     assert comando[comando.index("--disallowedTools") + 1] == "WebFetch WebSearch"
+    assert comando[comando.index("--effort") + 1] == "medium"
 
 
 def test_configuracao_do_antigravity_usa_home_vazio(tmp_path: Path) -> None:

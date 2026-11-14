@@ -321,6 +321,9 @@ def conferir_configuracao_global(agente: str, ambiente: dict[str, str]) -> list[
     return linhas
 
 
+ESFORCO_DO_CLAUDE_CODE = "medium"
+
+
 def montar_comando(
     agente: str, enunciado: str, modelo: str, limite_min: float, bloqueio: list[str], extra: list[str]
 ) -> list[str]:
@@ -332,6 +335,10 @@ def montar_comando(
             enunciado,
             "--model",
             modelo,
+            # Esforço fixado em médio em toda a coleta (Seção 4.2 do protocolo),
+            # para que o padrão da versão instalada não mude a sessão.
+            "--effort",
+            ESFORCO_DO_CLAUDE_CODE,
             "--output-format",
             "stream-json",
             "--verbose",

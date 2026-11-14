@@ -75,6 +75,8 @@ python scripts/executar.py \
 - O script cancela a execução quando acha arquivo de instrução acima da cópia ou
   regra global do agente, e se recusa a gravar numa pasta de saída que já existe.
   Dado bruto é imutável.
+- O Claude Code roda sempre com esforço médio (`--effort medium`), passado pelo
+  script (Seção 4.2 do protocolo).
 - A sessão tem 30 minutos (`--limite-min`, Seção 4.6 do protocolo) e roda sem a
   configuração global do usuário: `CLAUDE_CONFIG_DIR` numa pasta limpa e
   `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` no Claude Code, `HOME` numa pasta vazia no

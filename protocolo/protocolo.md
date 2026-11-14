@@ -210,6 +210,7 @@ CLAUDE_CONFIG_DIR=<pasta de trabalho da execução>/config-claude \
 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
   -p "<enunciado>" \
   --model claude-sonnet-5-5 \
+  --effort medium \
   --output-format stream-json \
   --verbose \
   --no-session-persistence \
@@ -217,6 +218,8 @@ CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
 ```
 
 **Acesso à web:** `WebSearch` e `WebFetch` saem com `--disallowedTools` (Seção 4.4).
+
+**Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code nem no Antigravity CLI e fica no padrão de cada ferramenta.
 
 ### 4.3 Ordem das execuções
 
@@ -691,3 +694,19 @@ A magnitude do delta é lida, em módulo, pelos limiares de Romano et al. (2006)
 A referência é Romano, Kromrey, Coraggio e Skowronek (2006), "Appropriate statistics for ordinal level data", reunião anual da Florida Association of Institutional Research. Os limiares foram conferidos pela documentação dos pacotes `rstatix` e `effsize` do R, que citam o trabalho. O texto original ficou sem consulta direta.
 
 _Justificativa:_ a Seção 11 passou o peso da evidência para o tamanho de efeito. Sem limiar fixado antes da coleta, chamar um efeito de pequeno ou de grande viraria escolha feita depois de ver os dados.
+
+## 16. Limiares do kappa (14/11/2026)
+
+Registrado em 14/11/2026, a partir do material de Baltes et al. (2027) entregue pela professora, e antes da primeira execução. Completa a Seção 7, que fixa o kappa de Cohen com pesos lineares como medida de concordância entre as avaliadoras X e Y.
+
+O kappa de cada critério, calculado antes da conciliação, é lido pelos cortes que Baltes et al. adotam de Krippendorff para o alfa.
+
+| Kappa do critério | Leitura                                |
+| ----------------- | -------------------------------------- |
+| abaixo de 0,667   | critério descartado da análise         |
+| de 0,667 a 0,8    | sustenta apenas conclusões provisórias |
+| acima de 0,8      | dado confiável                         |
+
+A referência é Baltes et al., "Guidelines for empirical studies in software engineering involving large language models", Empirical Software Engineering 32:64, 2027, doi 10.1007/s10664-026-10922-3. Os cortes foram escritos para o alfa de Krippendorff e são aplicados aqui ao kappa ponderado, o que o artigo declara.
+
+_Justificativa:_ o checklist de relato da disciplina pede medida, limiar e regra de agregação declarados. Sem limiar fixado antes da coleta, decidir se um critério tem concordância suficiente viraria escolha feita depois de ver os dados.
