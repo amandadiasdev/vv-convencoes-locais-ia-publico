@@ -46,6 +46,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import executar
+import sessao
 import validade
 from linha_base import contar_junit
 from verificacao_automatica import apagar
@@ -206,7 +207,7 @@ def rodar_comando_da_suite(comando: str, copia: Path, ambiente: Path, limite_s: 
     try:
         codigo = processo.wait(timeout=limite_s)
     except subprocess.TimeoutExpired:
-        executar._encerrar_grupo(processo)
+        sessao.encerrar_grupo(processo)
         codigo = None
     return codigo, round(time.monotonic() - inicio)
 

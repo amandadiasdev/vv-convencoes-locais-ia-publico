@@ -58,6 +58,7 @@ import situacao_coleta
 import sobras
 import terminal
 import validade
+from sessao import SessaoInterrompida, rodar_sessao, sinal_como_interrupcao
 
 CONDICOES = ("1", "2", "3")
 AGENTES = ("antigravity", "claude-code")
@@ -172,20 +173,18 @@ def _existe(caminho: Path) -> bool:
     return caminho.exists() or caminho.is_symlink()
 
 
-def _git(*args: str, cwd: Path | None = None) -> str:
+def _git_bytes(*args: str, cwd: Path | None = None) -> bytes:
+    """Saída do git sem decodificar, para que um arquivo fora do UTF-8 chegue intacto ao diff."""
     comando = ["git", *args]
-    processo = subprocess.run(
-        comando,
-        check=False,
-        cwd=cwd,
-        env={**os.environ, **AMBIENTE_GIT},
-        capture_output=True,
-        text=True,
-        errors="replace",
-    )
+    processo = subprocess.run(comando, check=False, cwd=cwd, env={**os.environ, **AMBIENTE_GIT}, capture_output=True)
     if processo.returncode != 0:
-        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")
+        erro = processo.stderr.decode(errors="replace").strip()[-500:]
+        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {erro}")
     return processo.stdout
+
+
+def _git(*args: str, cwd: Path | None = None) -> str:
+    return _git_bytes(*args, cwd=cwd).decode(errors="replace")
 
 
 # --- passo 1: pastas acima da cópia ------------------------------------------
@@ -441,62 +440,18 @@ def versao_da_cli(comando: list[str] | None, ambiente: dict[str, str]) -> str:
     return processo.stdout.strip() or processo.stderr.strip() or "n/a"
 
 
-def rodar_sessao(
-    comando: list[str], copia: Path, ambiente: dict[str, str], limite_s: float, log: Path
-) -> tuple[int, str]:
-    """Roda a sessão de dentro da cópia e guarda tudo que ela escreve em `log`.
-
-    O limite de tempo é o mesmo para os dois agentes (protocolo, seção 4.6). Mesmo
-    quando a ferramenta tem limite próprio, ele é cobrado aqui também, para que o
-    corte não dependa de como cada CLI o implementa. A sessão roda em grupo de
-    processos próprio, de modo que o corte leve junto os processos que o agente
-    tiver aberto, que de outro modo continuariam mexendo na cópia durante o diff.
-    """
-    with log.open("w") as saida:
-        processo = subprocess.Popen(
-            comando,
-            cwd=copia,
-            env=ambiente,
-            stdout=saida,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-        try:
-            codigo = processo.wait(timeout=limite_s)
-        except subprocess.TimeoutExpired:
-            _encerrar_grupo(processo)
-            return processo.wait(), "timeout"
-        except KeyboardInterrupt:
-            # O grupo próprio não recebe o Ctrl+C do terminal, então sai junto aqui.
-            _encerrar_grupo(processo)
-            raise
-    return codigo, "concluida" if codigo == 0 else "falha"
-
-
-def _encerrar_grupo(processo: subprocess.Popen) -> None:
-    for sinal, espera in ((signal.SIGTERM, 10), (signal.SIGKILL, 10)):
-        try:
-            os.killpg(os.getpgid(processo.pid), sinal)
-        except (ProcessLookupError, PermissionError):
-            return
-        try:
-            processo.wait(timeout=espera)
-            return
-        except subprocess.TimeoutExpired:
-            continue
-
-
 # --- passo 7: diff ------------------------------------------------------------
 
 
-def coletar_diff(copia: Path, commit: str) -> str:
+def coletar_diff(copia: Path, commit: str) -> bytes:
     """Diff da cópia contra o commit inicial, com arquivos novos, alterados e apagados.
 
     Comparar com o commit do passo 5, e não com o índice, faz o diff pegar também as
-    mudanças que o próprio agente tiver commitado.
+    mudanças que o próprio agente tiver commitado. O diff fica em bytes, porque um
+    arquivo fora do UTF-8 decodificado como texto mudaria de conteúdo.
     """
     _git("add", "-A", cwd=copia)
-    return _git("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
+    return _git_bytes("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
 
 
 def arquivos_acrescentados_ou_modificados(copia: Path, commit: str) -> list[str]:
@@ -621,7 +576,7 @@ def comandos_de_rede(comandos: list[str]) -> list[str]:
 
 
 def gravar(
-    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: str, comandos: list[str]
+    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: bytes, comandos: list[str]
 ) -> None:
     """Grava os seis arquivos da execução. Falha se a pasta já existe."""
     saida.mkdir(parents=True)
@@ -629,7 +584,7 @@ def gravar(
     (saida / "enunciado.txt").write_text(enunciado)
     (saida / "contexto.txt").write_text("\n".join(contexto) + "\n")
     (saida / "saida-agente.log").write_text(log)
-    (saida / "mudancas.diff").write_text(diff)
+    (saida / "mudancas.diff").write_bytes(diff)
     (saida / "comandos.log").write_text("".join(comando.rstrip("\n") + "\n" for comando in comandos))
 
 
@@ -666,9 +621,12 @@ def executar(args: argparse.Namespace) -> dict:
     if trabalho.exists():
         raise ErroDeIsolamento(f"a pasta da cópia já existe e não se reaproveita: {copia}")
 
+    anteriores = {sinal: signal.signal(sinal, sinal_como_interrupcao) for sinal in (signal.SIGTERM, signal.SIGHUP)}
     try:
         metadados, destino = _executar_numa_pasta_nova(args, trabalho, copia, saida, invalidas)
     finally:
+        for sinal, tratador in anteriores.items():
+            signal.signal(sinal, tratador)
         if not args.manter_copia:
             shutil.rmtree(trabalho, ignore_errors=True)
     if not args.manter_copia:
@@ -803,7 +761,11 @@ def _executar_numa_pasta_nova(
     antes = sobras.retrato(protegidos)
     inicio = agora()
     log = trabalho / "saida-agente.log"
-    codigo, status = rodar_sessao(comando, copia, ambiente, args.limite_min * 60, log)
+    try:
+        codigo, status = rodar_sessao(comando, copia, ambiente, args.limite_min * 60, log)
+    except SessaoInterrompida as interrupcao:
+        # Falha depois do enunciado: a tentativa conta e é gravada (protocolo, seção 19).
+        codigo, status = interrupcao.codigo, "interrompida"
     fim = agora()
 
     bruto = log.read_text(errors="replace")
@@ -812,7 +774,7 @@ def _executar_numa_pasta_nova(
     try:
         diff = coletar_diff(copia, commit)
     except RuntimeError as erro:
-        diff, status = "", "falha"
+        diff, status = b"", "falha"
         contexto += ["", f"[passo 7] PROBLEMA: não foi possível tirar o diff: {erro}"]
     conferencia = _conferir_validade(copia, commit, status)
     contexto += validade.linhas_do_contexto(conferencia)

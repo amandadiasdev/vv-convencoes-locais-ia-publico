@@ -66,9 +66,35 @@ LinhasPorArquivo = dict[str, set[int]]
 AMBIENTE_GIT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
 
 
+# Escapes de uma letra que o git usa num caminho entre aspas.
+ESCAPES_DO_GIT = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
+
+
+def _sem_aspas(caminho: str) -> str:
+    """Desfaz as aspas que o git põe num caminho com acento ou caractere de controle.
+
+    Com `core.quotepath` ligado (o padrão), `módulo.py` vira `"m\\303\\263dulo.py"`,
+    com cada byte fora do ASCII escrito em octal.
+    """
+    if len(caminho) < 2 or caminho[0] != '"' or caminho[-1] != '"':
+        return caminho
+    bruto, i, fim = bytearray(), 1, len(caminho) - 1
+    while i < fim:
+        if caminho[i] != "\\":
+            bruto += caminho[i].encode()
+            i += 1
+        elif caminho[i + 1] in ESCAPES_DO_GIT:
+            bruto.append(ESCAPES_DO_GIT[caminho[i + 1]])
+            i += 2
+        else:
+            bruto.append(int(caminho[i + 1 : i + 4], 8))
+            i += 4
+    return bruto.decode(errors="replace")
+
+
 def _caminho_do_cabecalho(linha: str) -> str | None:
-    """Caminho de um cabeçalho `+++`/`---`, sem o prefixo `a/` ou `b/`."""
-    caminho = linha[4:].split("\t")[0].strip()
+    """Caminho de um cabeçalho `+++`/`---`, sem aspas e sem o prefixo `a/` ou `b/`."""
+    caminho = _sem_aspas(linha[4:].split("\t")[0].strip())
     if caminho == "/dev/null":
         return None
     return caminho[2:] if caminho[:2] in ("a/", "b/") else caminho
@@ -191,7 +217,7 @@ def formatacao(ruff: list[str], copia: Path, linhas: LinhasPorArquivo, config: P
     no disco. Código que o formatador não consegue ler recebe `erro_de_sintaxe`.
     """
     for arquivo, numeros in sorted(linhas.items()):
-        atual = (copia / arquivo).read_text()
+        atual = (copia / arquivo).read_text(errors="replace")
         comando = [*ruff, "format", "--force-exclude", *_opcoes_de_config(config), "--stdin-filename", arquivo, "-"]
         processo = subprocess.run(comando, check=False, cwd=copia, input=atual, capture_output=True, text=True)
         if processo.returncode == 2 and "Failed to parse" in processo.stderr:
@@ -267,7 +293,7 @@ def reconstruir_copia(diff: Path, destino: Path, origem: str | None = None, revi
         destino.mkdir(parents=True)
     # O repositório próprio impede que o `git apply` suba até um repositório acima.
     _git("init", "-q", cwd=destino)
-    if diff.exists() and diff.read_text().strip():
+    if diff.exists() and diff.read_bytes().strip():
         _git("apply", "--binary", "--whitespace=nowarn", str(diff.resolve()), cwd=destino)
 
 
@@ -328,7 +354,7 @@ def main() -> None:
         parser.error(f"a configuração não existe: {args.config}")
     # O Ruff roda de dentro da cópia; um caminho relativo seria lido a partir dela.
     args.config = args.config.resolve()
-    diff = args.diff.read_text() if args.diff.exists() else ""
+    diff = args.diff.read_text(errors="replace") if args.diff.exists() else ""
     ruff = shlex.split(args.ruff) if args.ruff else ["uvx", f"ruff@{versao}"]
     if args.copia:
         medida = medir(args.copia, diff, ruff, args.config, cobrada, versao)

@@ -694,6 +694,39 @@ def test_limite_de_tempo_corta_a_sessao(projeto: dict) -> None:
     assert not pasta_de_saida(projeto).exists()
 
 
+def test_processo_em_segundo_plano_morre_no_fim_da_sessao(projeto: dict, tmp_path: Path) -> None:
+    marca = tmp_path / "pid-do-filho"
+    fonte = (
+        "import pathlib, subprocess, sys\n"
+        "filho = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        f"pathlib.Path({str(marca)!r}).write_text(str(filho.pid))\n"
+        "pathlib.Path('ok.py').write_text('x = 1\\n')\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    assert metadados["valida"] is True
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(marca.read_text()), 0)
+
+
+@pytest.mark.parametrize("sinal", ["SIGINT", "SIGTERM", "SIGHUP"])
+def test_interrupcao_no_meio_da_sessao_grava_tentativa_invalida(projeto: dict, sinal: str) -> None:
+    """Ctrl+C, `kill` ou terminal fechado depois do enunciado contam como tentativa (seção 19)."""
+    fonte = f"import os, signal, time; os.kill(os.getppid(), signal.{sinal}); time.sleep(60)"
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x", manter_copia=False)
+    assert metadados["status"] == "interrompida"
+    assert metadados["valida"] is False and metadados["motivo_invalida"] == "falha_da_sessao"
+    assert sorted(p.name for p in pasta_invalida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    assert metadados["copia_removida"] is True
+    assert list(projeto["base"].rglob("copia")) == []
+
+
+def test_diff_guarda_bytes_fora_do_utf8(projeto: dict) -> None:
+    fonte = "import pathlib; pathlib.Path('latin.py').write_bytes(b'# -*- coding: latin-1 -*-\\nx = \"\\xe9\"\\n')"
+    rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    diff = (pasta_de_saida(projeto) / "mudancas.diff").read_bytes()
+    assert b'+x = "\xe9"' in diff
+
+
 # --- validade da tentativa (protocolo, seção 19) ------------------------------
 
 SEM_PYTHON = programa("import pathlib; pathlib.Path('notas.txt').write_text('x')")

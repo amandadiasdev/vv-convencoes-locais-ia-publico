@@ -172,7 +172,7 @@ def separar_diff(diff: str) -> tuple[str, list[str]]:
 
 def _ler_diff(pasta: Path) -> str:
     arquivo = pasta / "mudancas.diff"
-    return arquivo.read_text() if arquivo.exists() else ""
+    return arquivo.read_text(errors="replace") if arquivo.exists() else ""
 
 
 def produziu_codigo(pasta: Path) -> bool:

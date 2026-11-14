@@ -32,7 +32,7 @@ LIMITE_DE_INVALIDAS = 3
 EXTENSOES_PYTHON = (".py", ".pyi")
 # Motivos de uma tentativa inválida, na ordem em que a conferência os testa.
 MOTIVOS = ("tempo_esgotado", "falha_da_sessao", "sem_codigo_python", "erro_de_sintaxe")
-MOTIVO_DO_STATUS = {"timeout": "tempo_esgotado", "falha": "falha_da_sessao"}
+MOTIVO_DO_STATUS = {"timeout": "tempo_esgotado", "falha": "falha_da_sessao", "interrompida": "falha_da_sessao"}
 PADRAO_DA_TENTATIVA = re.compile(r"tentativa-(\d+)")
 
 

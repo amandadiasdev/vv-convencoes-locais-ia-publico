@@ -183,6 +183,19 @@ deleted file mode 100644
     assert va.linhas_adicionadas(diff) == {"a.py": {2, 3}, "novo.py": {1, 2}}
 
 
+def test_linhas_adicionadas_desfaz_aspas_do_caminho() -> None:
+    diff = """diff --git "a/m\\303\\263dulo com espa\\303\\247o.py" "b/m\\303\\263dulo com espa\\303\\247o.py"
+new file mode 100644
+--- /dev/null
++++ "b/m\\303\\263dulo com espa\\303\\247o.py"
+@@ -0,0 +1 @@
++x = 1
+"""
+    assert va.linhas_adicionadas(diff) == {"módulo com espaço.py": {1}}
+    assert va._sem_aspas('"a\\tb\\\\c\\"d"') == 'a\tb\\c"d'
+    assert va._sem_aspas("sem/aspas.py") == "sem/aspas.py"
+
+
 def test_formatador_troca_conta_para_a_propria_linha() -> None:
     assert va.linhas_que_o_formatador_muda("x = 1\ny=1\nz = 3\n", "x = 1\ny = 1\nz = 3\n") == {2}
 
