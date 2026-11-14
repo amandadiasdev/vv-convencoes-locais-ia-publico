@@ -674,3 +674,20 @@ Registrado em 14/11/2026 (issue #33), antes da primeira execução. Cada arquivo
 **Leitura.** Se a condição 1 dessas tarefas ficar mais perto das condições 2 e 3 do que nas demais, o modelo pode ter lembrado do projeto pelo treino, e o caso entra nas ameaças à validade interna com os números. Se a distância for parecida, o artigo registra a ameaça como prevista e sem sinal nos dados.
 
 **Limite.** A análise é descritiva e fica fora dos quatro testes da Seção 8.8. No Antigravity CLI são uma tarefa de um lado e sete do outro, e por isso ela serve só como indício. No Claude Code são três tarefas de um lado e cinco do outro, todas as três do repositório B, e por isso o efeito do corte se mistura com o do repositório.
+
+## 15. Limiares do delta de Cliff (14/11/2026)
+
+Registrado em 14/11/2026, a partir da devolutiva do Andamento 3 e antes da primeira execução. Completa a Seção 11, que fixa o delta de Cliff como medida de tamanho de efeito.
+
+A magnitude do delta é lida, em módulo, pelos limiares de Romano et al. (2006).
+
+| Faixa do delta, em módulo | Leitura     |
+| ------------------------- | ----------- |
+| abaixo de 0,147           | desprezível |
+| de 0,147 a menos de 0,33  | pequeno     |
+| de 0,33 a menos de 0,474  | médio       |
+| 0,474 ou mais             | grande      |
+
+A referência é Romano, Kromrey, Coraggio e Skowronek (2006), "Appropriate statistics for ordinal level data", reunião anual da Florida Association of Institutional Research. Os limiares foram conferidos pela documentação dos pacotes `rstatix` e `effsize` do R, que citam o trabalho. O texto original ficou sem consulta direta.
+
+_Justificativa:_ a Seção 11 passou o peso da evidência para o tamanho de efeito. Sem limiar fixado antes da coleta, chamar um efeito de pequeno ou de grande viraria escolha feita depois de ver os dados.
