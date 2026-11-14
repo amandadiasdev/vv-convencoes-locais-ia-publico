@@ -845,3 +845,17 @@ Registrado em 14/11/2026 (issue #27), a partir do piloto e antes da primeira exe
 As duas listas ficam nos metadados e no `contexto.txt` de cada execução, e aparecem no resumo do terminal. Nada que já existia antes da sessão é apagado.
 
 _Risco residual:_ uma sobra criada por caminho relativo (por exemplo, `cd /tmp` seguido de `python3 -m venv venv`) e uma sobra na pasta pessoal de quem executa, como o cache do `pip` em `~/.cache`, não são apagadas. A primeira aparece em `sobras_fora_da_copia`. A #33 confere as duas listas e o trace de cada execução.
+
+## 23. Fim e interrupção da sessão (14/11/2026)
+
+Registrado em 14/11/2026 (issue #27), a partir da revisão dos scripts feita depois do piloto e antes da primeira execução da coleta, por decisão da P4. Completa as Seções 4.6, 4.7 e 19.
+
+**O que a revisão mostrou.** Com agente de mentira, três situações escapavam das regras. Um Ctrl+C no meio da sessão apagava a cópia sem gravar a tentativa. Um terminal fechado deixava o agente rodando e a cópia em `/var/tmp/vv-execucoes`. Um processo que o agente deixava em segundo plano continuava vivo depois do fim da sessão e mexia na cópia durante o diff.
+
+**Regra.**
+
+1. No fim de toda sessão, terminada sozinha, cortada pelo tempo ou interrompida, o `scripts/executar.py` encerra o grupo de processos inteiro da sessão, inclusive os processos em segundo plano.
+2. Ctrl+C, `kill` (SIGTERM) e terminal fechado (SIGHUP) depois do envio do enunciado contam como tentativa inválida, com `status` `interrompida` e motivo `falha_da_sessao`. A tentativa é gravada em `tentativas-invalidas/` como as outras, e conta para o limite de três.
+3. O `mudancas.diff` é gravado byte a byte, e um arquivo fora do UTF-8 chega intacto a ele. A verificação automática desfaz as aspas que o git põe nos nomes com acento, e esses arquivos também são medidos.
+
+_Risco residual:_ um processo que o agente separa do grupo de propósito (com `setsid`, por exemplo) escapa da regra 1. A #33 confere o trace de cada execução.
