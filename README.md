@@ -152,6 +152,31 @@ python3 scripts/preparar_material_cego.py \
 - Sem `--semente`, o script sorteia uma com `secrets` e a grava em `preparo.json`. Para refazer o mesmo material, passe essa semente. Ela é segredo até a conciliação, porque com ela, o script e os dados brutos qualquer pessoa refaz o mapeamento.
 - Antes de enviar o pacote, revise cada linha `revisar` do `registro-limpeza.csv`. Compacte com `zip -r -X`, mande o treino primeiro e as 96 depois da calibração.
 
+## Rodar a análise
+
+Três scripts, nesta ordem, leem os CSVs de `dados/processados/` e seguem as Seções 7, 8 e 10 a 16 do protocolo. Cada um declara as bibliotecas com a versão exata no próprio cabeçalho (PEP 723), e o `uv run` instala essas versões sozinho.
+
+```bash
+uv run scripts/concordancia.py   # #20: kappa linear de X e Y, antes da conciliação
+uv run scripts/analise.py        # #21: resultados, testes, corte e agregado
+uv run scripts/tabelas.py        # #22: tabelas em CSV e LaTeX e a figura de dispersão
+```
+
+- `concordancia.py` lê `humano-avaliador-1.csv` (X) e `humano-avaliador-2.csv` (Y) e grava `concordancia.csv`.
+- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv` e `concordancia.csv` e grava `resultados.csv`, `testes.csv`, `corte.csv` e `agregado.csv`.
+- `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `artigo/tabelas/` e `dispersao.pdf` em `artigo/figuras/`.
+
+O que cada arquivo de saída contém, como ler cada coluna e onde ele entra no artigo está em `dados/processados/LEIAME-analise.md`.
+
+Os testes da análise usam dados sintéticos e são pulados quando faltam as bibliotecas científicas. Para rodar a suíte inteira com elas:
+
+```bash
+uv run --with pytest --with ruff --with numpy==2.3.5 --with scipy==1.16.3 \
+  --with statsmodels==0.14.6 --with scikit-learn==1.7.2 --with pandas==2.3.3 \
+  --with jinja2==3.1.6 --with matplotlib==3.10.7 \
+  python -m pytest scripts/tests -q -p no:cacheprovider
+```
+
 ## Regra que não pode ser quebrada
 
 Tudo que define o experimento (critérios de referência, enunciados, alocação de
