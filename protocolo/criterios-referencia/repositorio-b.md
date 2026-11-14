@@ -97,3 +97,48 @@ arquivo:linha, o critério não entra.
 ## Alocação por camada
 
 Nomenclatura: camada humana. A família `N` (pep8-naming) não está no `select` ([`pyproject.toml:87-118`](https://github.com/saga-soft/novelWriter/blob/789337c9ed797263f10f765e0a0dac3066ed698f/pyproject.toml#L87-L118)). A decisão é fixa até o fim da coleta.
+
+## Forma das convenções nas revisões iniciais das tarefas (14/11/2026)
+
+Registrado em 14/11/2026, a partir da pendência 1 de `protocolo/agents-md/rastreabilidade.md` e antes da primeira execução. As seções acima descrevem a revisão de leitura (27/09/2026), usada na seleção. As quatro tarefas rodam em revisões iniciais anteriores a ela, e em alguns pontos a convenção tinha outra forma. No julgamento humano de uma implementação vale a forma da revisão inicial da tarefa, porque é esse o código que o agente recebe. As tabelas acima continuam como registro da seleção.
+
+Cada linha abaixo foi conferida com `git show <revisão>:<arquivo>` num clone do projeto, e a configuração do Ruff vem de `dados/brutos/linha-base/<tarefa>/pyproject.toml`.
+
+| Tarefa | Revisão inicial | Data       |
+| ------ | --------------- | ---------- |
+| b-1    | `0a4269a`       | 05/07/2026 |
+| b-2    | `bde20ec`       | 20/06/2026 |
+| b-3    | `f23c067`       | 26/06/2026 |
+| b-4    | `31b512e`       | 22/10/2025 |
+
+### Camada de ferramenta
+
+A régua de cada tarefa é o `pyproject.toml` da própria revisão inicial (protocolo, Seção 12.1), e por isso a medida automática já segue estas diferenças.
+
+| Item                                         | b-1 e b-3                | b-2 e b-4                                                               | Revisão de leitura |
+| -------------------------------------------- | ------------------------ | ----------------------------------------------------------------------- | ------------------ |
+| Comprimento de linha                         | 120                      | 99                                                                      | 120                |
+| Famílias em `select`                         | 30, as mesmas da leitura | 20, sem `C4`, `CPY`, `G`, `I`, `ISC`, `LOG`, `PIE`, `PT`, `SIM` e `TID` | 30                 |
+| `required-imports` do isort                  | ausente                  | ausente                                                                 | presente           |
+| `lines-between-types` do isort               | presente                 | ausente                                                                 | presente           |
+| `preview` do linter                          | ligado                   | ligado                                                                  | desligado          |
+| `ruff format` cobrado na integração contínua | sim                      | fora da cobrança (protocolo, Seção 12.3)                                | sim                |
+
+As listas de `ignore` e as exceções por arquivo também variam entre as tarefas, e valem as do arquivo de cada uma.
+
+O `CONTRIBUTING.md` das quatro revisões iniciais fala em 99 colunas (linha 148 em b-1, b-2 e b-3, e linha 89 em b-4). Em b-1 e b-3 o `pyproject.toml` já usa 120, e a régua é o `pyproject.toml`.
+
+### Camada humana
+
+| Critério                                  | Forma nas quatro revisões iniciais                                                                                                                                                                                                                                                | Evidência (arquivo:linha)                                                                                                                                                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organização estrutural                    | Os testes de cada subpacote ficam em `tests/test_<subpacote>/`, como `tests/test_core/` e `tests/test_formats/`. Em b-1 e b-3 o arquivo de teste se chama `test_<módulo>.py`, e em b-2 e b-4 leva o prefixo do subpacote, como `test_core_project.py` e `test_fmt_tomarkdown.py`. | `tests/test_core/test_project.py` e `tests/test_formats/test_tomarkdown.py` (b-1 e b-3), `tests/test_core/test_core_project.py` e `tests/test_formats/test_fmt_tomarkdown.py` (b-2 e b-4)                               |
+| Uso de abstrações existentes              | As classes do núcleo se chamam `NWItem`, `NWStorage` e `NWTree`. `NWProject`, `Tokenizer` e o logger por módulo têm o mesmo nome da revisão de leitura.                                                                                                                           | `novelwriter/core/item.py:41` (b-1 e b-3) e `:46` (b-2 e b-4), `novelwriter/core/storage.py:65` e `:67`, `novelwriter/core/tree.py:50` (b-1 e b-3), `:53` (b-2) e `:52` (b-4), `novelwriter/core/project.py:72` e `:68` |
+| Nomenclatura                              | Funções e variáveis em `camelCase` em b-1, b-2 e b-3. Em b-4 o texto cita só funções. A quebra em 79 colunas vale para linhas de código, com a ressalva "if possible", e as revisões iniciais deixam as docstrings sem regra de quebra.                                           | `CONTRIBUTING.md:170-171` e `:148-150` (b-1, b-2 e b-3), `CONTRIBUTING.md:109` e `:89-91` (b-4)                                                                                                                         |
+| Práticas de teste                         | Mesma forma da revisão de leitura. As fixtures `fncPath`, `projPath` e `mockGUI` ficam em `tests/conftest.py`.                                                                                                                                                                    | `tests/conftest.py:137`, `:147` e `:162` (b-1 e b-3), `:132`, `:142` e `:157` (b-2 e b-4)                                                                                                                               |
+| Tratamento de erros e padrão arquitetural | Mesma forma da revisão de leitura, segundo a conferência das regras B15, B16 e B23 em `protocolo/agents-md/rastreabilidade.md`.                                                                                                                                                   | tabela de rastreabilidade                                                                                                                                                                                               |
+
+### Correções de evidência da revisão de leitura
+
+- A evidência `tests/formats/test_markdown.py:1`, da linha de organização estrutural, aponta para um arquivo ausente na revisão de leitura. O arquivo de teste do conversor Markdown é `tests/formats/test_tomarkdown.py`.
+- A evidência `CONTRIBUTING.md:120-128`, da mesma linha, cai nas instruções de pull request. Na revisão de leitura o `CONTRIBUTING.md` deixa a estrutura de pastas sem descrição, e a organização fica evidenciada pelos caminhos dos arquivos.
