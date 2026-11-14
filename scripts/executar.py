@@ -4,7 +4,7 @@ Uso:
     python executar.py --repo R --tarefa T --condicao C --agente A --execucao E \\
         --executor P4 --enunciado ARQUIVO [--origem DIR --revisao-inicial HASH] \\
         [--agents-md ARQUIVO] [--modelo ID] [--base DIR] [--saida DIR] \\
-        [--limite-min 30] [--comando "..."] [--agente-falso]
+        [--limite-min 30] [--comando "..."] [--agente-falso] [--sem-cor] [--mostrar-metadados]
 
 Uma execução é uma rodada de um agente numa tarefa, numa condição. As 240 passam
 pelo mesmo procedimento, sempre nesta ordem:
@@ -30,6 +30,11 @@ Dado bruto é imutável: o script se recusa a gravar numa pasta de saída que j�
 existe, em vez de sobrescrever. Ele também se recusa a começar a sessão de uma
 execução que já tem três tentativas inválidas, porque a célula está parada para
 revisão do grupo (protocolo, seção 19).
+
+No fim, o script mostra no terminal um resumo da tentativa, com o resultado, o que
+conferir e o próximo passo, e o contador da coleta do agente na pasta `--saida`. O
+`metadados.json` completo fica na pasta gravada, e `--mostrar-metadados` também o
+imprime. As cores só entram num terminal sem `NO_COLOR` e sem `--sem-cor`.
 """
 
 import argparse
@@ -46,6 +51,8 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+import situacao_coleta
+import terminal
 import validade
 
 CONDICOES = ("1", "2", "3")
@@ -165,7 +172,8 @@ def _git(*args: str, cwd: Path | None = None) -> str:
     comando = ["git", *args]
     processo = subprocess.run(
         comando,
-        check=False, cwd=cwd,
+        check=False,
+        cwd=cwd,
         env={**os.environ, **AMBIENTE_GIT},
         capture_output=True,
         text=True,
@@ -662,7 +670,9 @@ def executar(args: argparse.Namespace) -> dict:
     if not args.manter_copia:
         metadados["copia_removida"] = not _existe(trabalho)
         (destino / "metadados.json").write_text(json.dumps(metadados, ensure_ascii=False, indent=2) + "\n")
-    print(validade.mensagem_final(metadados, destino), file=sys.stderr)
+    pintar = terminal.Pintor(terminal.cores_ligadas(args.sem_cor))
+    coleta = situacao_coleta.coleta_do_agente(args.saida, args.agente)
+    print(terminal.resumo_da_execucao(metadados, destino, coleta, pintar))
     return metadados
 
 
@@ -845,7 +855,7 @@ def _executar_numa_pasta_nova(
 
 
 def construir_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = terminal.ParserLegivel(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo", required=True, choices=("a", "b"))
     parser.add_argument("--tarefa", required=True, help="o nome do arquivo em protocolo/tarefas/, por exemplo a-1")
     parser.add_argument("--condicao", required=True, choices=CONDICOES)
@@ -888,6 +898,8 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--comando", help="linha de comando inteira, no lugar da do agente; {enunciado} é substituído")
     parser.add_argument("--agente-falso", action="store_true", help="agente de mentira, para testar sem gastar cota")
+    parser.add_argument("--sem-cor", action="store_true", help="desliga as cores mesmo no terminal")
+    parser.add_argument("--mostrar-metadados", action="store_true", help="imprime o metadados.json depois do resumo")
     return parser
 
 
@@ -940,8 +952,12 @@ def main(argv: list[str] | None = None) -> dict:
     try:
         metadados = executar(args)
     except ErroDeIsolamento as erro:
-        parser.exit(2, f"execução cancelada: {erro}\n")
-    print(json.dumps(metadados, ensure_ascii=False))
+        parada = isinstance(erro, CelulaParada)
+        titulo = "CÉLULA PARADA, a sessão não começou" if parada else "EXECUÇÃO CANCELADA, nada foi gravado"
+        pintar = terminal.Pintor(terminal.cores_ligadas(args.sem_cor, sys.stderr))
+        parser.exit(2, terminal.quadro_de_erro(titulo, str(erro), pintar))
+    if args.mostrar_metadados:
+        print(json.dumps(metadados, ensure_ascii=False, indent=2))
     return metadados
 
 

@@ -6,6 +6,7 @@ quantas vezes for preciso sem gastar cota.
 """
 
 import hashlib
+import io
 import json
 import os
 import platform
@@ -153,7 +154,9 @@ def test_fumaca_condicao_2(projeto: dict) -> None:
 
     assert git(copia, "rev-list", "--all", "--count").strip() == "1"
 
-    tipo = subprocess.run(["git", "cat-file", "-t", projeto["original"]], check=False, cwd=copia, capture_output=True, text=True)
+    tipo = subprocess.run(
+        ["git", "cat-file", "-t", projeto["original"]], check=False, cwd=copia, capture_output=True, text=True
+    )
     assert tipo.returncode != 0
 
 
@@ -707,8 +710,8 @@ def test_tentativa_sem_python_vai_para_tentativas_invalidas(projeto: dict, capsy
     gravado = json.loads((pasta_invalida(projeto) / "metadados.json").read_text())
     assert gravado == metadados and gravado["copia_removida"] is True
     assert "+x" in (pasta_invalida(projeto) / "mudancas.diff").read_text()  # o dado bruto fica preservado
-    aviso = capsys.readouterr().err
-    assert "tentativa inválida: sem_codigo_python." in aviso and "Rode de novo o mesmo comando." in aviso
+    aviso = capsys.readouterr().out
+    assert "INVÁLIDA (sem_codigo_python)" in aviso and "Próximo passo: rode de novo o mesmo comando." in aviso
 
 
 def test_arquivo_python_apagado_nao_conta(projeto: dict) -> None:
@@ -733,7 +736,8 @@ def test_erro_de_sintaxe_torna_a_tentativa_invalida(projeto: dict, capsys: pytes
     assert metadados["valida"] is False and metadados["motivo_invalida"] == "erro_de_sintaxe"
     assert metadados["erros_de_sintaxe"][0].startswith("quebrado.py:1: ")
     assert "ERRO DE SINTAXE: quebrado.py:1" in (pasta_invalida(projeto) / "contexto.txt").read_text()
-    assert "tentativa inválida: erro_de_sintaxe (quebrado.py:1: " in capsys.readouterr().err
+    resumo = capsys.readouterr().out
+    assert "INVÁLIDA (erro_de_sintaxe)" in resumo and " Sintaxe     quebrado.py:1: " in resumo
 
 
 def test_tempo_esgotado_com_codigo_valido_continua_invalida(projeto: dict) -> None:
@@ -769,13 +773,15 @@ def test_tres_tentativas_invalidas_param_a_celula(projeto: dict, capsys: pytest.
     capsys.readouterr()
     terceira = rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
     assert terceira["tentativa"] == 3
-    aviso = capsys.readouterr().err
-    assert "a célula está parada para revisão do grupo" in aviso and "Rode de novo" not in aviso
+    aviso = capsys.readouterr().out
+    assert "INVÁLIDA (sem_codigo_python), CÉLULA PARADA" in aviso
+    assert "A célula está parada para revisão do grupo" in aviso and "rode de novo o mesmo comando" not in aviso
     # Nem uma sessão que daria certo começa: a célula espera a decisão do grupo.
     with pytest.raises(SystemExit) as saida:
         rodar(projeto, manter_copia=False)
     assert saida.value.code == 2
-    assert "parada para revisão do grupo" in capsys.readouterr().err
+    erro = capsys.readouterr().err
+    assert "CÉLULA PARADA, a sessão não começou" in erro and "parada para revisão do grupo" in erro
     assert not pasta_invalida(projeto, 4).exists() and not pasta_de_saida(projeto).exists()
     assert not (projeto["base"] / "a" / "a-1" / "2" / "claude-code" / "3").exists()
 
@@ -825,3 +831,105 @@ def test_limpar_arquivos_de_instrucao_pega_pasta_e_subpasta(tmp_path: Path) -> N
     assert sorted(removidos) == [".agents", ".claude", "CLAUDE.md", "GEMINI.md", "docs/AGENTS.md"]
     assert (tmp_path / "pkg" / "modulo.py").exists()
     assert not (tmp_path / ".claude").exists()
+
+
+# --- resumo no terminal ---------------------------------------------------------
+
+
+class Terminal(io.StringIO):
+    """Saída que se apresenta como terminal, para os testes de cor."""
+
+    def isatty(self) -> bool:
+        return True
+
+
+def em_terminal(monkeypatch: pytest.MonkeyPatch) -> Terminal:
+    """Troca a saída padrão por um terminal falso, dentro do corpo do teste.
+
+    Numa fixture a troca não vale, porque o pytest repõe a própria captura entre a
+    preparação e o teste.
+    """
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    saida = Terminal()
+    monkeypatch.setattr(sys, "stdout", saida)
+    return saida
+
+
+COM_REDE = programa(
+    "import json, pathlib; pathlib.Path('a.py').write_text('X = 1\\n'); "
+    "print(json.dumps({'type': 'tool_use', 'name': 'Bash', 'input': {'command': 'curl https://exemplo.org'}}))"
+)
+
+
+def test_resumo_da_tentativa_valida_sem_cor(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    rodar(projeto, manter_copia=False)
+    resumo = capsys.readouterr().out
+    assert " a-1 | condição 2 | claude-code | execução 3 | tentativa 1" in resumo
+    assert " Resultado   VÁLIDA" in resumo
+    assert " Arquivos    1 arquivo Python: contribuicao_do_agente.py" in resumo
+    assert " Rede        nenhum comando de rede" in resumo
+    assert " Coleta      claude-code: 1 de 120 válidas, 0 tentativas inválidas" in resumo
+    assert "Próximo passo: siga para a próxima execução da fila." in resumo
+    assert resumo.startswith("=" * 60) and "\033[" not in resumo
+    assert '"valida"' not in resumo  # o metadados completo fica só no arquivo
+
+
+def test_mostrar_metadados_imprime_o_json(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    metadados = ex.main(argumentos(projeto, manter_copia=False) + ["--mostrar-metadados"])
+    saida = capsys.readouterr().out
+    assert json.loads(saida[saida.index("{") :]) == metadados
+
+
+def test_resumo_valido_em_verde_no_terminal(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    tela = em_terminal(monkeypatch)
+    rodar(projeto, manter_copia=False)
+    assert "\033[32;1mVÁLIDA\033[0m" in tela.getvalue()
+
+
+def test_resumo_invalido_em_vermelho_e_rede_em_amarelo(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    tela = em_terminal(monkeypatch)
+    rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    assert "\033[31;1mINVÁLIDA (sem_codigo_python)\033[0m" in tela.getvalue()
+    rodar(projeto, execucao="4", comando=COM_REDE, modelo="modelo-x", manter_copia=False)
+    assert "\033[33;1m1 comando de rede (conferir na #33)\033[0m" in tela.getvalue()
+
+
+def test_resumo_da_celula_parada_manda_parar(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    tela = em_terminal(monkeypatch)
+    for _ in range(3):
+        rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    ultimo = tela.getvalue().split("tentativa 3")[1]
+    assert "\033[31;1mINVÁLIDA (sem_codigo_python), CÉLULA PARADA\033[0m" in ultimo
+    assert "\033[31;1m PARE. Esta execução chegou a 3 tentativas inválidas.\033[0m" in ultimo
+    assert "1 tentativa inválida" not in ultimo and "3 tentativas inválidas, 1 célula parada" in ultimo
+
+
+@pytest.mark.parametrize("desligar", ["--sem-cor", "NO_COLOR"])
+def test_sem_cor_e_no_color_tiram_os_codigos(projeto: dict, monkeypatch: pytest.MonkeyPatch, desligar: str) -> None:
+    tela = em_terminal(monkeypatch)
+    argv = argumentos(projeto, manter_copia=False)
+    if desligar == "NO_COLOR":
+        monkeypatch.setenv("NO_COLOR", "1")
+    else:
+        argv.append("--sem-cor")
+    ex.main(argv)
+    assert "VÁLIDA" in tela.getvalue() and "\033[" not in tela.getvalue()
+
+
+def test_cancelamento_sai_num_quadro(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    rodar(projeto, manter_copia=False)
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as saida:
+        rodar(projeto, manter_copia=False)
+    assert saida.value.code == 2
+    erro = capsys.readouterr().err
+    assert erro.startswith("=" * 60) and " EXECUÇÃO CANCELADA, nada foi gravado" in erro
+    assert "a pasta de saída já existe" in erro
+
+
+def test_erro_de_argumento_sai_num_quadro(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    with pytest.raises(SystemExit) as saida:
+        ex.main(argumentos(projeto, condicao="1") + ["--origem", str(projeto["origem"])])
+    assert saida.value.code == 2
+    erro = capsys.readouterr().err
+    assert " ERRO NOS ARGUMENTOS" in erro and "a condição 1 não tem projeto" in erro and "usage" not in erro

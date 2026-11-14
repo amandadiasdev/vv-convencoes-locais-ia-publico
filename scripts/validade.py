@@ -127,18 +127,3 @@ def motivo_gravado(pasta_da_tentativa: Path) -> str:
     except (OSError, json.JSONDecodeError):
         return "desconhecido"
     return metadados.get("motivo_invalida") or "desconhecido"
-
-
-def mensagem_final(metadados: dict, pasta: Path) -> str:
-    """O aviso para quem executa, depois de gravar uma tentativa."""
-    if metadados["valida"]:
-        return f"tentativa válida, gravada em {pasta}"
-    motivo = metadados["motivo_invalida"]
-    detalhe = f" ({'; '.join(metadados['erros_de_sintaxe'])})" if metadados["erros_de_sintaxe"] else ""
-    inicio = f"tentativa inválida: {motivo}{detalhe}. Os seis arquivos ficaram em {pasta}."
-    if metadados["tentativa"] >= LIMITE_DE_INVALIDAS:
-        return (
-            f"{inicio} A execução chegou a {LIMITE_DE_INVALIDAS} tentativas inválidas, e a célula está parada "
-            "para revisão do grupo (protocolo, Seção 19). Não rode de novo antes da decisão do grupo."
-        )
-    return f"{inicio} Rode de novo o mesmo comando."
