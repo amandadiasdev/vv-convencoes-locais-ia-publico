@@ -97,12 +97,26 @@ python scripts/executar.py \
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
 
+### O que aparece no terminal
+
+No fim de cada sessão, o script mostra um resumo entre linhas de `=====`, com a tarefa, a condição, a execução e a tentativa, o resultado (`VÁLIDA` em verde, `INVÁLIDA` em vermelho), a duração, os arquivos Python alterados, os comandos de rede, as sobras em `/tmp`, onde os arquivos foram gravados, o contador da coleta e o próximo passo. As cores só aparecem num terminal, e `--sem-cor` ou a variável `NO_COLOR` as desligam. O `metadados.json` completo continua na pasta da execução, e `--mostrar-metadados` também o imprime.
+
+Para ver a coleta inteira, com contadores, cores e o comando da próxima execução:
+
+```bash
+python3 scripts/situacao_coleta.py --agente claude-code
+```
+
+### Sobras fora da cópia
+
+O agente pode criar pastas fora da cópia, como o `/tmp/venv` que apareceu no piloto. O script guarda a lista de `/tmp` e `/var/tmp` antes da sessão e compara depois (protocolo, Seção 22). Uma entrada nova que aparece nos comandos do agente, do mesmo dono e direto numa dessas pastas, é apagada e vai para `sobras_apagadas`. As outras entradas novas não são apagadas, porque podem ser de outro programa, e vão para `sobras_fora_da_copia`. As duas listas ficam nos metadados e no `contexto.txt`.
+
 ### Repetir a tentativa inválida
 
 Toda célula termina com cinco execuções válidas (Seção 19 do protocolo). No fim da sessão, antes de apagar a cópia, o script confere três pontos. A sessão precisa ter terminado sozinha dentro do limite de tempo (`status` `concluida`), o diff precisa acrescentar ou modificar ao menos um arquivo `.py` ou `.pyi`, e todos esses arquivos precisam passar no `ast.parse` do Python que roda o script. A versão desse Python fica em `versao_python_conferencia`, nos metadados.
 
 - Tentativa válida: os seis arquivos vão para `dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/`, como antes, com `"valida": true`.
-- Tentativa inválida: os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` no `metadados.json`, e a pasta da execução não é criada. O motivo é `tempo_esgotado`, `falha_da_sessao`, `sem_codigo_python` ou `erro_de_sintaxe`. O script avisa no terminal (`tentativa inválida: <motivo>. Rode de novo o mesmo comando.`) e termina com código 1.
+- Tentativa inválida: os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` no `metadados.json`, e a pasta da execução não é criada. O motivo é `tempo_esgotado`, `falha_da_sessao`, `sem_codigo_python` ou `erro_de_sintaxe`. O resumo no fim da sessão mostra `INVÁLIDA (<motivo>)` em vermelho e o próximo passo, e o script termina com código 1.
 - Rode de novo o mesmo comando, com o mesmo `--execucao`, logo em seguida, no mesmo bloco, no mesmo dia e com a mesma versão da ferramenta.
 - Com três tentativas inválidas na mesma execução, a coleta da célula fica parada para revisão do grupo. O aviso da terceira diz isso, e o script se recusa a começar outra sessão daquela execução até a decisão ser registrada no protocolo.
 - Um cancelamento antes do enunciado (arquivo de instrução acima da cópia, por exemplo) não conta como tentativa e não deixa registro.

@@ -830,3 +830,18 @@ Registrado em 14/11/2026 (issue #27), a partir do piloto e antes da primeira exe
 _Justificativa:_ a frase diz onde escrever e que não há nada para procurar. Ela não fala de convenção, estilo, nome ou organização do projeto, então a condição 1 continua sem nenhuma informação sobre o repositório (Seção 3).
 
 _Efeito no piloto:_ a tentativa inválida da condição 1 de a-1 foi feita com o texto antigo. As saídas do piloto são descartáveis (issue #27), e a condição 1 do piloto roda de novo com o texto novo.
+
+## 22. Sobras do agente fora da cópia (14/11/2026)
+
+Registrado em 14/11/2026 (issue #27), a partir do piloto e antes da primeira execução da coleta, por decisão da P4. Completa a Seção 4.7.
+
+**O que o piloto mostrou.** Na condição 3 da tarefa a-1, o Claude Code criou um ambiente Python em `/tmp/venv` (`python3 -m venv /tmp/venv`) e instalou nele a cópia do projeto para rodar os testes. A pasta ficou fora da cópia, e o script só apagava a cópia. A sessão seguinte encontraria esse ambiente pronto, e uma execução deixaria estado para a outra.
+
+**Regra.** Antes de cada sessão, o `scripts/executar.py` guarda a lista das entradas de primeiro nível de `/tmp` e de `/var/tmp`, fora as pastas do próprio estudo (`--base`, `--saida`, `--origem`, `--home-vazio` e `--config-claude`). Depois da sessão, ele compara as listas.
+
+1. Uma entrada nova é apagada quando o caminho completo dela aparece num comando do agente ou no argumento de uma chamada de ferramenta, quando ela pertence ao mesmo dono e quando fica direto em `/tmp` ou `/var/tmp`. Ela vai para `sobras_apagadas`.
+2. As outras entradas novas ficam onde estão, porque podem ser de outro programa da máquina, e vão para `sobras_fora_da_copia`.
+
+As duas listas ficam nos metadados e no `contexto.txt` de cada execução, e aparecem no resumo do terminal. Nada que já existia antes da sessão é apagado.
+
+_Risco residual:_ uma sobra criada por caminho relativo (por exemplo, `cd /tmp` seguido de `python3 -m venv venv`) e uma sobra na pasta pessoal de quem executa, como o cache do `pip` em `~/.cache`, não são apagadas. A primeira aparece em `sobras_fora_da_copia`. A #33 confere as duas listas e o trace de cada execução.
