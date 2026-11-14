@@ -409,9 +409,7 @@ $$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\
    execuções conformes na célula ($n_{\text{conformes}} / n_{\text{válidas}}$,
    tipicamente sobre 5 execuções), variando de 0,0 a 1,0.
 2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a partir da mediana da densidade de violações do linter ($V$, violações por 100 linhas modificadas) e normalizada pela faixa observada, como $1-(V-V_{\min})/(V_{\max}-V_{\min})$. $V_{\min}$ e $V_{\max}$ são a menor e a maior densidade mediana entre as células do mesmo agente nas duas condições comparadas. A célula com $V_{\min}$ recebe 1,0 e a célula com $V_{\max}$ recebe 0,0. Quando $V_{\min} = V_{\max}$, o componente vale 1,0 em todas as células.
-3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** mediana das
-   notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
-   0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
+3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** média das notas conciliadas de nomenclatura das duas execuções sorteadas e avaliadas por humanos na célula (escala 0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$). Com duas notas, a média coincide com a mediana.
 
 Nas tarefas b-2 e b-4, em que o projeto ainda não cobrava o formatador, $P_{\text{form}}$ não existe, e $S_{\text{sup}}$ é a média dos dois componentes restantes, sinalizada nas tabelas (Seção 12.3).
 
