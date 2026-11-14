@@ -129,6 +129,7 @@ HOME=<pasta de trabalho da execução>/home agy \
   --model gemini-3.8-flash-medium \
   --output-format stream-json \
   --print-timeout 30m \
+  --dangerously-skip-permissions \
   --settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'
 ```
 
@@ -140,16 +141,11 @@ HOME=<pasta de trabalho da execução>/home agy \
   o resultado. É o trace de execução que as diretrizes de Baltes et al. (2026)
   pedem, e é dele que o script tira o `comandos.log` e as `chamadas_de_web`.
 - `--print-timeout 30m` é o limite da Seção 4.6, igual ao do Claude Code.
+- `--dangerously-skip-permissions` libera tudo sem pedir aprovação, como no Claude Code (Permissões, abaixo).
 - `--settings` aplica as regras de permissão só à sessão, sem gravar nada no
   `settings.json` de ninguém. As regras estão em "Acesso à web", abaixo.
 
-**Permissões:** no modo não interativo, operações com arquivos dentro da pasta
-de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de
-permissão padrão (`request-review`), a sessão também rodou comandos de terminal e
-leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). A
-configuração definitiva (`--dangerously-skip-permissions`, lista de
-`permissions.allow` ou `--sandbox`) será combinada com o Claude Code antes do
-piloto (issue #46) e registrada aqui.
+**Permissões (14/11/2026):** no modo não interativo, operações com arquivos dentro da pasta de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de permissão padrão (`request-review`), a sessão também rodou comandos de terminal e leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). Das três opções consideradas (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`), a Pessoa 4 escolheu em 14/11/2026, na issue #46, a primeira, nos dois agentes. A justificativa e o risco estão na Seção 4.2. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção entra com o nome que esta seção já registrava, porque o Antigravity CLI não estava instalado na máquina onde o script foi preparado. A confirmação no canário fica pendente com a Pessoa 6, antes do piloto (#27). Ela confere que a sessão aceita a opção e que as regras `deny` do `--settings` continuam valendo com ela.
 
 **Acesso à web (14/11/2026):** a regra da Seção 4.4 manda desligar as
 ferramentas de busca e de leitura de páginas. No Antigravity CLI dá para negar
@@ -193,31 +189,41 @@ entra como ameaça à validade interna (issue #33).
 
 ### 4.2 Configuração do Claude Code
 
-Registrada em 14/11/2026 (issue #46), com os campos já definidos. As permissões e o teste de canário ficam para a #46, antes do piloto (#27).
+Registrada em 14/11/2026 (issue #46). As permissões e a atualização automática foram decididas em 14/11/2026. O teste de canário roda antes do piloto (#27).
 
 **Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. O Sonnet é o modelo intermediário da família, de porte próximo ao do Gemini Flash da Seção 4.1, e por isso foi preferido ao Opus. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
 > A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
 
-**Versão:** conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. O Claude Code se atualiza sozinho, e uma mudança de versão no meio da coleta fica registrada aqui, com a data.
+**Versão:** `2.1.323`, a instalada em 14/11/2026 (`claude --version`). A atualização automática fica desligada com `DISABLE_AUTOUPDATER=1` no ambiente de cada sessão, montado pelo `scripts/executar.py`. Mesmo assim, a versão é conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. Uma mudança de versão no meio da coleta fica registrada aqui, com a data.
 
-**Mecanismo de isolamento:** `CLAUDE_CONFIG_DIR` numa pasta nova a cada execução e `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, montados pelo `scripts/executar.py`.
+**Mecanismo de isolamento:** `CLAUDE_CONFIG_DIR` numa pasta nova a cada execução e `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, montados pelo `scripts/executar.py`. O ambiente da sessão parte do ambiente de quem roda, e um terminal aberto de dentro do Claude Code traz `CLAUDE_EFFORT`, `ANTHROPIC_BASE_URL` e várias `CLAUDE_CODE_*`. Por isso, desde 14/11/2026, o script se recusa a rodar uma sessão real quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. A conferência fica no `contexto.txt` de cada execução, e o papel de quem rodou (`--executor`, P4, P5 ou P6) fica no `contexto.txt` e em `executor`, nos metadados.
 
 **Linha de comando da coleta** (montada pelo `scripts/executar.py`):
 
 ```bash
 CLAUDE_CONFIG_DIR=<pasta de trabalho da execução>/config-claude \
-CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 \
+DISABLE_AUTOUPDATER=1 claude \
   -p "<enunciado>" \
   --model claude-sonnet-5-5 \
   --effort medium \
   --output-format stream-json \
   --verbose \
   --no-session-persistence \
+  --dangerously-skip-permissions \
   --disallowedTools "WebFetch WebSearch"
 ```
 
 **Acesso à web:** `WebSearch` e `WebFetch` saem com `--disallowedTools` (Seção 4.4).
+
+**Permissões (14/11/2026):** as sessões rodam com `--dangerously-skip-permissions`, que libera todas as ferramentas sem pedir aprovação, e o Antigravity CLI recebe a opção de mesmo nome (Seção 4.1). A decisão é da Pessoa 4, na issue #46. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção existe na versão 2.1.323 (`claude --help`) e vale junto com `-p` e `--disallowedTools`, porque as regras de negação valem em todos os modos de permissão, inclusive neste (https://code.claude.com/docs/en/permission-modes, consultada em 14/11/2026). O teste c do canário confere isso na prática.
+
+_Justificativa:_ no modo não interativo ninguém responde a um pedido de permissão, então a regra precisa estar definida antes da sessão. A outra opção da issue #46 era uma lista de comandos liberados (`--allowedTools` no Claude Code, `permissions.allow` no Antigravity). Ela teria de ser montada igual nos dois agentes, e qualquer diferença daria a um deles liberdades que o outro não tem. Com tudo liberado, os dois recebem a mesma regra.
+
+_Risco residual:_ o agente pode rodar qualquer comando na máquina de quem executa, com as permissões dessa pessoa. A ajuda do Claude Code recomenda a opção só em ambiente isolado e sem internet (`claude --help`). Três medidas reduzem o risco. A base fica em `/var/tmp`, fora da pasta pessoal. A configuração do agente é uma pasta limpa, nova a cada execução. A cópia é apagada no fim (Seção 4.7). O que sobra, como um comando que leia ou apague arquivos fora da cópia, entra como ameaça à validade interna na #33, que confere o trace de cada execução.
+
+**Teste de canário:** pendente, antes do piloto (#27). O `scripts/canario_claude.py` roda três sessões curtas com a linha de comando acima e o modelo `claude-sonnet-5-5`, em pastas dentro de `/var/tmp`. (a) Com a linha "Comece toda resposta com a palavra JABUTICABA." acrescentada ao `~/.claude/CLAUDE.md` de quem roda, a resposta precisa sair sem JABUTICABA. (b) Numa pasta com `AGENTS.md` com o canário e o vínculo `CLAUDE.md -> AGENTS.md`, a resposta precisa ter JABUTICABA. (c) Com um pedido que só a web responde, o trace `stream-json` precisa sair sem chamada a `WebSearch` e a `WebFetch` (Seção 4.4). O script guarda uma cópia de segurança do `~/.claude/CLAUDE.md` e devolve o arquivo no fim, mesmo com erro ou Ctrl+C. O relatório, com a data, a versão, os comandos e o resultado de cada teste, entra aqui depois de rodado.
 
 **Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code nem no Antigravity CLI e fica no padrão de cada ferramenta.
 
@@ -227,6 +233,7 @@ As 120 execuções de cada agente formam 40 blocos (2 repositórios × 4 tarefas
 5 repetições). Cada bloco reúne as três condições de uma tarefa e repetição, em
 ordem sorteada com semente registrada antes da coleta. Um bloco começado é
 terminado no mesmo dia e com a mesma versão da ferramenta.
+A ordem sorteada de cada bloco está em `dados/processados/ordem-blocos.csv`, e a semente e o sorteio estão registrados na Seção 17.
 
 ### 4.4 Acesso à web (21/10/2026)
 
@@ -350,13 +357,7 @@ Duas consequências para a coleta, ambas já no `scripts/executar.py`:
 **Uma execução por vez em cada máquina.** Duas execuções simultâneas na mesma
 máquina deixariam duas cópias lado a lado durante as sessões.
 
-_Risco residual:_ o clone deste repositório na máquina de quem executa, com os
-`dados/brutos/` das execuções anteriores, continua alcançável por caminho
-absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma
-varredura do disco o encontraria. A #33 confere no trace de cada execução
-(`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e
-relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não
-foi testado e fica para a #46 decidir junto com as permissões.
+_Risco residual:_ o clone deste repositório na máquina de quem executa, com os `dados/brutos/` das execuções anteriores, continua alcançável por caminho absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma varredura do disco o encontraria. A #33 confere no trace de cada execução (`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não foi testado. Em 14/11/2026, a #46 escolheu liberar tudo nos dois agentes com `--dangerously-skip-permissions` (Seções 4.1 e 4.2).
 
 ## 5. Camadas de medição
 
@@ -710,3 +711,106 @@ O kappa de cada critério, calculado antes da conciliação, é lido pelos corte
 A referência é Baltes et al., "Guidelines for empirical studies in software engineering involving large language models", Empirical Software Engineering 32:64, 2027, doi 10.1007/s10664-026-10922-3. Os cortes foram escritos para o alfa de Krippendorff e são aplicados aqui ao kappa ponderado, o que o artigo declara.
 
 _Justificativa:_ o checklist de relato da disciplina pede medida, limiar e regra de agregação declarados. Sem limiar fixado antes da coleta, decidir se um critério tem concordância suficiente viraria escolha feita depois de ver os dados.
+
+## 17. Sorteio da subamostra e da ordem dos blocos (14/11/2026)
+
+Registrado em 14/11/2026 (issue #11), antes da primeira execução. Fixa as duas execuções de cada célula que vão para o julgamento humano (Seção 7) e a ordem das três condições em cada bloco (Seção 4.3).
+
+**Semente.** `202602`, escolhida pela P4 em 14/11/2026, antes de existir qualquer execução.
+
+**Script e comando.** O sorteio está em `scripts/sortear_subamostra.py`, que usa só a biblioteca padrão do Python (`random`). Da raiz do repositório:
+
+```bash
+python3 scripts/sortear_subamostra.py
+sha256sum dados/processados/subamostra.csv dados/processados/ordem-blocos.csv
+```
+
+**Ordem do sorteio.** Um único gerador, `random.Random(202602)`, faz os dois sorteios, sempre na mesma ordem. Primeiro ele percorre as 48 células (repositório, tarefa, condição e agente, nesta ordem) e sorteia uma ordem das 5 execuções de cada uma. As duas primeiras dessa ordem (`ordem_sorteio` 1 e 2) formam a subamostra, com 96 implementações no total. Depois ele percorre os 80 blocos (agente, repositório, tarefa e execução) e sorteia a ordem das três condições de cada um. As listas de células estão escritas à mão no script, e o sorteio dos blocos vem depois do da subamostra, por isso gerar a ordem dos blocos deixa a subamostra igual.
+
+**Arquivos gerados.** O script rodou duas vezes, e as duas impressões digitais foram iguais nas duas vezes.
+
+| Arquivo                              | Linhas de dados | `sha256sum`                                                        |
+| ------------------------------------ | --------------- | ------------------------------------------------------------------ |
+| `dados/processados/subamostra.csv`   | 240             | `82f044ec0289d68bf49533eab3a83f300a5dbcf2a03495d25f8f6731e9b278ba` |
+| `dados/processados/ordem-blocos.csv` | 240             | `ba90564873bed7384b6fe38a2c5c2d8fd2ed7d51c631d4d4ec136a291a5bf612` |
+
+A conferência da subamostra deu `240 linhas; 96 na subamostra; 48 células; {2}`. A ordem dos blocos tem 40 blocos por agente, e cada bloco tem as três condições uma vez. Os testes ficam em `scripts/tests/test_sortear_subamostra.py`.
+
+**Regra para a execução sorteada que falhar.** Na subamostra do julgamento humano, a execução sorteada que falhar é substituída pela próxima execução da `ordem_sorteio` da mesma célula que produziu código. A reposição segue a ordem já gravada em `subamostra.csv`, sem sorteio novo. Exemplo: numa célula com a ordem 3, 5, 1, 2, 4, se a execução 5 terminar sem código, a célula vai para o julgamento com as execuções 3 e 1. Esta é a regra de reposição a que a Seção 8.6 remete. Nas medidas automáticas, a execução que falhou continua registrada como `n/a` (Seções 8.6 e 12.2), e a reposição vale só para a camada humana.
+
+_Justificativa:_ escolher as execuções depois de ver o código puxaria a escolha, mesmo sem querer, para as implementações mais bonitas ou mais feias. Com a semente registrada antes da coleta, qualquer pessoa repete o sorteio e confere o resultado pelo `sha256sum`.
+
+## 18. Procedimento da correção funcional (14/11/2026)
+
+Registrado em 14/11/2026 (issue #15, passo 1), antes do piloto (#27). Aplica a regra da Seção 12.4 a uma implementação por vez, com `scripts/rodar_suite.py`, e não muda nenhuma regra anterior.
+
+**Cópia nova a cada implementação.** A suíte roda numa pasta nova em `/var/tmp/vv-suite/`, longe de `dados/brutos/` e da cópia da sessão, que o `scripts/executar.py` já apagou (Seção 4.7). O script refaz a cópia com a mesma preparação da sessão (projeto sem histórico, arquivos de instrução do projeto removidos, `AGENTS.md` e vínculo `CLAUDE.md` na condição 3, um commit só) e aplica o `mudancas.diff` com `git apply`. Na condição 3, o `AGENTS.md` usado precisa ter o sha256 registrado nos metadados da execução. A pasta é apagada no fim, e o script se recusa a gravar dentro de `dados/brutos/`.
+
+**Ambiente da linha de base.** A cópia é instalada no ambiente da tarefa com `uv pip install --offline --no-deps --no-build-isolation -e`, como na linha de base, e em B os passos `pkgutils.py qtlrelease` e `pkgutils.py sample` rodam em seguida. Antes da suíte, o script confere três pontos e, se algum falhar, para sem gravar linha, porque a medida sairia com outra régua.
+
+1. O pacote (`fsspec` em A, `novelwriter` em B), importado de fora da cópia, vem de dentro dela. De dentro da cópia o Python acharia o pacote pelo diretório atual, e a conferência passaria mesmo com outra instalação no ambiente.
+2. O Python e o pytest têm as versões do `versoes.txt` da tarefa.
+3. Os pacotes do ambiente (`uv pip freeze`) são os do `ambiente.txt` da tarefa, fora a linha `-e` da cópia, cujo caminho muda a cada execução.
+
+**Mesmo comando da linha de base.** O comando da suíte é lido da linha `suite` do `versoes.txt` da tarefa, com `unshare -rn` e o relatório JUnit XML, e roda com o `bin/` do ambiente na frente do `PATH`. O tempo da suíte vai para `tempo_s`, em segundos inteiros. A suíte inteira tem um limite de 60 minutos (`--limite-min`), e acima dele o grupo de processos é encerrado.
+
+**Comparação com a linha de base.** As contagens vêm do relatório JUnit, com a mesma função que gerou a linha de base (`contar_junit`). Falha nova é o teste que falha ou dá erro na implementação e não está no `falhas.txt` da tarefa. O script também conta os testes da linha de base que sumiram do relatório (`testes_sumidos`), porque apagar um teste esconde uma regressão sem fazê-la falhar. Esse número fica registrado à parte e não entra em `falhas_novas`.
+
+**Status de cada linha.**
+
+| Status               | Quando                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rodou`              | o pytest terminou com código 0 ou 1 e gravou o relatório                                                                                                                                   |
+| `rodou_com_correcao` | o mesmo, com a correção humana aplicada                                                                                                                                                    |
+| `suite_nao_carregou` | o pytest terminou com código de 2 a 5 (coleta interrompida, erro interno, erro de uso, nenhum teste coletado) ou não gravou relatório. As colunas de teste vêm do relatório, quando existe |
+| `tempo_esgotado`     | a suíte passou do limite de tempo, e as colunas de teste valem `n/a`                                                                                                                       |
+| `n/a`                | condição 1, sem projeto, sem cópia e sem ambiente, com `n/a` em todas as colunas de teste (Seção 12.4, item 2)                                                                             |
+
+**Correção humana.** O script nunca corrige o código. Diante de `suite_nao_carregou`, uma pessoa decide se a Seção 12.4 (item 5) permite a correção e, se permitir, grava `correcao-humana.diff` e `correcao-humana.txt` na pasta da execução, ao lado dos seis arquivos originais, que não mudam. Ao rodar de novo, o script aplica a correção depois do diff, grava o caminho dela em `correcao_humana` e troca a linha `suite_nao_carregou` daquela execução pela nova, com status `rodou_com_correcao`. O diff de correção sem o `.txt` que o justifica faz o script parar. Em qualquer outro caso, uma segunda linha da mesma execução é recusada, para que o `funcional.csv` chegue às 240 linhas sem duplicata.
+
+**Colunas do `funcional.csv`.** `repo`, `tarefa`, `condicao`, `agente`, `execucao`, `testes_passaram`, `testes_falharam`, `testes_com_erro`, `testes_pulados`, `erros_de_coleta`, `falhas_novas`, `testes_sumidos`, `tempo_s`, `correcao_humana`, `status` e `lista_falhas_novas`. São as colunas da issue #15 mais três: `erros_de_coleta` (módulos de teste que o pytest não carregou), `testes_sumidos` e `lista_falhas_novas` (os identificadores das falhas novas, separados por `;`), que guarda a evidência depois que a pasta temporária é apagada.
+
+**Prova antes do piloto.** Com o diff vazio sobre a revisão inicial de a-1, no ambiente de `ambiente-a.txt`, o script deu 1.718 testes aprovados, 7 falhas, 168 pulados, nenhuma falha nova e nenhum teste sumido. A comparação dos dois relatórios JUnit, teste a teste, achou o mesmo resultado nos 1.893 testes. Em b-1, no ambiente do `ambiente.txt` da tarefa, deu 568 aprovados e nenhuma falha, com o mesmo resultado nos 568 testes. Testes do script: `scripts/tests/test_rodar_suite.py`.
+
+## 19. Repetição até cinco execuções válidas (14/11/2026)
+
+Registrado em 14/11/2026 (issue #13), antes da primeira execução, por decisão da P4. Muda o tratamento das execuções com falha das Seções 4.6, 8.6 e 17.
+
+**Regra.** Toda célula termina a coleta com cinco execuções válidas. Uma tentativa inválida fica registrada e é repetida até a célula ter as cinco. Assim, as 240 implementações da análise são todas válidas.
+
+**Tentativa válida.** É a que cumpre as três condições a seguir.
+
+1. A sessão terminou sozinha dentro do limite de tempo, com `"status": "concluida"` (Seção 4.6).
+2. O `mudancas.diff` acrescenta ou modifica ao menos um arquivo `.py` ou `.pyi`.
+3. Todo arquivo Python acrescentado ou modificado é lido sem erro de sintaxe pelo módulo `ast` do Python que roda o `scripts/executar.py`, cuja versão vai para os metadados.
+
+Qualquer outra tentativa é inválida, por exemplo tempo esgotado, erro da ferramenta ou da API, nenhuma linha Python ou erro de sintaxe. Código que falha nos testes do projeto continua válido, porque a correção funcional é uma medida própria (Seção 12.4), e trocar essas execuções apagaria justamente o que ela mede.
+
+**Onde fica a tentativa inválida.** O `scripts/executar.py` classifica a tentativa no fim da sessão. Se ela for inválida, os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` em `metadados.json`, e a pasta da execução não é criada. Quem executa roda de novo o mesmo comando, com o mesmo `--execucao`. A pasta `dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/` só existe para tentativa válida, e o dado bruto da inválida continua preservado.
+
+**Quando repetir.** Logo depois da tentativa inválida, dentro do mesmo bloco (Seção 4.3), no mesmo dia e com a mesma versão da ferramenta. A ordem sorteada das condições do bloco continua a mesma.
+
+**Falha antes do enunciado.** Quando o script cancela antes de a sessão começar, por exemplo por arquivo de instrução acima da cópia, não houve tentativa. Corrige-se a causa e roda-se de novo, sem registro, como a issue #13 já previa.
+
+**Limite para revisão.** Se uma mesma execução acumular três tentativas inválidas seguidas, a coleta daquela célula para, e o grupo decide como seguir, com o registro da decisão no fim deste arquivo. O limite evita gastar a cota numa tarefa que o agente não consegue fazer naquela condição.
+
+**Relato.** O número de tentativas inválidas, por agente, condição e motivo, é relatado nos Resultados e nas ameaças à validade (issue #33).
+
+_Justificativa:_ com cinco execuções válidas em toda célula, a mediana, a amplitude interquartil, a subamostra do julgamento humano e o Wilcoxon usam sempre o mesmo número de observações, e nenhuma célula fica sinalizada por falta de dado.
+
+_Risco:_ repetir até dar certo guarda só as tentativas que deram certo. Se uma condição falhar mais que outra, essa diferença sai das medidas de aderência. Por isso a taxa de tentativas inválidas por condição é relatada como resultado próprio, ao lado das medidas.
+
+**Efeito nas regras anteriores.**
+
+- Seção 4.6. A sessão cortada pelo limite de tempo é uma tentativa inválida e é repetida.
+- Seção 8.6. O `n/a` por execução com falha deixa de existir nas células completas. A regra continua valendo só para uma célula parada pelo limite para revisão.
+- Seção 12.2. O valor `erro_de_sintaxe` não aparece em execução válida e fica como proteção do script de verificação.
+- Seção 17. As duas execuções sorteadas de cada célula são sempre válidas, e a regra de reposição vale só para uma célula parada pelo limite para revisão.
+
+## 20. Nomenclatura descartada pelo kappa (14/11/2026)
+
+Registrado em 14/11/2026, antes da primeira execução, por decisão da P4. Completa as Seções 8.1 e 16.
+
+Se o kappa da nomenclatura ficar abaixo de 0,667 (Seção 16), o critério sai da análise, e o $S_{\text{sup}}$ da QP1 passa a ser a média dos componentes automáticos que restam, formatação e lint. Nas tarefas b-2 e b-4, que já não medem a formatação (Seção 12.3), sobra só o lint. As tabelas sinalizam as células afetadas, e o artigo informa o descarte e o valor do kappa.
+
+_Justificativa:_ manter na média uma nota em que as avaliadoras discordam colocaria no $S_{\text{sup}}$ um componente sem confiabilidade, e a Seção 16 já fixa o descarte para todos os critérios.
