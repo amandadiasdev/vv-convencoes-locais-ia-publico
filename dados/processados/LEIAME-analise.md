@@ -6,19 +6,23 @@ Antes da coleta nenhum desses arquivos existe. As frases marcadas como **Exemplo
 
 ## Como gerar
 
-Os três comandos rodam da raiz do repositório, nesta ordem. O `uv run` instala as versões exatas declaradas no cabeçalho de cada script.
+Os comandos rodam da raiz do repositório, nesta ordem. O `uv run` instala as versões exatas declaradas no cabeçalho de cada script. O `situacao_coleta.py` usa só a biblioteca padrão e roda depois da última execução da coleta.
 
 ```bash
+python3 scripts/situacao_coleta.py --csv   # depois da coleta, grava tentativas-invalidas.csv
 uv run scripts/concordancia.py   # antes da conciliação (#19)
 uv run scripts/analise.py        # depois da conciliação e do mapeamento cego (#16)
 uv run scripts/tabelas.py
 ```
 
-| Script            | Lê de `dados/processados/`                                                                             | Grava                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `concordancia.py` | `humano-avaliador-1.csv` (X), `humano-avaliador-2.csv` (Y)                                             | `concordancia.csv`                                                                        |
-| `analise.py`      | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv`                               |
-| `tabelas.py`      | `resultados.csv`, `testes.csv`, `concordancia.csv`, `automatico.csv`                                   | `dados/processados/tabelas/*.csv`, `artigo/tabelas/*.tex`, `artigo/figuras/dispersao.pdf` |
+| Script               | Lê                                                                                                                                 | Grava                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `situacao_coleta.py` | `dados/brutos/` e `ordem-blocos.csv`                                                                                               | `tentativas-invalidas.csv`                                                                |
+| `concordancia.py`    | `humano-avaliador-1.csv` (X), `humano-avaliador-2.csv` (Y)                                                                         | `concordancia.csv`                                                                        |
+| `analise.py`         | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv`, `tentativas-invalidas.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv`, `invalidas-por-condicao.csv` |
+| `tabelas.py`         | `resultados.csv`, `testes.csv`, `concordancia.csv`, `automatico.csv`, `invalidas-por-condicao.csv`                                 | `dados/processados/tabelas/*.csv`, `artigo/tabelas/*.tex`, `artigo/figuras/dispersao.pdf` |
+
+Os arquivos sem pasta indicada ficam em `dados/processados/`.
 
 Bibliotecas usadas, com a versão que o protocolo pede para registrar (Seções 8.9, 8.11 e 11): NumPy 2.3.5, SciPy 1.16.3, statsmodels 0.14.6, scikit-learn 1.7.2, pandas 2.3.3, Jinja2 3.1.6 e Matplotlib 3.10.7. O `testes.csv` repete as versões do SciPy e do statsmodels em cada linha.
 
@@ -28,7 +32,7 @@ Bibliotecas usadas, com a versão que o protocolo pede para registrar (Seções 
 - **Agente:** `antigravity` (Antigravity CLI) ou `claude-code` (Claude Code). Toda comparação sai separada por agente (Seção 8.7).
 - **Condição:** `1` sem contexto, `2` com o repositório, `3` com o repositório e o `AGENTS.md`.
 - **`n/a`:** não havia o que medir. Uma execução sem linha Python adicionada, uma execução com falha, a formatação nas tarefas b-2 e b-4 ou um critério pré-marcado como inaplicável. O `n/a` sai da conta e nunca vira 0, porque 0 quer dizer "mediu e deu zero" (Seções 8.6, 8.10 e 12.2).
-- **Execução com falha:** `status` igual a `falha` ou `timeout` no `automatico.csv`, ou formatação igual a `erro_de_sintaxe`. A execução sai das duas medidas automáticas, e a célula é calculada com as execuções que sobraram (Seção 8.6).
+- **Execução com falha:** `status` igual a `falha` ou `timeout` no `automatico.csv`, ou formatação igual a `erro_de_sintaxe`. A execução sai das duas medidas automáticas, e a célula é calculada com as execuções que sobraram (Seção 8.6). Com a repetição da Seção 19, a tentativa inválida é refeita e não entra no `automatico.csv`, e essa regra vale só para uma célula parada para revisão do grupo.
 - **Sinalização:** marca uma célula que precisa de aviso na tabela. `formatacao_nao_cobrada` nas tarefas b-2 e b-4 (Seção 12.3), `execucoes_faltantes` quando a célula tem menos de 5 densidades válidas (Seção 8.6) e `avaliacoes_faltantes` quando tem menos de 2 avaliações humanas. Nas tabelas do artigo as marcas viram as letras `f`, `e` e `a`.
 - **Números:** os CSVs de `dados/processados/` guardam 10 casas com ponto decimal. Os arquivos `.tex` mostram 2 casas com vírgula, e os valores p mostram 4.
 
@@ -133,17 +137,39 @@ Uma linha por tarefa, condição e medida (`densidade`, `formatacao`, `humano` e
 
 **Exemplo (dados sintéticos).** "Juntando os dois agentes, a pontuação de superfície mediana da tarefa a-1 na condição 2 foi de 0,83."
 
+## `invalidas-por-condicao.csv`: tentativas inválidas (Seção 19)
+
+Toda célula termina a coleta com cinco execuções válidas, e cada tentativa inválida é repetida (Seção 19). Uma tentativa é inválida quando a sessão não terminou sozinha dentro do limite de tempo, quando o diff não acrescenta nem modifica nenhum arquivo `.py` ou `.pyi`, ou quando algum desses arquivos tem erro de sintaxe. O `analise.py` lê a lista das tentativas inválidas em `tentativas-invalidas.csv`, gravada pelo `scripts/situacao_coleta.py --csv` a partir de `dados/brutos/tentativas-invalidas/`, e conta as válidas no `automatico.csv`. Sem o `tentativas-invalidas.csv` a análise para com um aviso, porque o arquivo precisa existir mesmo quando não houve nenhuma tentativa inválida (nesse caso ele tem só o cabeçalho).
+
+Uma linha por agente, condição e motivo, e mais uma linha `todos` por agente e condição, que soma os motivos.
+
+| Coluna                 | Significado                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `agente`, `condicao`   | o agente e a condição                                                                                                                                  |
+| `motivo`               | `tempo_esgotado` (passou dos 30 minutos), `falha_da_sessao` (erro da ferramenta, da API ou do diff), `sem_codigo_python`, `erro_de_sintaxe` ou `todos` |
+| `tentativas_invalidas` | quantas tentativas inválidas tiveram esse motivo                                                                                                       |
+| `execucoes_afetadas`   | em quantas execuções (repositório, tarefa e número da execução) elas aconteceram                                                                       |
+| `tentativas_validas`   | execuções válidas do agente na condição, que são 40 com a coleta completa (8 tarefas com 5 execuções)                                                  |
+| `taxa_invalidas`       | `tentativas_invalidas` dividido por todas as tentativas do agente na condição, válidas e inválidas                                                     |
+
+**Como ler.** A taxa da linha `todos` responde a pergunta "de cada 100 tentativas deste agente nesta condição, quantas precisaram ser repetidas?". As linhas de cada motivo mostram de onde vieram as repetições. Repetir até dar certo guarda só o código que deu certo, por isso as medidas de aderência não mostram as tentativas perdidas. Se uma condição tem taxa bem maior que outra, a condição muda também a chance de o agente entregar código Python legível, e a comparação das medidas fica condicionada às tentativas válidas. Compare as condições dentro de cada agente, como nas demais tabelas (Seção 8.7). Um valor de `execucoes_afetadas` menor que `tentativas_invalidas` indica a mesma execução falhando mais de uma vez, e três falhas seguidas param a célula para revisão do grupo.
+
+**Onde entra no artigo.** Resultados (#30), como resultado próprio ao lado das medidas, com a tabela `tentativas-invalidas`. Ameaças à validade (#33), em validade interna e de conclusão, pelo viés de guardar só as tentativas válidas (risco registrado na Seção 19).
+
+**Exemplo (dados sintéticos).** "No Antigravity CLI, a condição 1 precisou de 2 tentativas a mais para chegar às 40 execuções válidas (taxa de 4,8%), uma por tempo esgotado e outra sem código Python, as duas na mesma execução. No Claude Code, a condição 3 teve uma tentativa com erro de sintaxe (2,4%). As outras condições não tiveram tentativas inválidas."
+
 ## Tabelas para o artigo (#22)
 
 O `tabelas.py` grava cada tabela duas vezes, com o mesmo nome. O CSV em `dados/processados/tabelas/` guarda os números sem arredondar. O `.tex` em `artigo/tabelas/` tem só o miolo `tabular`, no padrão `booktabs`. A legenda e o rótulo ficam escritos à mão no `sigconf.tex`, e o miolo entra com `\input{tabelas/<nome>.tex}`. A coluna `Sinal` usa `f` (formatação não cobrada), `e` (execuções faltantes) e `a` (avaliação faltante), e a legenda da tabela precisa explicar as letras que aparecerem.
 
-| Arquivo                | Colunas                                                                                               | Origem             | Seção do artigo                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------- |
-| `automaticas-<agente>` | Tarefa, Condição, Densidade (mediana), IQR, Execuções, Formatação, Sinal                              | `resultados.csv`   | Resultados (#30), descritiva da QP2 |
-| `superficie-<agente>`  | Tarefa, Condição, Formatação, Lint, Nomenclatura, Composta, Componentes, Sinal                        | `resultados.csv`   | Resultados (#30), QP1               |
-| `humano-<agente>`      | Tarefa, Condição, Execução 1, Execução 2, Diferença, Média, Sinal                                     | `resultados.csv`   | Resultados (#30), QP2               |
-| `testes`               | Teste, Questão, Agente, Condições, Tarefas, Sem empate, W, p bruto, p Holm, Delta de Cliff, Magnitude | `testes.csv`       | Resultados (#30) e Discussão (#31)  |
-| `concordancia`         | Critério, Pares, Kappa, Leitura, Divergência, n/a divergente                                          | `concordancia.csv` | Resultados (#30)                    |
+| Arquivo                | Colunas                                                                                                         | Origem                       | Seção do artigo                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------- |
+| `automaticas-<agente>` | Tarefa, Condição, Densidade (mediana), IQR, Execuções, Formatação, Sinal                                        | `resultados.csv`             | Resultados (#30), descritiva da QP2 |
+| `superficie-<agente>`  | Tarefa, Condição, Formatação, Lint, Nomenclatura, Composta, Componentes, Sinal                                  | `resultados.csv`             | Resultados (#30), QP1               |
+| `humano-<agente>`      | Tarefa, Condição, Execução 1, Execução 2, Diferença, Média, Sinal                                               | `resultados.csv`             | Resultados (#30), QP2               |
+| `testes`               | Teste, Questão, Agente, Condições, Tarefas, Sem empate, W, p bruto, p Holm, Delta de Cliff, Magnitude           | `testes.csv`                 | Resultados (#30) e Discussão (#31)  |
+| `concordancia`         | Critério, Pares, Kappa, Leitura, Divergência, n/a divergente                                                    | `concordancia.csv`           | Resultados (#30)                    |
+| `tentativas-invalidas` | Agente, Condição, Tempo esgotado, Falha da sessão, Sem código Python, Erro de sintaxe, Inválidas, Válidas, Taxa | `invalidas-por-condicao.csv` | Resultados (#30) e ameaças (#33)    |
 
 Na tabela `superficie`, Lint e Nomenclatura já estão normalizados de 0 a 1, e Composta é o $S_{sup}$. Na tabela `humano`, a pontuação da condição 1 conta só a nomenclatura (Seção 8.5).
 

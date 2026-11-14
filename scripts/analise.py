@@ -12,13 +12,16 @@ Uso:
     uv run scripts/analise.py [--dados dados/processados] [--saida dados/processados]
 
 Lê de `--dados` os arquivos `automatico.csv` (#14), `humano-conciliado.csv` (#19),
-`mapeamento-cego.csv` (#16), `linha-base.csv` (#25) e `concordancia.csv` (#20), e
+`mapeamento-cego.csv` (#16), `linha-base.csv` (#25), `concordancia.csv` (#20) e
+`tentativas-invalidas.csv` (gravado por `scripts/situacao_coleta.py --csv`), e
 grava em `--saida`:
 
 - `resultados.csv`, uma linha por célula e medida.
 - `testes.csv`, uma linha por teste (T1 a T4 da Seção 8.8).
 - `corte.csv`, a análise descritiva das tarefas anteriores à data de corte (Seção 14).
 - `agregado.csv`, a mediana entre os dois agentes por tarefa e condição, só descritiva (Seção 8.7).
+- `invalidas-por-condicao.csv`, as tentativas inválidas por agente, condição e motivo,
+  com a taxa sobre todas as tentativas (Seção 19).
 
 Regras do protocolo aplicadas aqui:
 
@@ -57,6 +60,7 @@ from pathlib import Path
 import numpy as np
 import scipy
 import statsmodels
+import validade
 from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
 
@@ -125,6 +129,17 @@ COLUNAS_TESTES = [
 ]
 COLUNAS_CORTE = ["agente", "grupo", "condicao", "medida", "n_tarefas", "mediana", "tarefas"]
 COLUNAS_AGREGADO = ["tarefa", "condicao", "medida", "n_agentes", "mediana"]
+COLUNAS_INVALIDAS = [
+    "agente",
+    "condicao",
+    "motivo",
+    "tentativas_invalidas",
+    "execucoes_afetadas",
+    "tentativas_validas",
+    "taxa_invalidas",
+]
+# Linha de cada agente e condição que soma os motivos.
+TODOS_OS_MOTIVOS = "todos"
 
 Celula = tuple[str, str, str, str]  # (repo, tarefa, condicao, agente)
 Valores = dict[Celula, float | None]
@@ -487,6 +502,43 @@ def agregado(linhas: list[dict]) -> list[dict]:
     ]
 
 
+def invalidas_por_condicao(tentativas: list[dict], automatico: list[dict]) -> list[dict]:
+    """Seção 19: tentativas inválidas por agente, condição e motivo, com a taxa.
+
+    As válidas são as execuções do `automatico.csv` que não falharam. A taxa divide
+    as inválidas do motivo por todas as tentativas do agente na condição, válidas
+    e inválidas, e na linha `todos` ela é a taxa de tentativas inválidas da Seção 19.
+    """
+    motivos = list(validade.MOTIVOS) + sorted({t["motivo"] for t in tentativas} - set(validade.MOTIVOS))
+    saida = []
+    for agente, condicao in itertools.product(AGENTES, CONDICOES):
+        do_grupo = [t for t in tentativas if (t["agente"], t["condicao"]) == (agente, condicao)]
+        validas = sum(
+            1
+            for linha in automatico
+            if (linha["agente"], linha["condicao"]) == (agente, condicao) and not execucao_falhou(linha)
+        )
+        total = validas + len(do_grupo)
+        for motivo in [*motivos, TODOS_OS_MOTIVOS]:
+            escolhidas = [t for t in do_grupo if motivo in (TODOS_OS_MOTIVOS, t["motivo"])]
+            execucoes = {(t["repo"], t["tarefa"], t["execucao"]) for t in escolhidas}
+            saida.append(
+                {"agente": agente, "condicao": condicao, "motivo": motivo}
+                | {"tentativas_invalidas": len(escolhidas), "execucoes_afetadas": len(execucoes)}
+                | {"tentativas_validas": validas, "taxa_invalidas": len(escolhidas) / total if total else None}
+            )
+    return saida
+
+
+def ler_tentativas_invalidas(caminho: Path) -> list[dict]:
+    """O CSV do `situacao_coleta.py`, que precisa existir mesmo sem nenhuma tentativa inválida."""
+    if not caminho.is_file():
+        raise FileNotFoundError(
+            f"falta {caminho}. Grave-o com `python3 scripts/situacao_coleta.py --csv` antes da análise (Seção 19)."
+        )
+    return ler_csv(caminho)
+
+
 def analisar(dados: Path) -> dict[str, list[dict]]:
     """Todas as saídas a partir dos CSVs de `dados`."""
     cobrada = formatacao_cobrada(ler_csv(dados / "linha-base.csv"))
@@ -494,12 +546,15 @@ def analisar(dados: Path) -> dict[str, list[dict]]:
     notas = notas_por_execucao(
         ler_csv(dados / "humano-conciliado.csv"), ler_csv(dados / "mapeamento-cego.csv"), descartados
     )
-    linhas = resultados(ler_csv(dados / "automatico.csv"), notas, cobrada)
+    automatico = ler_csv(dados / "automatico.csv")
+    linhas = resultados(automatico, notas, cobrada)
+    tentativas = ler_tentativas_invalidas(dados / "tentativas-invalidas.csv")
     return {
         "resultados": linhas,
         "testes": testes(linhas),
         "corte": analise_do_corte(linhas),
         "agregado": agregado(linhas),
+        "invalidas-por-condicao": invalidas_por_condicao(tentativas, automatico),
     }
 
 
@@ -528,6 +583,7 @@ SAIDAS = {
     "testes": COLUNAS_TESTES,
     "corte": COLUNAS_CORTE,
     "agregado": COLUNAS_AGREGADO,
+    "invalidas-por-condicao": COLUNAS_INVALIDAS,
 }
 
 

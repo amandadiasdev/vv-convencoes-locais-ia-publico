@@ -22,6 +22,16 @@ CRITERIOS = (
 DESCARTADO = "Práticas de teste"
 # Execução que falhou por tempo, para exercitar a Seção 8.6.
 FALHA = ("antigravity", "a-1", "2", 5)
+# Tentativas inválidas repetidas até dar certo (Seção 19): duas da mesma execução no
+# Antigravity, condição 1, e uma no Claude Code, condição 3.
+TENTATIVAS_INVALIDAS = [
+    {"agente": "antigravity", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
+    | {"tentativa": "1", "motivo": "tempo_esgotado"},
+    {"agente": "antigravity", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
+    | {"tentativa": "2", "motivo": "sem_codigo_python"},
+    {"agente": "claude-code", "repo": "b", "tarefa": "b-3", "condicao": "3", "execucao": "2"}
+    | {"tentativa": "1", "motivo": "erro_de_sintaxe"},
+]
 
 
 def escrever(caminho: Path, linhas: list[dict]) -> None:
@@ -67,7 +77,7 @@ def celulas():
 
 
 def gravar(pasta: Path) -> Path:
-    """Grava os cinco CSVs de entrada da análise em `pasta` e a devolve."""
+    """Grava os seis CSVs de entrada da análise em `pasta` e a devolve."""
     automatico, mapeamento, conciliado = [], [], []
     for agente, tarefa, condicao in celulas():
         automatico += [linha_automatica(agente, tarefa, condicao, e) for e in range(1, 6)]
@@ -100,4 +110,5 @@ def gravar(pasta: Path) -> Path:
     escrever(pasta / "humano-conciliado.csv", conciliado)
     escrever(pasta / "linha-base.csv", linha_base)
     escrever(pasta / "concordancia.csv", concordancia)
+    escrever(pasta / "tentativas-invalidas.csv", TENTATIVAS_INVALIDAS)
     return pasta

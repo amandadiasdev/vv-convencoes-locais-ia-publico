@@ -97,6 +97,26 @@ python scripts/executar.py \
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
 
+### Repetir a tentativa inválida
+
+Toda célula termina com cinco execuções válidas (Seção 19 do protocolo). No fim da sessão, antes de apagar a cópia, o script confere três pontos. A sessão precisa ter terminado sozinha dentro do limite de tempo (`status` `concluida`), o diff precisa acrescentar ou modificar ao menos um arquivo `.py` ou `.pyi`, e todos esses arquivos precisam passar no `ast.parse` do Python que roda o script. A versão desse Python fica em `versao_python_conferencia`, nos metadados.
+
+- Tentativa válida: os seis arquivos vão para `dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/`, como antes, com `"valida": true`.
+- Tentativa inválida: os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` no `metadados.json`, e a pasta da execução não é criada. O motivo é `tempo_esgotado`, `falha_da_sessao`, `sem_codigo_python` ou `erro_de_sintaxe`. O script avisa no terminal (`tentativa inválida: <motivo>. Rode de novo o mesmo comando.`) e termina com código 1.
+- Rode de novo o mesmo comando, com o mesmo `--execucao`, logo em seguida, no mesmo bloco, no mesmo dia e com a mesma versão da ferramenta.
+- Com três tentativas inválidas na mesma execução, a coleta da célula fica parada para revisão do grupo. O aviso da terceira diz isso, e o script se recusa a começar outra sessão daquela execução até a decisão ser registrada no protocolo.
+- Um cancelamento antes do enunciado (arquivo de instrução acima da cópia, por exemplo) não conta como tentativa e não deixa registro.
+
+Para ver o que já foi rodado e a próxima execução de cada agente na ordem sorteada dos blocos (`dados/processados/ordem-blocos.csv`):
+
+```bash
+python3 scripts/situacao_coleta.py                       # os dois agentes
+python3 scripts/situacao_coleta.py --agente claude-code  # só um agente
+python3 scripts/situacao_coleta.py --csv                 # grava dados/processados/tentativas-invalidas.csv
+```
+
+O relatório mostra cada bloco com a situação de cada condição (`válida`, `N inválida(s)`, `PARADA` ou `pendente`), as células paradas para revisão e a opção `--repo ... --execucao ...` da próxima execução. Ao fim da coleta, o `--csv` grava a lista das tentativas inválidas que o `analise.py` usa.
+
 Antes do piloto, o canário do Claude Code confere o isolamento com a mesma linha de comando da coleta (Seção 4.2 do protocolo). Ele mexe por alguns minutos no `~/.claude/CLAUDE.md` de quem roda e devolve o arquivo no fim:
 
 ```bash
@@ -163,7 +183,7 @@ uv run scripts/tabelas.py        # #22: tabelas em CSV e LaTeX e a figura de dis
 ```
 
 - `concordancia.py` lê `humano-avaliador-1.csv` (X) e `humano-avaliador-2.csv` (Y) e grava `concordancia.csv`.
-- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv` e `concordancia.csv` e grava `resultados.csv`, `testes.csv`, `corte.csv` e `agregado.csv`.
+- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` e `tentativas-invalidas.csv` (gravado por `python3 scripts/situacao_coleta.py --csv`) e grava `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv` e `invalidas-por-condicao.csv`.
 - `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `artigo/tabelas/` e `dispersao.pdf` em `artigo/figuras/`.
 
 O que cada arquivo de saída contém, como ler cada coluna e onde ele entra no artigo está em `dados/processados/LEIAME-analise.md`.

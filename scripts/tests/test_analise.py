@@ -329,3 +329,38 @@ def test_agregado_entre_agentes_e_so_descritivo(saida):
     agregado = ler(saida / "agregado.csv")
     linha = next(a for a in agregado if (a["tarefa"], a["condicao"], a["medida"]) == ("a-2", "3", "humano"))
     assert linha["n_agentes"] == "2" and float(linha["mediana"]) == 1.0
+
+
+def test_tentativas_invalidas_por_agente_condicao_e_motivo(saida):
+    linhas = {
+        (linha["agente"], linha["condicao"], linha["motivo"]): linha
+        for linha in ler(saida / "invalidas-por-condicao.csv")
+    }
+    assert len(linhas) == 2 * 3 * (len(analise.validade.MOTIVOS) + 1)
+    todos = linhas[("antigravity", "1", "todos")]
+    # Duas tentativas inválidas da mesma execução, ao lado das 40 válidas da condição.
+    assert (todos["tentativas_invalidas"], todos["execucoes_afetadas"], todos["tentativas_validas"]) == ("2", "1", "40")
+    assert math.isclose(float(todos["taxa_invalidas"]), 2 / 42)
+    assert linhas[("antigravity", "1", "tempo_esgotado")]["tentativas_invalidas"] == "1"
+    assert linhas[("antigravity", "1", "erro_de_sintaxe")]["tentativas_invalidas"] == "0"
+    assert math.isclose(float(linhas[("claude-code", "3", "erro_de_sintaxe")]["taxa_invalidas"]), 1 / 41)
+    # A execução que falhou por tempo (Seção 8.6) não conta como válida.
+    assert linhas[("antigravity", "2", "todos")]["tentativas_validas"] == "39"
+    assert float(linhas[("antigravity", "2", "todos")]["taxa_invalidas"]) == 0.0
+
+
+def test_motivo_fora_da_lista_ganha_linha_propria():
+    tentativas = [{"agente": "claude-code", "repo": "a", "tarefa": "a-1", "condicao": "2", "execucao": "1"}]
+    tentativas[0] |= {"tentativa": "1", "motivo": "desconhecido"}
+    linhas = analise.invalidas_por_condicao(tentativas, [])
+    linha = next(x for x in linhas if (x["agente"], x["condicao"], x["motivo"]) == ("claude-code", "2", "desconhecido"))
+    assert linha["tentativas_invalidas"] == 1 and linha["taxa_invalidas"] == 1.0
+    vazia = next(x for x in linhas if (x["agente"], x["condicao"], x["motivo"]) == ("antigravity", "1", "todos"))
+    assert vazia["taxa_invalidas"] is None
+
+
+def test_analise_pede_o_csv_de_tentativas_invalidas(tmp_path):
+    pasta = dados_sinteticos.gravar(tmp_path / "dados")
+    (pasta / "tentativas-invalidas.csv").unlink()
+    with pytest.raises(FileNotFoundError, match="situacao_coleta.py --csv"):
+        analise.analisar(pasta)

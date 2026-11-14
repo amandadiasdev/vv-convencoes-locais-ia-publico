@@ -28,7 +28,7 @@ def pastas(tmp_path_factory):
 
 def test_cada_tabela_sai_em_csv_e_em_tex(pastas):
     nomes = {f"{tipo}-{agente}" for tipo in ("automaticas", "superficie", "humano") for agente in analise.AGENTES}
-    nomes |= {"testes", "concordancia"}
+    nomes |= {"testes", "concordancia", "tentativas-invalidas"}
     assert {p.stem for p in (pastas / "csv").glob("*.csv")} == nomes
     assert {p.stem for p in (pastas / "tex").glob("*.tex")} == nomes
 
@@ -82,3 +82,19 @@ def test_figura_e_pdf_e_se_repete(pastas, tmp_path):
     assert figura.read_bytes()[:4] == b"%PDF"
     tabelas.figura_dispersao(analise.ler_csv(pastas / "dados" / "automatico.csv"), tmp_path / "de-novo.pdf")
     assert (tmp_path / "de-novo.pdf").read_bytes() == figura.read_bytes()
+
+
+def test_tabela_de_tentativas_invalidas_tem_um_motivo_por_coluna(pastas):
+    with (pastas / "csv" / "tentativas-invalidas.csv").open(encoding="utf-8") as arquivo:
+        linhas = {(linha["Agente"], linha["Condição"]): linha for linha in csv.DictReader(arquivo)}
+    assert len(linhas) == 6
+    linha = linhas[("Antigravity CLI", "1")]
+    assert list(linha)[2:] == [*tabelas.NOMES_DOS_MOTIVOS.values(), "Inválidas", "Válidas", "Taxa"]
+    assert (linha["Tempo esgotado"], linha["Sem código Python"], linha["Inválidas"], linha["Válidas"]) == (
+        "1",
+        "1",
+        "2",
+        "40",
+    )
+    texto = (pastas / "tex" / "tentativas-invalidas.tex").read_text(encoding="utf-8")
+    assert "Claude Code & 3 & 0 & 0 & 0 & 1 & 1 & 40 & 0,02" in texto

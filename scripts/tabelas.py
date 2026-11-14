@@ -16,8 +16,8 @@ Uso:
         [--tabelas-csv dados/processados/tabelas] [--tabelas-tex artigo/tabelas] \\
         [--figuras artigo/figuras]
 
-Lê `resultados.csv` e `testes.csv` (#21), `concordancia.csv` (#20) e
-`automatico.csv` (#14). Cada tabela sai duas vezes, com o mesmo nome. O CSV guarda
+Lê `resultados.csv`, `testes.csv` e `invalidas-por-condicao.csv` (#21),
+`concordancia.csv` (#20) e `automatico.csv` (#14). Cada tabela sai duas vezes, com o mesmo nome. O CSV guarda
 os números sem arredondar, e o `.tex` guarda só o miolo (`tabular`, no padrão
 `booktabs`), com vírgula decimal, para entrar no artigo com `\\input`. Legenda e
 rótulo ficam escritos à mão no `sigconf.tex`.
@@ -34,6 +34,8 @@ Tabelas, uma por agente quando são por célula:
   de Cliff.
 - `concordancia`, o kappa por critério, a leitura da Seção 16 e a taxa de
   divergências.
+- `tentativas-invalidas`, uma linha por agente e condição, com as tentativas
+  inválidas de cada motivo, o total, as válidas e a taxa (Seção 19).
 
 A coluna `Sinal` marca a célula com `f` (formatação não cobrada, Seção 12.3), `e`
 (execuções automáticas faltantes, Seção 8.6) e `a` (avaliação humana faltante).
@@ -62,6 +64,13 @@ NOMES_DOS_AGENTES = {"antigravity": "Antigravity CLI", "claude-code": "Claude Co
 # Paleta categórica validada para daltonismo. O marcador de cada condição repete a cor.
 ESTILO_DA_CONDICAO = {"1": ("#2a78d6", "o"), "2": ("#eb6834", "s"), "3": ("#1baf7a", "^")}
 CASAS_DECIMAIS = {"p bruto": 4, "p Holm": 4}
+# Nome de cada motivo de tentativa inválida (Seção 19) na tabela do artigo.
+NOMES_DOS_MOTIVOS = {
+    "tempo_esgotado": "Tempo esgotado",
+    "falha_da_sessao": "Falha da sessão",
+    "sem_codigo_python": "Sem código Python",
+    "erro_de_sintaxe": "Erro de sintaxe",
+}
 
 Indice = dict[tuple[str, str, str], dict[str, dict]]
 
@@ -158,6 +167,23 @@ def tabela_concordancia(concordancia: list[dict]) -> pd.DataFrame:
     return quadro(linhas)
 
 
+def tabela_invalidas(invalidas: list[dict]) -> pd.DataFrame:
+    """Tentativas inválidas por agente e condição, com uma coluna por motivo (Seção 19)."""
+    grupos: dict[tuple[str, str], dict] = {}
+    for linha in invalidas:
+        grupo = grupos.setdefault((linha["agente"], linha["condicao"]), {})
+        if linha["motivo"] == analise.TODOS_OS_MOTIVOS:
+            grupo |= {"Inválidas": inteiro(linha["tentativas_invalidas"])}
+            grupo |= {"Válidas": inteiro(linha["tentativas_validas"]), "Taxa": analise.numero(linha["taxa_invalidas"])}
+        else:
+            grupo[NOMES_DOS_MOTIVOS.get(linha["motivo"], linha["motivo"])] = inteiro(linha["tentativas_invalidas"])
+    linhas = [
+        {"Agente": NOMES_DOS_AGENTES[agente], "Condição": condicao} | grupos[(agente, condicao)]
+        for agente, condicao in sorted(grupos)
+    ]
+    return quadro(linhas)
+
+
 def celula_tex(valor, casas: int) -> str:
     """Texto de uma célula no `.tex`, com vírgula decimal e `n/a` no lugar de vazio."""
     if valor is None or (isinstance(valor, float) and pd.isna(valor)):
@@ -234,6 +260,7 @@ def gerar(dados: Path, pasta_csv: Path, pasta_tex: Path, pasta_figuras: Path) ->
         tabelas[f"humano-{agente}"] = tabela_humano(indice, agente)
     tabelas["testes"] = tabela_testes(analise.ler_csv(dados / "testes.csv"))
     tabelas["concordancia"] = tabela_concordancia(analise.ler_csv(dados / "concordancia.csv"))
+    tabelas["tentativas-invalidas"] = tabela_invalidas(analise.ler_csv(dados / "invalidas-por-condicao.csv"))
     for nome, tabela in tabelas.items():
         gravar_tabela(tabela, nome, pasta_csv, pasta_tex)
     figura_dispersao(analise.ler_csv(dados / "automatico.csv"), pasta_figuras / "dispersao.pdf")
