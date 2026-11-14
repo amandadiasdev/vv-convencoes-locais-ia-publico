@@ -227,6 +227,7 @@ As 120 execuções de cada agente formam 40 blocos (2 repositórios × 4 tarefas
 5 repetições). Cada bloco reúne as três condições de uma tarefa e repetição, em
 ordem sorteada com semente registrada antes da coleta. Um bloco começado é
 terminado no mesmo dia e com a mesma versão da ferramenta.
+A ordem sorteada de cada bloco está em `dados/processados/ordem-blocos.csv`, e a semente e o sorteio estão registrados na Seção 17.
 
 ### 4.4 Acesso à web (21/10/2026)
 
@@ -710,3 +711,31 @@ O kappa de cada critério, calculado antes da conciliação, é lido pelos corte
 A referência é Baltes et al., "Guidelines for empirical studies in software engineering involving large language models", Empirical Software Engineering 32:64, 2027, doi 10.1007/s10664-026-10922-3. Os cortes foram escritos para o alfa de Krippendorff e são aplicados aqui ao kappa ponderado, o que o artigo declara.
 
 _Justificativa:_ o checklist de relato da disciplina pede medida, limiar e regra de agregação declarados. Sem limiar fixado antes da coleta, decidir se um critério tem concordância suficiente viraria escolha feita depois de ver os dados.
+
+## 17. Sorteio da subamostra e da ordem dos blocos (14/11/2026)
+
+Registrado em 14/11/2026 (issue #11), antes da primeira execução. Fixa as duas execuções de cada célula que vão para o julgamento humano (Seção 7) e a ordem das três condições em cada bloco (Seção 4.3).
+
+**Semente.** `202602`, escolhida pela P4 em 14/11/2026, antes de existir qualquer execução.
+
+**Script e comando.** O sorteio está em `scripts/sortear_subamostra.py`, que usa só a biblioteca padrão do Python (`random`). Da raiz do repositório:
+
+```bash
+python3 scripts/sortear_subamostra.py
+sha256sum dados/processados/subamostra.csv dados/processados/ordem-blocos.csv
+```
+
+**Ordem do sorteio.** Um único gerador, `random.Random(202602)`, faz os dois sorteios, sempre na mesma ordem. Primeiro ele percorre as 48 células (repositório, tarefa, condição e agente, nesta ordem) e sorteia uma ordem das 5 execuções de cada uma. As duas primeiras dessa ordem (`ordem_sorteio` 1 e 2) formam a subamostra, com 96 implementações no total. Depois ele percorre os 80 blocos (agente, repositório, tarefa e execução) e sorteia a ordem das três condições de cada um. As listas de células estão escritas à mão no script, e o sorteio dos blocos vem depois do da subamostra, por isso gerar a ordem dos blocos deixa a subamostra igual.
+
+**Arquivos gerados.** O script rodou duas vezes, e as duas impressões digitais foram iguais nas duas vezes.
+
+| Arquivo                              | Linhas de dados | `sha256sum`                                                        |
+| ------------------------------------ | --------------- | ------------------------------------------------------------------ |
+| `dados/processados/subamostra.csv`   | 240             | `82f044ec0289d68bf49533eab3a83f300a5dbcf2a03495d25f8f6731e9b278ba` |
+| `dados/processados/ordem-blocos.csv` | 240             | `ba90564873bed7384b6fe38a2c5c2d8fd2ed7d51c631d4d4ec136a291a5bf612` |
+
+A conferência da subamostra deu `240 linhas; 96 na subamostra; 48 células; {2}`. A ordem dos blocos tem 40 blocos por agente, e cada bloco tem as três condições uma vez. Os testes ficam em `scripts/tests/test_sortear_subamostra.py`.
+
+**Regra para a execução sorteada que falhar.** Na subamostra do julgamento humano, a execução sorteada que falhar é substituída pela próxima execução da `ordem_sorteio` da mesma célula que produziu código. A reposição segue a ordem já gravada em `subamostra.csv`, sem sorteio novo. Exemplo: numa célula com a ordem 3, 5, 1, 2, 4, se a execução 5 terminar sem código, a célula vai para o julgamento com as execuções 3 e 1. Esta é a regra de reposição a que a Seção 8.6 remete. Nas medidas automáticas, a execução que falhou continua registrada como `n/a` (Seções 8.6 e 12.2), e a reposição vale só para a camada humana.
+
+_Justificativa:_ escolher as execuções depois de ver o código puxaria a escolha, mesmo sem querer, para as implementações mais bonitas ou mais feias. Com a semente registrada antes da coleta, qualquer pessoa repete o sorteio e confere o resultado pelo `sha256sum`.
