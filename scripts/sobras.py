@@ -9,7 +9,8 @@ uma execução para outra. Por isso o `executar.py` faz assim:
 2. Depois da sessão, acha as entradas novas.
 3. Apaga cada entrada nova cujo caminho aparece nos comandos do agente ou nos
    argumentos das chamadas de ferramenta do trace. A lista vai para
-   `sobras_apagadas`.
+   `sobras_apagadas`. Os caches de `CACHES_DERIVADOS` (`__pycache__`,
+   `.pytest_cache` e afins) novos também saem, mesmo sem citação.
 4. Deixa as outras entradas novas no lugar, porque podem ser de outro programa.
    A lista vai para `sobras_fora_da_copia`, para a issue #33 conferir.
 
@@ -25,6 +26,10 @@ import shutil
 from pathlib import Path
 
 RAIZES_TEMPORARIAS = (Path("/tmp"), Path("/var/tmp"))
+# Caches que o Python, o pytest e as ferramentas de lint criam ao rodar um arquivo
+# solto numa raiz temporária. No piloto, o agente rodou `pytest /tmp/t.py` e
+# deixou `/tmp/__pycache__` e `/tmp/.pytest_cache`, que nenhum comando cita.
+CACHES_DERIVADOS = frozenset({"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"})
 # Caracteres que podem vir antes ou depois de um caminho sem fazer parte dele.
 _ANTES = r"(?<![\w.~/-])"
 _DEPOIS = r"(?![\w.~-])"
@@ -129,10 +134,10 @@ def _apagar(entrada: Path) -> bool:
 
 
 def limpar(antes: dict[Path, set[str]], protegidos: list[Path], textos: list[str]) -> dict[str, list[str]]:
-    """Apaga as sobras citadas pelo agente e devolve as duas listas dos metadados."""
+    """Apaga as sobras citadas pelo agente e os caches derivados, e devolve as duas listas dos metadados."""
     apagadas, fora = [], []
     for entrada in novas(antes, protegidos):
-        if citada(entrada, textos) and _apagar(entrada):
+        if (citada(entrada, textos) or entrada.name in CACHES_DERIVADOS) and _apagar(entrada):
             apagadas.append(str(entrada))
         else:
             fora.append(str(entrada))
@@ -143,6 +148,6 @@ def linhas_do_contexto(sobras: dict[str, list[str]]) -> list[str]:
     """O trecho do `contexto.txt` com as sobras apagadas e as mantidas."""
     raizes = " e ".join(str(raiz) for raiz in RAIZES_TEMPORARIAS)
     linhas = ["", f"[sobras] entradas novas em {raizes} depois da sessão:"]
-    linhas += [f"  apagada (aparece nos comandos do agente): {nome}" for nome in sobras["sobras_apagadas"]]
+    linhas += [f"  apagada (citada pelo agente ou cache derivado): {nome}" for nome in sobras["sobras_apagadas"]]
     linhas += [f"  mantida, conferir na #33: {nome}" for nome in sobras["sobras_fora_da_copia"]]
     return linhas if len(linhas) > 2 else [*linhas, "  nenhuma"]

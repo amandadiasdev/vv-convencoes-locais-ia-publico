@@ -133,7 +133,7 @@ def test_sobras_citadas_saem_e_as_outras_ficam(
     assert not any(var_tmp.iterdir())
     assert (alvo / "dado.txt").read_text() == "fica"  # o vínculo sai, o destino fica
     contexto = (te.pasta_de_saida(projeto) / "contexto.txt").read_text()
-    assert f"  apagada (aparece nos comandos do agente): {tmp / 'venv'}" in contexto
+    assert f"  apagada (citada pelo agente ou cache derivado): {tmp / 'venv'}" in contexto
     assert f"  mantida, conferir na #33: {tmp / 'outro'}" in contexto
     resumo = capsys.readouterr().out
     assert " Sobras      3 apagadas: " in resumo and f"1 mantida (conferir na #33): {tmp / 'outro'}" in resumo
@@ -155,3 +155,13 @@ def test_sobras_em_amarelo_no_terminal(
     tmp, var_tmp = raizes
     te.rodar(projeto, comando=agente_que_deixa_sobras(tmp, var_tmp, tmp_path), modelo="modelo-x")
     assert f"\033[33;1m1 mantida (conferir na #33): {tmp / 'outro'}\033[0m" in tela.getvalue()
+
+
+def test_cache_derivado_sai_mesmo_sem_citacao(raizes: tuple[Path, Path]) -> None:
+    tmp, _ = raizes
+    antes = sobras.retrato([])
+    for nome in ("__pycache__", ".pytest_cache", "tmpabc123"):
+        (tmp / nome).mkdir()
+    restos = sobras.limpar(antes, [], [])
+    assert restos["sobras_apagadas"] == [str(tmp / ".pytest_cache"), str(tmp / "__pycache__")]
+    assert restos["sobras_fora_da_copia"] == [str(tmp / "tmpabc123")]

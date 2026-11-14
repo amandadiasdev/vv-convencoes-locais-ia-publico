@@ -54,6 +54,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+import consumo
 import situacao_coleta
 import sobras
 import terminal
@@ -300,8 +301,15 @@ def ambiente_da_sessao(
     vazia. Essa pasta é nova a cada execução: o Antigravity grava nela o próprio
     estado (`brain/`, `knowledge/`, `conversations/`), e uma pasta compartilhada
     levaria a memória de uma execução para a seguinte (protocolo, seção 4.7).
+
+    Nos dois agentes, `TMPDIR`, `TMP` e `TEMP` apontam para uma pasta dentro da
+    pasta de trabalho, apagada no fim com ela. Assim, os arquivos temporários do
+    agente, dos testes e do `uv` ficam fora de `/tmp` (protocolo, seção 24).
     """
     ambiente = dict(os.environ)
+    temporaria = trabalho / "tmp"
+    temporaria.mkdir(parents=True, exist_ok=True)
+    ambiente.update(TMPDIR=str(temporaria), TMP=str(temporaria), TEMP=str(temporaria))
     if agente == "claude-code":
         config = config_claude or (trabalho / "config-claude")
         config.mkdir(parents=True, exist_ok=True)
@@ -769,8 +777,9 @@ def _executar_numa_pasta_nova(
     fim = agora()
 
     bruto = log.read_text(errors="replace")
+    objetos = _objetos_json(bruto)
     comandos = comandos_do_log(bruto)
-    restos = sobras.limpar(antes, protegidos, sobras.textos_das_ferramentas(comandos, _objetos_json(bruto)))
+    restos = sobras.limpar(antes, protegidos, sobras.textos_das_ferramentas(comandos, objetos))
     try:
         diff = coletar_diff(copia, commit)
     except RuntimeError as erro:
@@ -816,6 +825,7 @@ def _executar_numa_pasta_nova(
         "copia_removida": False,
         "comandos_de_rede": rede,
         "chamadas_de_web": web["chamadas"],
+        "consumo": consumo.consumo_da_sessao(args.agente, objetos),
         **restos,
         "codigo_de_saida": codigo,
         "status": status,

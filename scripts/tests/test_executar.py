@@ -322,6 +322,19 @@ def test_configuracao_do_claude_code_desliga_memoria_e_sessao(projeto: dict, tmp
     assert comando[comando.index("--effort") + 1] == "medium"
 
 
+def test_temporarios_do_agente_ficam_na_pasta_de_trabalho(projeto: dict, tmp_path: Path) -> None:
+    marca = tmp_path / "pasta-temporaria"
+    fonte = (
+        "import pathlib, tempfile\n"
+        f"pathlib.Path({str(marca)!r}).write_text(tempfile.mkdtemp())\n"
+        "pathlib.Path('ok.py').write_text('x = 1\\n')\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x", manter_copia=False)
+    temporaria = Path(marca.read_text())
+    assert temporaria.is_relative_to(projeto["base"])
+    assert not temporaria.exists() and metadados["copia_removida"] is True
+
+
 def test_claude_code_roda_com_tudo_liberado_e_sem_atualizacao(tmp_path: Path) -> None:
     """Permissões e versão decididas em 14/11/2026 (protocolo, seção 4.2)."""
     ambiente = ex.ambiente_da_sessao("claude-code", tmp_path, None, tmp_path / "home")

@@ -12,6 +12,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import consumo
 import validade
 
 LARGURA = 60
@@ -194,6 +195,7 @@ def resumo_da_execucao(metadados: dict, destino: Path, coleta: dict | None, pint
         campo("Arquivos", _arquivos(m)),
         campo("Rede", rede),
         campo("Web", web),
+        campo("Tokens", consumo.texto_do_consumo(m.get("consumo"))),
         *_sobras(m, pintar),
         campo("Gravado em", caminho_curto(destino)),
     ]
