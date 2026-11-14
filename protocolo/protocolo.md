@@ -710,3 +710,35 @@ O kappa de cada critério, calculado antes da conciliação, é lido pelos corte
 A referência é Baltes et al., "Guidelines for empirical studies in software engineering involving large language models", Empirical Software Engineering 32:64, 2027, doi 10.1007/s10664-026-10922-3. Os cortes foram escritos para o alfa de Krippendorff e são aplicados aqui ao kappa ponderado, o que o artigo declara.
 
 _Justificativa:_ o checklist de relato da disciplina pede medida, limiar e regra de agregação declarados. Sem limiar fixado antes da coleta, decidir se um critério tem concordância suficiente viraria escolha feita depois de ver os dados.
+
+## 18. Procedimento da correção funcional (14/11/2026)
+
+Registrado em 14/11/2026 (issue #15, passo 1), antes do piloto (#27). Aplica a regra da Seção 12.4 a uma implementação por vez, com `scripts/rodar_suite.py`, e não muda nenhuma regra anterior.
+
+**Cópia nova a cada implementação.** A suíte roda numa pasta nova em `/var/tmp/vv-suite/`, longe de `dados/brutos/` e da cópia da sessão, que o `scripts/executar.py` já apagou (Seção 4.7). O script refaz a cópia com a mesma preparação da sessão (projeto sem histórico, arquivos de instrução do projeto removidos, `AGENTS.md` e vínculo `CLAUDE.md` na condição 3, um commit só) e aplica o `mudancas.diff` com `git apply`. Na condição 3, o `AGENTS.md` usado precisa ter o sha256 registrado nos metadados da execução. A pasta é apagada no fim, e o script se recusa a gravar dentro de `dados/brutos/`.
+
+**Ambiente da linha de base.** A cópia é instalada no ambiente da tarefa com `uv pip install --offline --no-deps --no-build-isolation -e`, como na linha de base, e em B os passos `pkgutils.py qtlrelease` e `pkgutils.py sample` rodam em seguida. Antes da suíte, o script confere três pontos e, se algum falhar, para sem gravar linha, porque a medida sairia com outra régua.
+
+1. O pacote (`fsspec` em A, `novelwriter` em B), importado de fora da cópia, vem de dentro dela. De dentro da cópia o Python acharia o pacote pelo diretório atual, e a conferência passaria mesmo com outra instalação no ambiente.
+2. O Python e o pytest têm as versões do `versoes.txt` da tarefa.
+3. Os pacotes do ambiente (`uv pip freeze`) são os do `ambiente.txt` da tarefa, fora a linha `-e` da cópia, cujo caminho muda a cada execução.
+
+**Mesmo comando da linha de base.** O comando da suíte é lido da linha `suite` do `versoes.txt` da tarefa, com `unshare -rn` e o relatório JUnit XML, e roda com o `bin/` do ambiente na frente do `PATH`. O tempo da suíte vai para `tempo_s`, em segundos inteiros. A suíte inteira tem um limite de 60 minutos (`--limite-min`), e acima dele o grupo de processos é encerrado.
+
+**Comparação com a linha de base.** As contagens vêm do relatório JUnit, com a mesma função que gerou a linha de base (`contar_junit`). Falha nova é o teste que falha ou dá erro na implementação e não está no `falhas.txt` da tarefa. O script também conta os testes da linha de base que sumiram do relatório (`testes_sumidos`), porque apagar um teste esconde uma regressão sem fazê-la falhar. Esse número fica registrado à parte e não entra em `falhas_novas`.
+
+**Status de cada linha.**
+
+| Status               | Quando                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rodou`              | o pytest terminou com código 0 ou 1 e gravou o relatório                                                                                                                                   |
+| `rodou_com_correcao` | o mesmo, com a correção humana aplicada                                                                                                                                                    |
+| `suite_nao_carregou` | o pytest terminou com código de 2 a 5 (coleta interrompida, erro interno, erro de uso, nenhum teste coletado) ou não gravou relatório. As colunas de teste vêm do relatório, quando existe |
+| `tempo_esgotado`     | a suíte passou do limite de tempo, e as colunas de teste valem `n/a`                                                                                                                       |
+| `n/a`                | condição 1, sem projeto, sem cópia e sem ambiente, com `n/a` em todas as colunas de teste (Seção 12.4, item 2)                                                                             |
+
+**Correção humana.** O script nunca corrige o código. Diante de `suite_nao_carregou`, uma pessoa decide se a Seção 12.4 (item 5) permite a correção e, se permitir, grava `correcao-humana.diff` e `correcao-humana.txt` na pasta da execução, ao lado dos seis arquivos originais, que não mudam. Ao rodar de novo, o script aplica a correção depois do diff, grava o caminho dela em `correcao_humana` e troca a linha `suite_nao_carregou` daquela execução pela nova, com status `rodou_com_correcao`. O diff de correção sem o `.txt` que o justifica faz o script parar. Em qualquer outro caso, uma segunda linha da mesma execução é recusada, para que o `funcional.csv` chegue às 240 linhas sem duplicata.
+
+**Colunas do `funcional.csv`.** `repo`, `tarefa`, `condicao`, `agente`, `execucao`, `testes_passaram`, `testes_falharam`, `testes_com_erro`, `testes_pulados`, `erros_de_coleta`, `falhas_novas`, `testes_sumidos`, `tempo_s`, `correcao_humana`, `status` e `lista_falhas_novas`. São as colunas da issue #15 mais três: `erros_de_coleta` (módulos de teste que o pytest não carregou), `testes_sumidos` e `lista_falhas_novas` (os identificadores das falhas novas, separados por `;`), que guarda a evidência depois que a pasta temporária é apagada.
+
+**Prova antes do piloto.** Com o diff vazio sobre a revisão inicial de a-1, no ambiente de `ambiente-a.txt`, o script deu 1.718 testes aprovados, 7 falhas, 168 pulados, nenhuma falha nova e nenhum teste sumido. A comparação dos dois relatórios JUnit, teste a teste, achou o mesmo resultado nos 1.893 testes. Em b-1, no ambiente do `ambiente.txt` da tarefa, deu 568 aprovados e nenhuma falha, com o mesmo resultado nos 568 testes. Testes do script: `scripts/tests/test_rodar_suite.py`.

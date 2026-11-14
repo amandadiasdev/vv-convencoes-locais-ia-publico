@@ -94,6 +94,35 @@ python scripts/executar.py \
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
 
+## Medir a correção funcional
+
+O `scripts/rodar_suite.py` roda a suíte de testes do próprio projeto sobre uma implementação e acrescenta uma linha em `dados/processados/funcional.csv` (Seções 12.4 e 18 do protocolo). Primeiro, crie o ambiente da tarefa uma vez, numa pasta persistente.
+
+```bash
+# A, igual nas quatro tarefas
+uv venv --python 3.13.15 ~/venvs/teste-a
+uv pip install --python ~/venvs/teste-a/bin/python -r dados/brutos/linha-base/ambiente-a.txt
+# B, um por tarefa, sem a linha -e da cópia
+grep -v '^-e ' dados/brutos/linha-base/b-1/ambiente.txt > /var/tmp/requisitos-b-1.txt
+uv venv --python 3.14.4 ~/venvs/teste-b-1
+uv pip install --python ~/venvs/teste-b-1/bin/python -r /var/tmp/requisitos-b-1.txt
+```
+
+Depois, rode uma implementação a partir da pasta da execução.
+
+```bash
+python3 scripts/rodar_suite.py --pasta dados/brutos/a/a-1/2/claude-code/3 \
+  --origem ~/clones/filesystem_spec --ambiente ~/venvs/teste-a
+```
+
+- Sem `--pasta`, passe `--diff` e `--repo`, `--tarefa`, `--condicao`, `--agente` e `--execucao`.
+- A cópia é refeita a partir do `mudancas.diff` numa pasta nova em `/var/tmp/vv-suite/` (`--base`) e apagada no fim. O script não escreve em `dados/brutos/`.
+- O script confere que o pacote importado vem da cópia e que o Python, o pytest e os pacotes do ambiente são os da linha de base da tarefa. Se algo não bater, ele para sem gravar linha.
+- A condição 1 não leva `--origem` nem `--ambiente`, e a linha sai com `n/a` nas colunas de teste.
+- Em B, a máquina precisa dos pacotes do sistema listados em `dados/brutos/linha-base/README.md` (entre eles `qttools5-dev-tools`, `libenchant-2-2` e `hunspell-en-us`).
+- Quando a suíte nem carrega, o status é `suite_nao_carregou`. A correção humana, quando a Seção 12.4 permite, é um `correcao-humana.diff` com um `correcao-humana.txt` escritos por uma pessoa na pasta da execução. Rodar de novo aplica a correção e troca a linha.
+- Depois da medida, o ambiente fica com a instalação `-e` apontando para a cópia apagada. A próxima medida reinstala a cópia nova.
+
 Os testes rodam com `pytest scripts/tests -v`.
 
 ## Regra que não pode ser quebrada
