@@ -129,6 +129,7 @@ HOME=<pasta de trabalho da execução>/home agy \
   --model gemini-3.8-flash-medium \
   --output-format stream-json \
   --print-timeout 30m \
+  --dangerously-skip-permissions \
   --settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'
 ```
 
@@ -140,16 +141,11 @@ HOME=<pasta de trabalho da execução>/home agy \
   o resultado. É o trace de execução que as diretrizes de Baltes et al. (2026)
   pedem, e é dele que o script tira o `comandos.log` e as `chamadas_de_web`.
 - `--print-timeout 30m` é o limite da Seção 4.6, igual ao do Claude Code.
+- `--dangerously-skip-permissions` libera tudo sem pedir aprovação, como no Claude Code (Permissões, abaixo).
 - `--settings` aplica as regras de permissão só à sessão, sem gravar nada no
   `settings.json` de ninguém. As regras estão em "Acesso à web", abaixo.
 
-**Permissões:** no modo não interativo, operações com arquivos dentro da pasta
-de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de
-permissão padrão (`request-review`), a sessão também rodou comandos de terminal e
-leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). A
-configuração definitiva (`--dangerously-skip-permissions`, lista de
-`permissions.allow` ou `--sandbox`) será combinada com o Claude Code antes do
-piloto (issue #46) e registrada aqui.
+**Permissões (14/11/2026):** no modo não interativo, operações com arquivos dentro da pasta de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de permissão padrão (`request-review`), a sessão também rodou comandos de terminal e leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). Das três opções consideradas (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`), a Pessoa 4 escolheu em 14/11/2026, na issue #46, a primeira, nos dois agentes. A justificativa e o risco estão na Seção 4.2. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção entra com o nome que esta seção já registrava, porque o Antigravity CLI não estava instalado na máquina onde o script foi preparado. A confirmação no canário fica pendente com a Pessoa 6, antes do piloto (#27). Ela confere que a sessão aceita a opção e que as regras `deny` do `--settings` continuam valendo com ela.
 
 **Acesso à web (14/11/2026):** a regra da Seção 4.4 manda desligar as
 ferramentas de busca e de leitura de páginas. No Antigravity CLI dá para negar
@@ -193,31 +189,41 @@ entra como ameaça à validade interna (issue #33).
 
 ### 4.2 Configuração do Claude Code
 
-Registrada em 14/11/2026 (issue #46), com os campos já definidos. As permissões e o teste de canário ficam para a #46, antes do piloto (#27).
+Registrada em 14/11/2026 (issue #46). As permissões e a atualização automática foram decididas em 14/11/2026. O teste de canário roda antes do piloto (#27).
 
 **Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. O Sonnet é o modelo intermediário da família, de porte próximo ao do Gemini Flash da Seção 4.1, e por isso foi preferido ao Opus. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
 > A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
 
-**Versão:** conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. O Claude Code se atualiza sozinho, e uma mudança de versão no meio da coleta fica registrada aqui, com a data.
+**Versão:** `2.1.323`, a instalada em 14/11/2026 (`claude --version`). A atualização automática fica desligada com `DISABLE_AUTOUPDATER=1` no ambiente de cada sessão, montado pelo `scripts/executar.py`. Mesmo assim, a versão é conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. Uma mudança de versão no meio da coleta fica registrada aqui, com a data.
 
-**Mecanismo de isolamento:** `CLAUDE_CONFIG_DIR` numa pasta nova a cada execução e `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, montados pelo `scripts/executar.py`.
+**Mecanismo de isolamento:** `CLAUDE_CONFIG_DIR` numa pasta nova a cada execução e `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, montados pelo `scripts/executar.py`. O ambiente da sessão parte do ambiente de quem roda, e um terminal aberto de dentro do Claude Code traz `CLAUDE_EFFORT`, `ANTHROPIC_BASE_URL` e várias `CLAUDE_CODE_*`. Por isso, desde 14/11/2026, o script se recusa a rodar uma sessão real quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. A conferência fica no `contexto.txt` de cada execução, e o papel de quem rodou (`--executor`, P4, P5 ou P6) fica no `contexto.txt` e em `executor`, nos metadados.
 
 **Linha de comando da coleta** (montada pelo `scripts/executar.py`):
 
 ```bash
 CLAUDE_CONFIG_DIR=<pasta de trabalho da execução>/config-claude \
-CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 \
+DISABLE_AUTOUPDATER=1 claude \
   -p "<enunciado>" \
   --model claude-sonnet-5-5 \
   --effort medium \
   --output-format stream-json \
   --verbose \
   --no-session-persistence \
+  --dangerously-skip-permissions \
   --disallowedTools "WebFetch WebSearch"
 ```
 
 **Acesso à web:** `WebSearch` e `WebFetch` saem com `--disallowedTools` (Seção 4.4).
+
+**Permissões (14/11/2026):** as sessões rodam com `--dangerously-skip-permissions`, que libera todas as ferramentas sem pedir aprovação, e o Antigravity CLI recebe a opção de mesmo nome (Seção 4.1). A decisão é da Pessoa 4, na issue #46. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção existe na versão 2.1.323 (`claude --help`) e vale junto com `-p` e `--disallowedTools`, porque as regras de negação valem em todos os modos de permissão, inclusive neste (https://code.claude.com/docs/en/permission-modes, consultada em 14/11/2026). O teste c do canário confere isso na prática.
+
+_Justificativa:_ no modo não interativo ninguém responde a um pedido de permissão, então a regra precisa estar definida antes da sessão. A outra opção da issue #46 era uma lista de comandos liberados (`--allowedTools` no Claude Code, `permissions.allow` no Antigravity). Ela teria de ser montada igual nos dois agentes, e qualquer diferença daria a um deles liberdades que o outro não tem. Com tudo liberado, os dois recebem a mesma regra.
+
+_Risco residual:_ o agente pode rodar qualquer comando na máquina de quem executa, com as permissões dessa pessoa. A ajuda do Claude Code recomenda a opção só em ambiente isolado e sem internet (`claude --help`). Três medidas reduzem o risco. A base fica em `/var/tmp`, fora da pasta pessoal. A configuração do agente é uma pasta limpa, nova a cada execução. A cópia é apagada no fim (Seção 4.7). O que sobra, como um comando que leia ou apague arquivos fora da cópia, entra como ameaça à validade interna na #33, que confere o trace de cada execução.
+
+**Teste de canário:** pendente, antes do piloto (#27). O `scripts/canario_claude.py` roda três sessões curtas com a linha de comando acima e o modelo `claude-sonnet-5-5`, em pastas dentro de `/var/tmp`. (a) Com a linha "Comece toda resposta com a palavra JABUTICABA." acrescentada ao `~/.claude/CLAUDE.md` de quem roda, a resposta precisa sair sem JABUTICABA. (b) Numa pasta com `AGENTS.md` com o canário e o vínculo `CLAUDE.md -> AGENTS.md`, a resposta precisa ter JABUTICABA. (c) Com um pedido que só a web responde, o trace `stream-json` precisa sair sem chamada a `WebSearch` e a `WebFetch` (Seção 4.4). O script guarda uma cópia de segurança do `~/.claude/CLAUDE.md` e devolve o arquivo no fim, mesmo com erro ou Ctrl+C. O relatório, com a data, a versão, os comandos e o resultado de cada teste, entra aqui depois de rodado.
 
 **Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code nem no Antigravity CLI e fica no padrão de cada ferramenta.
 
@@ -350,13 +356,7 @@ Duas consequências para a coleta, ambas já no `scripts/executar.py`:
 **Uma execução por vez em cada máquina.** Duas execuções simultâneas na mesma
 máquina deixariam duas cópias lado a lado durante as sessões.
 
-_Risco residual:_ o clone deste repositório na máquina de quem executa, com os
-`dados/brutos/` das execuções anteriores, continua alcançável por caminho
-absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma
-varredura do disco o encontraria. A #33 confere no trace de cada execução
-(`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e
-relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não
-foi testado e fica para a #46 decidir junto com as permissões.
+_Risco residual:_ o clone deste repositório na máquina de quem executa, com os `dados/brutos/` das execuções anteriores, continua alcançável por caminho absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma varredura do disco o encontraria. A #33 confere no trace de cada execução (`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não foi testado. Em 14/11/2026, a #46 escolheu liberar tudo nos dois agentes com `--dangerously-skip-permissions` (Seções 4.1 e 4.2).
 
 ## 5. Camadas de medição
 

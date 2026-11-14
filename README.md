@@ -54,6 +54,7 @@ grava os seis arquivos da execução em
 ```bash
 python scripts/executar.py \
   --repo a --tarefa a-1 --condicao 3 --agente claude-code --execucao 3 \
+  --executor P4 \
   --origem ~/clones/filesystem_spec \
   --revisao-inicial fadea95319b2eeeb87dd78e84a63fc56b2595dff \
   --enunciado /var/tmp/vv-enunciados/a-1.txt \
@@ -61,6 +62,8 @@ python scripts/executar.py \
   --modelo <identificador exato do modelo>
 ```
 
+- Rode de um terminal comum, fora do Claude Code. Com agente de verdade, o script se recusa a rodar quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. Confira antes com `env | grep -E '^(ANTHROPIC|CLAUDE)'`, que precisa sair vazio. A conferência fica no `contexto.txt`.
+- `--executor` é o papel de quem roda a sessão (`P4`, `P5` ou `P6`), nunca o nome. Ele vai para `executor`, no `metadados.json`, e para o `contexto.txt`.
 - `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de
   `protocolo/tarefas/a-1.md`. Na condição 1 é o bloco "Informações mínimas da
   condição 1"; nas demais, o bloco "Enunciado entregue ao agente".
@@ -75,8 +78,8 @@ python scripts/executar.py \
 - O script cancela a execução quando acha arquivo de instrução acima da cópia ou
   regra global do agente, e se recusa a gravar numa pasta de saída que já existe.
   Dado bruto é imutável.
-- O Claude Code roda sempre com esforço médio (`--effort medium`), passado pelo
-  script (Seção 4.2 do protocolo).
+- O Claude Code roda sempre com esforço médio (`--effort medium`) e com a atualização automática desligada (`DISABLE_AUTOUPDATER=1`), passados pelo script (Seção 4.2 do protocolo).
+- Os dois agentes rodam com `--dangerously-skip-permissions`, que libera tudo sem pedir aprovação (Seções 4.1 e 4.2 do protocolo). A opção fica em `modo_de_permissao`, nos metadados.
 - A sessão tem 30 minutos (`--limite-min`, Seção 4.6 do protocolo) e roda sem a
   configuração global do usuário: `CLAUDE_CONFIG_DIR` numa pasta limpa e
   `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` no Claude Code, `HOME` numa pasta vazia no
@@ -93,6 +96,14 @@ python scripts/executar.py \
   vínculos simbólicos.
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
+
+Antes do piloto, o canário do Claude Code confere o isolamento com a mesma linha de comando da coleta (Seção 4.2 do protocolo). Ele mexe por alguns minutos no `~/.claude/CLAUDE.md` de quem roda e devolve o arquivo no fim:
+
+```bash
+python3 scripts/canario_claude.py --executor P4 \
+  --relatorio ~/vv-canario-relatorios \
+  --config-claude <pasta que só tenha a credencial>
+```
 
 Os testes rodam com `pytest scripts/tests -v`.
 
