@@ -293,11 +293,91 @@ def test_formatacao_nao_cobrada_vale_na_e_o_lint_continua(copia: Path) -> None:
     assert medida["densidade"] == "50.00"
 
 
-def rodar_script(cwd: Path, *args: str, condicao: str = "1") -> subprocess.CompletedProcess:
+VERSAO_INSTALADA = subprocess.run([*RUFF, "--version"], capture_output=True, text=True).stdout.split()[1]
+LINHA_BASE_REAL = Path(__file__).resolve().parents[2] / "dados" / "processados" / "linha-base.csv"
+
+
+def escrever_linha_base(pasta: Path, versao: str = VERSAO_INSTALADA, cobrada: str = "sim") -> Path:
+    """Um `linha-base.csv` só com a tarefa a-1, no formato do da seção 12.3."""
+    caminho = pasta / "linha-base.csv"
+    with caminho.open("w", newline="") as arquivo:
+        escritor = csv.writer(arquivo)
+        escritor.writerow(["tarefa", "revisao_inicial", "versao_ruff", "formatacao_cobrada"])
+        escritor.writerow(["a-1", "abc", versao, cobrada])
+    return caminho
+
+
+def rodar_script(
+    cwd: Path, *args: str, condicao: str = "1", versao: str = VERSAO_INSTALADA, cobrada: str = "sim"
+) -> subprocess.CompletedProcess:
     identificacao = ["--repo", "a", "--tarefa", "a-1", "--condicao", condicao, "--agente", "teste", "--execucao", "1"]
+    linha_base = escrever_linha_base(cwd, versao, cobrada)
     # O script divide `--ruff` com `shlex`, que come as barras invertidas do Windows.
-    comando = [sys.executable, str(SCRIPT), *identificacao, "--ruff", Path(RUFF[0]).as_posix(), *args]
+    ruff = ["--ruff", Path(RUFF[0]).as_posix(), "--linha-base", str(linha_base)]
+    comando = [sys.executable, str(SCRIPT), *identificacao, *ruff, *args]
     return subprocess.run(comando, cwd=cwd, capture_output=True, text=True)
+
+
+def test_regua_vem_da_linha_de_base_do_estudo() -> None:
+    """As versões e a formatação das oito tarefas, como na tabela da seção 12.3."""
+    assert va.regua_da_tarefa(LINHA_BASE_REAL, "a-1") == ("0.14.3", True)
+    assert va.regua_da_tarefa(LINHA_BASE_REAL, "b-1") == ("0.15.20", True)
+    assert va.regua_da_tarefa(LINHA_BASE_REAL, "b-2") == ("0.15.18", False)
+    assert va.regua_da_tarefa(LINHA_BASE_REAL, "b-3") == ("0.15.19", True)
+    assert va.regua_da_tarefa(LINHA_BASE_REAL, "b-4") == ("0.14.1", False)
+
+
+def test_tarefa_fora_da_linha_de_base_falha(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="c-9"):
+        va.regua_da_tarefa(escrever_linha_base(tmp_path), "c-9")
+
+
+def test_ruff_de_outra_versao_falha_alto(copia: Path) -> None:
+    with pytest.raises(RuntimeError, match="0.0.1"):
+        va.medir(copia, "", RUFF, versao_esperada="0.0.1")
+
+
+def test_linha_de_comando_recusa_ruff_de_outra_versao(tmp_path: Path, pasta_vazia: Path, config_extraida: Path) -> None:
+    acrescentar(pasta_vazia, "import sys\n", "modulo.py")
+    (tmp_path / "mudancas.diff").write_text(diff_do_agente(pasta_vazia))
+    processo = rodar_script(
+        tmp_path,
+        "--copia",
+        str(pasta_vazia),
+        "--diff",
+        "mudancas.diff",
+        "--config",
+        str(config_extraida),
+        versao="0.0.1",
+    )
+    assert processo.returncode != 0
+    assert "0.0.1" in processo.stderr
+    assert not (tmp_path / "dados").exists()  # nenhuma linha gravada com a régua errada
+
+
+def test_linha_de_comando_tira_a_formatacao_da_linha_de_base(
+    tmp_path: Path, pasta_vazia: Path, config_extraida: Path
+) -> None:
+    """Numa tarefa que não cobrava o formatador, a formatação vale `n/a` sem opção nenhuma."""
+    acrescentar(pasta_vazia, "import sys\nw=4\n", "modulo.py")
+    (tmp_path / "mudancas.diff").write_text(diff_do_agente(pasta_vazia))
+    processo = rodar_script(
+        tmp_path,
+        "--copia",
+        str(pasta_vazia),
+        "--diff",
+        "mudancas.diff",
+        "--config",
+        str(config_extraida),
+        "--saida",
+        "automatico.csv",
+        cobrada="nao",
+    )
+    assert processo.returncode == 0, processo.stderr
+    with (tmp_path / "automatico.csv").open() as arquivo:
+        linha = next(csv.DictReader(arquivo))
+    assert linha["formatacao"] == "n/a"
+    assert linha["codigos"] == "F401"
 
 
 def test_linha_de_comando_exige_config(tmp_path: Path, pasta_vazia: Path) -> None:

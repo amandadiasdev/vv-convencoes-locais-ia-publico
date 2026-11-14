@@ -4,7 +4,12 @@ Uso:
     python verificacao_automatica.py --diff ARQUIVO \\
         --repo R --tarefa T --condicao C --agente A --execucao E \\
         --config ARQUIVO [--copia DIR | --origem CLONE --revisao-inicial HASH] \\
-        [--ruff "uvx ruff@0.14.3"] [--saida CSV]
+        [--linha-base CSV] [--ruff "ruff"] [--saida CSV]
+
+A versão do Ruff e se a formatação é cobrada vêm da linha da tarefa no
+`dados/processados/linha-base.csv` (protocolo, seção 12.3), e não de quem roda.
+Sem `--ruff`, o Ruff é o `uvx ruff@<versão da tarefa>`; com `--ruff`, a versão que
+ele informa precisa ser a da tarefa, ou o script falha.
 
 A cópia é a pasta do repositório depois da sessão do agente, e o diff é o
 `mudancas.diff` da execução. Na condição 1, a cópia é a pasta vazia, com um
@@ -131,11 +136,39 @@ def _opcoes_de_config(config: Path | None) -> list[str]:
     return ["--config", str(config)] if config else []
 
 
-def versao_do_ruff(ruff: list[str], copia: Path) -> str:
+def versao_do_ruff(ruff: list[str], copia: Path, esperada: str | None = None) -> str:
+    """A versão que o Ruff informa, conferida contra a da tarefa quando ela é dada.
+
+    Uma versão errada mede outra régua sem dar erro nenhum: regras mudam entre
+    versões (protocolo, seção 12.3). Por isso a diferença falha alto.
+    """
     versao = _rodar([*ruff, "--version"], copia, {0}).stdout.strip()
     if not versao.startswith("ruff "):
         raise RuntimeError(f"Resposta inesperada de `ruff --version`: {versao!r}")
+    if esperada and versao.split()[1] != esperada:
+        raise RuntimeError(f"o Ruff é {versao}, mas a tarefa é medida com o {esperada} (linha-base.csv, seção 12.3)")
     return versao
+
+
+def regua_da_tarefa(linha_base: Path, tarefa: str) -> tuple[str, bool]:
+    """Versão do Ruff e se a formatação é cobrada, lidas da linha da tarefa no `linha-base.csv`.
+
+    O CSV é a fonte da seção 12.3: cada tarefa é medida com a versão que o projeto
+    cobrava na sua revisão inicial, e b-2 e b-4 não cobravam o formatador. Ler daqui,
+    e não de opções digitadas a cada execução, evita medir uma tarefa com a régua
+    de outra nas 240 execuções.
+    """
+    if not linha_base.is_file():
+        raise ValueError(f"a linha de base não existe: {linha_base}")
+    with linha_base.open(newline="") as arquivo:
+        for linha in csv.DictReader(arquivo):
+            if linha["tarefa"] != tarefa:
+                continue
+            cobrada = linha["formatacao_cobrada"]
+            if cobrada not in ("sim", "nao"):
+                raise ValueError(f"formatacao_cobrada inválida para {tarefa}: {cobrada!r}")
+            return linha["versao_ruff"], cobrada == "sim"
+    raise ValueError(f"a tarefa {tarefa} não está na linha de base: {linha_base}")
 
 
 def violacoes_nas_linhas(ruff: list[str], copia: Path, linhas: LinhasPorArquivo, config: Path | None) -> list[str]:
@@ -170,16 +203,23 @@ def formatacao(ruff: list[str], copia: Path, linhas: LinhasPorArquivo, config: P
     return "conforme"
 
 
-def medir(copia: Path, diff: str, ruff: list[str], config: Path | None = None, formatacao_cobrada: bool = True) -> dict:
+def medir(
+    copia: Path,
+    diff: str,
+    ruff: list[str],
+    config: Path | None = None,
+    formatacao_cobrada: bool = True,
+    versao_esperada: str | None = None,
+) -> dict:
     """As duas medidas automáticas de uma implementação, com `n/a` quando não há o que medir.
 
     A formatação também vale `n/a` quando a revisão inicial da tarefa não cobrava
     o `ruff format` (tarefas b-2 e b-4), porque ali o formatador não era a régua
-    do projeto.
+    do projeto. Com `versao_esperada`, um Ruff de outra versão falha alto.
     """
     linhas = so_python(linhas_adicionadas(diff))
     total = sum(len(numeros) for numeros in linhas.values())
-    medida = {"linhas_adicionadas": total, "versao_ruff": versao_do_ruff(ruff, copia)}
+    medida = {"linhas_adicionadas": total, "versao_ruff": versao_do_ruff(ruff, copia, versao_esperada)}
     if total == 0:
         return {**medida, "violacoes": "n/a", "densidade": "n/a", "formatacao": "n/a", "codigos": ""}
     codigos = violacoes_nas_linhas(ruff, copia, linhas, config)
@@ -252,7 +292,10 @@ def main() -> None:
     parser.add_argument("--diff", type=Path, required=True)
     for campo in ("repo", "tarefa", "condicao", "agente", "execucao"):
         parser.add_argument(f"--{campo}", required=True)
-    parser.add_argument("--ruff", default="ruff", help="comando do Ruff, por exemplo 'uvx ruff@0.14.3'")
+    parser.add_argument(
+        "--ruff",
+        help="comando do Ruff; sem ele, `uvx ruff@<versão da tarefa>`. Precisa informar a versão da tarefa",
+    )
     parser.add_argument(
         "--config",
         type=Path,
@@ -260,12 +303,17 @@ def main() -> None:
         help="pyproject.toml extraído da revisão inicial da tarefa, com esse nome, numa pasta por tarefa",
     )
     parser.add_argument(
-        "--sem-formatacao",
-        action="store_true",
-        help="a revisão inicial não cobrava `ruff format` (b-2 e b-4); a formatação vale n/a",
+        "--linha-base",
+        type=Path,
+        default=Path("dados/processados/linha-base.csv"),
+        help="CSV da seção 12.3, de onde vêm a versão do Ruff e se a formatação é cobrada",
     )
     parser.add_argument("--saida", type=Path, default=Path("dados/processados/automatico.csv"))
     args = parser.parse_args()
+    try:
+        versao, cobrada = regua_da_tarefa(args.linha_base, args.tarefa)
+    except ValueError as erro:
+        parser.error(str(erro))
     if args.copia:
         if args.origem or args.revisao_inicial:
             parser.error("--copia já é a cópia; --origem e --revisao-inicial servem só para refazê-la")
@@ -281,14 +329,14 @@ def main() -> None:
     # O Ruff roda de dentro da cópia; um caminho relativo seria lido a partir dela.
     args.config = args.config.resolve()
     diff = args.diff.read_text() if args.diff.exists() else ""
-    ruff, cobrada = shlex.split(args.ruff), not args.sem_formatacao
+    ruff = shlex.split(args.ruff) if args.ruff else ["uvx", f"ruff@{versao}"]
     if args.copia:
-        medida = medir(args.copia, diff, ruff, args.config, cobrada)
+        medida = medir(args.copia, diff, ruff, args.config, cobrada, versao)
     else:
         with tempfile.TemporaryDirectory(prefix="vv-copia-") as temporaria:
             copia = Path(temporaria) / "copia"
             reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial)
-            medida = medir(copia, diff, ruff, args.config, cobrada)
+            medida = medir(copia, diff, ruff, args.config, cobrada, versao)
     identificacao = {campo: getattr(args, campo) for campo in ("repo", "tarefa", "condicao", "agente", "execucao")}
     gravar_linha(args.saida, {**identificacao, **medida})
     print(json.dumps({**identificacao, **medida}, ensure_ascii=False))
