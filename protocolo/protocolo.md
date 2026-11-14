@@ -408,13 +408,8 @@ $$S_{\text{sup}} = \frac{P_{\text{form}} + D_{\text{lint\_norm}} + N_{\text{nom\
 1. **Proporção de conformidade de formatação ($P_{\text{form}}$):** proporção de
    execuções conformes na célula ($n_{\text{conformes}} / n_{\text{válidas}}$,
    tipicamente sobre 5 execuções), variando de 0,0 a 1,0.
-2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a
-   partir da mediana da densidade de violações do linter ($V$, violações por 100
-   linhas modificadas), normalizada como $1 - \min(V / 100, 1)$. Zero violações
-   corresponde a 1,0; 100 ou mais violações por 100 linhas correspondem a 0,0.
-3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** mediana das
-   notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala
-   0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$).
+2. **Densidade de violações normalizada ($D_{\text{lint\_norm}}$):** calculada a partir da mediana da densidade de violações do linter ($V$, violações por 100 linhas modificadas) e normalizada pela faixa observada, $1-(V-V_{\min})/(V_{\max}-V_{\min})$. $V_{\min}$ e $V_{\max}$ são a menor e a maior densidade mediana entre as células do mesmo agente nas duas condições comparadas. Esta regra é de 14/11/2026 e substitui a divisão fixa por 100 (Seção 13.1).
+3. **Nota de nomenclatura normalizada ($N_{\text{nom\_norm}}$):** média das duas notas de nomenclatura das execuções sorteadas e avaliadas por humanos (escala 0 a 2), normalizada dividindo por 2 ($N / 2 \in [0, 1]$). A palavra usada antes era mediana (Seção 13.2).
 
 Nas tarefas b-2 e b-4, em que o projeto ainda não cobrava o formatador, $P_{\text{form}}$ não existe, e $S_{\text{sup}}$ é a média dos dois componentes restantes, sinalizada nas tabelas (Seção 12.3).
 
@@ -430,8 +425,7 @@ inferencial é a **pontuação humana composta**:
 
 $$\text{score\_humano} = \frac{\sum \text{notas obtidas}}{\sum \text{notas máximas dos critérios aplicáveis}}$$
 
-- Calculada para cada execução sorteada e avaliada por humanos (#11); a mediana
-  das execuções da célula compõe o valor da tarefa.
+- Calculada para cada execução sorteada e avaliada por humanos (#11). A média das duas execuções da célula compõe o valor da tarefa (Seção 13.2).
 - As medidas automáticas (proporção de conformidade de formatação e densidade de
   violações) são apresentadas como **análises descritivas separadas** em tabelas,
   não integrando o teste de Wilcoxon da QP2.
@@ -627,3 +621,23 @@ _Justificativa:_ com a 0.16.8, a versão da revisão de leitura de B, as quatro 
 ### 12.5 Critério exercitado sem trecho a avaliar
 
 A regra está na Seção 7: a nota é 0, e não `n/a`. _Justificativa:_ quando a tarefa exercita o critério, o projeto tem uma prática para aquela situação, e não aplicá-la é não segui-la. Com `n/a`, o critério sairia da soma máxima, e um agente que não escreve teste nenhum tiraria nota maior que um agente que escreve um teste parcialmente fora do padrão. Com nota 0, a ausência entra na soma máxima e no kappa (Seção 8.10), e as duas avaliadoras pontuam o mesmo conjunto de critérios em toda implementação.
+
+## 13. Normalização do lint e valor da célula humana (14/11/2026)
+
+Registrado em 14/11/2026, a partir da devolutiva do Andamento 3 e antes da primeira execução. Altera as Seções 8.1 e 8.2.
+
+### 13.1 Componente de lint da pontuação de superfície
+
+A Seção 8.1 normalizava a densidade mediana de violações como $1-\min(V/100,1)$, de modo que zero violações valiam 1,0 e 100 ou mais violações por 100 linhas valiam 0,0. Como $V$ já é o número de violações por 100 linhas, esse componente só se afastava de 1,0 com perto de uma violação por linha. Uma violação a cada vinte linhas mudava a nota em 0,05, e a pontuação composta acabava decidida por formatação e nomenclatura.
+
+**Regra nova.** $D_{\text{lint\_norm}} = 1-(V-V_{\min})/(V_{\max}-V_{\min})$, em que $V_{\min}$ e $V_{\max}$ são a menor e a maior densidade mediana entre as células do mesmo agente nas duas condições comparadas (16 células, de 8 tarefas e 2 condições). A célula com menos violações recebe 1,0, e a célula com mais violações recebe 0,0. Quando $V_{\min}$ e $V_{\max}$ coincidem, o componente vale 1,0 em todas as células. Células com `n/a` ficam fora do cálculo de $V_{\min}$ e $V_{\max}$.
+
+**Relato.** Os três componentes de $S_{\text{sup}}$ (formatação, lint e nomenclatura) são relatados separados nas tabelas, ao lado da composta, para que a leitura dos resultados independa da agregação.
+
+_Justificativa:_ a faixa é calculada depois da coleta, mas a regra fica fixada antes dela, e a transformação é a mesma para as duas condições de cada comparação. Na diferença pareada por tarefa, ela muda só o peso do componente de lint dentro da composta.
+
+_Limite conhecido:_ uma célula com densidade muito alta comprime as demais perto de 1,0. Os componentes relatados separados deixam esse caso visível.
+
+### 13.2 Valor da célula na camada humana
+
+As Seções 8.1 e 8.2 falavam em mediana das execuções avaliadas por humanos. Cada célula humana tem duas execuções, e a Seção 10 já restringe mediana e amplitude interquartil às cinco execuções das medidas automáticas. O valor da célula humana que entra em $S_{\text{sup}}$ e no Wilcoxon da QP2 é a média das duas notas. Com duas observações, a média dá o mesmo número que a mediana dava, e nenhum resultado muda.
