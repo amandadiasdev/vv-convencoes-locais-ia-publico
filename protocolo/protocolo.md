@@ -771,3 +771,38 @@ Registrado em 14/11/2026 (issue #15, passo 1), antes do piloto (#27). Aplica a r
 **Colunas do `funcional.csv`.** `repo`, `tarefa`, `condicao`, `agente`, `execucao`, `testes_passaram`, `testes_falharam`, `testes_com_erro`, `testes_pulados`, `erros_de_coleta`, `falhas_novas`, `testes_sumidos`, `tempo_s`, `correcao_humana`, `status` e `lista_falhas_novas`. São as colunas da issue #15 mais três: `erros_de_coleta` (módulos de teste que o pytest não carregou), `testes_sumidos` e `lista_falhas_novas` (os identificadores das falhas novas, separados por `;`), que guarda a evidência depois que a pasta temporária é apagada.
 
 **Prova antes do piloto.** Com o diff vazio sobre a revisão inicial de a-1, no ambiente de `ambiente-a.txt`, o script deu 1.718 testes aprovados, 7 falhas, 168 pulados, nenhuma falha nova e nenhum teste sumido. A comparação dos dois relatórios JUnit, teste a teste, achou o mesmo resultado nos 1.893 testes. Em b-1, no ambiente do `ambiente.txt` da tarefa, deu 568 aprovados e nenhuma falha, com o mesmo resultado nos 568 testes. Testes do script: `scripts/tests/test_rodar_suite.py`.
+
+## 19. Repetição até cinco execuções válidas (14/11/2026)
+
+Registrado em 14/11/2026 (issue #13), antes da primeira execução, por decisão da P4. Muda o tratamento das execuções com falha das Seções 4.6, 8.6 e 17.
+
+**Regra.** Toda célula termina a coleta com cinco execuções válidas. Uma tentativa inválida fica registrada e é repetida até a célula ter as cinco. Assim, as 240 implementações da análise são todas válidas.
+
+**Tentativa válida.** É a que cumpre as três condições a seguir.
+
+1. A sessão terminou sozinha dentro do limite de tempo, com `"status": "concluida"` (Seção 4.6).
+2. O `mudancas.diff` acrescenta ou modifica ao menos um arquivo `.py` ou `.pyi`.
+3. Todo arquivo Python acrescentado ou modificado é lido sem erro de sintaxe pelo módulo `ast` do Python que roda o `scripts/executar.py`, cuja versão vai para os metadados.
+
+Qualquer outra tentativa é inválida, por exemplo tempo esgotado, erro da ferramenta ou da API, nenhuma linha Python ou erro de sintaxe. Código que falha nos testes do projeto continua válido, porque a correção funcional é uma medida própria (Seção 12.4), e trocar essas execuções apagaria justamente o que ela mede.
+
+**Onde fica a tentativa inválida.** O `scripts/executar.py` classifica a tentativa no fim da sessão. Se ela for inválida, os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` em `metadados.json`, e a pasta da execução não é criada. Quem executa roda de novo o mesmo comando, com o mesmo `--execucao`. A pasta `dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/` só existe para tentativa válida, e o dado bruto da inválida continua preservado.
+
+**Quando repetir.** Logo depois da tentativa inválida, dentro do mesmo bloco (Seção 4.3), no mesmo dia e com a mesma versão da ferramenta. A ordem sorteada das condições do bloco continua a mesma.
+
+**Falha antes do enunciado.** Quando o script cancela antes de a sessão começar, por exemplo por arquivo de instrução acima da cópia, não houve tentativa. Corrige-se a causa e roda-se de novo, sem registro, como a issue #13 já previa.
+
+**Limite para revisão.** Se uma mesma execução acumular três tentativas inválidas seguidas, a coleta daquela célula para, e o grupo decide como seguir, com o registro da decisão no fim deste arquivo. O limite evita gastar a cota numa tarefa que o agente não consegue fazer naquela condição.
+
+**Relato.** O número de tentativas inválidas, por agente, condição e motivo, é relatado nos Resultados e nas ameaças à validade (issue #33).
+
+_Justificativa:_ com cinco execuções válidas em toda célula, a mediana, a amplitude interquartil, a subamostra do julgamento humano e o Wilcoxon usam sempre o mesmo número de observações, e nenhuma célula fica sinalizada por falta de dado.
+
+_Risco:_ repetir até dar certo guarda só as tentativas que deram certo. Se uma condição falhar mais que outra, essa diferença sai das medidas de aderência. Por isso a taxa de tentativas inválidas por condição é relatada como resultado próprio, ao lado das medidas.
+
+**Efeito nas regras anteriores.**
+
+- Seção 4.6. A sessão cortada pelo limite de tempo é uma tentativa inválida e é repetida.
+- Seção 8.6. O `n/a` por execução com falha deixa de existir nas células completas. A regra continua valendo só para uma célula parada pelo limite para revisão.
+- Seção 12.2. O valor `erro_de_sintaxe` não aparece em execução válida e fica como proteção do script de verificação.
+- Seção 17. As duas execuções sorteadas de cada célula são sempre válidas, e a regra de reposição vale só para uma célula parada pelo limite para revisão.
