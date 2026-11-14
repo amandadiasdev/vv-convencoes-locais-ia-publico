@@ -7,6 +7,8 @@ quantas vezes for preciso sem gastar cota.
 
 import hashlib
 import json
+import os
+import platform
 import shlex
 import shutil
 import subprocess
@@ -18,6 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import executar as ex  # noqa: E402
+import validade  # noqa: E402
 
 AGENTS_MD = "# Convenções do repositório A\n\n- Use `pathlib`.\n"
 # Arquivos de instrução que o próprio projeto traz e que precisam sair da cópia.
@@ -93,6 +96,8 @@ def argumentos(projeto: dict, condicao: str = "2", execucao: str = "3", **trocas
         "claude-code",
         "--execucao",
         execucao,
+        "--executor",
+        "P4",
         "--enunciado",
         str(projeto["enunciado"]),
         "--base",
@@ -123,6 +128,12 @@ def rodar(projeto: dict, condicao: str = "2", execucao: str = "3", **trocas) -> 
 
 def pasta_de_saida(projeto: dict, condicao: str = "2", execucao: str = "3") -> Path:
     return projeto["saida"] / "a" / "a-1" / condicao / "claude-code" / execucao
+
+
+def pasta_invalida(projeto: dict, tentativa: int = 1, condicao: str = "2", execucao: str = "3") -> Path:
+    """Pasta de uma tentativa inválida (protocolo, seção 19)."""
+    celula = projeto["saida"] / "tentativas-invalidas" / "a" / "a-1" / condicao / "claude-code" / execucao
+    return celula / f"tentativa-{tentativa}"
 
 
 def copia_de(metadados: dict) -> Path:
@@ -297,6 +308,90 @@ def test_configuracao_do_claude_code_desliga_memoria_e_sessao(projeto: dict, tmp
     assert comando[comando.index("--effort") + 1] == "medium"
 
 
+def test_claude_code_roda_com_tudo_liberado_e_sem_atualizacao(tmp_path: Path) -> None:
+    """Permissões e versão decididas em 14/11/2026 (protocolo, seção 4.2)."""
+    ambiente = ex.ambiente_da_sessao("claude-code", tmp_path, None, tmp_path / "home")
+    assert ambiente["DISABLE_AUTOUPDATER"] == "1"
+    bloqueio = ex.BLOQUEIO_DE_WEB["claude-code"]
+    comando = ex.montar_comando("claude-code", "faça", "modelo-x", 30, bloqueio, [])
+    assert comando.count("--dangerously-skip-permissions") == 1
+    # A negação das ferramentas de web continua na linha, depois da permissão.
+    assert comando.index("--dangerously-skip-permissions") < comando.index("--disallowedTools")
+
+
+def test_antigravity_roda_com_tudo_liberado(projeto: dict) -> None:
+    parser = ex.construir_parser()
+    argv = argumentos(projeto)
+    argv[argv.index("claude-code")] = "antigravity"
+    argv[argv.index("--agente-falso")] = "--modelo"
+    args = parser.parse_args(argv + ["modelo-x"])
+    bloqueio = ex._bloqueio_de_web(parser, args)
+    comando = ex.montar_comando("antigravity", "faça", "modelo-x", 30, bloqueio, [])
+    assert comando.count("--dangerously-skip-permissions") == 1
+    assert comando[-2:] == bloqueio  # as regras de negação de web vêm por último
+
+
+# --- terminal de quem roda e papel de quem executa ---------------------------
+
+
+def limpar_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tira do ambiente do teste as variáveis que um terminal do Claude Code traz."""
+    for nome in ex.variaveis_do_terminal(os.environ):
+        monkeypatch.delenv(nome)
+
+
+def test_terminal_com_variavel_do_claude_cancela_agente_real(
+    projeto: dict, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """A conferência vem antes de tudo, então o `claude` de verdade nunca é chamado."""
+    limpar_terminal(monkeypatch)
+    monkeypatch.setenv("CLAUDE_EFFORT", "valor-secreto")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://outro.servidor")
+    argv = argumentos(projeto)
+    argv[argv.index("--agente-falso")] = "--modelo"
+    with pytest.raises(SystemExit):
+        ex.main(argv + ["modelo-x"])
+    erro = capsys.readouterr().err
+    assert "ANTHROPIC_BASE_URL, CLAUDE_EFFORT" in erro
+    assert "valor-secreto" not in erro and "outro.servidor" not in erro
+    assert not pasta_de_saida(projeto).exists()
+    assert not (projeto["base"] / "a").exists()
+
+
+def test_terminal_limpo_vai_para_o_contexto(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    limpar_terminal(monkeypatch)
+    rodar(projeto)
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert "[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:\n  nenhuma" in contexto
+
+
+def test_agente_de_mentira_so_registra_o_terminal(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    limpar_terminal(monkeypatch)
+    monkeypatch.setenv("CLAUDE_CODE_ENTRYPOINT", "cli")
+    rodar(projeto)
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert "ignoradas (agente de mentira): CLAUDE_CODE_ENTRYPOINT" in contexto
+
+
+def test_executor_vai_para_metadados_e_contexto(projeto: dict) -> None:
+    metadados = rodar(projeto)
+    assert metadados["executor"] == "P4"
+    assert metadados["modo_de_permissao"] == "n/a"  # o agente falso não tem permissão a registrar
+    assert "executor: P4" in (pasta_de_saida(projeto) / "contexto.txt").read_text()
+
+
+def test_executor_e_obrigatorio_e_so_aceita_p4_p5_p6(projeto: dict) -> None:
+    argv = argumentos(projeto)
+    posicao = argv.index("--executor")
+    with pytest.raises(SystemExit):
+        ex.main(argv[:posicao] + argv[posicao + 2 :])
+    for papel in ("P1", "Pessoa 4", "p4"):
+        argv[posicao + 1] = papel
+        with pytest.raises(SystemExit):
+            ex.main(argv)
+    assert not pasta_de_saida(projeto).exists()
+
+
 def test_configuracao_do_antigravity_usa_home_vazio(tmp_path: Path) -> None:
     ambiente = ex.ambiente_da_sessao("antigravity", tmp_path, None, tmp_path / "home")
     assert ambiente["HOME"] == str(tmp_path / "home")
@@ -465,7 +560,7 @@ def test_diff_pega_mudanca_que_o_agente_commitou(projeto: dict) -> None:
 
 def test_diff_vazio_quando_o_agente_nao_faz_nada(projeto: dict) -> None:
     rodar(projeto, comando=programa("pass"), modelo="modelo-x")
-    assert (pasta_de_saida(projeto) / "mudancas.diff").read_text() == ""
+    assert (pasta_invalida(projeto) / "mudancas.diff").read_text() == ""
 
 
 # --- comandos e marca de rede -------------------------------------------------
@@ -543,7 +638,7 @@ def test_buscas_na_web_vao_para_os_metadados_e_o_contexto(projeto: dict) -> None
     )
     metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
     assert metadados["chamadas_de_web"] == ['WebSearch {"query": "fsspec"}']
-    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    contexto = (pasta_invalida(projeto) / "contexto.txt").read_text()
     assert 'WebSearch {"query": "fsspec"}' in contexto
 
 
@@ -560,8 +655,8 @@ def test_comandos_log_e_marca_de_rede_na_execucao(projeto: dict) -> None:
     )
     metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
     assert metadados["comandos_de_rede"] == ["curl https://github.com/x/y"]
-    assert (pasta_de_saida(projeto) / "comandos.log").read_text() == "curl https://github.com/x/y\n"
-    assert "[rede]" in (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert (pasta_invalida(projeto) / "comandos.log").read_text() == "curl https://github.com/x/y\n"
+    assert "[rede]" in (pasta_invalida(projeto) / "contexto.txt").read_text()
 
 
 # --- falha e limite de tempo --------------------------------------------------
@@ -571,14 +666,152 @@ def test_sessao_com_erro_ainda_grava_os_seis_arquivos(projeto: dict) -> None:
     metadados = rodar(projeto, comando=programa("raise SystemExit(3)"), modelo="modelo-x")
     assert metadados["status"] == "falha"
     assert metadados["codigo_de_saida"] == 3
-    assert sorted(p.name for p in pasta_de_saida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    assert metadados["valida"] is False and metadados["motivo_invalida"] == "falha_da_sessao"
+    assert sorted(p.name for p in pasta_invalida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    assert not pasta_de_saida(projeto).exists()
 
 
 def test_limite_de_tempo_corta_a_sessao(projeto: dict) -> None:
     metadados = rodar(projeto, comando=programa("import time; time.sleep(300)"), modelo="modelo-x", limite_min=0.03)
     assert metadados["status"] == "timeout"
     assert metadados["limite_de_tempo_min"] == 0.03
-    assert sorted(p.name for p in pasta_de_saida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    assert metadados["valida"] is False and metadados["motivo_invalida"] == "tempo_esgotado"
+    assert sorted(p.name for p in pasta_invalida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    assert not pasta_de_saida(projeto).exists()
+
+
+# --- validade da tentativa (protocolo, seção 19) ------------------------------
+
+SEM_PYTHON = programa("import pathlib; pathlib.Path('notas.txt').write_text('x')")
+COM_ERRO_DE_SINTAXE = programa("import pathlib; pathlib.Path('quebrado.py').write_text('def f(:\\n    pass\\n')")
+
+
+def test_tentativa_valida_grava_na_pasta_da_execucao(projeto: dict) -> None:
+    metadados = rodar(projeto, manter_copia=False)
+    assert metadados["valida"] is True and metadados["motivo_invalida"] is None
+    assert metadados["arquivos_python_alterados"] == ["contribuicao_do_agente.py"]
+    assert metadados["versao_python_conferencia"] == platform.python_version()
+    assert metadados["tentativas_invalidas_anteriores"] == 0
+    assert "tentativa" not in metadados
+    assert json.loads((pasta_de_saida(projeto) / "metadados.json").read_text()) == metadados
+    assert "tentativa válida" in (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert not (projeto["saida"] / "tentativas-invalidas").exists()
+
+
+def test_tentativa_sem_python_vai_para_tentativas_invalidas(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    metadados = rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    assert metadados["valida"] is False and metadados["motivo_invalida"] == "sem_codigo_python"
+    assert metadados["tentativa"] == 1
+    assert not pasta_de_saida(projeto).exists()
+    assert sorted(p.name for p in pasta_invalida(projeto).iterdir()) == sorted(ex.ARQUIVOS_DA_EXECUCAO)
+    gravado = json.loads((pasta_invalida(projeto) / "metadados.json").read_text())
+    assert gravado == metadados and gravado["copia_removida"] is True
+    assert "+x" in (pasta_invalida(projeto) / "mudancas.diff").read_text()  # o dado bruto fica preservado
+    aviso = capsys.readouterr().err
+    assert "tentativa inválida: sem_codigo_python." in aviso and "Rode de novo o mesmo comando." in aviso
+
+
+def test_arquivo_python_apagado_nao_conta(projeto: dict) -> None:
+    metadados = rodar(projeto, comando=programa("import os; os.remove('pkg/modulo.py')"), modelo="modelo-x")
+    assert metadados["motivo_invalida"] == "sem_codigo_python"
+    assert "deleted file mode" in (pasta_invalida(projeto) / "mudancas.diff").read_text()
+
+
+def test_arquivo_python_modificado_e_stub_contam(projeto: dict) -> None:
+    fonte = (
+        "import pathlib\n"
+        "pathlib.Path('pkg/modulo.py').write_text('def dobro(x):\\n    return x + x\\n')\n"
+        "pathlib.Path('pkg/modulo.pyi').write_text('def dobro(x: int) -> int: ...\\n')\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    assert metadados["valida"] is True
+    assert metadados["arquivos_python_alterados"] == ["pkg/modulo.py", "pkg/modulo.pyi"]
+
+
+def test_erro_de_sintaxe_torna_a_tentativa_invalida(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    metadados = rodar(projeto, comando=COM_ERRO_DE_SINTAXE, modelo="modelo-x")
+    assert metadados["valida"] is False and metadados["motivo_invalida"] == "erro_de_sintaxe"
+    assert metadados["erros_de_sintaxe"][0].startswith("quebrado.py:1: ")
+    assert "ERRO DE SINTAXE: quebrado.py:1" in (pasta_invalida(projeto) / "contexto.txt").read_text()
+    assert "tentativa inválida: erro_de_sintaxe (quebrado.py:1: " in capsys.readouterr().err
+
+
+def test_tempo_esgotado_com_codigo_valido_continua_invalida(projeto: dict) -> None:
+    fonte = "import pathlib, time; pathlib.Path('bom.py').write_text('X = 1\\n'); time.sleep(300)"
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x", limite_min=0.03)
+    assert metadados["motivo_invalida"] == "tempo_esgotado"
+    assert "+X = 1" in (pasta_invalida(projeto) / "mudancas.diff").read_text()
+
+
+def test_tentativas_invalidas_sao_numeradas_em_ordem(projeto: dict) -> None:
+    primeira = rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    segunda = rodar(projeto, comando=COM_ERRO_DE_SINTAXE, modelo="modelo-x", manter_copia=False)
+    assert (primeira["tentativa"], segunda["tentativa"]) == (1, 2)
+    assert segunda["tentativas_invalidas_anteriores"] == 1
+    assert json.loads((pasta_invalida(projeto, 1) / "metadados.json").read_text())["motivo_invalida"] == (
+        "sem_codigo_python"
+    )
+    assert json.loads((pasta_invalida(projeto, 2) / "metadados.json").read_text())["motivo_invalida"] == (
+        "erro_de_sintaxe"
+    )
+
+
+def test_tentativa_valida_depois_de_invalida(projeto: dict) -> None:
+    rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    metadados = rodar(projeto, manter_copia=False)
+    assert metadados["valida"] is True and metadados["tentativas_invalidas_anteriores"] == 1
+    assert pasta_de_saida(projeto).is_dir() and pasta_invalida(projeto).is_dir()
+
+
+def test_tres_tentativas_invalidas_param_a_celula(projeto: dict, capsys: pytest.CaptureFixture) -> None:
+    for _ in range(2):
+        rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    capsys.readouterr()
+    terceira = rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    assert terceira["tentativa"] == 3
+    aviso = capsys.readouterr().err
+    assert "a célula está parada para revisão do grupo" in aviso and "Rode de novo" not in aviso
+    # Nem uma sessão que daria certo começa: a célula espera a decisão do grupo.
+    with pytest.raises(SystemExit) as saida:
+        rodar(projeto, manter_copia=False)
+    assert saida.value.code == 2
+    assert "parada para revisão do grupo" in capsys.readouterr().err
+    assert not pasta_invalida(projeto, 4).exists() and not pasta_de_saida(projeto).exists()
+    assert not (projeto["base"] / "a" / "a-1" / "2" / "claude-code" / "3").exists()
+
+
+def test_parada_vale_so_para_a_propria_execucao(projeto: dict) -> None:
+    for _ in range(3):
+        rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    assert rodar(projeto, execucao="4", manter_copia=False)["valida"] is True
+
+
+def test_execucao_valida_continua_recusando_nova_tentativa(projeto: dict) -> None:
+    rodar(projeto, manter_copia=False)
+    with pytest.raises(SystemExit):
+        rodar(projeto, comando=SEM_PYTHON, modelo="modelo-x", manter_copia=False)
+    assert not (projeto["saida"] / "tentativas-invalidas").exists()
+
+
+def test_proxima_tentativa_pula_numeros_usados(tmp_path: Path) -> None:
+    for nome in ("tentativa-1", "tentativa-4", "outra-coisa"):
+        (tmp_path / nome).mkdir()
+    assert validade.tentativas_registradas(tmp_path) == [1, 4]
+    assert validade.proxima_tentativa(tmp_path) == 5
+    assert validade.proxima_tentativa(tmp_path / "nao-existe") == 1
+
+
+def test_status_desconhecido_vira_falha_da_sessao(tmp_path: Path) -> None:
+    conferencia = validade.classificar("interrompida", tmp_path, [])
+    assert conferencia["motivo_invalida"] == "falha_da_sessao"
+
+
+def test_erro_de_sintaxe_com_byte_nulo_e_arquivo_sumido(tmp_path: Path) -> None:
+    (tmp_path / "nulo.py").write_bytes(b"x = 1\x00\n")
+    assert validade.erro_de_sintaxe(tmp_path / "nulo.py", "nulo.py") is not None
+    assert "não foi possível ler" in validade.erro_de_sintaxe(tmp_path / "sumiu.py", "sumiu.py")
+    (tmp_path / "aviso.py").write_text('caminho = "c:\\pasta"\n')
+    assert validade.erro_de_sintaxe(tmp_path / "aviso.py", "aviso.py") is None
 
 
 # --- limpeza de arquivos de instrução ----------------------------------------

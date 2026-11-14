@@ -56,6 +56,7 @@ grava os seis arquivos da execução em
 ```bash
 python scripts/executar.py \
   --repo a --tarefa a-1 --condicao 3 --agente claude-code --execucao 3 \
+  --executor P4 \
   --origem ~/clones/filesystem_spec \
   --revisao-inicial fadea95319b2eeeb87dd78e84a63fc56b2595dff \
   --enunciado /var/tmp/vv-enunciados/a-1.txt \
@@ -63,6 +64,8 @@ python scripts/executar.py \
   --modelo <identificador exato do modelo>
 ```
 
+- Rode de um terminal comum, fora do Claude Code. Com agente de verdade, o script se recusa a rodar quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. Confira antes com `env | grep -E '^(ANTHROPIC|CLAUDE)'`, que precisa sair vazio. A conferência fica no `contexto.txt`.
+- `--executor` é o papel de quem roda a sessão (`P4`, `P5` ou `P6`), nunca o nome. Ele vai para `executor`, no `metadados.json`, e para o `contexto.txt`.
 - `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de
   `protocolo/tarefas/a-1.md`. Na condição 1 é o bloco "Informações mínimas da
   condição 1"; nas demais, o bloco "Enunciado entregue ao agente".
@@ -77,8 +80,8 @@ python scripts/executar.py \
 - O script cancela a execução quando acha arquivo de instrução acima da cópia ou
   regra global do agente, e se recusa a gravar numa pasta de saída que já existe.
   Dado bruto é imutável.
-- O Claude Code roda sempre com esforço médio (`--effort medium`), passado pelo
-  script (Seção 4.2 do protocolo).
+- O Claude Code roda sempre com esforço médio (`--effort medium`) e com a atualização automática desligada (`DISABLE_AUTOUPDATER=1`), passados pelo script (Seção 4.2 do protocolo).
+- Os dois agentes rodam com `--dangerously-skip-permissions`, que libera tudo sem pedir aprovação (Seções 4.1 e 4.2 do protocolo). A opção fica em `modo_de_permissao`, nos metadados.
 - A sessão tem 30 minutos (`--limite-min`, Seção 4.6 do protocolo) e roda sem a
   configuração global do usuário: `CLAUDE_CONFIG_DIR` numa pasta limpa e
   `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` no Claude Code, `HOME` numa pasta vazia no
@@ -96,7 +99,105 @@ python scripts/executar.py \
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
 
+### Repetir a tentativa inválida
+
+Toda célula termina com cinco execuções válidas (Seção 19 do protocolo). No fim da sessão, antes de apagar a cópia, o script confere três pontos. A sessão precisa ter terminado sozinha dentro do limite de tempo (`status` `concluida`), o diff precisa acrescentar ou modificar ao menos um arquivo `.py` ou `.pyi`, e todos esses arquivos precisam passar no `ast.parse` do Python que roda o script. A versão desse Python fica em `versao_python_conferencia`, nos metadados.
+
+- Tentativa válida: os seis arquivos vão para `dados/brutos/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/`, como antes, com `"valida": true`.
+- Tentativa inválida: os seis arquivos vão para `dados/brutos/tentativas-invalidas/<repo>/<tarefa>/<condicao>/<agente>/<execucao>/tentativa-<n>/`, com `valida` e `motivo_invalida` no `metadados.json`, e a pasta da execução não é criada. O motivo é `tempo_esgotado`, `falha_da_sessao`, `sem_codigo_python` ou `erro_de_sintaxe`. O script avisa no terminal (`tentativa inválida: <motivo>. Rode de novo o mesmo comando.`) e termina com código 1.
+- Rode de novo o mesmo comando, com o mesmo `--execucao`, logo em seguida, no mesmo bloco, no mesmo dia e com a mesma versão da ferramenta.
+- Com três tentativas inválidas na mesma execução, a coleta da célula fica parada para revisão do grupo. O aviso da terceira diz isso, e o script se recusa a começar outra sessão daquela execução até a decisão ser registrada no protocolo.
+- Um cancelamento antes do enunciado (arquivo de instrução acima da cópia, por exemplo) não conta como tentativa e não deixa registro.
+
+Para ver o que já foi rodado e a próxima execução de cada agente na ordem sorteada dos blocos (`dados/processados/ordem-blocos.csv`):
+
+```bash
+python3 scripts/situacao_coleta.py                       # os dois agentes
+python3 scripts/situacao_coleta.py --agente claude-code  # só um agente
+python3 scripts/situacao_coleta.py --csv                 # grava dados/processados/tentativas-invalidas.csv
+```
+
+O relatório mostra cada bloco com a situação de cada condição (`válida`, `N inválida(s)`, `PARADA` ou `pendente`), as células paradas para revisão e a opção `--repo ... --execucao ...` da próxima execução. Ao fim da coleta, o `--csv` grava a lista das tentativas inválidas que o `analise.py` usa.
+
+Antes do piloto, o canário do Claude Code confere o isolamento com a mesma linha de comando da coleta (Seção 4.2 do protocolo). Ele mexe por alguns minutos no `~/.claude/CLAUDE.md` de quem roda e devolve o arquivo no fim:
+
+```bash
+python3 scripts/canario_claude.py --executor P4 \
+  --relatorio ~/vv-canario-relatorios \
+  --config-claude <pasta que só tenha a credencial>
+```
+
+## Medir a correção funcional
+
+O `scripts/rodar_suite.py` roda a suíte de testes do próprio projeto sobre uma implementação e acrescenta uma linha em `dados/processados/funcional.csv` (Seções 12.4 e 18 do protocolo). Primeiro, crie o ambiente da tarefa uma vez, numa pasta persistente.
+
+```bash
+# A, igual nas quatro tarefas
+uv venv --python 3.13.15 ~/venvs/teste-a
+uv pip install --python ~/venvs/teste-a/bin/python -r dados/brutos/linha-base/ambiente-a.txt
+# B, um por tarefa, sem a linha -e da cópia
+grep -v '^-e ' dados/brutos/linha-base/b-1/ambiente.txt > /var/tmp/requisitos-b-1.txt
+uv venv --python 3.14.4 ~/venvs/teste-b-1
+uv pip install --python ~/venvs/teste-b-1/bin/python -r /var/tmp/requisitos-b-1.txt
+```
+
+Depois, rode uma implementação a partir da pasta da execução.
+
+```bash
+python3 scripts/rodar_suite.py --pasta dados/brutos/a/a-1/2/claude-code/3 \
+  --origem ~/clones/filesystem_spec --ambiente ~/venvs/teste-a
+```
+
+- Sem `--pasta`, passe `--diff` e `--repo`, `--tarefa`, `--condicao`, `--agente` e `--execucao`.
+- A cópia é refeita a partir do `mudancas.diff` numa pasta nova em `/var/tmp/vv-suite/` (`--base`) e apagada no fim. O script não escreve em `dados/brutos/`.
+- O script confere que o pacote importado vem da cópia e que o Python, o pytest e os pacotes do ambiente são os da linha de base da tarefa. Se algo não bater, ele para sem gravar linha.
+- A condição 1 não leva `--origem` nem `--ambiente`, e a linha sai com `n/a` nas colunas de teste.
+- Em B, a máquina precisa dos pacotes do sistema listados em `dados/brutos/linha-base/README.md` (entre eles `qttools5-dev-tools`, `libenchant-2-2` e `hunspell-en-us`).
+- Quando a suíte nem carrega, o status é `suite_nao_carregou`. A correção humana, quando a Seção 12.4 permite, é um `correcao-humana.diff` com um `correcao-humana.txt` escritos por uma pessoa na pasta da execução. Rodar de novo aplica a correção e troca a linha.
+- Depois da medida, o ambiente fica com a instalação `-e` apontando para a cópia apagada. A próxima medida reinstala a cópia nova.
+
 Os testes rodam com `pytest scripts/tests -v`.
+
+## Preparar o material cego
+
+Depois da coleta, quem não avalia (issue #16) monta o material do julgamento humano com `scripts/preparar_material_cego.py`. O pacote e a chave ficam fora deste repositório, e o script se recusa a gravar dentro dele.
+
+```bash
+python3 scripts/preparar_material_cego.py \
+  --origem a=~/clones/filesystem_spec --origem b=~/clones/novelWriter \
+  --saida ~/vv-cego/material --chave ~/vv-cego-chave
+```
+
+- Em cada célula entram as duas primeiras execuções da `ordem_sorteio` do `dados/processados/subamostra.csv` que produziram código (status `concluida` e diff que muda algum arquivo depois da limpeza). As 6 de treino da calibração (#24) saem de fora dessas 96, 3 por repositório.
+- `--saida` recebe `pacote-cego/` (96 pastas e `ordem.txt`) e `pacote-treino/` (6 pastas e `ordem-treino.txt`). Cada pasta tem `tarefa.txt`, `revisao.txt`, `mudancas.diff`, `arquivos/` e `ficha.md`, com os `n/a` já marcados.
+- `--chave` recebe `mapeamento-cego.csv`, `registro-limpeza.csv` (o que saiu do material e o que falta revisar à mão) e `preparo.json`, com a semente e as substituições feitas pela regra de falha. Ela vai para `dados/processados/` só depois da conciliação (#19).
+- Sem `--semente`, o script sorteia uma com `secrets` e a grava em `preparo.json`. Para refazer o mesmo material, passe essa semente. Ela é segredo até a conciliação, porque com ela, o script e os dados brutos qualquer pessoa refaz o mapeamento.
+- Antes de enviar o pacote, revise cada linha `revisar` do `registro-limpeza.csv`. Compacte com `zip -r -X`, mande o treino primeiro e as 96 depois da calibração.
+
+## Rodar a análise
+
+Três scripts, nesta ordem, leem os CSVs de `dados/processados/` e seguem as Seções 7, 8 e 10 a 16 do protocolo. Cada um declara as bibliotecas com a versão exata no próprio cabeçalho (PEP 723), e o `uv run` instala essas versões sozinho.
+
+```bash
+uv run scripts/concordancia.py   # #20: kappa linear de X e Y, antes da conciliação
+uv run scripts/analise.py        # #21: resultados, testes, corte e agregado
+uv run scripts/tabelas.py        # #22: tabelas em CSV e LaTeX e a figura de dispersão
+```
+
+- `concordancia.py` lê `humano-avaliador-1.csv` (X) e `humano-avaliador-2.csv` (Y) e grava `concordancia.csv`.
+- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` e `tentativas-invalidas.csv` (gravado por `python3 scripts/situacao_coleta.py --csv`) e grava `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv` e `invalidas-por-condicao.csv`.
+- `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `artigo/tabelas/` e `dispersao.pdf` em `artigo/figuras/`.
+
+O que cada arquivo de saída contém, como ler cada coluna e onde ele entra no artigo está em `dados/processados/LEIAME-analise.md`.
+
+Os testes da análise usam dados sintéticos e são pulados quando faltam as bibliotecas científicas. Para rodar a suíte inteira com elas:
+
+```bash
+uv run --with pytest --with ruff --with numpy==2.3.5 --with scipy==1.16.3 \
+  --with statsmodels==0.14.6 --with scikit-learn==1.7.2 --with pandas==2.3.3 \
+  --with jinja2==3.1.6 --with matplotlib==3.10.7 \
+  python -m pytest scripts/tests -q -p no:cacheprovider
+```
 
 ## Regra que não pode ser quebrada
 
