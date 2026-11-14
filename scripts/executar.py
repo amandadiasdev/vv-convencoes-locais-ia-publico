@@ -35,6 +35,9 @@ No fim, o script mostra no terminal um resumo da tentativa, com o resultado, o q
 conferir e o próximo passo, e o contador da coleta do agente na pasta `--saida`. O
 `metadados.json` completo fica na pasta gravada, e `--mostrar-metadados` também o
 imprime. As cores só entram num terminal sem `NO_COLOR` e sem `--sem-cor`.
+
+Logo depois da sessão, o script apaga o que o agente criou em `/tmp` e `/var/tmp`
+e citou nos próprios comandos, e registra o resto sem apagar (`scripts/sobras.py`).
 """
 
 import argparse
@@ -52,6 +55,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import situacao_coleta
+import sobras
 import terminal
 import validade
 
@@ -794,12 +798,17 @@ def _executar_numa_pasta_nova(
     comando = _comando_da_sessao(args, enunciado, bloqueio)
     comando_de_versao = None if de_mentira else COMANDO_DE_VERSAO[args.agente]
 
+    # O agente deixa pastas fora da cópia, como um `/tmp/venv` (protocolo, seção 4.7).
+    protegidos = [p for p in (args.base, args.saida, args.origem, args.home_vazio, args.config_claude) if p]
+    antes = sobras.retrato(protegidos)
     inicio = agora()
     log = trabalho / "saida-agente.log"
     codigo, status = rodar_sessao(comando, copia, ambiente, args.limite_min * 60, log)
     fim = agora()
 
     bruto = log.read_text(errors="replace")
+    comandos = comandos_do_log(bruto)
+    restos = sobras.limpar(antes, protegidos, sobras.textos_das_ferramentas(comandos, _objetos_json(bruto)))
     try:
         diff = coletar_diff(copia, commit)
     except RuntimeError as erro:
@@ -809,10 +818,10 @@ def _executar_numa_pasta_nova(
     contexto += validade.linhas_do_contexto(conferencia)
     destino, numeracao = _destino(conferencia, saida, invalidas)
 
-    comandos = comandos_do_log(bruto)
     rede = comandos_de_rede(comandos)
     contexto += ["", "[rede] comandos do agente que alcançam a internet pelo terminal:"]
     contexto += [f"  {comando_de_rede}" for comando_de_rede in rede] or ["  nenhum"]
+    contexto += sobras.linhas_do_contexto(restos)
 
     web = _registro_de_web(args.agente, bloqueio, de_mentira, bruto)
     contexto += web["contexto"]
@@ -845,6 +854,7 @@ def _executar_numa_pasta_nova(
         "copia_removida": False,
         "comandos_de_rede": rede,
         "chamadas_de_web": web["chamadas"],
+        **restos,
         "codigo_de_saida": codigo,
         "status": status,
         **conferencia,

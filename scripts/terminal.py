@@ -134,6 +134,20 @@ def _alerta(numero: int, singular: str, plural: str, nenhum: str, pintar: Pintor
     return pintar(f"{contagem(numero, singular, plural)} (conferir na #33)", "amarelo", "negrito")
 
 
+def _sobras(metadados: dict, pintar: Pintor) -> list[str]:
+    """As entradas novas em `/tmp` e `/var/tmp`, em amarelo quando houver."""
+    apagadas = metadados.get("sobras_apagadas", [])
+    fora = metadados.get("sobras_fora_da_copia", [])
+    linhas = []
+    if apagadas:
+        texto = f"{contagem(len(apagadas), 'apagada', 'apagadas')}: {', '.join(apagadas)}"
+        linhas.append(campo("Sobras", pintar(texto, "amarelo", "negrito")))
+    if fora:
+        texto = f"{contagem(len(fora), 'mantida', 'mantidas')} (conferir na #33): {', '.join(fora)}"
+        linhas.append(campo("" if apagadas else "Sobras", pintar(texto, "amarelo", "negrito")))
+    return linhas or [campo("Sobras", "nenhuma em /tmp e /var/tmp")]
+
+
 def texto_da_coleta(agente: str, coleta: dict) -> str:
     texto = f"{agente}: {coleta['validas']} de {coleta['total']} válidas, "
     texto += contagem(coleta["invalidas"], "tentativa inválida", "tentativas inválidas")
@@ -180,6 +194,7 @@ def resumo_da_execucao(metadados: dict, destino: Path, coleta: dict | None, pint
         campo("Arquivos", _arquivos(m)),
         campo("Rede", rede),
         campo("Web", web),
+        *_sobras(m, pintar),
         campo("Gravado em", caminho_curto(destino)),
     ]
     if coleta:

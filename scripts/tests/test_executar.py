@@ -21,6 +21,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import executar as ex
+import sobras
 import validade
 
 AGENTS_MD = "# Convenções do repositório A\n\n- Use `pathlib`.\n"
@@ -46,6 +47,16 @@ def git(cwd: Path, *args: str) -> str:
 def escrever(caminho: Path, texto: str) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(texto)
+
+
+@pytest.fixture(autouse=True)
+def raizes_falsas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    """Pastas falsas no lugar de `/tmp` e `/var/tmp`, para a limpeza das sobras."""
+    raizes = (tmp_path / "raiz-tmp", tmp_path / "raiz-var-tmp")
+    for raiz in raizes:
+        raiz.mkdir()
+    monkeypatch.setattr(sobras, "RAIZES_TEMPORARIAS", raizes)
+    return raizes
 
 
 @pytest.fixture
