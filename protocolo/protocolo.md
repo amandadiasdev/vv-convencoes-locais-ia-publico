@@ -641,3 +641,15 @@ _Limite conhecido:_ uma célula com densidade muito alta comprime as demais pert
 ### 13.2 Valor da célula na camada humana
 
 As Seções 8.1 e 8.2 falavam em mediana das execuções avaliadas por humanos. Cada célula humana tem duas execuções, e a Seção 10 já restringe mediana e amplitude interquartil às cinco execuções das medidas automáticas. O valor da célula humana que entra em $S_{\text{sup}}$ e no Wilcoxon da QP2 é a média das duas notas. Com duas observações, a média dá o mesmo número que a mediana dava, e nenhum resultado muda.
+
+## 14. Análise separada das tarefas anteriores à data de corte (14/11/2026)
+
+Registrado em 14/11/2026 (issue #33), antes da primeira execução. Cada arquivo de `protocolo/tarefas/` registra a data do commit de origem e a compara com a data de corte de treinamento dos modelos. Nem toda tarefa ficou depois do corte.
+
+**Tarefas.** Entra nesta análise toda tarefa cujo commit de origem é anterior à data de corte declarada para o modelo de um agente. Para o Antigravity CLI, com o modelo da Seção 4.1 (corte em março de 2026), é a tarefa b-4, de 22/10/2025. Para o Claude Code, a lista é fechada quando a #46 fixar o modelo.
+
+**Comparação.** Para cada agente, as medidas dessas tarefas são comparadas com as das demais tarefas do mesmo agente, condição por condição. Entram a densidade de violações, a conformidade de formatação e a pontuação humana. Na b-4 a formatação vale `n/a` (Seção 12.3), e a comparação usa as outras duas medidas.
+
+**Leitura.** Se a condição 1 dessas tarefas ficar mais perto das condições 2 e 3 do que nas demais, o modelo pode ter lembrado do projeto pelo treino, e o caso entra nas ameaças à validade interna com os números. Se a distância for parecida, o artigo registra a ameaça como prevista e sem sinal nos dados.
+
+**Limite.** A análise é descritiva e fica fora dos quatro testes da Seção 8.8. No Antigravity CLI são uma tarefa de um lado e sete do outro, e por isso ela serve só como indício.
