@@ -3,3 +3,6 @@
 # O diff de cada execução é aplicado de novo para refazer a cópia (protocolo, seção
 # 12.1); qualquer troca de quebra de linha faria o patch deixar de aplicar.
 *.diff -text
+# O AGENTS.md experimental entra nas cópias da condição 3, e o sha256 dele vai para
+# os metadados de cada execução: os bytes precisam ser os mesmos em toda máquina.
+protocolo/agents-md/*.md text eol=lf
