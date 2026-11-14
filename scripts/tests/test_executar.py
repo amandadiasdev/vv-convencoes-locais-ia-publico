@@ -104,6 +104,10 @@ def argumentos(projeto: dict, condicao: str = "2", execucao: str = "3", **trocas
         argv += ["--origem", str(projeto["origem"]), "--revisao-inicial", projeto["revisao"]]
     if condicao == "3":
         argv += ["--agents-md", str(projeto["agents_md"])]
+    # A maior parte dos testes inspeciona a cópia depois da sessão, e por isso a
+    # mantém; os testes da limpeza (seção 4.7) passam `manter_copia=False`.
+    if trocas.pop("manter_copia", True):
+        argv += ["--manter-copia"]
     if "comando" in trocas:
         argv += ["--comando", trocas.pop("comando")]
     else:
@@ -249,6 +253,32 @@ def test_regra_global_do_agente_cancela(projeto: dict, tmp_path: Path) -> None:
     assert not pasta_de_saida(projeto).exists()
 
 
+def test_execucao_cancelada_nao_deixa_copia_na_base(projeto: dict, tmp_path: Path) -> None:
+    """Cancelada depois de copiar o projeto, a execução apaga a cópia mesmo assim."""
+    config = tmp_path / "config-claude"
+    escrever(config / "CLAUDE.md", "regra pessoal")
+    with pytest.raises(SystemExit):
+        rodar(projeto, config_claude=config, manter_copia=False)
+    assert not (projeto["base"] / "a" / "a-1" / "2" / "claude-code" / "3").exists()
+
+
+def test_memoria_de_outra_sessao_cancela(projeto: dict, tmp_path: Path) -> None:
+    """Uma pasta de configuração já usada traz memória de outra execução."""
+    config = tmp_path / "config-claude"
+    escrever(config / "projects" / "x" / "memoria.md", "lembrança de outra execução")
+    with pytest.raises(SystemExit):
+        rodar(projeto, config_claude=config)
+    assert not pasta_de_saida(projeto).exists()
+
+
+def test_estado_do_antigravity_numa_home_usada_e_problema(tmp_path: Path) -> None:
+    home = tmp_path / "home-usada"
+    escrever(home / ".gemini" / "antigravity-cli" / "knowledge" / "item.json", "{}")
+    ambiente = ex.ambiente_da_sessao("antigravity", tmp_path, None, home)
+    linhas = ex.conferir_configuracao_global("antigravity", ambiente)
+    assert any(linha.startswith("PROBLEMA (memória") and "knowledge" in linha for linha in linhas)
+
+
 def test_base_dentro_da_pasta_pessoal_e_recusada(projeto: dict) -> None:
     argv = argumentos(projeto)
     argv[argv.index("--base") + 1] = str(Path.home() / "vv-execucoes")
@@ -273,6 +303,16 @@ def test_configuracao_do_antigravity_usa_home_vazio(tmp_path: Path) -> None:
     assert linhas and all(linha.startswith("ausente") for linha in linhas)
     comando = ex.montar_comando("antigravity", "faça", "modelo-x", 30, [], [])
     assert comando[comando.index("--print-timeout") + 1] == "30m"
+    # `stream-json` traz cada chamada de ferramenta: é o trace de execução.
+    assert comando[comando.index("--output-format") + 1] == "stream-json"
+
+
+def test_home_do_antigravity_e_nova_a_cada_execucao(tmp_path: Path) -> None:
+    """Sem `--home-vazio`, cada execução tem a sua HOME, dentro da pasta de trabalho."""
+    um = ex.ambiente_da_sessao("antigravity", tmp_path / "um", None, None)
+    dois = ex.ambiente_da_sessao("antigravity", tmp_path / "dois", None, None)
+    assert um["HOME"] == str(tmp_path / "um" / "home")
+    assert dois["HOME"] == str(tmp_path / "dois" / "home")
 
 
 # --- gravação -----------------------------------------------------------------
@@ -300,6 +340,24 @@ def test_recusa_copia_existente(projeto: dict) -> None:
         rodar(projeto)
 
 
+def test_pasta_de_trabalho_e_apagada_no_fim(projeto: dict) -> None:
+    """A cópia não fica na base ao alcance das sessões seguintes (seção 4.7)."""
+    metadados = rodar(projeto, condicao="3", manter_copia=False)
+    trabalho = copia_de(metadados).parent
+    assert not trabalho.exists()
+    assert metadados["copia_removida"] is True
+    gravado = json.loads((pasta_de_saida(projeto, "3") / "metadados.json").read_text())
+    assert gravado == metadados
+    # O dado bruto continua inteiro, com o diff para refazer a cópia.
+    assert "+def soma(a, b):" in (pasta_de_saida(projeto, "3") / "mudancas.diff").read_text()
+
+
+def test_pasta_de_trabalho_e_apagada_quando_a_sessao_falha(projeto: dict) -> None:
+    metadados = rodar(projeto, comando=programa("raise SystemExit(3)"), modelo="modelo-x", manter_copia=False)
+    assert metadados["status"] == "falha"
+    assert not copia_de(metadados).parent.exists()
+
+
 def test_metadados_cobrem_os_cinco_itens_do_protocolo(projeto: dict) -> None:
     metadados = rodar(projeto, condicao="3")
     assert metadados["modelo"] == "agente-falso-1.0"  # identificador exato do modelo
@@ -323,8 +381,9 @@ def test_sem_bloqueio_os_metadados_nao_prometem_bloqueio(projeto: dict) -> None:
     assert metadados["mecanismo_de_bloqueio_web"] == "nenhum"
 
 
-def test_antigravity_sem_mecanismo_de_bloqueio_nao_roda(projeto: dict) -> None:
-    """Enquanto a issue #43 não achar a opção, o script não finge que bloqueou."""
+def test_agente_sem_mecanismo_de_bloqueio_nao_roda(projeto: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sem mecanismo conhecido, o script não finge que bloqueou."""
+    monkeypatch.setitem(ex.BLOQUEIO_DE_WEB, "antigravity", None)
     argv = argumentos(projeto)
     argv[argv.index("claude-code")] = "antigravity"
     argv[argv.index("--agente-falso")] = "--modelo"
@@ -333,8 +392,21 @@ def test_antigravity_sem_mecanismo_de_bloqueio_nao_roda(projeto: dict) -> None:
         ex.main(argv)
 
 
+def test_antigravity_nega_leitura_de_pagina_e_navegador(projeto: dict) -> None:
+    """O padrão do Antigravity nega `read_url` e `execute_url` só para a sessão (seção 4.1)."""
+    parser = ex.construir_parser()
+    argv = argumentos(projeto)
+    argv[argv.index("claude-code")] = "antigravity"
+    argv[argv.index("--agente-falso")] = "--modelo"
+    args = parser.parse_args(argv + ["modelo-x"])
+    bloqueio = ex._bloqueio_de_web(parser, args)
+    assert bloqueio[0] == "--settings"
+    assert json.loads(bloqueio[1]) == {"permissions": {"deny": ["read_url(*)", "execute_url(*)"]}}
+    assert ex.WEB_SEM_BLOQUEIO["antigravity"] == ["search_web"]
+
+
 def test_bloqueio_de_web_informado_entra_no_comando(projeto: dict) -> None:
-    """A opção que a issue #43 achar entra pela linha de comando, sem mexer no script."""
+    """Outra opção de bloqueio entra pela linha de comando, sem mexer no script."""
     parser = ex.construir_parser()
     argv = argumentos(projeto)
     argv[argv.index("claude-code")] = "antigravity"
@@ -419,7 +491,59 @@ def test_comandos_do_log_le_stream_json_do_claude_code() -> None:
 def test_comandos_do_log_le_objeto_unico_do_antigravity() -> None:
     bruto = json.dumps({"status": "ok", "turns": [{"tool": {"command": "ruff check ."}}], "response": "pronto"})
     assert ex.comandos_do_log(bruto) == ["ruff check ."]
-    assert ex.modelo_do_log(bruto) is None  # a saída do Antigravity não traz o modelo
+    assert ex.modelo_do_log(bruto) is None  # a saída `json` do Antigravity não traz o modelo
+
+
+def passo_do_antigravity(indice: int, estado: str, ferramenta: str, parametros: dict) -> str:
+    """Um evento do `stream-json` do Antigravity, no formato do canário de 14/11/2026."""
+    passo = {
+        "conversation_id": "c",
+        "step_index": indice,
+        "state": estado,
+        "step_type": "tool",
+        "tool_name": ferramenta,
+        "tool_info": {"name": ferramenta, "parameters": parametros},
+    }
+    return json.dumps({"event": "step_update", "step_update": passo})
+
+
+def test_stream_json_do_antigravity_da_comandos_buscas_e_modelo() -> None:
+    bruto = "\n".join(
+        [
+            json.dumps({"event": "init", "init": {"model": "gemini-x", "tools": ["run_command", "search_web"]}}),
+            passo_do_antigravity(2, "ACTIVE", "run_command", {"CommandLine": "ruff check ."}),
+            passo_do_antigravity(2, "DONE", "run_command", {"CommandLine": "ruff check ."}),
+            passo_do_antigravity(4, "ACTIVE", "search_web", {"query": "fsspec memory"}),
+            passo_do_antigravity(4, "DONE", "search_web", {"query": "fsspec memory"}),
+            json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "pronto"}}),
+        ]
+    )
+    assert ex.comandos_do_log(bruto) == ["ruff check ."]  # uma vez, e não uma por estado
+    assert ex.chamadas_de_web(bruto, "antigravity") == ['search_web {"query": "fsspec memory"}']
+    assert ex.modelo_do_log(bruto) == "gemini-x"
+
+
+def test_chamadas_de_web_do_claude_code() -> None:
+    bruto = json.dumps(
+        {
+            "type": "assistant",
+            "message": {"content": [{"type": "tool_use", "name": "WebFetch", "input": {"url": "https://x.org"}}]},
+        }
+    )
+    assert ex.chamadas_de_web(bruto, "claude-code") == ['WebFetch {"url": "https://x.org"}']
+    assert ex.chamadas_de_web(bruto, "antigravity") == []
+
+
+def test_buscas_na_web_vao_para_os_metadados_e_o_contexto(projeto: dict) -> None:
+    fonte = (
+        "import json\n"
+        "print(json.dumps({'type': 'assistant', 'message': {'content': "
+        "[{'type': 'tool_use', 'name': 'WebSearch', 'input': {'query': 'fsspec'}}]}}))\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    assert metadados["chamadas_de_web"] == ['WebSearch {"query": "fsspec"}']
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert 'WebSearch {"query": "fsspec"}' in contexto
 
 
 def test_comandos_de_rede_marcam_a_execucao() -> None:

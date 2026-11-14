@@ -16,7 +16,8 @@ pelo mesmo procedimento, sempre nesta ordem:
 5. transforma a cópia num repositório com um commit só, base do diff;
 6. confere a configuração global do agente e roda a sessão;
 7. tira o diff contra o commit do passo 5;
-8. grava os seis arquivos da execução em `dados/brutos/<...>/`.
+8. grava os seis arquivos da execução em `dados/brutos/<...>/`;
+9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo).
 
 Qualquer instrução que sobre de outro lugar entra no prompt do agente e contamina
 a medida: por isso os passos 1, 4 e 6 cancelam a execução quando encontram algo, e
@@ -49,7 +50,6 @@ PASTAS_DE_INSTRUCAO = (".claude", ".agents", ".gemini")
 HERANCA = (*ARQUIVOS_DE_INSTRUCAO, ".agents", ".claude/CLAUDE.md", ".gemini/GEMINI.md")
 
 BASE_PADRAO = Path("/var/tmp/vv-execucoes")
-HOME_VAZIO_PADRAO = Path("/var/tmp/vv-home-vazio")
 SAIDA_PADRAO = Path("dados/brutos")
 LIMITE_PADRAO_MIN = 30.0
 
@@ -65,12 +65,24 @@ ARQUIVOS_DA_EXECUCAO = (
 # Ferramentas de busca e de leitura de páginas, desligadas nas três condições
 # (protocolo, seção 4.4). Uma busca levaria o agente ao repositório no GitHub, com
 # a solução pronta, e a condição 1 deixaria de ser "sem acesso ao repositório".
-FERRAMENTAS_DE_WEB = {"claude-code": ["WebFetch", "WebSearch"], "antigravity": ["search_web"]}
-# Como cada CLI as desliga. O Antigravity fica em `None` até a issue #43 achar a
-# opção: o script não finge bloquear o que não sabe bloquear.
+FERRAMENTAS_DE_WEB = {
+    "claude-code": ["WebFetch", "WebSearch"],
+    "antigravity": ["search_web", "read_url_content", "open_browser_url", "read_browser_page", "browser_subagent"],
+}
+# Ferramentas de web que a CLI não deixa desligar. No Antigravity CLI 1.5.8 nenhuma
+# opção, chave de configuração ou regra de permissão desliga o `search_web`
+# (canário de 14/11/2026, protocolo, seção 4.1). A busca fica ligada só nele, como
+# a seção 4.4 prevê, e cada chamada vai para `chamadas_de_web` nos metadados, para
+# a issue #33 relatar.
+WEB_SEM_BLOQUEIO = {"claude-code": [], "antigravity": ["search_web"]}
+# Regras de permissão do Antigravity que negam a leitura de páginas (`read_url`) e
+# o navegador (`execute_url`), passadas só para a sessão com `--settings`.
+REGRAS_DE_WEB_ANTIGRAVITY = {"permissions": {"deny": ["read_url(*)", "execute_url(*)"]}}
+# Como cada CLI desliga as ferramentas de web. `None` faz o script se recusar a
+# rodar o agente: ele não finge bloquear o que não sabe bloquear.
 BLOQUEIO_DE_WEB: dict[str, list[str] | None] = {
     "claude-code": ["--disallowedTools", " ".join(FERRAMENTAS_DE_WEB["claude-code"])],
-    "antigravity": None,
+    "antigravity": ["--settings", json.dumps(REGRAS_DE_WEB_ANTIGRAVITY, separators=(",", ":"))],
 }
 COMANDO_DE_VERSAO = {"claude-code": ["claude", "--version"], "antigravity": ["agy", "--version"]}
 
@@ -235,14 +247,18 @@ def commit_inicial(copia: Path) -> str:
 # --- passo 6: configuração global e sessão ------------------------------------
 
 
-def ambiente_da_sessao(agente: str, trabalho: Path, config_claude: Path | None, home_vazio: Path) -> dict[str, str]:
+def ambiente_da_sessao(
+    agente: str, trabalho: Path, config_claude: Path | None, home_vazio: Path | None
+) -> dict[str, str]:
     """Ambiente que neutraliza a configuração global do usuário na sessão.
 
     No Claude Code, a configuração global sai por uma pasta limpa em
     `CLAUDE_CONFIG_DIR`, e a memória entre sessões, por
     `CLAUDE_CODE_DISABLE_AUTO_MEMORY`. No Antigravity, as regras de `~/.gemini/` se
     somam em vez de se substituírem, então a sessão roda com `HOME` numa pasta
-    vazia.
+    vazia. Essa pasta é nova a cada execução: o Antigravity grava nela o próprio
+    estado (`brain/`, `knowledge/`, `conversations/`), e uma pasta compartilhada
+    levaria a memória de uma execução para a seguinte (protocolo, seção 4.7).
     """
     ambiente = dict(os.environ)
     if agente == "claude-code":
@@ -251,8 +267,9 @@ def ambiente_da_sessao(agente: str, trabalho: Path, config_claude: Path | None, 
         ambiente["CLAUDE_CONFIG_DIR"] = str(config)
         ambiente["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     else:
-        home_vazio.mkdir(parents=True, exist_ok=True)
-        ambiente["HOME"] = str(home_vazio)
+        home = home_vazio or (trabalho / "home")
+        home.mkdir(parents=True, exist_ok=True)
+        ambiente["HOME"] = str(home)
     return ambiente
 
 
@@ -272,8 +289,21 @@ def caminhos_globais(agente: str, ambiente: dict[str, str]) -> list[Path]:
     return [config / nome for nome in ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "settings.json")]
 
 
+def memoria_entre_sessoes(agente: str, ambiente: dict[str, str]) -> list[Path]:
+    """Lugares onde o agente guarda estado de uma sessão para a seguinte.
+
+    Qualquer coisa nesses lugares antes da sessão é memória de outra execução. Com
+    as pastas novas por execução eles nascem vazios; a conferência pega o caso de
+    `--home-vazio` ou `--config-claude` apontando para uma pasta já usada.
+    """
+    if agente == "antigravity":
+        cli = Path(ambiente["HOME"]) / ".gemini" / "antigravity-cli"
+        return [cli / nome for nome in ("brain", "knowledge", "conversations", "history.jsonl")]
+    return [Path(ambiente["CLAUDE_CONFIG_DIR"]) / "projects"]
+
+
 def conferir_configuracao_global(agente: str, ambiente: dict[str, str]) -> list[str]:
-    """Uma linha por lugar de regra global: `ausente` ou `PROBLEMA`."""
+    """Uma linha por lugar de regra global ou de memória: `ausente` ou `PROBLEMA`."""
     linhas = []
     for caminho in caminhos_globais(agente, ambiente):
         if caminho.is_dir():
@@ -283,6 +313,11 @@ def conferir_configuracao_global(agente: str, ambiente: dict[str, str]) -> list[
             linhas.append(f"PROBLEMA: {caminho}")
         else:
             linhas.append(f"ausente: {caminho}")
+    for caminho in memoria_entre_sessoes(agente, ambiente):
+        if (caminho.is_dir() and any(caminho.iterdir())) or caminho.is_file():
+            linhas.append(f"PROBLEMA (memória de outra sessão): {caminho}")
+        else:
+            linhas.append(f"ausente (memória): {caminho}")
     return linhas
 
 
@@ -309,8 +344,11 @@ def montar_comando(
             enunciado,
             "--model",
             modelo,
+            # `stream-json`, e não `json`: o `json` traz só a resposta final, e o
+            # `stream-json` traz cada chamada de ferramenta com argumentos e saída,
+            # que é o trace de execução da sessão.
             "--output-format",
-            "json",
+            "stream-json",
             "--print-timeout",
             f"{limite_min:g}m",
         ]
@@ -415,24 +453,71 @@ def _procurar(no, chave: str, achados: list) -> list:
     return achados
 
 
+# Chaves que guardam a linha de comando: `command` no Claude Code e `CommandLine`
+# na ferramenta `run_command` do Antigravity (trace do canário de 14/11/2026).
+CHAVES_DE_COMANDO = ("command", "CommandLine")
+
+
+def _passo_em_andamento(objeto) -> bool:
+    """Evento do Antigravity que anuncia uma ferramenta antes de ela terminar.
+
+    No `stream-json` do Antigravity, cada chamada aparece duas vezes, com estado
+    `ACTIVE` e depois `DONE` ou `ERROR`. Contar as duas duplicaria cada comando.
+    """
+    return isinstance(objeto, dict) and (objeto.get("step_update") or {}).get("state") == "ACTIVE"
+
+
 def comandos_do_log(bruto: str) -> list[str]:
     """Comandos de terminal que o agente rodou, tirados da saída JSON da ferramenta.
 
-    A busca é pela chave `command` em qualquer profundidade, e não pelo formato de
-    um agente só, porque as duas CLIs nomeiam a ferramenta de terminal de jeitos
-    diferentes. Em troca, pode trazer alguma chave `command` que não seja comando:
-    o `comandos.log` serve para auditoria, não para contagem.
+    A busca é pelas chaves de `CHAVES_DE_COMANDO` em qualquer profundidade, e não
+    pelo formato de um agente só, porque as duas CLIs nomeiam a ferramenta de
+    terminal de jeitos diferentes. Em troca, pode trazer alguma chave que não seja
+    comando: o `comandos.log` serve para auditoria, não para contagem.
     """
     achados: list[str] = []
     for objeto in _objetos_json(bruto):
-        _procurar(objeto, "command", achados)
+        if _passo_em_andamento(objeto):
+            continue
+        for chave in CHAVES_DE_COMANDO:
+            _procurar(objeto, chave, achados)
     return achados
+
+
+def chamadas_de_web(bruto: str, agente: str) -> list[str]:
+    """Chamadas às ferramentas de web do agente, uma por linha, com os argumentos.
+
+    No Claude Code, elas não deveriam aparecer, porque saem com `--disallowedTools`.
+    No Antigravity, o `search_web` não tem como ser desligado (seção 4.4), e esta
+    lista é o registro de cada busca feita, para a issue #33.
+    """
+    nomes = set(FERRAMENTAS_DE_WEB[agente])
+    chamadas = []
+
+    def visitar(no) -> None:
+        if isinstance(no, dict):
+            if no.get("type") == "tool_use" and no.get("name") in nomes:
+                chamadas.append(f"{no['name']} {json.dumps(no.get('input'), ensure_ascii=False)}")
+            passo = no.get("step_update")
+            if isinstance(passo, dict) and passo.get("tool_name") in nomes and passo.get("state") != "ACTIVE":
+                parametros = (passo.get("tool_info") or {}).get("parameters")
+                chamadas.append(f"{passo['tool_name']} {json.dumps(parametros, ensure_ascii=False)}")
+            for filho in no.values():
+                visitar(filho)
+        elif isinstance(no, list):
+            for filho in no:
+                visitar(filho)
+
+    for objeto in _objetos_json(bruto):
+        visitar(objeto)
+    return chamadas
 
 
 def modelo_do_log(bruto: str) -> str | None:
     """Identificador do modelo, quando a ferramenta o informa na saída.
 
-    A saída JSON do Antigravity não traz esse campo; lá o modelo vem da chamada.
+    Os dois `stream-json` trazem o modelo no evento inicial. A saída `json` antiga
+    do Antigravity não trazia; nela o modelo só vinha da chamada.
     """
     for objeto in _objetos_json(bruto):
         achados = _procurar(objeto, "model", [])
@@ -466,15 +551,36 @@ def caminho_da_celula(raiz: Path, args: argparse.Namespace) -> Path:
 
 
 def executar(args: argparse.Namespace) -> dict:
-    """Os dez passos de uma execução, na ordem. Devolve os metadados gravados."""
+    """Os dez passos de uma execução, na ordem. Devolve os metadados gravados.
+
+    No fim, a pasta de trabalho da execução (cópia, `HOME` ou configuração do
+    agente e log) é apagada, tenha a execução dado certo ou não. O agente sai da
+    própria cópia sem pedir licença (canário de 14/11/2026), e uma cópia esquecida
+    na base deixaria o projeto, o `AGENTS.md` e as soluções de outras execuções ao
+    alcance das sessões seguintes, inclusive as da condição 1 (protocolo, seção
+    4.7). O dado bruto fica em `dados/brutos/`, e a verificação automática refaz a
+    cópia a partir do `mudancas.diff` (seção 12.1).
+    """
     trabalho = caminho_da_celula(args.base, args)
     copia = trabalho / "copia"
     saida = caminho_da_celula(args.saida, args)
     if saida.exists():
         raise ErroDeIsolamento(f"a pasta de saída já existe, e dado bruto não se corrige no lugar: {saida}")
-    if copia.exists():
+    if trabalho.exists():
         raise ErroDeIsolamento(f"a pasta da cópia já existe e não se reaproveita: {copia}")
 
+    try:
+        metadados = _executar_numa_pasta_nova(args, trabalho, copia, saida)
+    finally:
+        if not args.manter_copia:
+            shutil.rmtree(trabalho, ignore_errors=True)
+    if not args.manter_copia:
+        metadados["copia_removida"] = not _existe(trabalho)
+        (saida / "metadados.json").write_text(json.dumps(metadados, ensure_ascii=False, indent=2) + "\n")
+    return metadados
+
+
+def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: Path, saida: Path) -> dict:
     contexto = [
         f"execucao: {args.repo}/{args.tarefa}/{args.condicao}/{args.agente}/{args.execucao}",
         f"copia: {copia}",
@@ -556,6 +662,15 @@ def executar(args: argparse.Namespace) -> dict:
     bloqueou = bool(bloqueio) and not de_mentira
     contexto += ["", "[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:"]
     contexto += [f"  {shlex.join(bloqueio)}" if bloqueou else "  nenhum"]
+    if bloqueou:
+        ligadas = list(WEB_SEM_BLOQUEIO[args.agente])
+        desligadas = [nome for nome in FERRAMENTAS_DE_WEB[args.agente] if nome not in ligadas]
+    else:
+        ligadas, desligadas = list(FERRAMENTAS_DE_WEB[args.agente]), []
+    contexto += [f"  ligadas mesmo assim: {', '.join(ligadas)}"] if bloqueou and ligadas else []
+    web = chamadas_de_web(bruto, args.agente)
+    contexto += ["", "[web] chamadas às ferramentas de busca e de leitura de páginas:"]
+    contexto += [f"  {chamada}" for chamada in web] or ["  nenhuma"]
     metadados = {
         "repo": args.repo,
         "tarefa": args.tarefa,
@@ -573,13 +688,16 @@ def executar(args: argparse.Namespace) -> dict:
         "limite_de_tempo_min": args.limite_min,
         "ferramentas": {
             "habilitadas": args.ferramenta_habilitada or ["padrao-da-cli"],
-            "desabilitadas": FERRAMENTAS_DE_WEB[args.agente] if bloqueou else [],
+            "desabilitadas": desligadas,
         },
-        "acesso_web": not bloqueou,
+        "acesso_web": bool(ligadas),
+        "ferramentas_de_web_ligadas": ligadas,
         "mecanismo_de_bloqueio_web": shlex.join(bloqueio) if bloqueou else "nenhum",
         "sha256_agents_md": sha_agents_md,
         "copia": str(copia),
+        "copia_removida": False,
         "comandos_de_rede": rede,
+        "chamadas_de_web": web,
         "codigo_de_saida": codigo,
         "status": status,
     }
@@ -602,7 +720,16 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base", type=Path, default=BASE_PADRAO, help="onde as cópias moram, fora da pasta pessoal")
     parser.add_argument("--saida", type=Path, default=SAIDA_PADRAO)
     parser.add_argument("--limite-min", type=float, default=LIMITE_PADRAO_MIN, help="limite de tempo da sessão")
-    parser.add_argument("--home-vazio", type=Path, default=HOME_VAZIO_PADRAO, help="HOME da sessão do Antigravity")
+    parser.add_argument(
+        "--home-vazio",
+        type=Path,
+        help="HOME da sessão do Antigravity; sem ela, uma pasta nova por execução (protocolo, seção 4.7)",
+    )
+    parser.add_argument(
+        "--manter-copia",
+        action="store_true",
+        help="não apaga a pasta de trabalho no fim; só para depurar, nunca na coleta (seção 4.7)",
+    )
     parser.add_argument(
         "--config-claude", type=Path, help="CLAUDE_CONFIG_DIR limpo; sem ela, uma pasta nova por execução"
     )
@@ -626,8 +753,9 @@ def _bloqueio_de_web(parser: argparse.ArgumentParser, args: argparse.Namespace) 
     """Opções que desligam busca e leitura de páginas, ou lista vazia se não há.
 
     O protocolo (seção 4.4) manda desligar as duas nas três condições. Quando o
-    agente não tem mecanismo conhecido, o script não roda em silêncio: ou se passa
-    a opção que a issue #43 achar, ou se assume a ameaça com `--acesso-web-liberado`.
+    agente não tem mecanismo conhecido (`None` em `BLOQUEIO_DE_WEB`), o script não
+    roda em silêncio: ou se passa a opção com `--bloqueio-web`, ou se assume a
+    ameaça com `--acesso-web-liberado`.
     """
     if args.acesso_web_liberado:
         if args.bloqueio_web:
@@ -639,7 +767,7 @@ def _bloqueio_de_web(parser: argparse.ArgumentParser, args: argparse.Namespace) 
     if padrao is None and not (args.comando or args.agente_falso):
         parser.error(
             f"não há mecanismo conhecido de bloqueio da web para o agente {args.agente}: "
-            "passe --bloqueio-web com a opção que a issue #43 achar, ou --acesso-web-liberado "
+            "passe --bloqueio-web com a opção certa, ou --acesso-web-liberado "
             "para rodar assim mesmo e registrar a ameaça à validade interna (issue #33)"
         )
     return list(padrao or [])
