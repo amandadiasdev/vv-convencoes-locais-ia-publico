@@ -241,6 +241,20 @@ def test_revisao_diferente_da_linha_de_base_falha(estudo):
         estudo.rodar("--pasta", str(pasta))
 
 
+@pytest.mark.parametrize("onde", ["metadados", "pasta"])
+def test_tentativa_invalida_e_recusada(estudo, onde):
+    """A suíte mede só as execuções válidas (protocolo, seção 19)."""
+    raiz = estudo.tmp / ("tentativas-invalidas" if onde == "pasta" else "outra")
+    pasta = raiz / "a" / "a-1" / "2" / "claude-code" / "1" / "tentativa-1"
+    diff_de(estudo.origem, pasta / "mudancas.diff", {})
+    metadados = {"repo": "a", "tarefa": "a-1", "condicao": "2", "agente": "claude-code", "execucao": "1"}
+    metadados |= {"revisao_inicial": estudo.revisao, "valida": onde == "pasta"}
+    (pasta / "metadados.json").write_text(json.dumps(metadados))
+    with pytest.raises(SystemExit):
+        estudo.rodar("--pasta", str(pasta))
+    assert not estudo.saida.exists()
+
+
 def test_execucao_repetida_e_recusada(estudo):
     diff = diff_de(estudo.origem, estudo.tmp / "duas" / "mudancas.diff", {})
     estudo.rodar(*opcoes(diff))

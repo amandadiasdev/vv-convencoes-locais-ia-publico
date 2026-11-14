@@ -46,6 +46,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import executar
+import validade
 from linha_base import contar_junit
 from verificacao_automatica import apagar
 
@@ -324,6 +325,9 @@ def _identificar(parser: argparse.ArgumentParser, args: argparse.Namespace) -> N
     faltando = [f"--{campo}" for campo in ("diff", *IDENTIFICACAO) if not getattr(args, campo)]
     if faltando:
         parser.error(f"sem --pasta, faltam {', '.join(faltando)}")
+    # Tentativa inválida fica registrada, mas não entra na medida (protocolo, seção 19).
+    if args.metadados.get("valida") is False or validade.PASTA_DAS_INVALIDAS in args.diff.resolve().parts:
+        parser.error(f"tentativa inválida não entra no funcional.csv (protocolo, seção 19): {args.diff.parent}")
     if args.condicao not in CONDICOES or args.repo not in PACOTE or not args.tarefa.startswith(f"{args.repo}-"):
         parser.error(f"identificação inválida: {args.repo}/{args.tarefa}/{args.condicao}")
 

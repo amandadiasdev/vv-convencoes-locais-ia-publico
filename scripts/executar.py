@@ -15,8 +15,9 @@ pelo mesmo procedimento, sempre nesta ordem:
 4. na condição 3, põe o `AGENTS.md` experimental e o vínculo `CLAUDE.md`;
 5. transforma a cópia num repositório com um commit só, base do diff;
 6. confere a configuração global do agente e roda a sessão;
-7. tira o diff contra o commit do passo 5;
-8. grava os seis arquivos da execução em `dados/brutos/<...>/`;
+7. tira o diff contra o commit do passo 5 e classifica a tentativa (seção 19);
+8. grava os seis arquivos da tentativa válida em `dados/brutos/<...>/`, e os da
+   inválida em `dados/brutos/tentativas-invalidas/<...>/tentativa-<n>/`;
 9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo).
 
 Qualquer instrução que sobre de outro lugar entra no prompt do agente e contamina
@@ -26,7 +27,9 @@ agente de verdade, o script também cancela a execução quando o terminal de qu
 roda tem variável `CLAUDE*` ou `ANTHROPIC*`, que mudaria a sessão do Claude Code.
 
 Dado bruto é imutável: o script se recusa a gravar numa pasta de saída que já
-existe, em vez de sobrescrever.
+existe, em vez de sobrescrever. Ele também se recusa a começar a sessão de uma
+execução que já tem três tentativas inválidas, porque a célula está parada para
+revisão do grupo (protocolo, seção 19).
 """
 
 import argparse
@@ -42,6 +45,8 @@ import sys
 from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
+
+import validade
 
 CONDICOES = ("1", "2", "3")
 AGENTES = ("antigravity", "claude-code")
@@ -141,6 +146,10 @@ print(json.dumps({"type": "result", "is_error": False}))
 
 class ErroDeIsolamento(RuntimeError):
     """A execução não pode continuar sem contaminar a medida."""
+
+
+class CelulaParada(ErroDeIsolamento):
+    """A execução chegou ao limite de tentativas inválidas da seção 19."""
 
 
 def agora() -> str:
@@ -478,6 +487,16 @@ def coletar_diff(copia: Path, commit: str) -> str:
     return _git("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
 
 
+def arquivos_acrescentados_ou_modificados(copia: Path, commit: str) -> list[str]:
+    """Caminhos que o diff acrescenta ou modifica, sem os apagados.
+
+    Roda depois de `coletar_diff`, que já pôs tudo no índice. O `--no-renames` faz
+    um arquivo renomeado aparecer como apagado e acrescentado, e o nome novo conta.
+    """
+    saida = _git("diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=AM", commit, cwd=copia)
+    return [nome for nome in saida.split("\0") if nome]
+
+
 # --- passos 8 e 9: saída da execução ------------------------------------------
 
 
@@ -623,19 +642,27 @@ def executar(args: argparse.Namespace) -> dict:
     trabalho = caminho_da_celula(args.base, args)
     copia = trabalho / "copia"
     saida = caminho_da_celula(args.saida, args)
+    invalidas = caminho_da_celula(args.saida / validade.PASTA_DAS_INVALIDAS, args)
     if saida.exists():
         raise ErroDeIsolamento(f"a pasta de saída já existe, e dado bruto não se corrige no lugar: {saida}")
+    if validade.celula_parada(invalidas):
+        raise CelulaParada(
+            f"a execução já tem {validade.LIMITE_DE_INVALIDAS} tentativas inválidas em {invalidas}. "
+            "A célula está parada para revisão do grupo (protocolo, seção 19), "
+            "e a coleta dela só volta depois da decisão registrada no protocolo."
+        )
     if trabalho.exists():
         raise ErroDeIsolamento(f"a pasta da cópia já existe e não se reaproveita: {copia}")
 
     try:
-        metadados = _executar_numa_pasta_nova(args, trabalho, copia, saida)
+        metadados, destino = _executar_numa_pasta_nova(args, trabalho, copia, saida, invalidas)
     finally:
         if not args.manter_copia:
             shutil.rmtree(trabalho, ignore_errors=True)
     if not args.manter_copia:
         metadados["copia_removida"] = not _existe(trabalho)
-        (saida / "metadados.json").write_text(json.dumps(metadados, ensure_ascii=False, indent=2) + "\n")
+        (destino / "metadados.json").write_text(json.dumps(metadados, ensure_ascii=False, indent=2) + "\n")
+    print(validade.mensagem_final(metadados, destino), file=sys.stderr)
     return metadados
 
 
@@ -715,7 +742,24 @@ def _registro_de_web(agente: str, bloqueio: list[str], de_mentira: bool, bruto: 
     }
 
 
-def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: Path, saida: Path) -> dict:
+def _conferir_validade(copia: Path, commit: str, status: str) -> dict:
+    """Classifica a tentativa (seção 19) enquanto a cópia ainda existe."""
+    alterados = arquivos_acrescentados_ou_modificados(copia, commit) if status == "concluida" else []
+    return validade.classificar(status, copia, alterados)
+
+
+def _destino(conferencia: dict, saida: Path, invalidas: Path) -> tuple[Path, dict]:
+    """Pasta onde a tentativa é gravada e os campos de numeração dos metadados."""
+    anteriores = len(validade.tentativas_registradas(invalidas))
+    if conferencia["valida"]:
+        return saida, {"tentativas_invalidas_anteriores": anteriores}
+    numero = validade.proxima_tentativa(invalidas)
+    return invalidas / f"tentativa-{numero}", {"tentativa": numero, "tentativas_invalidas_anteriores": anteriores}
+
+
+def _executar_numa_pasta_nova(
+    args: argparse.Namespace, trabalho: Path, copia: Path, saida: Path, invalidas: Path
+) -> tuple[dict, Path]:
     de_mentira = bool(args.comando or args.agente_falso)
     contexto = [
         f"execucao: {args.repo}/{args.tarefa}/{args.condicao}/{args.agente}/{args.execucao}",
@@ -751,6 +795,9 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
     except RuntimeError as erro:
         diff, status = "", "falha"
         contexto += ["", f"[passo 7] PROBLEMA: não foi possível tirar o diff: {erro}"]
+    conferencia = _conferir_validade(copia, commit, status)
+    contexto += validade.linhas_do_contexto(conferencia)
+    destino, numeracao = _destino(conferencia, saida, invalidas)
 
     comandos = comandos_do_log(bruto)
     rede = comandos_de_rede(comandos)
@@ -790,9 +837,11 @@ def _executar_numa_pasta_nova(args: argparse.Namespace, trabalho: Path, copia: P
         "chamadas_de_web": web["chamadas"],
         "codigo_de_saida": codigo,
         "status": status,
+        **conferencia,
+        **numeracao,
     }
-    gravar(saida, metadados, enunciado, contexto, bruto, diff, comandos)
-    return metadados
+    gravar(destino, metadados, enunciado, contexto, bruto, diff, comandos)
+    return metadados, destino
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -897,4 +946,4 @@ def main(argv: list[str] | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(0 if main()["valida"] else 1)

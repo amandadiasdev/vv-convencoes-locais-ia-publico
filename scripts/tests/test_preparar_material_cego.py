@@ -282,6 +282,18 @@ def test_mesma_semente_reproduz_o_material(tmp_path):
     assert json.loads((chave_1 / "preparo.json").read_text())["semente"] == SEMENTE
 
 
+def test_tentativas_invalidas_nao_mudam_o_material(tmp_path):
+    """A pasta `tentativas-invalidas/` dentro de `dados/brutos/` não entra no material (Seção 19)."""
+    estudo = montar_estudo(tmp_path, UMA_TAREFA)
+    saida_1, chave_1, _ = rodar(estudo, "1")
+    linha = estudo["linhas"][0]
+    tentativa = tmp_path / "brutos" / "tentativas-invalidas" / Path(*celula(linha)) / "tentativa-1"
+    gravar_execucao(tentativa, "timeout", diff_do_agente(linha["condicao"], linha["agente"], 999), None)
+    saida_2, chave_2, _ = rodar(estudo, "2")
+    assert arvore(saida_1) == arvore(saida_2)
+    assert (chave_1 / "mapeamento-cego.csv").read_bytes() == (chave_2 / "mapeamento-cego.csv").read_bytes()
+
+
 def test_execucao_sorteada_que_falhou_da_lugar_a_proxima_que_produziu_codigo(tmp_path):
     linhas = linhas_da_subamostra(UMA_TAREFA)
     alvo = [
