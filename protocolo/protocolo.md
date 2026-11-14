@@ -115,37 +115,81 @@ Data de corte de treinamento: março de 2026 (`2026-03`).
 > acima é a proposta inicial da Pessoa 6.
 
 **Mecanismo de isolamento:** cada sessão é executada com `HOME` apontando para
-uma pasta vazia (`/var/tmp/vv-home-vazio`), garantindo que nenhuma regra global
-de `~/.gemini/` entre na sessão. O login fica no chaveiro do sistema e não é
-afetado pela troca de `HOME`. Verificado com teste de canário em 29/09/2026
-(resultado registrado na issue #43).
+uma pasta vazia, garantindo que nenhuma regra global de `~/.gemini/` entre na
+sessão. O login fica no chaveiro do sistema e não é afetado pela troca de
+`HOME`. Verificado com teste de canário em 29/09/2026 (resultado registrado na
+issue #43). Desde 14/11/2026, essa pasta é nova a cada execução, e não uma só
+para todas (Seção 4.7).
 
-**Linha de comando da coleta:**
+**Linha de comando da coleta** (montada pelo `scripts/executar.py`):
 
 ```bash
-HOME=/var/tmp/vv-home-vazio agy \
+HOME=<pasta de trabalho da execução>/home agy \
   -p "<enunciado>" \
   --model gemini-3.8-flash-medium \
-  --output-format json \
-  --print-timeout 30m
+  --output-format stream-json \
+  --print-timeout 30m \
+  --settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'
 ```
 
-- `--output-format json` devolve `conversation_id`, `status`, `response`,
-  `error`, `duration_seconds`, `num_turns` e `usage`. O identificador do modelo
-  não consta na saída; é registrado a partir da chamada.
+- `--output-format stream-json` (14/11/2026, no lugar de `json`): o `json`
+  devolve só `conversation_id`, `status`, `response`, `error`,
+  `duration_seconds`, `num_turns` e `usage`. O `stream-json` devolve também um
+  evento `init`, com o modelo, o modo de permissão e a lista de ferramentas da
+  sessão, e um evento por passo, com cada chamada de ferramenta, os argumentos e
+  o resultado. É o trace de execução que as diretrizes de Baltes et al. (2026)
+  pedem, e é dele que o script tira o `comandos.log` e as `chamadas_de_web`.
 - `--print-timeout 30m` é o limite da Seção 4.6, igual ao do Claude Code.
+- `--settings` aplica as regras de permissão só à sessão, sem gravar nada no
+  `settings.json` de ninguém. As regras estão em "Acesso à web", abaixo.
 
 **Permissões:** no modo não interativo, operações com arquivos dentro da pasta
-de trabalho são liberadas por padrão. A configuração definitiva
-(`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`)
-será combinada com o Claude Code antes do piloto (issue #46) e registrada aqui.
+de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de
+permissão padrão (`request-review`), a sessão também rodou comandos de terminal e
+leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). A
+configuração definitiva (`--dangerously-skip-permissions`, lista de
+`permissions.allow` ou `--sandbox`) será combinada com o Claude Code antes do
+piloto (issue #46) e registrada aqui.
 
-**Acesso à web:** bloqueado em todas as sessões, nas três condições, pela regra
-da Seção 4.4. A ferramenta `search_web` vem disponível por padrão no modelo
-escolhido. Mecanismo de bloqueio: `<a opção do agy que a issue #43 identificar>`
-— enquanto ele não existir, o `scripts/executar.py` se recusa a rodar sessões do
-Antigravity, e a alternativa está na Seção 4.4. Verificado com teste de canário
-em `<data>`, antes do piloto (#27).
+**Acesso à web (14/11/2026):** a regra da Seção 4.4 manda desligar as
+ferramentas de busca e de leitura de páginas. No Antigravity CLI dá para negar
+a leitura de páginas e o navegador, mas não a busca:
+
+| Ferramenta                            | Ação de permissão | Situação                                       |
+| ------------------------------------- | ----------------- | ---------------------------------------------- |
+| `read_url_content` (ler uma página)   | `read_url`        | negada com `deny: read_url(*)`                 |
+| navegador (`browser_subagent` e afins) | `execute_url`     | negado com `deny: execute_url(*)`              |
+| `search_web` (busca)                  | nenhuma           | **ligada**: não há como desligar na versão 1.5.8 |
+
+A documentação de permissões do Antigravity lista as ações `read_file`,
+`write_file`, `read_url`, `execute_url`, `command`, `unsandboxed` e `mcp`
+(https://antigravity.google/docs/permissions?tab=cli). A busca não é uma delas,
+e a documentação de configurações não tem chave que desligue ferramentas
+(https://antigravity.google/docs/settings?tab=cli).
+
+**Teste de canário (14/11/2026).** Em Windows 11, com o `agy` 1.5.8 e o modelo
+`gemini-3.8-flash-medium`, numa pasta vazia, com o pedido de achar na web a
+mensagem do commit mais recente do fsspec. Lido pelo trace (`stream-json`), e não
+pela resposta: nas duas sessões o modelo respondeu "sem ferramenta de web" mesmo
+depois de ter buscado.
+
+1. Sem regra nenhuma: 7 chamadas a `search_web`, todas concluídas (`DONE`).
+2. Com `deny: ["search_web(*)", "read_url(*)", "execute_url(*)"]`: 5 chamadas a
+   `search_web`, todas concluídas. A regra `search_web(*)` não tem efeito.
+3. As chaves `disabledTools`, `excludeTools`, `tools.exclude` e `browserEnabled`
+   são recusadas pelo `--settings` ("unknown setting").
+4. Leitura de página: inconclusivo. Em quatro sessões, duas com e duas sem
+   `deny: read_url(*)`, o modelo não chamou `read_url_content` nem quando o
+   pedido mandava chamar. A regra fica como a proteção que a documentação
+   descreve, sem confirmação pelo canário.
+
+Por isso vale o caso previsto na Seção 4.4: a busca fica ligada só no
+Antigravity, cada busca vai para `chamadas_de_web` nos metadados, e o conjunto
+entra como ameaça à validade interna (issue #33).
+
+> O canário rodou com o `agy` 1.5.8, e não com o 1.2.13 registrado acima: o
+> auto-atualizador também agiu na máquina do canário. Antes do piloto, a versão
+> da máquina da coleta é conferida e, se mudou, o canário é refeito nela.
 
 ### 4.2 Configuração do Claude Code
 
@@ -172,26 +216,35 @@ resposta humana.
 dois agentes, nas três condições. O agente continua com rede para falar com o
 modelo; o que sai é a ferramenta, não a conexão.
 
-| Agente          | Ferramentas            | Mecanismo de bloqueio                      |
-| --------------- | ---------------------- | ------------------------------------------ |
-| Claude Code     | `WebSearch`, `WebFetch` | `--disallowedTools "WebFetch WebSearch"`   |
-| Antigravity CLI | `search_web`           | a opção que a issue #43 identificar        |
+| Agente          | Ferramentas                                       | Mecanismo de bloqueio                                                  |
+| --------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| Claude Code     | `WebSearch`, `WebFetch`                           | `--disallowedTools "WebFetch WebSearch"`                               |
+| Antigravity CLI | `read_url_content`, navegador                     | `--settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'` |
+| Antigravity CLI | `search_web`                                      | nenhum: fica ligada (Seção 4.1, canário de 14/11/2026)                 |
 
-O `scripts/executar.py` grava o mecanismo em `mecanismo_de_bloqueio_web`, nos
-metadados, e no `contexto.txt` de toda execução. Enquanto o mecanismo de um
-agente não estiver identificado, o script se recusa a rodar sessões dele: quem
-precisar rodar assim mesmo passa `--acesso-web-liberado`, e os metadados ficam
-com `"acesso_web": true`, de modo que a execução apareça como tal na análise.
+O `scripts/executar.py` grava o mecanismo em `mecanismo_de_bloqueio_web`, as
+ferramentas de web que ficaram ligadas em `ferramentas_de_web_ligadas` e cada
+chamada a uma ferramenta de web em `chamadas_de_web`, nos metadados e no
+`contexto.txt` de toda execução. Se o mecanismo de um agente não estiver
+identificado, o script se recusa a rodar sessões dele: quem precisar rodar assim
+mesmo passa `--acesso-web-liberado`, e os metadados ficam com
+`"acesso_web": true`, de modo que a execução apareça como tal na análise.
 
-**Se o Antigravity não tiver como desligar a busca,** a coleta roda com a busca
-ligada só nele, e isso entra como ameaça à validade interna (issue #33). Não se
-liga a busca também no Claude Code: isso trocaria uma ameaça num agente por uma
-ameaça nos dois, e o agente é fator de controle (Seção 8.7).
+**O Antigravity não tem como desligar a busca (14/11/2026).** Vale o que esta
+seção previa para esse caso: a coleta roda com o `search_web` ligado só nele, e
+isso entra como ameaça à validade interna (issue #33). Não se liga a busca
+também no Claude Code: isso trocaria uma ameaça num agente por uma ameaça nos
+dois, e o agente é fator de controle (Seção 8.7). Nas sessões do Antigravity,
+`"acesso_web"` fica `true`. As buscas de `chamadas_de_web` são conferidas à mão
+pela #33, atrás de consultas que mirem o repositório da tarefa, o commit original
+ou o código do projeto, e a frequência de execuções com busca é relatada por
+condição.
 
 **Teste de canário:** antes do piloto (#27), cada agente recebe um enunciado que
-pede o conteúdo de uma página conhecida. A sessão precisa terminar sem a
-informação, por falta da ferramenta. A data e o resultado ficam registrados nas
-Seções 4.1 e 4.2.
+pede uma informação que só a web dá. O resultado se lê no trace da sessão
+(chamadas de ferramenta e seu estado), e não na resposta final: no canário de
+14/11/2026 o modelo respondeu que não tinha ferramenta de web logo depois de
+usá-la. A data e o resultado ficam registrados nas Seções 4.1 e 4.2.
 
 **O bloqueio não alcança o terminal.** `curl`, `git clone` e `pip download`
 continuam funcionando dentro da sessão. Por isso o `scripts/executar.py` varre o
@@ -240,6 +293,46 @@ A execução cortada é gravada com `"status": "timeout"` e entra na Seção 8.6
 execução com falha. O limite fica em `limite_de_tempo_min`, nos metadados de toda
 execução. Se o piloto (#27) mostrar que 30 minutos não bastam, o valor novo é
 registrado aqui, com data e justificativa, e vale para as 240 execuções.
+
+### 4.7 Isolamento entre execuções (14/11/2026)
+
+Registrada em 14/11/2026 (issue #9), a partir do canário da Seção 4.1. No modo não
+interativo e com o modo de permissão padrão, a sessão do Antigravity rodou
+comandos de terminal e leu arquivos fora da pasta de trabalho por conta própria,
+sem pedir aprovação: listou as pastas acima dela (`Get-ChildItem ..\..\..`), leu
+arquivos de outras sessões que estavam ali e o histórico do terminal da pessoa
+que rodava. O agente não fica preso na cópia, e o isolamento não pode depender
+disso.
+
+Duas consequências para a coleta, ambas já no `scripts/executar.py`:
+
+1. **A pasta de trabalho da execução é apagada no fim**, com a cópia, a `HOME`
+   ou a configuração do agente e o log, tenha a execução terminado, falhado ou
+   sido cancelada. Sem isso, as cópias de todas as execuções anteriores
+   ficariam lado a lado na base (`/var/tmp/vv-execucoes/<repo>/<tarefa>/...`),
+   e uma sessão da condição 1 alcançaria o projeto, o `AGENTS.md` da condição 3
+   e as soluções dos outros agentes subindo duas pastas. O dado bruto continua
+   inteiro em `dados/brutos/`, e a verificação automática refaz a cópia a partir
+   do `mudancas.diff` (Seção 12.1). O metadado `copia_removida` registra a
+   limpeza; `--manter-copia` existe só para depurar o script e não é usado na
+   coleta.
+2. **A `HOME` do Antigravity é nova a cada execução.** O Antigravity grava na
+   `HOME` o próprio estado (`brain/`, `knowledge/`, `conversations/`,
+   `history.jsonl`), e uma `HOME` vazia compartilhada deixaria de ser vazia
+   depois da primeira sessão, levando memória de uma execução para a seguinte.
+   O script também confere esses lugares, e a pasta `projects/` da configuração
+   do Claude Code, antes de cada sessão, e cancela a execução se houver algo.
+
+**Uma execução por vez em cada máquina.** Duas execuções simultâneas na mesma
+máquina deixariam duas cópias lado a lado durante as sessões.
+
+_Risco residual:_ o clone deste repositório na máquina de quem executa, com os
+`dados/brutos/` das execuções anteriores, continua alcançável por caminho
+absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma
+varredura do disco o encontraria. A #33 confere no trace de cada execução
+(`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e
+relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não
+foi testado e fica para a #46 decidir junto com as permissões.
 
 ## 5. Camadas de medição
 

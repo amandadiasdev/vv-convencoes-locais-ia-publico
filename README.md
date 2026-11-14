@@ -81,8 +81,14 @@ python scripts/executar.py \
   Antigravity. Se a pasta limpa do Claude Code deixar a sessão sem credencial,
   aponte `--config-claude` para uma pasta que só tenha a credencial.
 - As ferramentas de busca e de leitura de páginas ficam desligadas (Seção 4.4 do
-  protocolo). No Antigravity, passe a opção em `--bloqueio-web` enquanto a #43
-  não a fixar no script; sem ela, o script não roda.
+  protocolo). No Antigravity, o script nega a leitura de páginas e o navegador
+  com `--settings`, mas a busca (`search_web`) não tem como ser desligada: ela
+  fica ligada, e cada busca vai para `chamadas_de_web`, nos metadados (Seção 4.1).
+- No fim, a pasta de trabalho da execução, com a cópia, é apagada (Seção 4.7 do
+  protocolo), e a `HOME` do Antigravity é nova a cada execução. Rode uma execução
+  por vez em cada máquina. `--manter-copia` serve só para depurar o script.
+- O script só roda em Linux (ou WSL): usa `/var/tmp`, grupos de processo e
+  vínculos simbólicos.
 - Para testar a preparação sem gastar cota, troque `--modelo` por
   `--agente-falso`: um agente de mentira que só cria um arquivo Python na cópia.
 
