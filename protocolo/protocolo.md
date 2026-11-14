@@ -195,7 +195,7 @@ entra como ameaça à validade interna (issue #33).
 
 Registrada em 14/11/2026 (issue #46), com os campos já definidos. As permissões e o teste de canário ficam para a #46, antes do piloto (#27).
 
-**Modelo:** `claude-opus-5-5` (Claude Opus 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
+**Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. O Sonnet é o modelo intermediário da família, de porte próximo ao do Gemini Flash da Seção 4.1, e por isso foi preferido ao Opus. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
 > A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
 
@@ -209,7 +209,7 @@ Registrada em 14/11/2026 (issue #46), com os campos já definidos. As permissõe
 CLAUDE_CONFIG_DIR=<pasta de trabalho da execução>/config-claude \
 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude \
   -p "<enunciado>" \
-  --model claude-opus-5-5 \
+  --model claude-sonnet-5-5 \
   --output-format stream-json \
   --verbose \
   --no-session-persistence \
