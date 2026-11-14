@@ -283,7 +283,10 @@ def test_copia_refeita_da_condicao_2_mede_igual(tmp_path: Path, copia: Path, con
     refeita = tmp_path / "refeita"
     va.reconstruir_copia(gravar_diff(tmp_path, copia), refeita, str(copia), revisao)
     # Sem o histórico do projeto, como a cópia da execução.
-    assert subprocess.run(["git", "cat-file", "-t", revisao], check=False, cwd=refeita, capture_output=True).returncode != 0
+    assert (
+        subprocess.run(["git", "cat-file", "-t", revisao], check=False, cwd=refeita, capture_output=True).returncode
+        != 0
+    )
     assert (refeita / "pkg" / "modulo.py").read_text() == (copia / "pkg" / "modulo.py").read_text()
     original = va.medir(copia, diff, RUFF, config_extraida)
     assert va.medir(refeita, diff, RUFF, config_extraida) == original
@@ -455,3 +458,29 @@ def test_gravar_linha_escreve_cabecalho_uma_vez(tmp_path: Path) -> None:
         linhas = list(csv.reader(arquivo))
     assert linhas[0] == va.COLUNAS
     assert len(linhas) == 3
+
+
+def test_condicao_3_refeita_aplica_diff_que_edita_o_agents_md(tmp_path: Path, copia: Path) -> None:
+    """O projeto tem `AGENTS.md` próprio, e o agente edita o `AGENTS.md` experimental."""
+    import executar
+
+    (copia / "AGENTS.md").write_text("regra do próprio projeto\n")
+    git(copia, "add", "-A")
+    git(copia, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "com AGENTS.md")
+    revisao = git(copia, "rev-parse", "HEAD").strip()
+    experimental = tmp_path / "experimental.md"
+    experimental.write_text("# Convenções\n\n- Use pathlib.\n")
+    sessao = tmp_path / "sessao" / "copia"
+    sessao.parent.mkdir()
+    executar.preparar_copia(str(copia), revisao, sessao)
+    executar.limpar_arquivos_de_instrucao(sessao)
+    executar.instalar_agents_md(sessao, experimental)
+    commit = executar.commit_inicial(sessao)
+    (sessao / "AGENTS.md").write_text(experimental.read_text() + "nota do agente\n")
+    (sessao / "pkg" / "novo.py").write_text("x = 1\n")
+    diff = tmp_path / "mudancas.diff"
+    diff.write_bytes(executar.coletar_diff(sessao, commit))
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(diff, refeita, str(copia), revisao, experimental)
+    assert (refeita / "AGENTS.md").read_text() == (sessao / "AGENTS.md").read_text()
+    assert (refeita / "pkg" / "novo.py").read_text() == "x = 1\n"

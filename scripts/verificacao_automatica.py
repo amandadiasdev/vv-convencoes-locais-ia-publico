@@ -43,7 +43,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import executar
+
 EXTENSOES_PYTHON = {".py", ".pyi"}
+RAIZ = Path(__file__).resolve().parents[1]
 CABECALHO_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 COLUNAS = [
     "repo",
@@ -276,23 +279,30 @@ def apagar(pasta: Path) -> None:
     shutil.rmtree(pasta, onexc=liberar_e_repetir)
 
 
-def reconstruir_copia(diff: Path, destino: Path, origem: str | None = None, revisao: str | None = None) -> None:
+def reconstruir_copia(
+    diff: Path, destino: Path, origem: str | None = None, revisao: str | None = None, agents_md: Path | None = None
+) -> None:
     """Refaz a cópia de depois da sessão a partir do `mudancas.diff` (protocolo, seção 12.1).
 
     A cópia da execução fica fora do repositório, e o dado bruto guarda só o diff.
-    A base é a mesma do commit inicial da execução: uma pasta vazia na condição 1;
-    o projeto na revisão inicial, sem o histórico, nas condições 2 e 3. Para as duas
-    medidas, a cópia refeita equivale à original, porque elas olham só os arquivos e
-    as linhas do diff. Um diff que não aplica falha alto.
+    A base é preparada como a do `scripts/executar.py` (passos 2 a 5): uma pasta
+    vazia na condição 1, o projeto na revisão inicial sem o histórico nas
+    condições 2 e 3, sem os arquivos de instrução do projeto e, na condição 3, com
+    o `AGENTS.md` experimental e o vínculo `CLAUDE.md`. Sem isso, um diff em que o
+    agente edita o `AGENTS.md` não aplica sobre o `AGENTS.md` do próprio projeto.
+    Para as duas medidas, a cópia refeita equivale à original, porque elas olham só
+    os arquivos e as linhas do diff. Um diff que não aplica falha alto.
     """
+    destino.parent.mkdir(parents=True, exist_ok=True)
     if origem:
-        _git("clone", "--quiet", origem, str(destino))
-        _git("checkout", "--quiet", "--detach", revisao, cwd=destino)
-        apagar(destino / ".git")
+        executar.preparar_copia(origem, revisao, destino)
     else:
-        destino.mkdir(parents=True)
-    # O repositório próprio impede que o `git apply` suba até um repositório acima.
-    _git("init", "-q", cwd=destino)
+        destino.mkdir()
+    executar.limpar_arquivos_de_instrucao(destino)
+    if agents_md:
+        executar.instalar_agents_md(destino, agents_md)
+    # O repositório próprio também impede que o `git apply` suba até um repositório acima.
+    executar.commit_inicial(destino)
     if diff.exists() and diff.read_bytes().strip():
         _git("apply", "--binary", "--whitespace=nowarn", str(diff.resolve()), cwd=destino)
 
@@ -334,6 +344,9 @@ def main() -> None:
         default=Path("dados/processados/linha-base.csv"),
         help="CSV da seção 12.3, de onde vêm a versão do Ruff e se a formatação é cobrada",
     )
+    parser.add_argument(
+        "--agents-md", type=Path, help="AGENTS.md da condição 3 (padrão: protocolo/agents-md/repositorio-<repo>.md)"
+    )
     parser.add_argument("--saida", type=Path, default=Path("dados/processados/automatico.csv"))
     args = parser.parse_args()
     try:
@@ -361,7 +374,10 @@ def main() -> None:
     else:
         with tempfile.TemporaryDirectory(prefix="vv-copia-") as temporaria:
             copia = Path(temporaria) / "copia"
-            reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial)
+            agents_md = None
+            if args.condicao == "3":
+                agents_md = args.agents_md or RAIZ / "protocolo" / "agents-md" / f"repositorio-{args.repo}.md"
+            reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial, agents_md)
             medida = medir(copia, diff, ruff, args.config, cobrada, versao)
     identificacao = {campo: getattr(args, campo) for campo in ("repo", "tarefa", "condicao", "agente", "execucao")}
     gravar_linha(args.saida, {**identificacao, **medida})
