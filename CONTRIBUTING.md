@@ -17,5 +17,4 @@
 
 ## Artigo
 
-O fonte fica em `artigo/`. Compile com `latexmk -pdf sigconf.tex` e não comite
-os arquivos auxiliares (já ignorados no `.gitignore`).
+O fonte fica no Overleaf do Squad 04 e é editado e compilado lá. A pasta `artigo/` está no `.gitignore`.

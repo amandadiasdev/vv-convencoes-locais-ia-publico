@@ -37,12 +37,14 @@ protocolo/                 protocolo congelado antes da coleta
   criterios-referencia/    critérios de cada repositório, com evidência arquivo:linha
   tarefas/                 enunciados e critérios de aceitação funcional
   avaliacao/               ficha de julgamento humano e regra de cegamento
+  agents-md/               AGENTS.md experimental de cada repositório (condição 3)
 scripts/                   seleção, execução isolada, verificação automática, análise
 dados/brutos/              saídas completas das 240 execuções, sem edição
   selecao/                 busca e verificações locais da seleção dos repositórios
 dados/processados/         tabelas derivadas e resultados da análise
-artigo/                    fonte LaTeX do paper (formato sigconf da ACM)
 ```
+
+O artigo (LaTeX, formato sigconf da ACM) fica no Overleaf do Squad 04 e não é versionado aqui.
 
 ## Rodar uma execução
 
