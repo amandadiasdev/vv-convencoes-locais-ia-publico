@@ -11,9 +11,9 @@ for biblioteca in ("numpy", "scipy", "statsmodels", "pandas", "jinja2", "matplot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import analise  # noqa: E402
-import dados_sinteticos  # noqa: E402
-import tabelas  # noqa: E402
+import analise
+import dados_sinteticos
+import tabelas
 
 
 @pytest.fixture(scope="module")

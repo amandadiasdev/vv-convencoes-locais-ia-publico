@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import verificacao_automatica as va  # noqa: E402
+import verificacao_automatica as va
 
 if shutil.which("ruff") is None:
     pytest.skip("o executável `ruff` precisa estar no PATH", allow_module_level=True)
@@ -242,7 +242,7 @@ def gravar_diff(pasta: Path, copia: Path | None = None, texto: str = "") -> Path
     caminho = pasta / "mudancas.diff"
     if copia:
         caminho.write_bytes(
-            subprocess.run(["git", "diff", "--cached", "--binary"], cwd=copia, capture_output=True).stdout
+            subprocess.run(["git", "diff", "--cached", "--binary"], check=False, cwd=copia, capture_output=True).stdout
         )
     else:
         caminho.write_bytes(texto.encode())
@@ -270,7 +270,7 @@ def test_copia_refeita_da_condicao_2_mede_igual(tmp_path: Path, copia: Path, con
     refeita = tmp_path / "refeita"
     va.reconstruir_copia(gravar_diff(tmp_path, copia), refeita, str(copia), revisao)
     # Sem o histórico do projeto, como a cópia da execução.
-    assert subprocess.run(["git", "cat-file", "-t", revisao], cwd=refeita, capture_output=True).returncode != 0
+    assert subprocess.run(["git", "cat-file", "-t", revisao], check=False, cwd=refeita, capture_output=True).returncode != 0
     assert (refeita / "pkg" / "modulo.py").read_text() == (copia / "pkg" / "modulo.py").read_text()
     original = va.medir(copia, diff, RUFF, config_extraida)
     assert va.medir(refeita, diff, RUFF, config_extraida) == original
@@ -293,7 +293,7 @@ def test_formatacao_nao_cobrada_vale_na_e_o_lint_continua(copia: Path) -> None:
     assert medida["densidade"] == "50.00"
 
 
-VERSAO_INSTALADA = subprocess.run([*RUFF, "--version"], capture_output=True, text=True).stdout.split()[1]
+VERSAO_INSTALADA = subprocess.run([*RUFF, "--version"], check=False, capture_output=True, text=True).stdout.split()[1]
 LINHA_BASE_REAL = Path(__file__).resolve().parents[2] / "dados" / "processados" / "linha-base.csv"
 
 
@@ -315,7 +315,7 @@ def rodar_script(
     # O script divide `--ruff` com `shlex`, que come as barras invertidas do Windows.
     ruff = ["--ruff", Path(RUFF[0]).as_posix(), "--linha-base", str(linha_base)]
     comando = [sys.executable, str(SCRIPT), *identificacao, *ruff, *args]
-    return subprocess.run(comando, cwd=cwd, capture_output=True, text=True)
+    return subprocess.run(comando, check=False, cwd=cwd, capture_output=True, text=True)
 
 
 def test_regua_vem_da_linha_de_base_do_estudo() -> None:

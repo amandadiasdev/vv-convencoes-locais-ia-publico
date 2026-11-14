@@ -150,7 +150,7 @@ def instalar_copia(ambiente: Path, copia: Path) -> None:
     """Instala a cópia no ambiente, como a linha de base fez, sem rede e sem trocar dependência."""
     comando = ["uv", "pip", "install", "-q", "--offline", "--no-deps", "--no-build-isolation"]
     comando += ["--python", str(ambiente / "bin" / "python"), "-e", str(copia)]
-    processo = subprocess.run(comando, capture_output=True, text=True)
+    processo = subprocess.run(comando, check=False, capture_output=True, text=True)
     if processo.returncode != 0:
         raise ErroDeAmbiente(f"a cópia não instalou no ambiente: {processo.stderr.strip()[-500:]}")
 
@@ -161,7 +161,7 @@ def pacotes_do_ambiente(ambiente: Path) -> list[str]:
 
 
 def _saida(comando: list[str], pasta: Path, ambiente: Path) -> str:
-    processo = subprocess.run(comando, cwd=pasta, env=variaveis(ambiente), capture_output=True, text=True)
+    processo = subprocess.run(comando, check=False, cwd=pasta, env=variaveis(ambiente), capture_output=True, text=True)
     if processo.returncode != 0:
         raise ErroDeAmbiente(f"`{shlex.join(comando)}` falhou: {processo.stderr.strip()[-500:]}")
     return (processo.stdout + processo.stderr).strip()

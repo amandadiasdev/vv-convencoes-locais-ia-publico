@@ -19,8 +19,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import executar as ex  # noqa: E402
-import validade  # noqa: E402
+import executar as ex
+import validade
 
 AGENTS_MD = "# Convenções do repositório A\n\n- Use `pathlib`.\n"
 # Arquivos de instrução que o próprio projeto traz e que precisam sair da cópia.
@@ -153,7 +153,7 @@ def test_fumaca_condicao_2(projeto: dict) -> None:
 
     assert git(copia, "rev-list", "--all", "--count").strip() == "1"
 
-    tipo = subprocess.run(["git", "cat-file", "-t", projeto["original"]], cwd=copia, capture_output=True, text=True)
+    tipo = subprocess.run(["git", "cat-file", "-t", projeto["original"]], check=False, cwd=copia, capture_output=True, text=True)
     assert tipo.returncode != 0
 
 

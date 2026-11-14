@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import situacao_coleta as sc  # noqa: E402
+import situacao_coleta as sc
 
 # Dois blocos de cada agente, com a ordem das condições como no `ordem-blocos.csv`.
 ORDEM = [

@@ -54,10 +54,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-
-import analise  # noqa: E402
+import analise
+import matplotlib.pyplot as plt
+import pandas as pd
 
 SINAIS = {"formatacao_nao_cobrada": "f", "execucoes_faltantes": "e", "avaliacoes_faltantes": "a"}
 NOMES_DOS_AGENTES = {"antigravity": "Antigravity CLI", "claude-code": "Claude Code"}

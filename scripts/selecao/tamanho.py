@@ -14,18 +14,18 @@ import sys
 import tokenize
 from concurrent.futures import ThreadPoolExecutor
 
-TESTE = re.compile(r"(^|/)(tests?|testing)(/|$)|(^|/)test_[^/]*\.py$|_test\.py$|(^|/)conftest\.py$", re.I)
+TESTE = re.compile(r"(^|/)(tests?|testing)(/|$)|(^|/)test_[^/]*\.py$|_test\.py$|(^|/)conftest\.py$", re.IGNORECASE)
 FORA = re.compile(
     r"(^|/)(docs?|examples?|benchmarks?|scripts?|tools|\.github|migrations|vendor|_vendor|third_party)(/|$)"
     r"|^(noxfile|setup)\.py$",
-    re.I,
+    re.IGNORECASE,
 )
 ESTRUTURA = (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT)
 IGNORADOS = (tokenize.COMMENT, tokenize.NL, tokenize.ENDMARKER, tokenize.ENCODING)
 
 
 def gh(*args: str) -> dict:
-    return json.loads(subprocess.run(["gh", "api", *args], capture_output=True, text=True).stdout or "{}")
+    return json.loads(subprocess.run(["gh", "api", *args], check=False, capture_output=True, text=True).stdout or "{}")
 
 
 def e_docstring(tokens: list, i: int, anterior: int | None) -> bool:

@@ -43,7 +43,7 @@ import signal
 import subprocess
 import sys
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import validade
@@ -153,7 +153,7 @@ class CelulaParada(ErroDeIsolamento):
 
 
 def agora() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _existe(caminho: Path) -> bool:
@@ -165,7 +165,7 @@ def _git(*args: str, cwd: Path | None = None) -> str:
     comando = ["git", *args]
     processo = subprocess.run(
         comando,
-        cwd=cwd,
+        check=False, cwd=cwd,
         env={**os.environ, **AMBIENTE_GIT},
         capture_output=True,
         text=True,
@@ -423,7 +423,7 @@ def versao_da_cli(comando: list[str] | None, ambiente: dict[str, str]) -> str:
     if not comando:
         return "n/a"
     try:
-        processo = subprocess.run(comando, env=ambiente, capture_output=True, text=True, timeout=120)
+        processo = subprocess.run(comando, check=False, env=ambiente, capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.SubprocessError) as erro:
         return f"n/a ({erro})"
     return processo.stdout.strip() or processo.stderr.strip() or "n/a"

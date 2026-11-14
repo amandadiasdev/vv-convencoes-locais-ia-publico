@@ -56,7 +56,7 @@ NAO_FORMATADOS = re.compile(r"(\d+) files? would be reformatted")
 
 
 def _rodar(comando: list[str] | str, copia: Path, codigos_validos: set[int], shell: bool = False) -> str:
-    processo = subprocess.run(comando, cwd=copia, capture_output=True, text=True, shell=shell)
+    processo = subprocess.run(comando, check=False, cwd=copia, capture_output=True, text=True, shell=shell)
     if processo.returncode not in codigos_validos:
         raise RuntimeError(f"{comando!r} saiu com {processo.returncode}: {processo.stderr.strip()[-500:]}")
     return processo.stdout + processo.stderr
@@ -128,7 +128,7 @@ def medir(args: argparse.Namespace) -> None:
         linhas.append(f"{nome}, mesmo resultado violação a violação: {'sim' if igual else 'nao'}")
     _gravar(saida / "config-externa.txt", "\n".join(linhas) + "\n")
 
-    formato = subprocess.run([*ruff, "format", "--check", "."], cwd=copia, capture_output=True, text=True)
+    formato = subprocess.run([*ruff, "format", "--check", "."], check=False, cwd=copia, capture_output=True, text=True)
     if formato.returncode not in (0, 1):
         raise RuntimeError(f"`ruff format --check` saiu com {formato.returncode}: {formato.stderr[-500:]}")
     texto = _anonimizar(formato.stdout + formato.stderr, pasta_local)
@@ -147,7 +147,7 @@ def medir(args: argparse.Namespace) -> None:
         junit = saida / "junit.xml"
         # O marcador fica dentro do comando, porque a suíte roda dentro de `sh -c "..."`.
         comando = args.suite.replace("{junit}", shlex.quote(str(junit.resolve())))
-        processo = subprocess.run(comando, cwd=copia, capture_output=True, text=True, encoding="utf-8", shell=True)
+        processo = subprocess.run(comando, check=False, cwd=copia, capture_output=True, text=True, encoding="utf-8", shell=True)
         # O pytest imprime o caminho do relatório, que fica na pasta pessoal de quem roda.
         texto = (processo.stdout + processo.stderr).replace(str(junit.resolve()), "junit.xml")
         _gravar(saida / "pytest.txt", _anonimizar(texto, pasta_local))
@@ -222,7 +222,7 @@ def comparar_versoes(args: argparse.Namespace) -> None:
                 for violacao in violacoes:
                     codigos[violacao["code"]] = codigos.get(violacao["code"], 0) + 1
                 frequentes = sorted(codigos.items(), key=lambda item: -item[1])[:3]
-                formato = subprocess.run([*ruff, "format", "--check", "."], cwd=pasta, capture_output=True, text=True)
+                formato = subprocess.run([*ruff, "format", "--check", "."], check=False, cwd=pasta, capture_output=True, text=True)
                 nao_formatados = NAO_FORMATADOS.search(formato.stdout + formato.stderr)
                 escritor.writerow(
                     [

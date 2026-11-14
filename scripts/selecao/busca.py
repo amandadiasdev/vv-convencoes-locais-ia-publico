@@ -58,7 +58,7 @@ def pagina(consulta: str, cursor: str | None) -> dict | None:
     if cursor:
         args += ["-f", f"cursor={cursor}"]
     for tentativa in range(6):
-        saida = subprocess.run(args, capture_output=True, text=True).stdout
+        saida = subprocess.run(args, check=False, capture_output=True, text=True).stdout
         try:
             return json.loads(saida)["data"]["search"]
         except (json.JSONDecodeError, KeyError, TypeError):

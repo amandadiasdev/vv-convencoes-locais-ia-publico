@@ -126,7 +126,7 @@ def _rodar(comando: list[str], copia: Path, codigos_validos: set[int]) -> subpro
     Aceitar um código de saída a mais faria uma falha do Ruff virar, em silêncio,
     "zero violações" ou "formatação conforme".
     """
-    processo = subprocess.run(comando, cwd=copia, capture_output=True, text=True)
+    processo = subprocess.run(comando, check=False, cwd=copia, capture_output=True, text=True)
     if processo.returncode not in codigos_validos:
         raise RuntimeError(f"Ruff falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")
     return processo
@@ -193,7 +193,7 @@ def formatacao(ruff: list[str], copia: Path, linhas: LinhasPorArquivo, config: P
     for arquivo, numeros in sorted(linhas.items()):
         atual = (copia / arquivo).read_text()
         comando = [*ruff, "format", "--force-exclude", *_opcoes_de_config(config), "--stdin-filename", arquivo, "-"]
-        processo = subprocess.run(comando, cwd=copia, input=atual, capture_output=True, text=True)
+        processo = subprocess.run(comando, check=False, cwd=copia, input=atual, capture_output=True, text=True)
         if processo.returncode == 2 and "Failed to parse" in processo.stderr:
             return "erro_de_sintaxe"
         if processo.returncode != 0:
@@ -234,7 +234,7 @@ def medir(
 
 def _git(*args: str, cwd: Path | None = None) -> None:
     processo = subprocess.run(
-        ["git", *args], cwd=cwd, env={**os.environ, **AMBIENTE_GIT}, capture_output=True, text=True
+        ["git", *args], check=False, cwd=cwd, env={**os.environ, **AMBIENTE_GIT}, capture_output=True, text=True
     )
     if processo.returncode != 0:
         raise RuntimeError(f"`git {' '.join(args)}` falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")

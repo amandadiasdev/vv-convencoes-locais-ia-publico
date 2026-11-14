@@ -29,7 +29,7 @@ import shlex
 import shutil
 import signal
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import executar as ex
@@ -285,7 +285,7 @@ def main(argv: list[str] | None = None) -> dict:
     args = parser.parse_args(argv)
     if args.base.resolve().is_relative_to(Path.home().resolve()):
         parser.error(f"--base precisa ficar fora da pasta pessoal: {args.base}")
-    data = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    data = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     trabalho = args.base / data
     destino = args.relatorio / f"canario-claude-{data}"
     if ex._existe(trabalho) or ex._existe(destino):

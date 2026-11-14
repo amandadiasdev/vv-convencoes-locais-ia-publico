@@ -18,17 +18,17 @@ from concurrent.futures import ThreadPoolExecutor
 
 NAO_OSI = {None, "NOASSERTION", "OTHER", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0",
            "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "WTFPL"}  # fmt: skip
-BOT = re.compile(r"\[bot\]$|^(dependabot|renovate|pre-commit-ci|github-actions|mergify|allcontributors|weblate)", re.I)
-AGENTE = re.compile(r"^(copilot|claude|codex|devin-ai|cursor|jules|gemini|openhands|sweep)", re.I)
+BOT = re.compile(r"\[bot\]$|^(dependabot|renovate|pre-commit-ci|github-actions|mergify|allcontributors|weblate)", re.IGNORECASE)
+AGENTE = re.compile(r"^(copilot|claude|codex|devin-ai|cursor|jules|gemini|openhands|sweep)", re.IGNORECASE)
 TRAILER = re.compile(
     r"co-authored-by:\s*[^\n]*(claude|copilot|codex|cursor|gemini|aider|openai|gpt|devin|jules|windsurf|anthropic)"
     r"|generated with \[?claude",
-    re.I,
+    re.IGNORECASE,
 )
 ARQ_AGENTE = re.compile(
     r"(^|/)(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursorrules|copilot-instructions\.md)$|(^|/)\.(claude|cursor)(/|$)"
 )
-LINT = re.compile(r"ruff\s+check|ruff-check|id:\s*ruff\s*$|\bruff\s+\.(\s|$)", re.M)
+LINT = re.compile(r"ruff\s+check|ruff-check|id:\s*ruff\s*$|\bruff\s+\.(\s|$)", re.MULTILINE)
 FMT = re.compile(r"ruff\s+format|ruff-format")
 PRECOMMIT_NA_CI = re.compile(r"pre-commit/action|pre-commit run|prek run|pre-commit-ci|pre-commit\.ci")
 EXECUTOR_DE_TAREFAS = re.compile(r"\b(tox|nox|poe|make|just|hatch run|invoke|task)\b")
@@ -51,7 +51,7 @@ HISTORICO = """query($o: String!, $n: String!, $c: String, $desde: GitTimestamp!
 
 def gh(*args: str) -> dict:
     for tentativa in range(5):
-        saida = subprocess.run(["gh", "api", *args], capture_output=True, text=True).stdout
+        saida = subprocess.run(["gh", "api", *args], check=False, capture_output=True, text=True).stdout
         try:
             return json.loads(saida)
         except json.JSONDecodeError:
@@ -61,7 +61,7 @@ def gh(*args: str) -> dict:
 
 def regras_selecionadas(config: str) -> list[str]:
     regras = []
-    for bloco in re.finditer(r"(?:^|\n)\s*(?:lint\.)?(?:extend-)?select\s*=\s*\[(.*?)\]", config, re.S):
+    for bloco in re.finditer(r"(?:^|\n)\s*(?:lint\.)?(?:extend-)?select\s*=\s*\[(.*?)\]", config, re.DOTALL):
         regras += re.findall(r'"([A-Z]+[0-9]*)"', bloco.group(1))
     return regras
 
@@ -96,7 +96,7 @@ def ruff_na_ci(dados: dict) -> tuple[bool, bool]:
     wf = " ".join(((e.get("object") or {}).get("text") or "") for e in entradas)
     pc = texto(dados, "precommit")
     executores = " ".join(texto(dados, k) for k in ("tox", "nox", "make", "just", "pyproject"))
-    via_pc = bool(PRECOMMIT_NA_CI.search(wf) or re.search(r"^ci:", pc, re.M))
+    via_pc = bool(PRECOMMIT_NA_CI.search(wf) or re.search(r"^ci:", pc, re.MULTILINE))
     via_executor = bool(EXECUTOR_DE_TAREFAS.search(wf))
     lint = bool(LINT.search(wf) or (via_pc and LINT.search(pc)) or (via_executor and LINT.search(executores)))
     fmt = bool(FMT.search(wf) or (via_pc and FMT.search(pc)) or (via_executor and FMT.search(executores)))

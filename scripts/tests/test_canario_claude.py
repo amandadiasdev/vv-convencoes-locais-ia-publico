@@ -14,8 +14,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import canario_claude as canario  # noqa: E402
-import executar as ex  # noqa: E402
+import canario_claude as canario
+import executar as ex
 
 CLAUDE_FALSO = """#!{python}
 import json, os, sys

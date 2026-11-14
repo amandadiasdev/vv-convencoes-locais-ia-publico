@@ -19,8 +19,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import linha_base  # noqa: E402
-import rodar_suite as rs  # noqa: E402
+import linha_base
+import rodar_suite as rs
 
 PACOTE = "def soma(a, b):\n    return a + b\n"
 TESTES = """import pytest
@@ -106,7 +106,7 @@ def estudo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     junit = base_da_tarefa / "junit.xml"
     subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}", "tests"],
-        cwd=medida,
+        check=False, cwd=medida,
         env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(medida), "PYTHONDONTWRITEBYTECODE": "1"},
         capture_output=True,
     )

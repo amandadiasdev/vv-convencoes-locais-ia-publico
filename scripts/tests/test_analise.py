@@ -18,9 +18,9 @@ pytest.importorskip("sklearn")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import analise  # noqa: E402
-import concordancia  # noqa: E402
-import dados_sinteticos  # noqa: E402
+import analise
+import concordancia
+import dados_sinteticos
 
 TAREFAS = [f"t{i}" for i in range(1, 9)]
 

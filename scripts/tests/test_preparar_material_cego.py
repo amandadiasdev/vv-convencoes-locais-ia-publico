@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import preparar_material_cego as pmc  # noqa: E402
+import preparar_material_cego as pmc
 
 RAIZ = Path(__file__).resolve().parents[2]
 TODAS_AS_TAREFAS = {"a": ["a-1", "a-2", "a-3", "a-4"], "b": ["b-1", "b-2", "b-3", "b-4"]}
