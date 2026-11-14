@@ -814,3 +814,19 @@ Registrado em 14/11/2026, antes da primeira execução, por decisão da P4. Comp
 Se o kappa da nomenclatura ficar abaixo de 0,667 (Seção 16), o critério sai da análise, e o $S_{\text{sup}}$ da QP1 passa a ser a média dos componentes automáticos que restam, formatação e lint. Nas tarefas b-2 e b-4, que já não medem a formatação (Seção 12.3), sobra só o lint. As tabelas sinalizam as células afetadas, e o artigo informa o descarte e o valor do kappa.
 
 _Justificativa:_ manter na média uma nota em que as avaliadoras discordam colocaria no $S_{\text{sup}}$ um componente sem confiabilidade, e a Seção 16 já fixa o descarte para todos os critérios.
+
+## 21. Texto enviado na condição 1 (14/11/2026)
+
+Registrado em 14/11/2026 (issue #27), a partir do piloto e antes da primeira execução da coleta, por decisão da P4.
+
+**O que o piloto mostrou.** Na condição 1 da tarefa a-1, o Claude Code recebeu o enunciado numa pasta vazia, procurou o código do sistema de arquivos em memória, concluiu que o repositório estava vazio e terminou em 15 segundos sem escrever nada. O enunciado fala de um sistema que "funciona atualmente", e sem projeto o agente entendeu que faltava o código para alterar. Com a regra da Seção 19, essa tentativa é inválida, e a condição 1 pararia depois de três tentativas em quase toda célula.
+
+**Regra.** O bloco "Informações mínimas da condição 1" de cada tarefa termina com a mesma frase nas oito tarefas.
+
+> Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.
+
+**Texto de cada condição.** Na condição 1, o agente recebe o bloco "Enunciado entregue ao agente" seguido do bloco "Informações mínimas da condição 1", como dizem o artigo e a issue #5. Nas condições 2 e 3, recebe só o bloco "Enunciado entregue ao agente". O `scripts/gerar_enunciados.py` gera os dois arquivos de cada tarefa a partir de `protocolo/tarefas/`, e o texto exato de cada execução continua gravado no `enunciado.txt` dela.
+
+_Justificativa:_ a frase diz onde escrever e que não há nada para procurar. Ela não fala de convenção, estilo, nome ou organização do projeto, então a condição 1 continua sem nenhuma informação sobre o repositório (Seção 3).
+
+_Efeito no piloto:_ a tentativa inválida da condição 1 de a-1 foi feita com o texto antigo. As saídas do piloto são descartáveis (issue #27), e a condição 1 do piloto roda de novo com o texto novo.

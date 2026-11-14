@@ -66,9 +66,7 @@ python scripts/executar.py \
 
 - Rode de um terminal comum, fora do Claude Code. Com agente de verdade, o script se recusa a rodar quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. Confira antes com `env | grep -E '^(ANTHROPIC|CLAUDE)'`, que precisa sair vazio. A conferência fica no `contexto.txt`.
 - `--executor` é o papel de quem roda a sessão (`P4`, `P5` ou `P6`), nunca o nome. Ele vai para `executor`, no `metadados.json`, e para o `contexto.txt`.
-- `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de
-  `protocolo/tarefas/a-1.md`. Na condição 1 é o bloco "Informações mínimas da
-  condição 1"; nas demais, o bloco "Enunciado entregue ao agente".
+- `--enunciado` é um arquivo com o texto exato enviado ao agente. Gere os 16 arquivos das 8 tarefas com `python3 scripts/gerar_enunciados.py`, que grava em `/var/tmp/vv-enunciados/` o `<tarefa>.txt` (condições 2 e 3, bloco "Enunciado entregue ao agente") e o `<tarefa>-condicao-1.txt` (condição 1, o mesmo bloco seguido do bloco "Informações mínimas da condição 1"). O script imprime o sha256 de cada arquivo (protocolo, Seção 21).
 - `--origem` é um clone local do projeto. A cópia é criada sem o histórico do
   git, para que o commit original da tarefa, que é a resposta humana, não exista
   dentro dela.
