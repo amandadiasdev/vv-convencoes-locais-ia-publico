@@ -18,9 +18,7 @@
   ([`.github/workflows/main.yaml:57-79`](https://github.com/fsspec/filesystem_spec/blob/00e5ca53e28c36f2140272f59a56638c474c8e76/.github/workflows/main.yaml#L57-L79)):
   Python 3.13, pacotes de `ci/environment-win.yml` e `pip install -e .[test]`.
   Comando: `pytest -v`, sem rede (`unshare -rn`).
-- **Suíte:** de 36 a 40 segundos sem rede. Nas três execuções, 1.902 testes
-  passaram, 7 falharam, 168 foram pulados e 2 eram falhas esperadas (`xfail`),
-  com o mesmo resultado teste a teste.
+- **Suíte:** de 36 a 38 segundos sem rede, pelo tempo que o pytest relata (35,76 a 37,91 s). Nas três execuções, 1.902 testes passaram, 7 falharam, 168 foram pulados e 2 eram falhas esperadas (`xfail`), com o mesmo resultado teste a teste. O intervalo anterior, de 36 a 40 segundos, ficou sem registro nos arquivos brutos e foi corrigido em 14/11/2026.
 - **Atividade (12 meses):** 168 commits humanos de 82 autores, de 27/09/2025 até
   a revisão de leitura.
 - **Coautoria de IA (12 meses):** 0 / 168
@@ -38,7 +36,7 @@ As saídas completas estão em `dados/brutos/selecao/filesystem_spec/`.
 | 1. Licença aprovada pela OSI         | BSD-3-Clause                                                                   |
 | 2. Ruff com ao menos dez regras      | 33 regras e famílias em `select`, cobradas no job `lint`                       |
 | 2. Código sem violações na revisão   | `ruff check`: nenhuma violação; `ruff format --check`: 117 arquivos formatados |
-| 3. Suíte sem rede, até 10 minutos    | de 36 a 40 segundos, mesmo resultado nas três execuções                        |
+| 3. Suíte sem rede, até 10 minutos    | de 36 a 38 segundos, mesmo resultado nas três execuções                        |
 | 4. Atividade humana                  | 168 commits humanos e 82 autores em 12 meses                                   |
 | 5. De 10 mil a 50 mil linhas         | 13.810 linhas de produção                                                      |
 | 6. Autoria humana                    | nenhum arquivo de instrução para agentes; 0% de coautoria de IA                |

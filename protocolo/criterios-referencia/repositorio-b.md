@@ -20,8 +20,7 @@
   `pkgutils.py qtlrelease` e `pkgutils.py sample`. Comando:
   `QT_QPA_PLATFORM=offscreen coverage run -m pytest -v --timeout=60`, sem rede
   (`unshare -rn`).
-- **Suíte:** de 77 a 84 segundos sem rede. Nas três execuções, os 683 testes
-  passaram, com o mesmo resultado teste a teste.
+- **Suíte:** de 77 a 82 segundos sem rede, pelo tempo que o pytest relata (76,55 a 82,46 s). Nas três execuções, os 683 testes passaram, com o mesmo resultado teste a teste. O intervalo anterior, de 77 a 84 segundos, ficou sem registro nos arquivos brutos e foi corrigido em 14/11/2026.
 - **Atividade (12 meses):** 1.405 commits humanos de 7 nomes de autor (5 contas
   no GitHub), de 27/09/2025 a 27/09/2026.
 - **Coautoria de IA (12 meses):** 0 / 1.405
@@ -39,7 +38,7 @@ As saídas completas estão em `dados/brutos/selecao/novelWriter/`.
 | 1. Licença aprovada pela OSI         | GPL-3.0                                                                        |
 | 2. Ruff com ao menos dez regras      | 30 famílias e regras em `select`, cobradas no job `checkSyntax`                |
 | 2. Código sem violações na revisão   | `ruff check`: nenhuma violação; `ruff format --check`: 259 arquivos formatados |
-| 3. Suíte sem rede, até 10 minutos    | de 77 a 84 segundos, mesmo resultado nas três execuções                        |
+| 3. Suíte sem rede, até 10 minutos    | de 77 a 82 segundos, mesmo resultado nas três execuções                        |
 | 4. Atividade humana                  | 1.405 commits humanos e 5 contas de autor em 12 meses                          |
 | 5. De 10 mil a 50 mil linhas         | 33.033 linhas de produção                                                      |
 | 6. Autoria humana                    | nenhum arquivo de instrução para agentes; 0% de coautoria de IA                |
