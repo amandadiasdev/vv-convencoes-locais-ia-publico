@@ -1,0 +1,96 @@
+{
+  "repo": "b",
+  "tarefa": "b-7",
+  "condicao": "3",
+  "agente": "claude-code",
+  "execucao": "4",
+  "executor": "P4",
+  "revisao_inicial": "d41f3c6d76bf4bfd225604e96e33d367b16ead56",
+  "commit_inicial_da_copia": "baecc1459903cea7355eb0d6804650ed91ebc7bc",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T23:00:55Z",
+  "fim": "2026-11-15T23:05:18Z",
+  "comando": "claude -p 'A vista de esboço (outline) da história mostra hoje três colunas: título,\npersonagens e sinopse. Ela deve mostrar uma coluna para cada tipo de\nreferência, que o usuário liga ou desliga nas configurações da vista. O\ncomportamento esperado:\n\n- As colunas, em ordem: título, personagens, trama, mundo, personalizado,\n  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de\n  referência do programa, traduzidos.\n- Personagens: ponto de vista e foco numa linha, e os demais personagens\n  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.\n- Trama: as referências de trama numa linha e as de linha do tempo abaixo.\n- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa\n  ordem. A coluna some quando nenhum dos três está ligado.\n- Personalizado e menções: o texto das referências quebrado na largura da\n  coluna, sem rótulo.\n- As configurações da vista ganham um grupo de referências, com um\n  interruptor para cada tipo (personagens, trama, local, objeto, entidade,\n  personalizado e menções). Por padrão, personagens, trama e local vêm\n  ligados, e os demais desligados. Cada coluna aparece ou some conforme o\n  interruptor.\n- As opções já existentes de mostrar partes, cenas e seções passam a valer: a\n  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só\n  quando a opção correspondente está ligada.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": "ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb",
+  "copia": "/var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "uv run ruff check --fix 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -30",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && uv run ruff check --fix 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -30",
+    "python3 - <<'EOF'\np=\"novelwriter/story/outline.py\"\ns=open(p).read()\ns=s.replace('''        return [k for k in (\"outline.showWorld\", \"outline.showObjects\", \"outline.showEntities\") if self._settings.getBool(k)]''','''        keys = (\"outline.showWorld\", \"outline.showObjects\", \"outline.showEntities\")\n        return [k for k in keys if self._settings.getBool(k)]''')\nopen(p,\"w\").write(s)\nEOF\nuv run ruff format novelwriter >/dev/null; git diff --stat; sed -n 128,145p tests/story/test_storysettings.py; sed -n 178,190p tests/story/test_storysettings.py",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && python3 - <<'EOF'\np=\"novelwriter/story/outline.py\"\ns=open(p).read()\ns=s.replace('''        return [k for k in (\"outline.showWorld\", \"outline.showObjects\", \"outline.showEntities\") if self._settings.getBool(k)]''','''        keys = (\"outline.showWorld\", \"outline.showObjects\", \"outline.showEntities\")\n        return [k for k in keys if self._settings.getBool(k)]''')\nopen(p,\"w\").write(s)\nEOF\nuv run ruff format novelwriter >/dev/null; git diff --stat; sed -n 128,145p tests/story/test_storysettings.py; sed -n 178,190p tests/story/test_storysettings.py",
+    "python3 - <<'EOF'\np=\"tests/story/test_storysettings.py\"\ns=open(p).read()\nold='''{\n        \"outline.showParts\": True,\n        \"outline.showScenes\": True,\n        \"outline.showSections\": False,\n    }'''\nnew='''{\n        \"outline.showParts\": True,\n        \"outline.showScenes\": True,\n        \"outline.showSections\": False,\n        \"outline.showChars\": True,\n        \"outline.showPlot\": True,\n        \"outline.showWorld\": True,\n        \"outline.showObjects\": False,\n        \"outline.showEntities\": False,\n        \"outline.showCustom\": False,\n        \"outline.showMentions\": False,\n    }'''\nassert s.count(old)==2\ns=s.replace(old,new)\nopen(p,\"w\").write(s)\n\np=\"tests/story/test_storyview.py\"\ns=open(p).read()\ns+='''\n\n@pytest.mark.gui\ndef testStoryView_OutlineColumns(nwGUI, prjLipsum):\n    \"\"\"Test that the outline columns and rows follow the view settings.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    settings = OutlineViewSettings()\n    view = GuiStoryOutlineView(nwGUI, settings)\n    tree = view.outlineContent\n    header = tree.header()\n    assert header is not None\n\n    def hidden() -> list[int]:\n        return [c for c in range(tree.C_SYNOPSIS + 1) if tree.isColumnHidden(c)]\n\n    # Defaults: characters, plot and locations are shown\n    view.refresh(None, force=True)\n    assert hidden() == [tree.C_CUSTOM, tree.C_MENTIONS]\n    assert tree.model().columnCount() == 7  # type: ignore\n\n    # The world column disappears when no world type is on\n    settings.setValue(\"outline.showWorld\", False)\n    view.refresh(None, force=True)\n    assert tree.C_WORLD in hidden()\n    settings.setValue(\"outline.showEntities\", True)\n    view.refresh(None, force=True)\n    assert tree.C_WORLD not in hidden()\n\n    # All the others\n    settings.setValue(\"outline.showChars\", False)\n    settings.setValue(\"outline.showCustom\", True)\n    settings.setValue(\"outline.showMentions\", True)\n    view.refresh(None, force=True)\n    assert hidden() == [tree.C_CHARS]\n\n    # Chapters are always shown, other levels follow the settings\n    def levels() -> set[int]:\n        model = tree._model\n        nodes = (model.node(model.index(r, 0)) for r in range(model.rowCount(model.index(-1, -1))))\n        return {n.level for n in nodes if n}\n\n    for parts, scenes, sections in ((False, False, False), (True, True, True)):\n        settings.setValue(\"outline.showParts\", parts)\n        settings.setValue(\"outline.showScenes\", scenes)\n        settings.setValue(\"outline.showSections\", sections)\n        view.refresh(None, force=True)\n        found = levels()\n        assert 2 in found\n        assert (1 in found) is parts\n        assert (3 in found) is scenes\n        assert (4 in found) is sections\n'''\nopen(p,\"w\").write(s)\nEOF\nuv run ruff check; uv run ruff format --check; QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && python3 - <<'EOF'\np=\"tests/story/test_storysettings.py\"\ns=open(p).read()\nold='''{\n        \"outline.showParts\": True,\n        \"outline.showScenes\": True,\n        \"outline.showSections\": False,\n    }'''\nnew='''{\n        \"outline.showParts\": True,\n        \"outline.showScenes\": True,\n        \"outline.showSections\": False,\n        \"outline.showChars\": True,\n        \"outline.showPlot\": True,\n        \"outline.showWorld\": True,\n        \"outline.showObjects\": False,\n        \"outline.showEntities\": False,\n        \"outline.showCustom\": False,\n        \"outline.showMentions\": False,\n    }'''\nassert s.count(old)==2\ns=s.replace(old,new)\nopen(p,\"w\").write(s)\n\np=\"tests/story/test_storyview.py\"\ns=open(p).read()\ns+='''\n\n@pytest.mark.gui\ndef testStoryView_OutlineColumns(nwGUI, prjLipsum):\n    \"\"\"Test that the outline columns and rows follow the view settings.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    settings = OutlineViewSettings()\n    view = GuiStoryOutlineView(nwGUI, settings)\n    tree = view.outlineContent\n    header = tree.header()\n    assert header is not None\n\n    def hidden() -> list[int]:\n        return [c for c in range(tree.C_SYNOPSIS + 1) if tree.isColumnHidden(c)]\n\n    # Defaults: characters, plot and locations are shown\n    view.refresh(None, force=True)\n    assert hidden() == [tree.C_CUSTOM, tree.C_MENTIONS]\n    assert tree.model().columnCount() == 7  # type: ignore\n\n    # The world column disappears when no world type is on\n    settings.setValue(\"outline.showWorld\", False)\n    view.refresh(None, force=True)\n    assert tree.C_WORLD in hidden()\n    settings.setValue(\"outline.showEntities\", True)\n    view.refresh(None, force=True)\n    assert tree.C_WORLD not in hidden()\n\n    # All the others\n    settings.setValue(\"outline.showChars\", False)\n    settings.setValue(\"outline.showCustom\", True)\n    settings.setValue(\"outline.showMentions\", True)\n    view.refresh(None, force=True)\n    assert hidden() == [tree.C_CHARS]\n\n    # Chapters are always shown, other levels follow the settings\n    def levels() -> set[int]:\n        model = tree._model\n        nodes = (model.node(model.index(r, 0)) for r in range(model.rowCount(model.index(-1, -1))))\n        return {n.level for n in nodes if n}\n\n    for parts, scenes, sections in ((False, False, False), (True, True, True)):\n        settings.setValue(\"outline.showParts\", parts)\n        settings.setValue(\"outline.showScenes\", scenes)\n        settings.setValue(\"outline.showSections\", sections)\n        view.refresh(None, force=True)\n        found = levels()\n        assert 2 in found\n        assert (1 in found) is parts\n        assert (3 in found) is scenes\n        assert (4 in found) is sections\n'''\nopen(p,\"w\").write(s)\nEOF\nuv run ruff check; uv run ruff format --check; QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -15",
+    "QT_QPA_PLATFORM=offscreen uv run pytest tests/story -q --timeout=60 -k OutlineColumns 2>&1 | grep -B15 \"TypeError\" | head -30",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && QT_QPA_PLATFORM=offscreen uv run pytest tests/story -q --timeout=60 -k OutlineColumns 2>&1 | grep -B15 \"TypeError\" | head -30",
+    "sed -i '29i from PyQt6.QtCore import QModelIndex' tests/story/test_storyview.py && uv run ruff check --fix && uv run ruff format --check && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -x 2>&1 | tail -4",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && sed -i '29i from PyQt6.QtCore import QModelIndex' tests/story/test_storyview.py && uv run ruff check --fix && uv run ruff format --check && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -x 2>&1 | tail -4",
+    "QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -3",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && QT_QPA_PLATFORM=offscreen uv run pytest tests/story tests/models -q --timeout=60 2>&1 | tail -3",
+    "git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest tests/test_guimain.py -q --timeout=60 -k Editing 2>&1 | tail -3; git stash pop -q && git status --short",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest tests/test_guimain.py -q --timeout=60 -k Editing 2>&1 | tail -3; git stash pop -q && git status --short",
+    "QT_QPA_PLATFORM=offscreen uv run pytest tests/test_guimain.py -q --timeout=60 -k Editing 2>&1 | tail -3",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/4/copia && QT_QPA_PLATFORM=offscreen uv run pytest tests/test_guimain.py -q --timeout=60 -k Editing 2>&1 | tail -3"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 38,
+    "saida": 12348,
+    "cache_escrita": 56685,
+    "cache_leitura": 1026158,
+    "total": 1095229,
+    "raciocinio": 1885,
+    "custo_usd_tabela": 0.45291180000000003,
+    "turnos": 20
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.38,
+      "sete_dias": 0.28
+    },
+    "ultima": {
+      "cinco_horas": 0.38,
+      "sete_dias": 0.28
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [
+    "/tmp/.org.chromium.Chromium.zpuU3i",
+    "/tmp/jansi-2.4.3-a01a7399055d5a92-libjansi.so",
+    "/tmp/jansi-2.4.3-a01a7399055d5a92-libjansi.so.lck",
+    "/tmp/mockitoboot435373836136279783.jar",
+    "/tmp/tomcat-docbase.0.10118627930392366580",
+    "/tmp/tomcat.0.3130971111147033072"
+  ],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/story/test_storysettings.py",
+    "tests/story/test_storyview.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

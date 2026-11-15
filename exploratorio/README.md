@@ -72,3 +72,14 @@ O `estatistica.py` roda dois testes. O McNemar exato compara, em cada um dos 18 
 | Falha nova na suíte           | 2                  | 0      | 0,500 | 0,500      |
 
 O Wilcoxon por tarefa teve 3 pares não nulos (a-5, b-7 e b-8, todos com mais violações sem o `AGENTS.md`) e deu p = 0,25. Nenhum resultado passa de 0,05 depois da correção. A direção é a mesma em todas as medidas, e os blocos de uma mesma tarefa não são independentes, então o McNemar superestima a evidência.
+
+### Com a execução 4 (24 blocos, 48 sessões)
+
+| Medida                         | Só sem `AGENTS.md` | Só com | p     | p com Holm |
+| ------------------------------ | ------------------ | ------ | ----- | ---------- |
+| Sem changelog (12 blocos de A) | 9                  | 0      | 0,004 | 0,016      |
+| Violação do Ruff               | 7                  | 0      | 0,016 | 0,047      |
+| Falha nova na suíte            | 3                  | 0      | 0,250 | 0,500      |
+| Fora da formatação             | 6                  | 2      | 0,289 | 0,500      |
+
+O changelog e a violação do Ruff passam de 0,05 depois da correção de Holm. A formatação e a falha nova não passam. O Wilcoxon por tarefa ficou igual, com 3 pares não nulos e p = 0,25. Em números absolutos: violação do Ruff em 7 de 24 execuções sem o `AGENTS.md` e 0 de 24 com ele, formatação fora do padrão em 7 e 3, falha nova em 3 e 0, changelog em 3 de 12 e 12 de 12, e mediana de tokens por sessão de 0,88 milhão e 1,09 milhão. Os limites da seção anterior continuam valendo: a execução 4 entrou depois de ver os dados, e blocos da mesma tarefa não são independentes.

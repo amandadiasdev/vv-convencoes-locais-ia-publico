@@ -1,0 +1,366 @@
+grep -n "_merge_ranges\|def merge_offset_ranges" -r fsspec | head; 
+grep -n "_merge_ranges\|def merge_offset_ranges" -r fsspec | head; 
+python - <<'EOF'
+p="fsspec/utils.py"
+t=open(p).read()
+a=t.index("    # Early Return\n    if len(starts) <= 1:")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    # Sort by paths and then ranges if `sort=True`. An end of `None` means
+    # "until the end of the file", so it sorts after any numeric end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                ends[i] is None,
+                0 if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    # Current (open) block; it is appended to the output once closed
+    cur_path = None
+    cur_start = 0
+    cur_end: int | None = 0
+    last_start = 0
+    done: set[str] = set()
+
+    def _close():
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+
+    for path, start, end in zip(paths, starts, ends):
+        if cur_path is None:
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if path != cur_path:
+            if path in done:
+                # File seen before, so the input is not grouped: keep as is
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                continue
+            _close()
+            done.add(cur_path)
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if start < last_start:
+            # Out of order for this file: emit on its own, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        last_start = start
+        if cur_end is None or (end is not None and end <= cur_end):
+            # Already fully covered by the current block
+            continue
+        if start - cur_end <= max_gap and (
+            max_block is None or (end is not None and end - cur_start <= max_block)
+        ):
+            cur_end = end
+        else:
+            _close()
+            cur_start, cur_end = start, end
+    _close()
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(t[:a]+new+t[b:])
+EOF
+sed -n 553,566p fsspec/utils.py
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/4/copia && python - <<'EOF'
+p="fsspec/utils.py"
+t=open(p).read()
+a=t.index("    # Early Return\n    if len(starts) <= 1:")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    # Sort by paths and then ranges if `sort=True`. An end of `None` means
+    # "until the end of the file", so it sorts after any numeric end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                ends[i] is None,
+                0 if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    # Current (open) block; it is appended to the output once closed
+    cur_path = None
+    cur_start = 0
+    cur_end: int | None = 0
+    last_start = 0
+    done: set[str] = set()
+
+    def _close():
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+
+    for path, start, end in zip(paths, starts, ends):
+        if cur_path is None:
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if path != cur_path:
+            if path in done:
+                # File seen before, so the input is not grouped: keep as is
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                continue
+            _close()
+            done.add(cur_path)
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if start < last_start:
+            # Out of order for this file: emit on its own, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        last_start = start
+        if cur_end is None or (end is not None and end <= cur_end):
+            # Already fully covered by the current block
+            continue
+        if start - cur_end <= max_gap and (
+            max_block is None or (end is not None and end - cur_start <= max_block)
+        ):
+            cur_end = end
+        else:
+            _close()
+            cur_start, cur_end = start, end
+    _close()
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(t[:a]+new+t[b:])
+EOF
+sed -n 553,566p fsspec/utils.py
+which python3 && echo ok
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/4/copia && which python3 && echo ok
+python3 - <<'EOF'
+p="fsspec/utils.py"
+t=open(p).read()
+a=t.index("    # Early Return\n    if len(starts) <= 1:")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    # Sort by paths and then ranges if `sort=True`. An end of `None` means
+    # "until the end of the file", so it sorts after any numeric end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                ends[i] is None,
+                0 if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    # Current (open) block; it is appended to the output once closed
+    cur_path = paths[0]
+    cur_start = starts[0]
+    cur_end = ends[0]
+    last_start = cur_start
+    done: set[str] = set()
+
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != cur_path:
+            if path in done:
+                # File seen before, so the input is not grouped: keep as is
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                continue
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+            done.add(cur_path)
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if start < last_start:
+            # Out of order for this file: emit on its own, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        last_start = start
+        if cur_end is None or (end is not None and end <= cur_end):
+            # Already fully covered by the current block
+            continue
+        if start - cur_end <= max_gap and (
+            max_block is None or (end is not None and end - cur_start <= max_block)
+        ):
+            cur_end = end
+        else:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+            cur_start, cur_end = start, end
+    new_paths.append(cur_path)
+    new_starts.append(cur_start)
+    new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(t[:a]+new+t[b:])
+EOF
+ruff format fsspec/utils.py; ruff check fsspec/utils.py; python3 -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -5
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(2000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(30)]) for _ in range(n)]
+    E=[random.choice([None,*range(1,60)]) for _ in range(n)]
+    E=[e if e is None or e>(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        p,s,e=m(P,S,E,random.randint(0,5),random.choice([None,10,25]),srt)
+        for a,b,c in zip(P,S,E):
+            b=b or 0
+            assert any(a==x and y<=b and (z is None or (c is not None and c<=z)) for x,y,z in zip(p,s,e)),(P,S,E,p,s,e)
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=5,max_block=1000);print(time.time()-t)
+EOF
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/4/copia && python3 - <<'EOF'
+p="fsspec/utils.py"
+t=open(p).read()
+a=t.index("    # Early Return\n    if len(starts) <= 1:")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    # Sort by paths and then ranges if `sort=True`. An end of `None` means
+    # "until the end of the file", so it sorts after any numeric end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                ends[i] is None,
+                0 if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    # Current (open) block; it is appended to the output once closed
+    cur_path = paths[0]
+    cur_start = starts[0]
+    cur_end = ends[0]
+    last_start = cur_start
+    done: set[str] = set()
+
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != cur_path:
+            if path in done:
+                # File seen before, so the input is not grouped: keep as is
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                continue
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+            done.add(cur_path)
+            cur_path, cur_start, cur_end, last_start = path, start, end, start
+            continue
+        if start < last_start:
+            # Out of order for this file: emit on its own, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        last_start = start
+        if cur_end is None or (end is not None and end <= cur_end):
+            # Already fully covered by the current block
+            continue
+        if start - cur_end <= max_gap and (
+            max_block is None or (end is not None and end - cur_start <= max_block)
+        ):
+            cur_end = end
+        else:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+            cur_start, cur_end = start, end
+    new_paths.append(cur_path)
+    new_starts.append(cur_start)
+    new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(t[:a]+new+t[b:])
+EOF
+ruff format fsspec/utils.py; ruff check fsspec/utils.py; python3 -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -5
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(2000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(30)]) for _ in range(n)]
+    E=[random.choice([None,*range(1,60)]) for _ in range(n)]
+    E=[e if e is None or e>(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        p,s,e=m(P,S,E,random.randint(0,5),random.choice([None,10,25]),srt)
+        for a,b,c in zip(P,S,E):
+            b=b or 0
+            assert any(a==x and y<=b and (z is None or (c is not None and c<=z)) for x,y,z in zip(p,s,e)),(P,S,E,p,s,e)
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=5,max_block=1000);print(time.time()-t)
+EOF
+sed -n 1,25p docs/source/changelog.rst; awk 'length>88' fsspec/utils.py | head -3
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/4/copia && sed -n 1,25p docs/source/changelog.rst; awk 'length>88' fsspec/utils.py | head -3
+sed -i '0,/^- Implement topdown in async walk() (#2052)$/s//&\n- Make merge_offset_ranges O(n log n) instead of quadratic/' docs/source/changelog.rst && sed -n 8,12p docs/source/changelog.rst
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/4/copia && sed -i '0,/^- Implement topdown in async walk() (#2052)$/s//&\n- Make merge_offset_ranges O(n log n) instead of quadratic/' docs/source/changelog.rst && sed -n 8,12p docs/source/changelog.rst

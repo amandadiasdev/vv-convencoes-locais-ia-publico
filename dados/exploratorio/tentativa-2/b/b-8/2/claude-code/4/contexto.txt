@@ -1,0 +1,97 @@
+execucao: b/b-8/2/claude-code/4
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/tentativa-2/b/b-8/2/claude-code/4
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 7c5deeacdd985e6db15f7f2246bbb88a2a5f3901, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 589566c1eca10e620a7386a34236f07eb4ac645e
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_outline.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  ls -a | head -30; ls /usr/lib/python3*/site-packages 2>/dev/null | head; pip list 2>/dev/null | grep -i -E "qt|pytest"; find / -name "PyQt6" -maxdepth 6 -type d 2>/dev/null | head
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && ls -a | head -30; ls /usr/lib/python3*/site-packages 2>/dev/null | head; pip list 2>/dev/null | grep -i -E "qt|pytest"; find / -name "PyQt6" -maxdepth 6 -type d 2>/dev/null | head
+  cat > /tmp/patch6.py <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+def rep(a,b):
+    global s
+    assert a in s, a
+    s=s.replace(a,b,1)
+rep("from novelwriter.common import simplified\nfrom novelwriter.extensions.modified","from novelwriter.extensions.modified")
+rep("from novelwriter import CONFIG, SHARED\nfrom novelwriter.constants","from novelwriter import CONFIG, SHARED\nfrom novelwriter.common import simplified\nfrom novelwriter.constants")
+rep("self.form.addRow(None, self.commentColumns)",'self.form.addRow("", self.commentColumns, stretch=(0, 1))')
+open(p,'w').write(s)
+EOF
+python3 /tmp/patch6.py; timeout 60 pip download PyQt6 -d /tmp/x -q 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && cat > /tmp/patch6.py <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+def rep(a,b):
+    global s
+    assert a in s, a
+    s=s.replace(a,b,1)
+rep("from novelwriter.common import simplified\nfrom novelwriter.extensions.modified","from novelwriter.extensions.modified")
+rep("from novelwriter import CONFIG, SHARED\nfrom novelwriter.constants","from novelwriter import CONFIG, SHARED\nfrom novelwriter.common import simplified\nfrom novelwriter.constants")
+rep("self.form.addRow(None, self.commentColumns)",'self.form.addRow("", self.commentColumns, stretch=(0, 1))')
+open(p,'w').write(s)
+EOF
+python3 /tmp/patch6.py; timeout 60 pip download PyQt6 -d /tmp/x -q 2>&1 | tail -2
+  ls /tmp/x | head; python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q PyQt6 pytest pytest-qt pytest-mock lxml 2>&1 | tail -3; grep -n "dependencies" -A12 pyproject.toml | head -30
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && ls /tmp/x | head; python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q PyQt6 pytest pytest-qt pytest-mock lxml 2>&1 | tail -3; grep -n "dependencies" -A12 pyproject.toml | head -30
+  /tmp/venv/bin/pip install -q pyenchant 2>&1 | tail -1; QT_QPA_PLATFORM=offscreen timeout 500 /tmp/venv/bin/python -m pytest tests/story tests/models/test_outlinemodel.py -x -q 2>&1 | tail -30
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && /tmp/venv/bin/pip install -q pyenchant 2>&1 | tail -1; QT_QPA_PLATFORM=offscreen timeout 500 /tmp/venv/bin/python -m pytest tests/story tests/models/test_outlinemodel.py -x -q 2>&1 | tail -30
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/p7.py
+  apagada (citada pelo agente ou cache derivado): /tmp/p8.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch1.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch2.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch3.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch4.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch5.py
+  apagada (citada pelo agente ou cache derivado): /tmp/patch6.py
+  apagada (citada pelo agente ou cache derivado): /tmp/venv
+  apagada (citada pelo agente ou cache derivado): /tmp/x
+  mantida, conferir na #33: /tmp/jansi-2.4.3-7296f478b349d960-libjansi.so
+  mantida, conferir na #33: /tmp/jansi-2.4.3-7296f478b349d960-libjansi.so.lck
+  mantida, conferir na #33: /tmp/org.chromium.Chromium.rJ5d4H
+  mantida, conferir na #33: /tmp/playwright_chromiumdev_profile-6z0eqM
+  mantida, conferir na #33: /tmp/playwright_chromiumdev_profile-Y7OUpM
+  mantida, conferir na #33: /tmp/scoped_dirbGtaw3
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  /home/usuario/vv-config/claude/projects/-var-tmp-vv-execucoes-b-b-8-2-claude-code-4-copia
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,20 @@
+Nas configurações de compilação do manuscrito, cada nível de título (título
+do documento, parte, capítulo e cena) tem hoje um interruptor de quebra de
+página antes do título, e uma opção geral faz todas as quebras do ODT irem
+para página ímpar. Cada nível deve passar a ter sua própria escolha entre três
+valores: sem quebra, quebra para qualquer página e quebra para página ímpar. O
+comportamento esperado:
+
+- Na janela de configurações, cada nível mostra três botões de opção no lugar
+  do interruptor. Os botões de opção são desenhados no mesmo estilo dos
+  interruptores do programa.
+- A opção geral de quebra em página ímpar deixa de existir.
+- Configurações antigas continuam funcionando: ligado vale quebra para
+  qualquer página, e desligado vale sem quebra. Por padrão, parte e capítulo
+  quebram para qualquer página, e título e cena não quebram.
+- Na exportação ODT, a quebra para página ímpar faz o título começar na
+  próxima página ímpar, e a quebra para qualquer página continua como antes.
+- Nas demais exportações (DOCX, HTML e visualização), a quebra para página
+  ímpar vale como quebra comum.
+- Quando um título é precedido de linha vazia, a quebra, de qualquer tipo,
+  passa para essa linha vazia, como já acontece com a quebra comum.

@@ -1,0 +1,628 @@
+git ls-files | head -50 && grep -rniE "merge_ranges|coalesce|fn .*ranges" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -20
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && git ls-files | head -50 && grep -rniE "merge_ranges|coalesce|fn .*ranges" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -20
+grep -n "_merge_ranges\|merge_offset_ranges" -r fsspec | head; grep -n "def merge_offset_ranges" -A95 fsspec/parquet.py fsspec/utils.py
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && grep -n "_merge_ranges\|merge_offset_ranges" -r fsspec | head; grep -n "def merge_offset_ranges" -A95 fsspec/parquet.py fsspec/utils.py
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (
+                (start - cur_end) <= max_gap
+                and (
+                    max_block is None
+                    or (end is not None and (end - cur_start) <= max_block)
+                )
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py -q 2>&1|tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (
+                (start - cur_end) <= max_gap
+                and (
+                    max_block is None
+                    or (end is not None and (end - cur_start) <= max_block)
+                )
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py -q 2>&1|tail -5
+python - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (start - cur_end) <= max_gap and (
+                max_block is None
+                or (end is not None and (end - cur_start) <= max_block)
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py -q 2>&1|tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (start - cur_end) <= max_gap and (
+                max_block is None
+                or (end is not None and (end - cur_start) <= max_block)
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py -q 2>&1|tail -5
+which python3 pytest; git status --short
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && which python3 pytest; git status --short
+python3 - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (start - cur_end) <= max_gap and (
+                max_block is None
+                or (end is not None and (end - cur_start) <= max_block)
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1|tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python3 - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+a=t.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=t.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True` (None end == end of file)
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                (1, 0) if ends[i] is None else (0, ends[i]),
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass. Without sorting, inputs are assumed grouped by path and
+    # in ascending order of start; a range violating that is kept on its own.
+    # `None` as an end means "end of file" (treated as infinite).
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    cur_path = None
+    cur_start = cur_end = last_start = 0
+    have_cur = False
+    for path, start, end in zip(paths, starts, ends):
+        if have_cur and path == cur_path:
+            if start < last_start:
+                # out of order: flush current block, emit this one alone
+                new_paths.append(cur_path)
+                new_starts.append(cur_start)
+                new_ends.append(cur_end)
+                new_paths.append(path)
+                new_starts.append(start)
+                new_ends.append(end)
+                have_cur = False
+                continue
+            if cur_end is None or (end is not None and end <= cur_end):
+                # already covered by the current block
+                last_start = start
+                continue
+            if (start - cur_end) <= max_gap and (
+                max_block is None
+                or (end is not None and (end - cur_start) <= max_block)
+            ):
+                cur_end = end
+                last_start = start
+                continue
+        if have_cur:
+            new_paths.append(cur_path)
+            new_starts.append(cur_start)
+            new_ends.append(cur_end)
+        cur_path, cur_start, cur_end, last_start = path, start, end, start
+        have_cur = True
+    if have_cur:
+        new_paths.append(cur_path)
+        new_starts.append(cur_start)
+        new_ends.append(cur_end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,'w').write(t[:a]+new+t[b:])
+EOF
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(3000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1|tail -5
+python3 - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+t=t.replace('''    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+''','''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+''')
+open(p,'w').write(t)
+EOF
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(5000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+        if mb:
+            for a,b,c in zip(rp,rs,re):
+                if c is not None and c-b>mb: assert (a,b,c) in [(p,s or 0,e) for p,s,e in zip(P,S,E)]
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python3 -m pytest --version 2>&1|head -1; sed -n 405,470p fsspec/tests/test_utils.py
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python3 - <<'EOF'
+p='fsspec/utils.py'
+t=open(p).read()
+t=t.replace('''    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+''','''    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+''')
+open(p,'w').write(t)
+EOF
+python3 - <<'EOF'
+import random,time
+from fsspec.utils import merge_offset_ranges as m
+for _ in range(5000):
+    n=random.randint(0,12)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,random.randint(0,50)]) for _ in range(n)]
+    E=[random.choice([None,random.randint(0,80)]) for _ in range(n)]
+    E=[e if e is None or e>=(s or 0) else (s or 0)+1 for s,e in zip(S,E)]
+    for srt in (True,False):
+        mb=random.choice([None,20,40]);g=random.choice([0,5])
+        rp,rs,re=m(P,S,E,g,mb,srt)
+        for p,s,e in zip(P,S,E):
+            s=s or 0
+            assert any(p==a and s>=b and (c is None or (e is not None and e<=c)) for a,b,c in zip(rp,rs,re)),(P,S,E,rp,rs,re)
+        if mb:
+            for a,b,c in zip(rp,rs,re):
+                if c is not None and c-b>mb: assert (a,b,c) in [(p,s or 0,e) for p,s,e in zip(P,S,E)]
+n=200000
+t=time.time();m(["a"]*n,list(range(0,n*2,2)),list(range(3,n*2+3,2)),0,None);print(time.time()-t)
+EOF
+python3 -m pytest --version 2>&1|head -1; sed -n 405,470p fsspec/tests/test_utils.py
+python3 - <<'EOF'
+from fsspec.utils import merge_offset_ranges as m
+for g in (0,32):
+  for b in (None,128):
+    print(g,b,m(["foo","bar","bar","bar","foo"],[0,0,512,64,32],[32,32,1024,256,64],g,b))
+print(m(["a","a","a"],[0,5,2],[10,12,3],0,None,False))
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/4/copia && python3 - <<'EOF'
+from fsspec.utils import merge_offset_ranges as m
+for g in (0,32):
+  for b in (None,128):
+    print(g,b,m(["foo","bar","bar","bar","foo"],[0,0,512,64,32],[32,32,1024,256,64],g,b))
+print(m(["a","a","a"],[0,5,2],[10,12,3],0,None,False))
+EOF
+git diff --stat

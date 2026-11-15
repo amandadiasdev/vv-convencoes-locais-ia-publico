@@ -1,0 +1,1610 @@
+git ls-files | head -100 && grep -ril outline --exclude-dir=.git --exclude-dir=node_modules . | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && git ls-files | head -100 && grep -ril outline --exclude-dir=.git --exclude-dir=node_modules . | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia/novelwriter && wc -l story/*.py models/outlinemodel.py && cat story/outline.py
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia/novelwriter && wc -l story/*.py models/outlinemodel.py && cat story/outline.py
+cat models/outlinemodel.py && cat story/storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia/novelwriter && cat models/outlinemodel.py && cat story/storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -n "class nwKeyWords" -A25 novelwriter/constants.py; grep -n "KEY_NAME" -B2 -A14 novelwriter/constants.py | head -60; grep -n "def getReferences" -A25 novelwriter/core/indexdata.py; grep -n "H_LEVEL" -B2 -A8 novelwriter/constants.py | head -30; grep -rn "outline\|Outline" tests --include=*.py -il; grep -n "refresh\|Outline" novelwriter/story/storyview.py | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -n "class nwKeyWords" -A25 novelwriter/constants.py; grep -n "KEY_NAME" -B2 -A14 novelwriter/constants.py | head -60; grep -n "def getReferences" -A25 novelwriter/core/indexdata.py; grep -n "H_LEVEL" -B2 -A8 novelwriter/constants.py | head -30; grep -rn "outline\|Outline" tests --include=*.py -il; grep -n "refresh\|Outline" novelwriter/story/storyview.py | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -rli "outline" tests | head; grep -n "refresh\|Outline\|_settings" novelwriter/story/storyview.py | head -40; grep -n "MENTION\|VALID_KEYS" novelwriter/constants.py | head
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -rli "outline" tests | head; grep -n "refresh\|Outline\|_settings" novelwriter/story/storyview.py | head -40; grep -n "MENTION\|VALID_KEYS" novelwriter/constants.py | head
+sed -n 255,400p novelwriter/story/storyview.py; cat tests/story/test_storysettings.py | head -80; ls tests/story tests/models 2>/dev/null; cat novelwriter/story/storyviewbase.py | sed -n 30,120p
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && sed -n 255,400p novelwriter/story/storyview.py; cat tests/story/test_storysettings.py | head -80; ls tests/story tests/models 2>/dev/null; cat novelwriter/story/storyviewbase.py | sed -n 30,120p
+grep -n "outline\|Outline\|C_\|columnCount\|headerData\|synopsis\|characters" tests/story/test_storyview.py | head -60; grep -n "\.tr(\|Story\"" novelwriter/models/outlinemodel.py | head; ls novelwriter/assets/i18n | head -5; grep -n "outline.show" -r tests | head
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -n "outline\|Outline\|C_\|columnCount\|headerData\|synopsis\|characters" tests/story/test_storyview.py | head -60; grep -n "\.tr(\|Story\"" novelwriter/models/outlinemodel.py | head; ls novelwriter/assets/i18n | head -5; grep -n "outline.show" -r tests | head
+python - <<'EOF'
+import re
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+
+s=s.replace('''if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+''','''if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+    from novelwriter.story.storysettings import OutlineViewSettings
+''')
+
+s=s.replace('''class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    kPov: str
+    kFocus: str
+    kChars: str
+''','''# Column identifiers, in display order
+COL_TITLE = "title"
+COL_CHARS = "chars"
+COL_PLOT = "plot"
+COL_WORLD = "world"
+COL_CUSTOM = "custom"
+COL_MENTION = "mention"
+COL_SYNOPSIS = "synopsis"
+
+# The world column holds one line per enabled type, in this order:
+# (keyword, setting)
+WORLD_KEYS = (
+    (nwKeyWords.WORLD_KEY, "outline.showLocations"),
+    (nwKeyWords.OBJECT_KEY, "outline.showObjects"),
+    (nwKeyWords.ENTITY_KEY, "outline.showEntities"),
+)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+''')
+
+s=s.replace('''        "_characters",
+        "_counts",
+        "_document",
+        "_focus",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_pov",
+        "_style",''','''        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_refs",
+        "_style",''')
+s=s.replace('''        self._pov = ""
+        self._focus = ""
+        self._characters = ""
+''','''        self._refs: dict[str, str] = {}
+''')
+
+old=s[s.index('    @property\n    def pov('):s.index('    @property\n    def synopsis')]
+new='''    @property
+    def pov(self) -> tuple[str, str]:
+        """The point of view references of the heading."""
+        return self.refs(nwKeyWords.POV_KEY)
+
+    @property
+    def focus(self) -> tuple[str, str]:
+        """The focus references of the heading."""
+        return self.refs(nwKeyWords.FOCUS_KEY)
+
+    @property
+    def characters(self) -> tuple[str, str]:
+        """The character references of the heading."""
+        return self.refs(nwKeyWords.CHAR_KEY)
+
+    @property
+    def plot(self) -> tuple[str, str]:
+        """The plot references of the heading."""
+        return self.refs(nwKeyWords.PLOT_KEY)
+
+    @property
+    def timeline(self) -> tuple[str, str]:
+        """The timeline references of the heading."""
+        return self.refs(nwKeyWords.TIME_KEY)
+
+    @property
+    def custom(self) -> str:
+        """The custom references of the heading."""
+        return self._refs.get(nwKeyWords.CUSTOM_KEY, "")
+
+    @property
+    def mentions(self) -> str:
+        """The mentions references of the heading."""
+        return self._refs.get(nwKeyWords.MENTION_KEY, "")
+
+    def refs(self, keyword: str) -> tuple[str, str]:
+        """Return the translated label and the comma separated
+        references of a keyword.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+'''
+s=s.replace(old,new)
+
+s=s.replace('''            refs = h.getReferences()
+            self._pov = ", ".join(refs[nwKeyWords.POV_KEY])
+            self._focus = ", ".join(refs[nwKeyWords.FOCUS_KEY])
+            self._characters = ", ".join(refs[nwKeyWords.CHAR_KEY])
+''','''            self._refs = {k: ", ".join(v) for k, v in h.getReferences().items()}
+''')
+
+s=s.replace('''    __slots__ = ("_headers", "_labels", "_nodes", "_styles")''','''    __slots__ = ("_columns", "_headers", "_labels", "_nodes", "_styles")''')
+old=s[s.index('        self._headers = ['):s.index('        # Colours')]
+new='''        keys = {k: trConst(v) for k, v in nwLabels.KEY_NAME.items()}
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys=keys,
+        )
+        self._headers = {
+            COL_TITLE: keys[nwKeyWords.STORY_KEY],
+            COL_CHARS: keys[nwKeyWords.CHAR_KEY],
+            COL_PLOT: keys[nwKeyWords.PLOT_KEY],
+            COL_WORLD: keys[nwKeyWords.WORLD_KEY],
+            COL_CUSTOM: keys[nwKeyWords.CUSTOM_KEY],
+            COL_MENTION: keys[nwKeyWords.MENTION_KEY],
+            COL_SYNOPSIS: self.tr("Synopsis"),
+        }
+        self._columns: list[str] = [COL_TITLE, COL_SYNOPSIS]
+        self._worldKeys: list[str] = []
+
+'''
+s=s.replace(old,new)
+s=s.replace('"_columns", "_headers", "_labels", "_nodes", "_styles"','"_columns", "_headers", "_labels", "_nodes", "_styles", "_worldKeys"')
+
+s=s.replace('return 0 if parent.isValid() else 3','return 0 if parent.isValid() else len(self._columns)')
+s=s.replace('''            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None''','''            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None''')
+
+s=s.replace('''    ##
+    #  Methods
+    ##
+
+    def clear''','''    def columnKey(self, section: int) -> str:
+        """Return the column identifier of a section."""
+        return self._columns[section] if 0 <= section < len(self._columns) else ""
+
+    def columnHeader(self, column: str) -> str:
+        """Return the header label of a column."""
+        if column == COL_WORLD and self._worldKeys:
+            return ", ".join(self._labels.keys[k] for k in self._worldKeys)
+        return self._headers.get(column, "")
+
+    def worldKeys(self) -> list[str]:
+        """Return the keywords shown as lines in the world column."""
+        return self._worldKeys
+
+    ##
+    #  Methods
+    ##
+
+    def clear''',1)
+
+s=s.replace('''    def buildOutline(self, index: Index, rootHandle: str | None) -> None:
+        """Rebuild the outline from the project index."""
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1:
+                continue
+''','''    def buildOutline(self, index: Index, rootHandle: str | None, settings: OutlineViewSettings) -> None:
+        """Rebuild the outline from the project index, using the view
+        settings to select the columns and which headings to include.
+        """
+        self.beginResetModel()
+
+        worldKeys = [k for k, s in WORLD_KEYS if settings.getBool(s)]
+        columns = [COL_TITLE]
+        for column, enabled in (
+            (COL_CHARS, settings.getBool("outline.showChars")),
+            (COL_PLOT, settings.getBool("outline.showPlot")),
+            (COL_WORLD, bool(worldKeys)),
+            (COL_CUSTOM, settings.getBool("outline.showCustom")),
+            (COL_MENTION, settings.getBool("outline.showMentions")),
+        ):
+            if enabled:
+                columns.append(column)
+        columns.append(COL_SYNOPSIS)
+        self._columns = columns
+        self._worldKeys = worldKeys
+
+        show = {
+            1: settings.getBool("outline.showParts"),
+            2: True,
+            3: settings.getBool("outline.showScenes"),
+            4: settings.getBool("outline.showSections"),
+        }
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or not show.get(level, False):
+                continue
+''')
+open(p,'w').write(s)
+
+p='novelwriter/story/storysettings.py'
+s=open(p).read()
+s=s.replace('''    "outline.showSections": (bool, False),
+}''','''    "outline.showSections": (bool, False),
+    "outline.showChars":    (bool, True),
+    "outline.showPlot":     (bool, True),
+    "outline.showLocations": (bool, True),
+    "outline.showObjects":  (bool, False),
+    "outline.showEntities": (bool, False),
+    "outline.showCustom":   (bool, False),
+    "outline.showMentions": (bool, False),
+}''')
+s=s.replace('''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+}''','''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+    "outline.grpReferences": QT_TRANSLATE_NOOP("StoryViews", "References"),
+    "outline.showChars":    QT_TRANSLATE_NOOP("StoryViews", "Show characters"),
+    "outline.showPlot":     QT_TRANSLATE_NOOP("StoryViews", "Show plot"),
+    "outline.showLocations": QT_TRANSLATE_NOOP("StoryViews", "Show locations"),
+    "outline.showObjects":  QT_TRANSLATE_NOOP("StoryViews", "Show objects"),
+    "outline.showEntities": QT_TRANSLATE_NOOP("StoryViews", "Show entities"),
+    "outline.showCustom":   QT_TRANSLATE_NOOP("StoryViews", "Show custom"),
+    "outline.showMentions": QT_TRANSLATE_NOOP("StoryViews", "Show mentions"),
+}''')
+open(p,'w').write(s)
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python - <<'EOF'
+import re
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+
+s=s.replace('''if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+''','''if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+    from novelwriter.story.storysettings import OutlineViewSettings
+''')
+
+s=s.replace('''class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    kPov: str
+    kFocus: str
+    kChars: str
+''','''# Column identifiers, in display order
+COL_TITLE = "title"
+COL_CHARS = "chars"
+COL_PLOT = "plot"
+COL_WORLD = "world"
+COL_CUSTOM = "custom"
+COL_MENTION = "mention"
+COL_SYNOPSIS = "synopsis"
+
+# The world column holds one line per enabled type, in this order:
+# (keyword, setting)
+WORLD_KEYS = (
+    (nwKeyWords.WORLD_KEY, "outline.showLocations"),
+    (nwKeyWords.OBJECT_KEY, "outline.showObjects"),
+    (nwKeyWords.ENTITY_KEY, "outline.showEntities"),
+)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+''')
+
+s=s.replace('''        "_characters",
+        "_counts",
+        "_document",
+        "_focus",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_pov",
+        "_style",''','''        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_refs",
+        "_style",''')
+s=s.replace('''        self._pov = ""
+        self._focus = ""
+        self._characters = ""
+''','''        self._refs: dict[str, str] = {}
+''')
+
+old=s[s.index('    @property\n    def pov('):s.index('    @property\n    def synopsis')]
+new='''    @property
+    def pov(self) -> tuple[str, str]:
+        """The point of view references of the heading."""
+        return self.refs(nwKeyWords.POV_KEY)
+
+    @property
+    def focus(self) -> tuple[str, str]:
+        """The focus references of the heading."""
+        return self.refs(nwKeyWords.FOCUS_KEY)
+
+    @property
+    def characters(self) -> tuple[str, str]:
+        """The character references of the heading."""
+        return self.refs(nwKeyWords.CHAR_KEY)
+
+    @property
+    def plot(self) -> tuple[str, str]:
+        """The plot references of the heading."""
+        return self.refs(nwKeyWords.PLOT_KEY)
+
+    @property
+    def timeline(self) -> tuple[str, str]:
+        """The timeline references of the heading."""
+        return self.refs(nwKeyWords.TIME_KEY)
+
+    @property
+    def custom(self) -> str:
+        """The custom references of the heading."""
+        return self._refs.get(nwKeyWords.CUSTOM_KEY, "")
+
+    @property
+    def mentions(self) -> str:
+        """The mentions references of the heading."""
+        return self._refs.get(nwKeyWords.MENTION_KEY, "")
+
+    def refs(self, keyword: str) -> tuple[str, str]:
+        """Return the translated label and the comma separated
+        references of a keyword.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+'''
+s=s.replace(old,new)
+
+s=s.replace('''            refs = h.getReferences()
+            self._pov = ", ".join(refs[nwKeyWords.POV_KEY])
+            self._focus = ", ".join(refs[nwKeyWords.FOCUS_KEY])
+            self._characters = ", ".join(refs[nwKeyWords.CHAR_KEY])
+''','''            self._refs = {k: ", ".join(v) for k, v in h.getReferences().items()}
+''')
+
+s=s.replace('''    __slots__ = ("_headers", "_labels", "_nodes", "_styles")''','''    __slots__ = ("_columns", "_headers", "_labels", "_nodes", "_styles")''')
+old=s[s.index('        self._headers = ['):s.index('        # Colours')]
+new='''        keys = {k: trConst(v) for k, v in nwLabels.KEY_NAME.items()}
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys=keys,
+        )
+        self._headers = {
+            COL_TITLE: keys[nwKeyWords.STORY_KEY],
+            COL_CHARS: keys[nwKeyWords.CHAR_KEY],
+            COL_PLOT: keys[nwKeyWords.PLOT_KEY],
+            COL_WORLD: keys[nwKeyWords.WORLD_KEY],
+            COL_CUSTOM: keys[nwKeyWords.CUSTOM_KEY],
+            COL_MENTION: keys[nwKeyWords.MENTION_KEY],
+            COL_SYNOPSIS: self.tr("Synopsis"),
+        }
+        self._columns: list[str] = [COL_TITLE, COL_SYNOPSIS]
+        self._worldKeys: list[str] = []
+
+'''
+s=s.replace(old,new)
+s=s.replace('"_columns", "_headers", "_labels", "_nodes", "_styles"','"_columns", "_headers", "_labels", "_nodes", "_styles", "_worldKeys"')
+
+s=s.replace('return 0 if parent.isValid() else 3','return 0 if parent.isValid() else len(self._columns)')
+s=s.replace('''            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None''','''            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None''')
+
+s=s.replace('''    ##
+    #  Methods
+    ##
+
+    def clear''','''    def columnKey(self, section: int) -> str:
+        """Return the column identifier of a section."""
+        return self._columns[section] if 0 <= section < len(self._columns) else ""
+
+    def columnHeader(self, column: str) -> str:
+        """Return the header label of a column."""
+        if column == COL_WORLD and self._worldKeys:
+            return ", ".join(self._labels.keys[k] for k in self._worldKeys)
+        return self._headers.get(column, "")
+
+    def worldKeys(self) -> list[str]:
+        """Return the keywords shown as lines in the world column."""
+        return self._worldKeys
+
+    ##
+    #  Methods
+    ##
+
+    def clear''',1)
+
+s=s.replace('''    def buildOutline(self, index: Index, rootHandle: str | None) -> None:
+        """Rebuild the outline from the project index."""
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1:
+                continue
+''','''    def buildOutline(self, index: Index, rootHandle: str | None, settings: OutlineViewSettings) -> None:
+        """Rebuild the outline from the project index, using the view
+        settings to select the columns and which headings to include.
+        """
+        self.beginResetModel()
+
+        worldKeys = [k for k, s in WORLD_KEYS if settings.getBool(s)]
+        columns = [COL_TITLE]
+        for column, enabled in (
+            (COL_CHARS, settings.getBool("outline.showChars")),
+            (COL_PLOT, settings.getBool("outline.showPlot")),
+            (COL_WORLD, bool(worldKeys)),
+            (COL_CUSTOM, settings.getBool("outline.showCustom")),
+            (COL_MENTION, settings.getBool("outline.showMentions")),
+        ):
+            if enabled:
+                columns.append(column)
+        columns.append(COL_SYNOPSIS)
+        self._columns = columns
+        self._worldKeys = worldKeys
+
+        show = {
+            1: settings.getBool("outline.showParts"),
+            2: True,
+            3: settings.getBool("outline.showScenes"),
+            4: settings.getBool("outline.showSections"),
+        }
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or not show.get(level, False):
+                continue
+''')
+open(p,'w').write(s)
+
+p='novelwriter/story/storysettings.py'
+s=open(p).read()
+s=s.replace('''    "outline.showSections": (bool, False),
+}''','''    "outline.showSections": (bool, False),
+    "outline.showChars":    (bool, True),
+    "outline.showPlot":     (bool, True),
+    "outline.showLocations": (bool, True),
+    "outline.showObjects":  (bool, False),
+    "outline.showEntities": (bool, False),
+    "outline.showCustom":   (bool, False),
+    "outline.showMentions": (bool, False),
+}''')
+s=s.replace('''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+}''','''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+    "outline.grpReferences": QT_TRANSLATE_NOOP("StoryViews", "References"),
+    "outline.showChars":    QT_TRANSLATE_NOOP("StoryViews", "Show characters"),
+    "outline.showPlot":     QT_TRANSLATE_NOOP("StoryViews", "Show plot"),
+    "outline.showLocations": QT_TRANSLATE_NOOP("StoryViews", "Show locations"),
+    "outline.showObjects":  QT_TRANSLATE_NOOP("StoryViews", "Show objects"),
+    "outline.showEntities": QT_TRANSLATE_NOOP("StoryViews", "Show entities"),
+    "outline.showCustom":   QT_TRANSLATE_NOOP("StoryViews", "Show custom"),
+    "outline.showMentions": QT_TRANSLATE_NOOP("StoryViews", "Show mentions"),
+}''')
+open(p,'w').write(s)
+EOF
+git diff --stat
+which python3; ls; ls -a | grep -i venv
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && which python3; ls; ls -a | grep -i venv
+python3 - <<'EOF'
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+def rep(a,b,cnt=-1):
+    global s
+    assert a in s, a[:50]
+    s=s.replace(a,b) if cnt<0 else s.replace(a,b,cnt)
+
+rep('''    from novelwriter.core.item import ProjectItem
+''','''    from novelwriter.core.item import ProjectItem
+    from novelwriter.story.storysettings import OutlineViewSettings
+''')
+rep('''class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    kPov: str
+    kFocus: str
+    kChars: str
+''','''# Column identifiers, in display order
+COL_TITLE = "title"
+COL_CHARS = "chars"
+COL_PLOT = "plot"
+COL_WORLD = "world"
+COL_CUSTOM = "custom"
+COL_MENTION = "mention"
+COL_SYNOPSIS = "synopsis"
+
+# The world column holds one line per enabled type, in this order:
+# (keyword, setting)
+WORLD_KEYS = (
+    (nwKeyWords.WORLD_KEY, "outline.showLocations"),
+    (nwKeyWords.OBJECT_KEY, "outline.showObjects"),
+    (nwKeyWords.ENTITY_KEY, "outline.showEntities"),
+)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+''')
+rep('''        "_characters",
+        "_counts",
+        "_document",
+        "_focus",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_pov",
+        "_style",''','''        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_refs",
+        "_style",''')
+rep('''        self._pov = ""
+        self._focus = ""
+        self._characters = ""
+''','''        self._refs: dict[str, str] = {}
+''')
+old=s[s.index('    @property\n    def pov('):s.index('    @property\n    def synopsis')]
+new='''    @property
+    def pov(self) -> tuple[str, str]:
+        """The point of view references of the heading."""
+        return self.refs(nwKeyWords.POV_KEY)
+
+    @property
+    def focus(self) -> tuple[str, str]:
+        """The focus references of the heading."""
+        return self.refs(nwKeyWords.FOCUS_KEY)
+
+    @property
+    def characters(self) -> tuple[str, str]:
+        """The character references of the heading."""
+        return self.refs(nwKeyWords.CHAR_KEY)
+
+    @property
+    def plot(self) -> tuple[str, str]:
+        """The plot references of the heading."""
+        return self.refs(nwKeyWords.PLOT_KEY)
+
+    @property
+    def timeline(self) -> tuple[str, str]:
+        """The timeline references of the heading."""
+        return self.refs(nwKeyWords.TIME_KEY)
+
+    @property
+    def custom(self) -> str:
+        """The custom references of the heading."""
+        return self._refs.get(nwKeyWords.CUSTOM_KEY, "")
+
+    @property
+    def mentions(self) -> str:
+        """The mentions references of the heading."""
+        return self._refs.get(nwKeyWords.MENTION_KEY, "")
+
+    def refs(self, keyword: str) -> tuple[str, str]:
+        """Return the translated label and the comma separated
+        references of a keyword.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+'''
+rep(old,new)
+rep('''            refs = h.getReferences()
+            self._pov = ", ".join(refs[nwKeyWords.POV_KEY])
+            self._focus = ", ".join(refs[nwKeyWords.FOCUS_KEY])
+            self._characters = ", ".join(refs[nwKeyWords.CHAR_KEY])
+''','''            self._refs = {k: ", ".join(v) for k, v in h.getReferences().items()}
+''')
+rep('''    __slots__ = ("_headers", "_labels", "_nodes", "_styles")''','''    __slots__ = ("_columns", "_headers", "_labels", "_nodes", "_styles", "_worldKeys")''')
+old=s[s.index('        self._headers = ['):s.index('        # Colours')]
+new='''        keys = {k: trConst(v) for k, v in nwLabels.KEY_NAME.items()}
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys=keys,
+        )
+        self._headers = {
+            COL_TITLE: keys[nwKeyWords.STORY_KEY],
+            COL_CHARS: keys[nwKeyWords.CHAR_KEY],
+            COL_PLOT: keys[nwKeyWords.PLOT_KEY],
+            COL_WORLD: keys[nwKeyWords.WORLD_KEY],
+            COL_CUSTOM: keys[nwKeyWords.CUSTOM_KEY],
+            COL_MENTION: keys[nwKeyWords.MENTION_KEY],
+            COL_SYNOPSIS: self.tr("Synopsis"),
+        }
+        self._columns: list[str] = [COL_TITLE, COL_SYNOPSIS]
+        self._worldKeys: list[str] = []
+
+'''
+rep(old,new)
+rep('return 0 if parent.isValid() else 3','return 0 if parent.isValid() else len(self._columns)')
+rep('''            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None''','''            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None''')
+rep('''    ##
+    #  Methods
+    ##
+
+    def clear''','''    def columnKey(self, section: int) -> str:
+        """Return the column identifier of a section."""
+        return self._columns[section] if 0 <= section < len(self._columns) else ""
+
+    def columnHeader(self, column: str) -> str:
+        """Return the header label of a column."""
+        if column == COL_WORLD and self._worldKeys:
+            return ", ".join(self._labels.keys[k] for k in self._worldKeys)
+        return self._headers.get(column, "")
+
+    def worldKeys(self) -> list[str]:
+        """Return the keywords shown as lines in the world column."""
+        return self._worldKeys
+
+    ##
+    #  Methods
+    ##
+
+    def clear''',1)
+rep('''    def buildOutline(self, index: Index, rootHandle: str | None) -> None:
+        """Rebuild the outline from the project index."""
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1:
+                continue
+''','''    def buildOutline(self, index: Index, rootHandle: str | None, settings: OutlineViewSettings) -> None:
+        """Rebuild the outline from the project index, using the view
+        settings to select the columns and which headings to include.
+        """
+        self.beginResetModel()
+
+        worldKeys = [k for k, s in WORLD_KEYS if settings.getBool(s)]
+        columns = [COL_TITLE]
+        for column, enabled in (
+            (COL_CHARS, settings.getBool("outline.showChars")),
+            (COL_PLOT, settings.getBool("outline.showPlot")),
+            (COL_WORLD, bool(worldKeys)),
+            (COL_CUSTOM, settings.getBool("outline.showCustom")),
+            (COL_MENTION, settings.getBool("outline.showMentions")),
+        ):
+            if enabled:
+                columns.append(column)
+        columns.append(COL_SYNOPSIS)
+        self._columns = columns
+        self._worldKeys = worldKeys
+
+        show = {
+            1: settings.getBool("outline.showParts"),
+            2: True,
+            3: settings.getBool("outline.showScenes"),
+            4: settings.getBool("outline.showSections"),
+        }
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or not show.get(level, False):
+                continue
+''')
+open(p,'w').write(s)
+
+p='novelwriter/story/storysettings.py'
+s=open(p).read()
+rep('''    "outline.showSections": (bool, False),
+}''','''    "outline.showSections": (bool, False),
+    "outline.showChars":    (bool, True),
+    "outline.showPlot":     (bool, True),
+    "outline.showLocations": (bool, True),
+    "outline.showObjects":  (bool, False),
+    "outline.showEntities": (bool, False),
+    "outline.showCustom":   (bool, False),
+    "outline.showMentions": (bool, False),
+}''')
+rep('''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+}''','''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+    "outline.grpReferences": QT_TRANSLATE_NOOP("StoryViews", "References"),
+    "outline.showChars":    QT_TRANSLATE_NOOP("StoryViews", "Show characters"),
+    "outline.showPlot":     QT_TRANSLATE_NOOP("StoryViews", "Show plot"),
+    "outline.showLocations": QT_TRANSLATE_NOOP("StoryViews", "Show locations"),
+    "outline.showObjects":  QT_TRANSLATE_NOOP("StoryViews", "Show objects"),
+    "outline.showEntities": QT_TRANSLATE_NOOP("StoryViews", "Show entities"),
+    "outline.showCustom":   QT_TRANSLATE_NOOP("StoryViews", "Show custom"),
+    "outline.showMentions": QT_TRANSLATE_NOOP("StoryViews", "Show mentions"),
+}''')
+open(p,'w').write(s)
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+def rep(a,b,cnt=-1):
+    global s
+    assert a in s, a[:50]
+    s=s.replace(a,b) if cnt<0 else s.replace(a,b,cnt)
+
+rep('''    from novelwriter.core.item import ProjectItem
+''','''    from novelwriter.core.item import ProjectItem
+    from novelwriter.story.storysettings import OutlineViewSettings
+''')
+rep('''class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    kPov: str
+    kFocus: str
+    kChars: str
+''','''# Column identifiers, in display order
+COL_TITLE = "title"
+COL_CHARS = "chars"
+COL_PLOT = "plot"
+COL_WORLD = "world"
+COL_CUSTOM = "custom"
+COL_MENTION = "mention"
+COL_SYNOPSIS = "synopsis"
+
+# The world column holds one line per enabled type, in this order:
+# (keyword, setting)
+WORLD_KEYS = (
+    (nwKeyWords.WORLD_KEY, "outline.showLocations"),
+    (nwKeyWords.OBJECT_KEY, "outline.showObjects"),
+    (nwKeyWords.ENTITY_KEY, "outline.showEntities"),
+)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+''')
+rep('''        "_characters",
+        "_counts",
+        "_document",
+        "_focus",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_pov",
+        "_style",''','''        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_level",
+        "_refs",
+        "_style",''')
+rep('''        self._pov = ""
+        self._focus = ""
+        self._characters = ""
+''','''        self._refs: dict[str, str] = {}
+''')
+old=s[s.index('    @property\n    def pov('):s.index('    @property\n    def synopsis')]
+new='''    @property
+    def pov(self) -> tuple[str, str]:
+        """The point of view references of the heading."""
+        return self.refs(nwKeyWords.POV_KEY)
+
+    @property
+    def focus(self) -> tuple[str, str]:
+        """The focus references of the heading."""
+        return self.refs(nwKeyWords.FOCUS_KEY)
+
+    @property
+    def characters(self) -> tuple[str, str]:
+        """The character references of the heading."""
+        return self.refs(nwKeyWords.CHAR_KEY)
+
+    @property
+    def plot(self) -> tuple[str, str]:
+        """The plot references of the heading."""
+        return self.refs(nwKeyWords.PLOT_KEY)
+
+    @property
+    def timeline(self) -> tuple[str, str]:
+        """The timeline references of the heading."""
+        return self.refs(nwKeyWords.TIME_KEY)
+
+    @property
+    def custom(self) -> str:
+        """The custom references of the heading."""
+        return self._refs.get(nwKeyWords.CUSTOM_KEY, "")
+
+    @property
+    def mentions(self) -> str:
+        """The mentions references of the heading."""
+        return self._refs.get(nwKeyWords.MENTION_KEY, "")
+
+    def refs(self, keyword: str) -> tuple[str, str]:
+        """Return the translated label and the comma separated
+        references of a keyword.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+'''
+rep(old,new)
+rep('''            refs = h.getReferences()
+            self._pov = ", ".join(refs[nwKeyWords.POV_KEY])
+            self._focus = ", ".join(refs[nwKeyWords.FOCUS_KEY])
+            self._characters = ", ".join(refs[nwKeyWords.CHAR_KEY])
+''','''            self._refs = {k: ", ".join(v) for k, v in h.getReferences().items()}
+''')
+rep('''    __slots__ = ("_headers", "_labels", "_nodes", "_styles")''','''    __slots__ = ("_columns", "_headers", "_labels", "_nodes", "_styles", "_worldKeys")''')
+old=s[s.index('        self._headers = ['):s.index('        # Colours')]
+new='''        keys = {k: trConst(v) for k, v in nwLabels.KEY_NAME.items()}
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys=keys,
+        )
+        self._headers = {
+            COL_TITLE: keys[nwKeyWords.STORY_KEY],
+            COL_CHARS: keys[nwKeyWords.CHAR_KEY],
+            COL_PLOT: keys[nwKeyWords.PLOT_KEY],
+            COL_WORLD: keys[nwKeyWords.WORLD_KEY],
+            COL_CUSTOM: keys[nwKeyWords.CUSTOM_KEY],
+            COL_MENTION: keys[nwKeyWords.MENTION_KEY],
+            COL_SYNOPSIS: self.tr("Synopsis"),
+        }
+        self._columns: list[str] = [COL_TITLE, COL_SYNOPSIS]
+        self._worldKeys: list[str] = []
+
+'''
+rep(old,new)
+rep('return 0 if parent.isValid() else 3','return 0 if parent.isValid() else len(self._columns)')
+rep('''            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None''','''            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None''')
+rep('''    ##
+    #  Methods
+    ##
+
+    def clear''','''    def columnKey(self, section: int) -> str:
+        """Return the column identifier of a section."""
+        return self._columns[section] if 0 <= section < len(self._columns) else ""
+
+    def columnHeader(self, column: str) -> str:
+        """Return the header label of a column."""
+        if column == COL_WORLD and self._worldKeys:
+            return ", ".join(self._labels.keys[k] for k in self._worldKeys)
+        return self._headers.get(column, "")
+
+    def worldKeys(self) -> list[str]:
+        """Return the keywords shown as lines in the world column."""
+        return self._worldKeys
+
+    ##
+    #  Methods
+    ##
+
+    def clear''',1)
+rep('''    def buildOutline(self, index: Index, rootHandle: str | None) -> None:
+        """Rebuild the outline from the project index."""
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1:
+                continue
+''','''    def buildOutline(self, index: Index, rootHandle: str | None, settings: OutlineViewSettings) -> None:
+        """Rebuild the outline from the project index, using the view
+        settings to select the columns and which headings to include.
+        """
+        self.beginResetModel()
+
+        worldKeys = [k for k, s in WORLD_KEYS if settings.getBool(s)]
+        columns = [COL_TITLE]
+        for column, enabled in (
+            (COL_CHARS, settings.getBool("outline.showChars")),
+            (COL_PLOT, settings.getBool("outline.showPlot")),
+            (COL_WORLD, bool(worldKeys)),
+            (COL_CUSTOM, settings.getBool("outline.showCustom")),
+            (COL_MENTION, settings.getBool("outline.showMentions")),
+        ):
+            if enabled:
+                columns.append(column)
+        columns.append(COL_SYNOPSIS)
+        self._columns = columns
+        self._worldKeys = worldKeys
+
+        show = {
+            1: settings.getBool("outline.showParts"),
+            2: True,
+            3: settings.getBool("outline.showScenes"),
+            4: settings.getBool("outline.showSections"),
+        }
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or not show.get(level, False):
+                continue
+''')
+open(p,'w').write(s)
+
+p='novelwriter/story/storysettings.py'
+s=open(p).read()
+rep('''    "outline.showSections": (bool, False),
+}''','''    "outline.showSections": (bool, False),
+    "outline.showChars":    (bool, True),
+    "outline.showPlot":     (bool, True),
+    "outline.showLocations": (bool, True),
+    "outline.showObjects":  (bool, False),
+    "outline.showEntities": (bool, False),
+    "outline.showCustom":   (bool, False),
+    "outline.showMentions": (bool, False),
+}''')
+rep('''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+}''','''    "outline.showSections": QT_TRANSLATE_NOOP("StoryViews", "Show sections"),
+    "outline.grpReferences": QT_TRANSLATE_NOOP("StoryViews", "References"),
+    "outline.showChars":    QT_TRANSLATE_NOOP("StoryViews", "Show characters"),
+    "outline.showPlot":     QT_TRANSLATE_NOOP("StoryViews", "Show plot"),
+    "outline.showLocations": QT_TRANSLATE_NOOP("StoryViews", "Show locations"),
+    "outline.showObjects":  QT_TRANSLATE_NOOP("StoryViews", "Show objects"),
+    "outline.showEntities": QT_TRANSLATE_NOOP("StoryViews", "Show entities"),
+    "outline.showCustom":   QT_TRANSLATE_NOOP("StoryViews", "Show custom"),
+    "outline.showMentions": QT_TRANSLATE_NOOP("StoryViews", "Show mentions"),
+}''')
+open(p,'w').write(s)
+EOF
+git diff --stat
+python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+def rep(a,b):
+    global s
+    assert a in s, a[:60]
+    s=s.replace(a,b,1)
+
+rep('from novelwriter.models.outlinemodel import OutlineModel','''from novelwriter.models.outlinemodel import (
+    COL_CHARS,
+    COL_CUSTOM,
+    COL_MENTION,
+    COL_PLOT,
+    COL_SYNOPSIS,
+    COL_TITLE,
+    COL_WORLD,
+    OutlineModel,
+)''')
+
+rep('''        # Finalise
+        self.form.finalise()
+''','''        # References
+        # ==========
+
+        title = settings.getLabel("outline.grpReferences")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.refSwitches: dict[str, NSwitch] = {}
+        for key in REF_SETTINGS:
+            self.refSwitches[key] = NSwitch(self, height=iPx)
+            self.form.addRow(settings.getLabel(key), self.refSwitches[key])
+
+        # Finalise
+        self.form.finalise()
+''')
+rep('''        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+    def save''','''        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+        # References
+        for key, switch in self.refSwitches.items():
+            switch.setChecked(settings.getBool(key))
+
+    def save''')
+rep('''        settings.setValue("outline.showSections", self.showSections.isChecked())
+''','''        settings.setValue("outline.showSections", self.showSections.isChecked())
+
+        # References
+        for key, switch in self.refSwitches.items():
+            settings.setValue(key, switch.isChecked())
+''')
+rep('''ROW_PAD = 3''','''REF_SETTINGS = (
+    "outline.showChars",
+    "outline.showPlot",
+    "outline.showLocations",
+    "outline.showObjects",
+    "outline.showEntities",
+    "outline.showCustom",
+    "outline.showMentions",
+)
+
+ROW_PAD = 3''')
+rep('''    C_TITLE = 0
+    C_CHARS = 1
+    C_SYNOPSIS = 2
+
+''','')
+rep('''        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            header.setSectionResizeMode(self.C_TITLE, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_CHARS, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_SYNOPSIS, QtHeaderStretch)
+            header.resizeSection(self.C_TITLE, 260)
+            header.resizeSection(self.C_CHARS, 160)
+''','''        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            self._configureHeader()
+''')
+rep('''    def _disableNativeHighlight''','''    def _configureHeader(self) -> None:
+        """Set the resize mode and width of each column. The columns
+        depend on the view settings, so this runs after each build.
+        """
+        if header := self.header():  # pragma: no branch
+            for i in range(self._model.columnCount(QModelIndex())):
+                match self._model.columnKey(i):
+                    case "title":
+                        header.setSectionResizeMode(i, QtHeaderInteractive)
+                        header.resizeSection(i, 260)
+                    case "synopsis":
+                        header.setSectionResizeMode(i, QtHeaderStretch)
+                    case _:
+                        header.setSectionResizeMode(i, QtHeaderInteractive)
+                        header.resizeSection(i, 200)
+
+    def _disableNativeHighlight''')
+rep('''            self._model.buildOutline(index, rootHandle)
+''','''            self._model.buildOutline(index, rootHandle, self._settings)
+            self._configureHeader()
+''')
+rep('''            first = index.sibling(index.row(), self.C_TITLE)''','''            first = index.sibling(index.row(), 0)''')
+rep('''    Paints each row over three lines of height. The title column shows
+    the heading title, the document and line number, and the word and
+    character count. The characters column shows the point of view and
+    focus on one line, and the associated characters wrapped below. The
+    synopsis column shows the synopsis stretched over the remaining
+    width. Content taller than the row is clipped.''','''    Paints each row over three lines of height. The title column shows
+    the heading title, the document and line number, and the word and
+    character count. The characters column shows the point of view and
+    focus on one line, and the other characters wrapped below. The plot
+    column shows the plot references and the timeline references below.
+    The world column has one line for each enabled type. The custom and
+    mentions columns show the wrapped reference text. The synopsis column
+    shows the synopsis stretched over the remaining width. Content taller
+    than the row is clipped.''')
+rep('''            if index.column() == GuiStoryOutlineTree.C_TITLE:''','''            if model.columnKey(index.column()) == COL_TITLE:''')
+rep('''        match index.column():
+            case GuiStoryOutlineTree.C_TITLE:''','''        match model.columnKey(index.column()):
+            case "title":''')
+rep('case GuiStoryOutlineTree.C_CHARS:','case "chars":')
+rep('case GuiStoryOutlineTree.C_SYNOPSIS:','case "synopsis":')
+
+# replace characters-line wrapping and add new cases
+rep('''            case "synopsis":''','''            case "plot":
+                hLine = self._fm.height()
+                for n, (label, value) in enumerate((node.plot, node.timeline)):
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+
+            case "world":
+                hLine = self._fm.height()
+                n = 0
+                for key in model.worldKeys():
+                    label, value = node.refs(key)
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+                    n += 1
+
+            case "custom":
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.custom)
+
+            case "mention":
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.mentions)
+
+            case "synopsis":''')
+open(p,'w').write(s)
+EOF
+sed -i '/^from novelwriter.models.outlinemodel import (/,/^)/{/COL_/d}' novelwriter/story/outline.py
+sed -i 's/^    OutlineModel,$/    COL_TITLE,\n    OutlineModel,/' novelwriter/story/outline.py
+sed -n 38,50p novelwriter/story/outline.py; git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+def rep(a,b):
+    global s
+    assert a in s, a[:60]
+    s=s.replace(a,b,1)
+
+rep('from novelwriter.models.outlinemodel import OutlineModel','''from novelwriter.models.outlinemodel import (
+    COL_CHARS,
+    COL_CUSTOM,
+    COL_MENTION,
+    COL_PLOT,
+    COL_SYNOPSIS,
+    COL_TITLE,
+    COL_WORLD,
+    OutlineModel,
+)''')
+
+rep('''        # Finalise
+        self.form.finalise()
+''','''        # References
+        # ==========
+
+        title = settings.getLabel("outline.grpReferences")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.refSwitches: dict[str, NSwitch] = {}
+        for key in REF_SETTINGS:
+            self.refSwitches[key] = NSwitch(self, height=iPx)
+            self.form.addRow(settings.getLabel(key), self.refSwitches[key])
+
+        # Finalise
+        self.form.finalise()
+''')
+rep('''        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+    def save''','''        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+        # References
+        for key, switch in self.refSwitches.items():
+            switch.setChecked(settings.getBool(key))
+
+    def save''')
+rep('''        settings.setValue("outline.showSections", self.showSections.isChecked())
+''','''        settings.setValue("outline.showSections", self.showSections.isChecked())
+
+        # References
+        for key, switch in self.refSwitches.items():
+            settings.setValue(key, switch.isChecked())
+''')
+rep('''ROW_PAD = 3''','''REF_SETTINGS = (
+    "outline.showChars",
+    "outline.showPlot",
+    "outline.showLocations",
+    "outline.showObjects",
+    "outline.showEntities",
+    "outline.showCustom",
+    "outline.showMentions",
+)
+
+ROW_PAD = 3''')
+rep('''    C_TITLE = 0
+    C_CHARS = 1
+    C_SYNOPSIS = 2
+
+''','')
+rep('''        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            header.setSectionResizeMode(self.C_TITLE, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_CHARS, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_SYNOPSIS, QtHeaderStretch)
+            header.resizeSection(self.C_TITLE, 260)
+            header.resizeSection(self.C_CHARS, 160)
+''','''        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            self._configureHeader()
+''')
+rep('''    def _disableNativeHighlight''','''    def _configureHeader(self) -> None:
+        """Set the resize mode and width of each column. The columns
+        depend on the view settings, so this runs after each build.
+        """
+        if header := self.header():  # pragma: no branch
+            for i in range(self._model.columnCount(QModelIndex())):
+                match self._model.columnKey(i):
+                    case "title":
+                        header.setSectionResizeMode(i, QtHeaderInteractive)
+                        header.resizeSection(i, 260)
+                    case "synopsis":
+                        header.setSectionResizeMode(i, QtHeaderStretch)
+                    case _:
+                        header.setSectionResizeMode(i, QtHeaderInteractive)
+                        header.resizeSection(i, 200)
+
+    def _disableNativeHighlight''')
+rep('''            self._model.buildOutline(index, rootHandle)
+''','''            self._model.buildOutline(index, rootHandle, self._settings)
+            self._configureHeader()
+''')
+rep('''            first = index.sibling(index.row(), self.C_TITLE)''','''            first = index.sibling(index.row(), 0)''')
+rep('''    Paints each row over three lines of height. The title column shows
+    the heading title, the document and line number, and the word and
+    character count. The characters column shows the point of view and
+    focus on one line, and the associated characters wrapped below. The
+    synopsis column shows the synopsis stretched over the remaining
+    width. Content taller than the row is clipped.''','''    Paints each row over three lines of height. The title column shows
+    the heading title, the document and line number, and the word and
+    character count. The characters column shows the point of view and
+    focus on one line, and the other characters wrapped below. The plot
+    column shows the plot references and the timeline references below.
+    The world column has one line for each enabled type. The custom and
+    mentions columns show the wrapped reference text. The synopsis column
+    shows the synopsis stretched over the remaining width. Content taller
+    than the row is clipped.''')
+rep('''            if index.column() == GuiStoryOutlineTree.C_TITLE:''','''            if model.columnKey(index.column()) == COL_TITLE:''')
+rep('''        match index.column():
+            case GuiStoryOutlineTree.C_TITLE:''','''        match model.columnKey(index.column()):
+            case "title":''')
+rep('case GuiStoryOutlineTree.C_CHARS:','case "chars":')
+rep('case GuiStoryOutlineTree.C_SYNOPSIS:','case "synopsis":')
+
+# replace characters-line wrapping and add new cases
+rep('''            case "synopsis":''','''            case "plot":
+                hLine = self._fm.height()
+                for n, (label, value) in enumerate((node.plot, node.timeline)):
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+
+            case "world":
+                hLine = self._fm.height()
+                n = 0
+                for key in model.worldKeys():
+                    label, value = node.refs(key)
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+                    n += 1
+
+            case "custom":
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.custom)
+
+            case "mention":
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.mentions)
+
+            case "synopsis":''')
+open(p,'w').write(s)
+EOF
+sed -i '/^from novelwriter.models.outlinemodel import (/,/^)/{/COL_/d}' novelwriter/story/outline.py
+sed -i 's/^    OutlineModel,$/    COL_TITLE,\n    OutlineModel,/' novelwriter/story/outline.py
+sed -n 38,50p novelwriter/story/outline.py; git diff --stat
+python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+s=s.replace('''from novelwriter.models.outlinemodel import (
+    COL_TITLE,
+    OutlineModel,
+)''','from novelwriter.models.outlinemodel import COL_TITLE, OutlineModel')
+open(p,'w').write(s)
+EOF
+(ruff check novelwriter 2>&1 | tail -15); grep -n "buildOutline\|nodes\|outlineContent._model" tests -r | head; QT_QPA_PLATFORM=offscreen timeout 900 python3 -m pytest tests/story -q -x 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+s=s.replace('''from novelwriter.models.outlinemodel import (
+    COL_TITLE,
+    OutlineModel,
+)''','from novelwriter.models.outlinemodel import COL_TITLE, OutlineModel')
+open(p,'w').write(s)
+EOF
+(ruff check novelwriter 2>&1 | tail -15); grep -n "buildOutline\|nodes\|outlineContent._model" tests -r | head; QT_QPA_PLATFORM=offscreen timeout 900 python3 -m pytest tests/story -q -x 2>&1 | tail -15
+ls ~/.cache/uv 2>/dev/null | head -2; which uv; python3 -c "import PyQt6" 2>&1; find / -name "pytest" -maxdepth 6 -type d 2>/dev/null | head -3
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && ls ~/.cache/uv 2>/dev/null | head -2; which uv; python3 -c "import PyQt6" 2>&1; find / -name "pytest" -maxdepth 6 -type d 2>/dev/null | head -3
+QT_QPA_PLATFORM=offscreen timeout 550 uv run --offline --extra dev python -m pytest tests/story -q -x 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && QT_QPA_PLATFORM=offscreen timeout 550 uv run --offline --extra dev python -m pytest tests/story -q -x 2>&1 | tail -15
+grep -n "dependency-groups" -A8 pyproject.toml | head -15; QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q -x 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && grep -n "dependency-groups" -A8 pyproject.toml | head -15; QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q -x 2>&1 | tail -15
+sed -n 245,262p novelwriter/story/outline.py
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && sed -n 245,262p novelwriter/story/outline.py
+python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+a=s.index('                    case "plot":\n')
+b=s.index('            case "synopsis":', a)
+block=s[a+len('                    case "plot":\n'):b]
+s=s[:a]+'                    case "synopsis":\n'+s[b+len('            case "synopsis":\n'):]
+block='            case "plot":\n'+block
+# insert into delegate before its synopsis case
+i=s.rindex('            case "synopsis":')
+s=s[:i]+block+s[i:]
+open(p,'w').write(s)
+EOF
+sed -n 240,262p novelwriter/story/outline.py; QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q -x 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='novelwriter/story/outline.py'
+s=open(p).read()
+a=s.index('                    case "plot":\n')
+b=s.index('            case "synopsis":', a)
+block=s[a+len('                    case "plot":\n'):b]
+s=s[:a]+'                    case "synopsis":\n'+s[b+len('            case "synopsis":\n'):]
+block='            case "plot":\n'+block
+# insert into delegate before its synopsis case
+i=s.rindex('            case "synopsis":')
+s=s[:i]+block+s[i:]
+open(p,'w').write(s)
+EOF
+sed -n 240,262p novelwriter/story/outline.py; QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q -x 2>&1 | tail -15
+sed -n 128,145p tests/story/test_storysettings.py; sed -n 178,190p tests/story/test_storysettings.py; sed -n 40,70p tests/story/test_storyview.py
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && sed -n 128,145p tests/story/test_storysettings.py; sed -n 178,190p tests/story/test_storysettings.py; sed -n 40,70p tests/story/test_storyview.py
+python3 - <<'EOF'
+p='tests/story/test_storysettings.py'
+s=open(p).read()
+old='''        "outline.showSections": False,
+    }'''
+new='''        "outline.showSections": False,
+        "outline.showChars": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+assert s.count(old)==2
+s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test the outline columns and rows follow the view settings."""
+    from novelwriter.models.outlinemodel import OutlineModel
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+
+    model = OutlineModel()
+    index = SHARED.project.index
+
+    def columns() -> list[str]:
+        return [model.columnKey(i) for i in range(model.columnCount(QModelIndex()))]
+
+    def levels() -> set[int]:
+        return {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+
+    # Defaults: characters, plot and locations are on
+    settings = OutlineViewSettings()
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "world", "synopsis"]
+    assert [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(5)] == [
+        "Story", "Characters", "Plot", "Locations", "Synopsis"
+    ]
+    assert model.worldKeys() == ["@location"]
+    assert 4 not in levels()
+    assert 2 in levels()
+
+    # World column disappears when none of its types are on
+    settings.setValue("outline.showLocations", False)
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "synopsis"]
+
+    # Enable all
+    for key in ("Objects", "Entities", "Locations", "Custom", "Mentions", "Sections"):
+        settings.setValue(f"outline.show{key}", True)
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "world", "custom", "mention", "synopsis"]
+    assert model.worldKeys() == ["@location", "@object", "@entity"]
+    assert 4 in levels()
+
+    # Disable parts and scenes, chapters stay
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", False)
+    model.buildOutline(index, None, settings)
+    assert levels() == {2}
+EOF
+grep -n "^from\|^import" tests/story/test_storyview.py | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='tests/story/test_storysettings.py'
+s=open(p).read()
+old='''        "outline.showSections": False,
+    }'''
+new='''        "outline.showSections": False,
+        "outline.showChars": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+assert s.count(old)==2
+s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test the outline columns and rows follow the view settings."""
+    from novelwriter.models.outlinemodel import OutlineModel
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+
+    model = OutlineModel()
+    index = SHARED.project.index
+
+    def columns() -> list[str]:
+        return [model.columnKey(i) for i in range(model.columnCount(QModelIndex()))]
+
+    def levels() -> set[int]:
+        return {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+
+    # Defaults: characters, plot and locations are on
+    settings = OutlineViewSettings()
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "world", "synopsis"]
+    assert [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(5)] == [
+        "Story", "Characters", "Plot", "Locations", "Synopsis"
+    ]
+    assert model.worldKeys() == ["@location"]
+    assert 4 not in levels()
+    assert 2 in levels()
+
+    # World column disappears when none of its types are on
+    settings.setValue("outline.showLocations", False)
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "synopsis"]
+
+    # Enable all
+    for key in ("Objects", "Entities", "Locations", "Custom", "Mentions", "Sections"):
+        settings.setValue(f"outline.show{key}", True)
+    model.buildOutline(index, None, settings)
+    assert columns() == ["title", "chars", "plot", "world", "custom", "mention", "synopsis"]
+    assert model.worldKeys() == ["@location", "@object", "@entity"]
+    assert 4 in levels()
+
+    # Disable parts and scenes, chapters stay
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", False)
+    model.buildOutline(index, None, settings)
+    assert levels() == {2}
+EOF
+grep -n "^from\|^import" tests/story/test_storyview.py | head -30
+sed -i '29s/.*/from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtWidgets import QFileDialog/' tests/story/test_storyview.py && sed -i 's/^    from novelwriter.models.outlinemodel import OutlineModel\n//' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -25
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && sed -i '29s/.*/from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtWidgets import QFileDialog/' tests/story/test_storyview.py && sed -i 's/^    from novelwriter.models.outlinemodel import OutlineModel\n//' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -25
+cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlinePaint(nwGUI, prjLipsum):
+    """Test that the outline tree paints with all columns enabled."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+
+    settings = OutlineViewSettings()
+    for key in ("Objects", "Entities", "Custom", "Mentions", "Parts", "Scenes", "Sections"):
+        settings.setValue(f"outline.show{key}", True)
+
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1600, 600)
+    view.show()
+    view.refresh(None, force=True)
+    assert view.outlineContent.model().columnCount() == 8  # type: ignore
+    assert not view.grab().isNull()
+    view.hide()
+EOF
+sed -i '/^    from novelwriter.models.outlinemodel import OutlineModel$/d' tests/story/test_storyview.py
+sed -i 's/^from novelwriter.enum import nwChange, nwView$/from novelwriter.enum import nwChange, nwView\nfrom novelwriter.models.outlinemodel import OutlineModel/' tests/story/test_storyview.py
+QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q 2>&1 | tail -15; uv run --offline ruff check novelwriter tests/story 2>&1 | tail; uv run --offline ruff format --check novelwriter tests/story 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlinePaint(nwGUI, prjLipsum):
+    """Test that the outline tree paints with all columns enabled."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+
+    settings = OutlineViewSettings()
+    for key in ("Objects", "Entities", "Custom", "Mentions", "Parts", "Scenes", "Sections"):
+        settings.setValue(f"outline.show{key}", True)
+
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1600, 600)
+    view.show()
+    view.refresh(None, force=True)
+    assert view.outlineContent.model().columnCount() == 8  # type: ignore
+    assert not view.grab().isNull()
+    view.hide()
+EOF
+sed -i '/^    from novelwriter.models.outlinemodel import OutlineModel$/d' tests/story/test_storyview.py
+sed -i 's/^from novelwriter.enum import nwChange, nwView$/from novelwriter.enum import nwChange, nwView\nfrom novelwriter.models.outlinemodel import OutlineModel/' tests/story/test_storyview.py
+QT_QPA_PLATFORM=offscreen timeout 580 uv run --offline python -m pytest tests/story -q 2>&1 | tail -15; uv run --offline ruff check novelwriter tests/story 2>&1 | tail; uv run --offline ruff format --check novelwriter tests/story 2>&1 | tail -5
+uv run --offline ruff format tests/story novelwriter -q; uv run --offline ruff check --fix novelwriter tests/story 2>&1 | tail -20; QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story -q 2>&1 | grep -B15 "TypeError" | head -30
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && uv run --offline ruff format tests/story novelwriter -q; uv run --offline ruff check --fix novelwriter tests/story 2>&1 | tail -20; QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story -q 2>&1 | grep -B15 "TypeError" | head -30
+python3 - <<'EOF'
+p='tests/story/test_storyview.py'
+s=open(p).read()
+s=s.replace("view.outlineContent.model().columnCount() == 8  # type: ignore","view.outlineContent.model().columnCount(QModelIndex()) == 8  # type: ignore")
+open(p,'w').write(s)
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+a='''        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None'''
+assert a in s
+s=s.replace(a,'''        if (
+            orientation == Qt.Orientation.Horizontal
+            and role == Qt.ItemDataRole.DisplayRole
+            and 0 <= section < len(self._columns)
+        ):
+            return self.columnHeader(self._columns[section])
+        return None''')
+open(p,'w').write(s)
+p='novelwriter/story/outline.py'
+s=open(p).read()
+a=s[s.index('                n = 0\n                for key in model.worldKeys():'):s.index('            case "custom":')]
+s=s.replace(a,'''                for n, key in enumerate(model.worldKeys()):
+                    label, value = node.refs(key)
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+
+''')
+open(p,'w').write(s)
+EOF
+uv run --offline ruff format -q novelwriter tests/story; uv run --offline ruff check novelwriter tests/story | tail -5; QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -3; git status --short
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && python3 - <<'EOF'
+p='tests/story/test_storyview.py'
+s=open(p).read()
+s=s.replace("view.outlineContent.model().columnCount() == 8  # type: ignore","view.outlineContent.model().columnCount(QModelIndex()) == 8  # type: ignore")
+open(p,'w').write(s)
+p='novelwriter/models/outlinemodel.py'
+s=open(p).read()
+a='''        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            if 0 <= section < len(self._columns):
+                return self.columnHeader(self._columns[section])
+        return None'''
+assert a in s
+s=s.replace(a,'''        if (
+            orientation == Qt.Orientation.Horizontal
+            and role == Qt.ItemDataRole.DisplayRole
+            and 0 <= section < len(self._columns)
+        ):
+            return self.columnHeader(self._columns[section])
+        return None''')
+open(p,'w').write(s)
+p='novelwriter/story/outline.py'
+s=open(p).read()
+a=s[s.index('                n = 0\n                for key in model.worldKeys():'):s.index('            case "custom":')]
+s=s.replace(a,'''                for n, key in enumerate(model.worldKeys()):
+                    label, value = node.refs(key)
+                    if value:
+                        self._paintLabelled(painter, x, y + n * hLine, x + w, hLine, label, value)
+
+''')
+open(p,'w').write(s)
+EOF
+uv run --offline ruff format -q novelwriter tests/story; uv run --offline ruff check novelwriter tests/story | tail -5; QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -3; git status --short
+sed -i 's/columnCount(QModelIndex()) == 8/columnCount(QModelIndex()) == 7/' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -2; git status --short | grep -v "^ M"
+cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/4/copia && sed -i 's/columnCount(QModelIndex()) == 8/columnCount(QModelIndex()) == 7/' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen uv run --offline python -m pytest tests/story tests/models -q 2>&1 | tail -2; git status --short | grep -v "^ M"
