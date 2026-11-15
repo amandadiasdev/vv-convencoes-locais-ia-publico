@@ -66,9 +66,7 @@ python scripts/executar.py \
 
 - Rode de um terminal comum, fora do Claude Code. Com agente de verdade, o script se recusa a rodar quando o ambiente de quem roda tem variável que começa com `CLAUDE` ou `ANTHROPIC`, e lista os nomes, sem os valores. Confira antes com `env | grep -E '^(ANTHROPIC|CLAUDE)'`, que precisa sair vazio. A conferência fica no `contexto.txt`.
 - `--executor` é o papel de quem roda a sessão (`P4`, `P5` ou `P6`), nunca o nome. Ele vai para `executor`, no `metadados.json`, e para o `contexto.txt`.
-- `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de
-  `protocolo/tarefas/a-1.md`. Na condição 1 é o bloco "Informações mínimas da
-  condição 1"; nas demais, o bloco "Enunciado entregue ao agente".
+- `--enunciado` é um arquivo com o texto exato enviado ao agente, tirado de `protocolo/tarefas/<tarefa>.md`. Nas condições 2 e 3 é o bloco "Enunciado entregue ao agente"; na condição 1, o mesmo bloco seguido do bloco "Informações mínimas da condição 1". O `python3 scripts/gerar_enunciados.py` grava os dois arquivos de cada tarefa em `/var/tmp/vv-enunciados/` (`<tarefa>.txt` e `<tarefa>-condicao-1.txt`) e mostra o sha256 de cada um (Seção 21 do protocolo).
 - `--origem` é um clone local do projeto. A cópia é criada sem o histórico do
   git, para que o commit original da tarefa, que é a resposta humana, não exista
   dentro dela.
@@ -94,6 +92,7 @@ python scripts/executar.py \
 - No fim, a pasta de trabalho da execução, com a cópia, é apagada (Seção 4.7 do
   protocolo), e a `HOME` do Antigravity é nova a cada execução. Rode uma execução
   por vez em cada máquina. `--manter-copia` serve só para depurar o script.
+- A sessão recebe `TMPDIR`, `TMP` e `TEMP` dentro da pasta de trabalho, e o grupo de processos dela é encerrado no fim, mesmo no fim normal. As entradas novas de `/tmp` e `/var/tmp` citadas nos comandos do agente, e os caches derivados, são apagadas e vão para `sobras_apagadas`. As outras entradas novas ficam em `sobras_fora_da_copia`, nos metadados e no `contexto.txt`: confira e apague à mão antes da sessão seguinte (Seção 21 do protocolo).
 - O script só roda em Linux (ou WSL): usa `/var/tmp`, grupos de processo e
   vínculos simbólicos.
 - Para testar a preparação sem gastar cota, troque `--modelo` por
@@ -125,6 +124,19 @@ Antes do piloto, o canário do Claude Code confere o isolamento com a mesma linh
 python3 scripts/canario_claude.py --executor P4 \
   --relatorio ~/vv-canario-relatorios \
   --config-claude <pasta que só tenha a credencial>
+```
+
+## Medir o Ruff
+
+O `scripts/verificacao_automatica.py` mede a densidade de violações e a conformidade de formatação de uma implementação e acrescenta uma linha em `dados/processados/automatico.csv` (Seção 6 do protocolo). Sem `--copia`, ele refaz a cópia a partir do `mudancas.diff` com os passos 2 a 5 do `executar.py`; na condição 3, com o `AGENTS.md` de `protocolo/agents-md/repositorio-<repo>.md` (ou `--agents-md`).
+
+```bash
+mkdir -p /var/tmp/vv-config/a-1
+git -C ~/clones/filesystem_spec show fadea95319b2eeeb87dd78e84a63fc56b2595dff:pyproject.toml > /var/tmp/vv-config/a-1/pyproject.toml
+python3 scripts/verificacao_automatica.py --diff dados/brutos/a/a-1/3/antigravity/1/mudancas.diff \
+  --repo a --tarefa a-1 --condicao 3 --agente antigravity --execucao 1 \
+  --origem ~/clones/filesystem_spec --revisao-inicial fadea95319b2eeeb87dd78e84a63fc56b2595dff \
+  --config /var/tmp/vv-config/a-1/pyproject.toml
 ```
 
 ## Medir a correção funcional

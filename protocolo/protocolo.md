@@ -813,3 +813,21 @@ Registrado em 14/11/2026, antes da primeira execução, por decisão da P4. Comp
 Se o kappa da nomenclatura ficar abaixo de 0,667 (Seção 16), o critério sai da análise, e o $S_{\text{sup}}$ da QP1 passa a ser a média dos componentes automáticos que restam, formatação e lint. Nas tarefas b-2 e b-4, que já não medem a formatação (Seção 12.3), sobra só o lint. As tabelas sinalizam as células afetadas, e o artigo informa o descarte e o valor do kappa.
 
 _Justificativa:_ manter na média uma nota em que as avaliadoras discordam colocaria no $S_{\text{sup}}$ um componente sem confiabilidade, e a Seção 16 já fixa o descarte para todos os critérios.
+
+## 21. Correções do piloto (15/11/2026)
+
+Registrado em 15/11/2026 (issue #27), antes da primeira execução da coleta, pela P6. Corrige os defeitos que o piloto do Claude Code achou em 14/11/2026, para que a metade do Antigravity rode com a mesma corrente.
+
+**Enunciado da condição 1.** O bloco "Informações mínimas da condição 1" das oito tarefas termina com a frase "Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.". No piloto, o agente recebeu o enunciado numa pasta vazia, concluiu que não havia código para alterar e terminou sem escrever nada, o que tornaria inválida quase toda tentativa da condição 1 (Seção 19). Os arquivos enviados ao agente saem do `scripts/gerar_enunciados.py`, que grava em `/var/tmp/vv-enunciados/` o `<tarefa>.txt` (condições 2 e 3) e o `<tarefa>-condicao-1.txt` (o mesmo enunciado seguido das informações mínimas) e mostra o sha256 de cada um.
+
+**Estado fora da cópia.** No piloto, o agente criou um ambiente Python em `/tmp`, fora da cópia, e a sessão seguinte o encontraria pronto. Três regras do `scripts/executar.py` fecham esse caminho:
+
+1. Cada sessão recebe `TMPDIR`, `TMP` e `TEMP` numa pasta dentro da pasta de trabalho, apagada no fim com a cópia.
+2. No fim da sessão, mesmo no fim normal, o grupo de processos dela é encerrado. Um processo que o agente deixou em segundo plano não sobrevive até o diff nem até a sessão seguinte.
+3. As entradas novas de `/tmp` e `/var/tmp` que o agente citou nos próprios comandos são apagadas, e também os caches derivados (`__pycache__`, `.pytest_cache`, `.ruff_cache` e `.mypy_cache`). As outras entradas novas não são apagadas, porque podem ser de outro programa da máquina: elas ficam em `sobras_fora_da_copia`, nos metadados, e no `contexto.txt`, e quem executa confere à mão antes da sessão seguinte.
+
+**Diff completo.** O `mudancas.diff` é lido do git e gravado em bytes, sem decodificar, e a verificação automática e a suíte o leem do mesmo jeito. Lido como texto, um arquivo fora do UTF-8 sairia corrompido, e a cópia refeita deixaria de ser igual à da sessão. A cópia refeita do `scripts/verificacao_automatica.py` passa a seguir os passos 2 a 5 do `scripts/executar.py`, como a do `scripts/rodar_suite.py` já seguia: sem os arquivos de instrução do projeto e, na condição 3, com o `AGENTS.md` experimental e o vínculo `CLAUDE.md`. Sem isso, um diff que mexe no `AGENTS.md` não aplicaria. A verificação também desfaz as aspas que o git põe no nome de arquivo com acento, que antes sumia da medida.
+
+_Justificativa:_ o piloto existe para achar esses defeitos antes da coleta (issue #27). Dado bruto não se corrige no lugar, e um defeito descoberto no meio da coleta obrigaria a refazer as execuções anteriores.
+
+_Risco:_ a frase nova muda o texto enviado ao agente na condição 1. Como ela entra antes da primeira execução da coleta e vale para os dois agentes e as oito tarefas, a comparação entre condições e entre agentes não muda. A limpeza de `/tmp` e `/var/tmp` depende de o agente citar o caminho no comando; o que ele criar sem citar fica registrado, e não apagado.
