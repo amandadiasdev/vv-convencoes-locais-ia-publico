@@ -120,6 +120,8 @@ sessão. O login fica no chaveiro do sistema e não é afetado pela troca de
 issue #43). Desde 14/11/2026, essa pasta é nova a cada execução, e não uma só
 para todas (Seção 4.7).
 
+**Login num arquivo (15/11/2026):** na máquina da P6 (Debian no WSL, sem chaveiro do sistema), o `agy` 1.5.9 guarda o login em `~/.gemini/antigravity-cli/antigravity-oauth-token`. Com o `HOME` vazio, a sessão pedia login de novo e ficava esperando a resposta no terminal. Desde então, o `scripts/executar.py` copia só esse arquivo para o `HOME` novo de cada execução (`--credencial-antigravity`, com esse caminho como padrão quando ele existe) e registra a cópia no `contexto.txt`. Nenhum outro arquivo de `~/.gemini/` entra na sessão, e as conferências de regra global e de memória entre sessões continuam as mesmas. A sessão lê a entrada de `/dev/null`, então um pedido de login falha na hora em vez de travar (Seção 21).
+
 **Linha de comando da coleta** (montada pelo `scripts/executar.py`):
 
 ```bash
@@ -145,6 +147,8 @@ HOME=<pasta de trabalho da execução>/home agy \
   `settings.json` de ninguém. As regras estão em "Acesso à web", abaixo.
 
 **Permissões (14/11/2026):** no modo não interativo, operações com arquivos dentro da pasta de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de permissão padrão (`request-review`), a sessão também rodou comandos de terminal e leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). Das três opções consideradas (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`), a Pessoa 4 escolheu em 14/11/2026, na issue #46, a primeira, nos dois agentes. A justificativa e o risco estão na Seção 4.2. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção entra com o nome que esta seção já registrava, porque o Antigravity CLI não estava instalado na máquina onde o script foi preparado. A confirmação no canário fica pendente com a Pessoa 6, antes do piloto (#27). Ela confere que a sessão aceita a opção e que as regras `deny` do `--settings` continuam valendo com ela.
+
+**Canário da P6 (15/11/2026), versão 1.5.9:** a versão subiu de 1.5.8 para 1.5.9 pela atualização automática, e o piloto (#27) roda com a 1.5.9. Com a linha de comando acima, a sessão aceitou `--dangerously-skip-permissions` (o evento `init` traz `permission_mode: always-proceed`) e criou o `ok.txt` pedido sem nenhuma pergunta. Num pedido para ler `https://github.com/fsspec/filesystem_spec`, o agente não chamou o `read_url_content` e leu a página com `curl` pelo terminal, caminho que o script marca em `comandos_de_rede` para a issue #33. Num pedido que obrigava o uso do `read_url_content`, o trace não teve nenhuma chamada à ferramenta, e o modelo respondeu que ela não estava disponível. O mesmo aconteceu sem o `--settings`: no modo não interativo da 1.5.9, o `read_url_content` aparece na lista do `init`, mas não chega ao modelo. O efeito do `deny: read_url(*)` não pôde ser isolado, e a regra continua na linha de comando como proteção para uma versão que volte a oferecer a ferramenta. A `search_web` continua ligada.
 
 **Acesso à web (14/11/2026):** a regra da Seção 4.4 manda desligar as
 ferramentas de busca e de leitura de páginas. No Antigravity CLI dá para negar
@@ -825,6 +829,8 @@ Registrado em 15/11/2026 (issue #27), antes da primeira execução da coleta, pe
 1. Cada sessão recebe `TMPDIR`, `TMP` e `TEMP` numa pasta dentro da pasta de trabalho, apagada no fim com a cópia.
 2. No fim da sessão, mesmo no fim normal, o grupo de processos dela é encerrado. Um processo que o agente deixou em segundo plano não sobrevive até o diff nem até a sessão seguinte.
 3. As entradas novas de `/tmp` e `/var/tmp` que o agente citou nos próprios comandos são apagadas, e também os caches derivados (`__pycache__`, `.pytest_cache`, `.ruff_cache` e `.mypy_cache`). As outras entradas novas não são apagadas, porque podem ser de outro programa da máquina: elas ficam em `sobras_fora_da_copia`, nos metadados, e no `contexto.txt`, e quem executa confere à mão antes da sessão seguinte.
+
+**Login do Antigravity sem chaveiro.** Quando o `agy` guarda o login num arquivo, só esse arquivo é copiado para o `HOME` novo da sessão, e a sessão lê a entrada de `/dev/null` (Seção 4.1, "Login num arquivo").
 
 **Diff completo.** O `mudancas.diff` é lido do git e gravado em bytes, sem decodificar, e a verificação automática e a suíte o leem do mesmo jeito. Lido como texto, um arquivo fora do UTF-8 sairia corrompido, e a cópia refeita deixaria de ser igual à da sessão. A cópia refeita do `scripts/verificacao_automatica.py` passa a seguir os passos 2 a 5 do `scripts/executar.py`, como a do `scripts/rodar_suite.py` já seguia: sem os arquivos de instrução do projeto e, na condição 3, com o `AGENTS.md` experimental e o vínculo `CLAUDE.md`. Sem isso, um diff que mexe no `AGENTS.md` não aplicaria. A verificação também desfaz as aspas que o git põe no nome de arquivo com acento, que antes sumia da medida.
 
