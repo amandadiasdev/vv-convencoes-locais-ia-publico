@@ -9,7 +9,8 @@ Confere, nesta ordem, e para no fim com código 1 se algum item falhou:
 1. Os clones dos dois projetos e a revisão inicial de cada uma das oito tarefas.
 2. A CLI do agente (`claude` ou `agy`) e, no Claude Code, a credencial em
    `~/vv-config/claude/.credentials.json`.
-3. O `uv` e os pacotes do sistema que a suíte de B pede (linha de base, README).
+3. O `uv`, os pacotes do sistema que a suíte de B pede (linha de base, README)
+   e o `unshare -rn` que corta a rede da suíte.
 4. Os ambientes da linha de base, criados quando faltam. O `teste-a` usa o
    `ambiente-a.txt`, e cada `teste-b-<n>` usa o `ambiente.txt` da tarefa, sem a
    linha `-e` da cópia. A versão do Python sai de `dados/processados/linha-base.csv`.
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import gerar_enunciados
 import rodar_bloco
+import rodar_suite
 import terminal
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -160,6 +162,8 @@ def main(argv: list[str] | None = None) -> list[str]:
     faltam = pacotes_faltando()
     if faltam:
         problemas.append(f"pacotes do sistema que a suíte de B pede: sudo apt install {' '.join(faltam)}")
+    if not rodar_suite.rede_isolada_funciona():
+        problemas.append(f"o `unshare -rn` da suíte não roda nesta máquina: {rodar_suite.COMO_LIBERAR_O_UNSHARE}")
     criados: list[str] = []
     if not args.sem_ambientes and shutil.which("uv"):
         criados, falhas = preparar_ambientes(args)

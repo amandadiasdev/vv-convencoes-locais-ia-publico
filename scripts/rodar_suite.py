@@ -24,6 +24,7 @@ O script faz, nesta ordem:
    confere que o pacote importado vem dela, que o Python e os pacotes são os da
    linha de base (`versoes.txt` e `ambiente.txt` da tarefa).
 5. roda a suíte sem rede, com o mesmo comando da linha de base (`versoes.txt`).
+   Antes de tudo, confere que o `unshare -rn` desse comando roda na máquina.
 6. compara as falhas com o `falhas.txt` da tarefa e acrescenta uma linha em
    `--saida`.
 7. apaga a pasta nova, tenha a suíte rodado ou não.
@@ -70,6 +71,7 @@ COLUNAS_DE_TESTE = [
     "tempo_s",
 ]
 IDENTIFICACAO = ["repo", "tarefa", "condicao", "agente", "execucao"]
+COMO_LIBERAR_O_UNSHARE = "rode `make liberar-unshare`, que pede sudo (protocolo, Seção 24)"
 COLUNAS = [*IDENTIFICACAO, *COLUNAS_DE_TESTE, "correcao_humana", "status", "lista_falhas_novas"]
 
 
@@ -145,6 +147,24 @@ def variaveis(ambiente: Path) -> dict[str, str]:
     """Variáveis do processo da suíte, com o `bin/` do ambiente na frente e sem o `PYTHONPATH` de quem roda."""
     base = {chave: valor for chave, valor in os.environ.items() if chave not in ("PYTHONPATH", "PYTHONHOME")}
     return {**base, "PATH": f"{ambiente / 'bin'}{os.pathsep}{base.get('PATH', '')}", "VIRTUAL_ENV": str(ambiente)}
+
+
+def rede_isolada_funciona() -> bool:
+    """O `unshare -rn` do comando da suíte roda nesta máquina.
+
+    O Ubuntu 24.04 em diante bloqueia, pelo AppArmor, o espaço de usuário que o
+    `unshare -r` cria quando o terminal não tem perfil próprio. Sem essa conferência,
+    o `unshare` sai na hora com código 1, e a medida viraria `suite_nao_carregou`.
+    """
+    try:
+        return subprocess.run(["unshare", "-rn", "true"], check=False, capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+def conferir_rede_isolada(suite: str) -> None:
+    if "unshare" in suite and not rede_isolada_funciona():
+        raise ErroDeAmbiente(f"o `unshare -rn` da suíte não roda nesta máquina: {COMO_LIBERAR_O_UNSHARE}")
 
 
 def instalar_copia(ambiente: Path, copia: Path) -> None:
@@ -243,12 +263,13 @@ def medir(args: argparse.Namespace, pasta: Path) -> dict:
     """Roda a suíte numa cópia nova dentro de `pasta` e devolve as colunas de teste e o status."""
     linha_base = args.brutos_linha_base / args.tarefa
     copia, junit = pasta / "copia", pasta / "junit.xml"
+    suite = ler_versoes(linha_base)["suite"].replace("{junit}", shlex.quote(str(junit)))
+    conferir_rede_isolada(suite)
     refazer_copia(args.origem, args.revisao, copia, args.diff, args.agents_md, args.correcao)
     instalar_copia(args.ambiente, copia)
     for passo in PREPARO[args.repo]:
         _saida(passo, copia, args.ambiente)
     conferir_ambiente(args.ambiente, copia, PACOTE[args.repo], linha_base)
-    suite = ler_versoes(linha_base)["suite"].replace("{junit}", shlex.quote(str(junit)))
     codigo, tempo = rodar_comando_da_suite(suite, copia, args.ambiente, args.limite_min * 60)
     status = status_da_suite(codigo, junit, args.correcao is not None)
     medida = (

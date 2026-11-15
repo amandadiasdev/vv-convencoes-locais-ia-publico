@@ -62,6 +62,8 @@ make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
 
 O `tudo` roda a suíte dos scripts, a preparação, a coleta inteira do agente e as medidas, e retoma de onde parou se for interrompido. A preparação (`make preparar`) confere os clones, a CLI do agente, a credencial, o `uv` e os pacotes do sistema, cria os ambientes da suíte que faltam em `~/venvs/` e gera os enunciados, sem gastar cota. O `piloto-do-zero` apaga `dados/piloto` e roda o piloto e as medidas dele.
 
+No Ubuntu 24.04 em diante, rode uma vez por máquina `make -C "<pasta do repositório>" liberar-unshare`, que pede `sudo`. A suíte de cada tarefa roda sem rede com `unshare -rn`, e o AppArmor do Ubuntu bloqueia esse comando num terminal comum. Sem a liberação, o `make preparar` aponta o problema e a medida da suíte para sem gravar linha (protocolo, Seção 24, item 8).
+
 O alvo `bloco` faz, nesta ordem:
 
 1. Confere o terminal e gera os enunciados em `/var/tmp/vv-enunciados/`.

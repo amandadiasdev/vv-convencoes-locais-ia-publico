@@ -49,3 +49,14 @@ def test_ambiente_que_falta_e_criado_com_o_python_da_tarefa(tmp_path: Path, monk
     criados, problemas = preparar.preparar_ambientes(args)
     assert ("teste-a", "3.13.15") in pedidos and ("teste-b-4", "3.14.4") in pedidos
     assert len(criados) == 5 and problemas == []
+
+
+def test_unshare_bloqueado_e_problema(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(preparar, "conferir_clones", lambda args: [])
+    monkeypatch.setattr(preparar, "conferir_agente", lambda agente, config: [])
+    monkeypatch.setattr(preparar, "pacotes_faltando", lambda: [])
+    monkeypatch.setattr(preparar.shutil, "which", lambda nome: f"/bin/{nome}")
+    monkeypatch.setattr(preparar.gerar_enunciados, "gerar", lambda tarefas, destino: None)
+    monkeypatch.setattr(preparar.rodar_suite, "rede_isolada_funciona", lambda: False)
+    problemas = preparar.main(["--agente", "claude-code", "--sem-ambientes", "--enunciados", str(tmp_path)])
+    assert len(problemas) == 1 and "make liberar-unshare" in problemas[0]

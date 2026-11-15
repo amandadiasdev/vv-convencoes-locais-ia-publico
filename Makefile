@@ -18,7 +18,7 @@ TODOS_OS_BLOCOS = 40
 PY ?= python3
 PEDIDO = $(if $(TAREFA),--tarefa $(TAREFA) --execucao $(EXECUCAO))
 
-.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes
+.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes liberar-unshare
 
 ajuda:
 	@echo "make tudo       testes, preparação, coleta inteira do agente e medidas (retoma de onde parou)"
@@ -33,6 +33,7 @@ ajuda:
 	@echo "make medir-piloto      mede o piloto, com os CSV em dados/piloto"
 	@echo "make enunciados gera os enunciados em /var/tmp/vv-enunciados"
 	@echo "make testes     roda a suíte dos scripts"
+	@echo "make liberar-unshare   deixa o unshare -rn da suíte rodar no Ubuntu 24.04+ (pede sudo, uma vez)"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
 
 tudo: testes coleta
@@ -75,3 +76,8 @@ testes:
 	  --with statsmodels==0.14.6 --with scikit-learn==1.7.2 --with pandas==2.3.3 \
 	  --with jinja2==3.1.6 --with matplotlib==3.10.7 \
 	  python -m pytest scripts/tests -q -p no:cacheprovider
+
+liberar-unshare:
+	sudo install -m 644 scripts/apparmor/vv-unshare /etc/apparmor.d/vv-unshare
+	sudo apparmor_parser -r /etc/apparmor.d/vv-unshare
+	unshare -rn true && echo "unshare -rn liberado"

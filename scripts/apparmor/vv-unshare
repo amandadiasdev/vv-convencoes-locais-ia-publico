@@ -1,0 +1,14 @@
+# Perfil do AppArmor que deixa o `unshare` criar espaço de usuário sem privilégio.
+# O Ubuntu 24.04 em diante bloqueia isso para programas sem perfil próprio, e a
+# suíte de cada tarefa roda com `unshare -rn` para ficar sem rede, como na linha
+# de base. Instalado por `make liberar-unshare` (protocolo, Seção 24). Para tirar:
+# sudo rm /etc/apparmor.d/vv-unshare e sudo apparmor_parser -R vv-unshare.
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile vv-unshare /usr/bin/unshare flags=(unconfined) {
+  userns,
+
+  include if exists <local/vv-unshare>
+}

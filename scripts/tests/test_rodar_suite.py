@@ -106,7 +106,8 @@ def estudo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     junit = base_da_tarefa / "junit.xml"
     subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}", "tests"],
-        check=False, cwd=medida,
+        check=False,
+        cwd=medida,
         env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(medida), "PYTHONDONTWRITEBYTECODE": "1"},
         capture_output=True,
     )
@@ -275,3 +276,18 @@ def test_suite_que_passa_do_limite_e_cortada(tmp_path):
     codigo, _ = rs.rodar_comando_da_suite("sleep 30", tmp_path, tmp_path, 0.5)
     assert codigo is None
     assert rs.status_da_suite(None, tmp_path / "junit.xml", False) == "tempo_esgotado"
+
+
+def test_unshare_bloqueado_falha_alto_antes_da_copia(monkeypatch):
+    monkeypatch.setattr(rs, "rede_isolada_funciona", lambda: False)
+    with pytest.raises(rs.ErroDeAmbiente, match="make liberar-unshare"):
+        rs.conferir_rede_isolada('unshare -rn sh -c "pytest"')
+    rs.conferir_rede_isolada("python -m pytest")
+
+
+def test_sem_unshare_no_path_a_rede_isolada_nao_funciona(monkeypatch):
+    def sem_programa(*_args, **_kwargs):
+        raise FileNotFoundError("unshare")
+
+    monkeypatch.setattr(rs.subprocess, "run", sem_programa)
+    assert rs.rede_isolada_funciona() is False
