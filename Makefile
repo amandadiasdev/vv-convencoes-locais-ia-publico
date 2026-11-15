@@ -1,6 +1,7 @@
 # Coleta do estudo com um comando só (protocolo, Seção 24).
 #
 # De qualquer pasta, com -C apontando para o repositório:
+#   make -C "<pasta do repositório>" tudo     (testes, preparação, coleta inteira e medidas)
 #   make -C "<pasta do repositório>" piloto
 #   make -C "<pasta do repositório>" bloco BLOCOS=3
 #
@@ -12,12 +13,18 @@ AGENTE ?= claude-code
 EXECUTOR ?= P4
 SAIDA ?= dados/brutos
 BLOCOS ?= 1
+# Mais que os 40 blocos de um agente: a coleta roda até acabar.
+TODOS_OS_BLOCOS = 40
 PY ?= python3
 PEDIDO = $(if $(TAREFA),--tarefa $(TAREFA) --execucao $(EXECUCAO))
 
-.PHONY: ajuda bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes
+.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes
 
 ajuda:
+	@echo "make tudo       testes, preparação, coleta inteira do agente e medidas (retoma de onde parou)"
+	@echo "make preparar   confere clones, CLI, pacotes e cria os ambientes da suíte"
+	@echo "make coleta     preparação, todos os blocos que faltam e medidas"
+	@echo "make piloto-do-zero    apaga dados/piloto e roda o piloto e as medidas dele"
 	@echo "make bloco      roda o próximo bloco da ordem sorteada (BLOCOS=n para vários)"
 	@echo "make piloto     roda o bloco a-1, execução 1, em dados/piloto"
 	@echo "make situacao   mostra a coleta do agente em dados/brutos"
@@ -27,6 +34,20 @@ ajuda:
 	@echo "make enunciados gera os enunciados em /var/tmp/vv-enunciados"
 	@echo "make testes     roda a suíte dos scripts"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
+
+tudo: testes coleta
+
+preparar:
+	$(PY) scripts/preparar.py --agente $(AGENTE)
+
+# A medida roda mesmo quando a coleta para no meio (célula parada, Ctrl+C), e o
+# código de saída da coleta volta no fim.
+coleta: preparar
+	$(MAKE) bloco BLOCOS=$(TODOS_OS_BLOCOS); estado=$$?; $(MAKE) medir; exit $$estado
+
+piloto-do-zero: preparar
+	rm -rf dados/piloto
+	$(MAKE) piloto; estado=$$?; $(MAKE) medir-piloto; exit $$estado
 
 bloco:
 	$(PY) scripts/rodar_bloco.py --agente $(AGENTE) --executor $(EXECUTOR) --saida $(SAIDA) --blocos $(BLOCOS) $(PEDIDO) $(OPCOES)

@@ -51,12 +51,16 @@ O artigo (LaTeX, formato sigconf da ACM) fica no Overleaf do Squad 04 e não é 
 O `Makefile` da raiz roda blocos inteiros com um comando só, pelo `scripts/rodar_bloco.py` (protocolo, Seção 24). Abra um terminal comum, fora de qualquer agente, e rode de qualquer pasta, com `-C` apontando para o repositório:
 
 ```bash
+make -C "<pasta do repositório>" tudo
+make -C "<pasta do repositório>" piloto-do-zero
 make -C "<pasta do repositório>" piloto
 make -C "<pasta do repositório>" bloco BLOCOS=3
 make -C "<pasta do repositório>" situacao
 make -C "<pasta do repositório>" medir
 make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
 ```
+
+O `tudo` roda a suíte dos scripts, a preparação, a coleta inteira do agente e as medidas, e retoma de onde parou se for interrompido. A preparação (`make preparar`) confere os clones, a CLI do agente, a credencial, o `uv` e os pacotes do sistema, cria os ambientes da suíte que faltam em `~/venvs/` e gera os enunciados, sem gastar cota. O `piloto-do-zero` apaga `dados/piloto` e roda o piloto e as medidas dele.
 
 O alvo `bloco` faz, nesta ordem:
 
