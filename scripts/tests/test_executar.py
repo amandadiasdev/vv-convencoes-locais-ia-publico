@@ -463,7 +463,8 @@ def test_metadados_cobrem_os_cinco_itens_do_protocolo(projeto: dict) -> None:
     assert "versao_cli" in metadados  # versão da CLI
     assert metadados["inicio"].endswith("Z") and metadados["fim"].endswith("Z")  # data
     assert metadados["comando"] and metadados["limite_de_tempo_min"] == ex.LIMITE_PADRAO_MIN  # parâmetros
-    assert set(metadados["ferramentas"]) == {"habilitadas", "desabilitadas"}  # conjunto de ferramentas
+    assert set(metadados["ferramentas"]) == {"habilitadas", "fonte", "desabilitadas"}  # conjunto de ferramentas
+    assert metadados["ferramentas"]["habilitadas"] == ["padrao-da-cli"]  # o agente falso não anuncia ferramentas
     # O agente falso não é uma sessão de verdade, e os metadados não prometem bloqueio.
     assert metadados["acesso_web"] is True and metadados["mecanismo_de_bloqueio_web"] == "nenhum"
     assert metadados["status"] == "concluida" and metadados["codigo_de_saida"] == 0
@@ -647,6 +648,50 @@ def test_buscas_na_web_vao_para_os_metadados_e_o_contexto(projeto: dict) -> None
 def test_comandos_de_rede_marcam_a_execucao() -> None:
     comandos = ["ls -la", "curl https://exemplo.org", "git clone https://github.com/x/y", "pytest -q"]
     assert ex.comandos_de_rede(comandos) == comandos[1:3]
+
+
+def test_comandos_log_tem_um_comando_por_linha_mesmo_com_quebra(projeto: dict) -> None:
+    varias = 'python3 -c "\nimport sys\nprint(sys.version)\n"'
+    entre_aspas = '"$HOME/bin/ruff" check .'
+    passos = [
+        passo_do_antigravity(i, "DONE", "run_command", {"CommandLine": comando})
+        for i, comando in enumerate(["ls", varias, entre_aspas, "grep -n 'a\\\\b' x.py"])
+    ]
+    fonte = "import pathlib; pathlib.Path('novo.py').write_text('X = 1\\n')\n" + "".join(
+        f"print({passo!r})\n" for passo in passos
+    )
+    rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    texto = (pasta_de_saida(projeto) / "comandos.log").read_text()
+    assert len(texto.splitlines()) == 4
+    assert texto.splitlines()[0] == "ls"
+    assert ex.ler_comandos(texto) == ["ls", varias, entre_aspas, "grep -n 'a\\\\b' x.py"]
+
+
+def test_ferramentas_vem_do_evento_inicial_do_antigravity_sem_as_desligadas() -> None:
+    inicio = {"event": "init", "init": {"model": "m", "tools": ["run_command", "read_url_content", "search_web"]}}
+    registro = ex.registro_de_ferramentas(ex.inicio_da_sessao(json.dumps(inicio)), None, ["read_url_content"])
+    assert registro == {
+        "habilitadas": ["run_command", "search_web"],
+        "fonte": "evento inicial do trace, sem as desligadas",
+        "desabilitadas": ["read_url_content"],
+    }
+
+
+def test_ferramentas_skills_e_plugins_vem_do_evento_inicial_do_claude_code() -> None:
+    inicio = {
+        "type": "system",
+        "subtype": "init",
+        "tools": ["Bash", "Edit"],
+        "skills": ["pdf"],
+        "plugins": [{"name": "cc-plugin-agents-md", "path": "/x"}],
+        "mcp_servers": [],
+    }
+    bruto = json.dumps(inicio) + "\n" + json.dumps({"type": "result"}) + "\n"
+    registro = ex.registro_de_ferramentas(ex.inicio_da_sessao(bruto), None, [])
+    assert registro["habilitadas"] == ["Bash", "Edit"]
+    assert registro["skills"] == ["pdf"]
+    assert registro["plugins"] == ["cc-plugin-agents-md"]
+    assert registro["servidores_mcp"] == []
 
 
 def test_comandos_log_e_marca_de_rede_na_execucao(projeto: dict) -> None:

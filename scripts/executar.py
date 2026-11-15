@@ -713,6 +713,81 @@ def modelo_do_log(bruto: str) -> str | None:
     return None
 
 
+def linha_do_comando(comando: str) -> str:
+    """O comando numa linha só do `comandos.log`, sem perder nada.
+
+    Um comando de uma linha vai como está. Um comando com quebra de linha, como
+    `python3 -c "..."` com várias linhas, vai como string JSON, entre aspas e com
+    `\\n`; o mesmo vale para um comando que já começa com aspas, para que a regra
+    de leitura não tenha exceção: linha que começa com `"` é JSON. Antes, cada
+    linha do comando virava uma linha do arquivo, e o arquivo deixava de ter um
+    comando por linha (piloto, #27).
+    """
+    comando = comando.rstrip("\n")
+    if "\n" in comando or "\r" in comando or comando.startswith('"'):
+        return json.dumps(comando, ensure_ascii=False)
+    return comando
+
+
+def ler_comandos(texto: str) -> list[str]:
+    """Os comandos de um `comandos.log`, desfazendo a regra de `linha_do_comando`."""
+    return [json.loads(linha) if linha.startswith('"') else linha for linha in texto.splitlines()]
+
+
+def _nomes(valor) -> list[str]:
+    """Nomes de uma lista do evento inicial, que traz textos ou objetos com `name`."""
+    if not isinstance(valor, list):
+        return []
+    nomes = [item.get("name") if isinstance(item, dict) else item for item in valor]
+    return [str(nome) for nome in nomes if nome]
+
+
+def inicio_da_sessao(bruto: str) -> dict[str, list[str]]:
+    """Ferramentas, skills, plugins e servidores MCP que a sessão anunciou no início.
+
+    O Claude Code abre o `stream-json` com `{"type": "system", "subtype": "init"}`,
+    e o Antigravity, com `{"event": "init", "init": {...}}`. Os dois trazem a lista
+    `tools`; o Claude Code traz também `skills`, `plugins` e `mcp_servers`. Devolve
+    só as listas que vieram, e um dicionário vazio quando não há evento inicial.
+    """
+    for objeto in _objetos_json(bruto):
+        if not isinstance(objeto, dict):
+            continue
+        if objeto.get("type") == "system" and objeto.get("subtype") == "init":
+            inicio = objeto
+        elif objeto.get("event") == "init" and isinstance(objeto.get("init"), dict):
+            inicio = objeto["init"]
+        else:
+            continue
+        chaves = {"ferramentas": "tools", "skills": "skills", "plugins": "plugins", "servidores_mcp": "mcp_servers"}
+        return {nome: _nomes(inicio[chave]) for nome, chave in chaves.items() if chave in inicio}
+    return {}
+
+
+def registro_de_ferramentas(inicio: dict[str, list[str]], declaradas: list[str] | None, desligadas: list[str]) -> dict:
+    """Campo `ferramentas` dos metadados.
+
+    `habilitadas` é a lista que a própria sessão anunciou, sem as ferramentas de web
+    desligadas por regra de permissão (o Antigravity as anuncia mesmo negadas).
+    Sem evento inicial, como no agente de mentira, vale o que foi declarado na
+    chamada ou `padrao-da-cli`. Antes, o campo trazia sempre `padrao-da-cli`, e a
+    lista real só aparecia no `saida-agente.log` (piloto, #27).
+    """
+    anunciadas = inicio.get("ferramentas")
+    if anunciadas:
+        registro = {
+            "habilitadas": [nome for nome in anunciadas if nome not in desligadas],
+            "fonte": "evento inicial do trace, sem as desligadas",
+        }
+    else:
+        registro = {"habilitadas": declaradas or ["padrao-da-cli"], "fonte": "declaradas na chamada"}
+    registro["desabilitadas"] = desligadas
+    for nome in ("skills", "plugins", "servidores_mcp"):
+        if nome in inicio:
+            registro[nome] = inicio[nome]
+    return registro
+
+
 def comandos_de_rede(comandos: list[str]) -> list[str]:
     return [comando for comando in comandos if PADRAO_DE_REDE.search(comando)]
 
@@ -727,7 +802,7 @@ def gravar(
     (saida / "contexto.txt").write_text("\n".join(contexto) + "\n")
     (saida / "saida-agente.log").write_text(log)
     (saida / "mudancas.diff").write_bytes(diff)
-    (saida / "comandos.log").write_text("".join(comando.rstrip("\n") + "\n" for comando in comandos))
+    (saida / "comandos.log").write_text("".join(linha_do_comando(comando) + "\n" for comando in comandos))
 
 
 # --- a execução inteira -------------------------------------------------------
@@ -946,10 +1021,7 @@ def _executar_numa_pasta_nova(
         "comando": shlex.join(comando),
         "limite_de_tempo_min": args.limite_min,
         "modo_de_permissao": "n/a" if de_mentira else shlex.join(OPCOES_DE_PERMISSAO[args.agente]),
-        "ferramentas": {
-            "habilitadas": args.ferramenta_habilitada or ["padrao-da-cli"],
-            "desabilitadas": web["desligadas"],
-        },
+        "ferramentas": registro_de_ferramentas(inicio_da_sessao(bruto), args.ferramenta_habilitada, web["desligadas"]),
         "acesso_web": bool(web["ligadas"]),
         "ferramentas_de_web_ligadas": web["ligadas"],
         "mecanismo_de_bloqueio_web": web["mecanismo"],
