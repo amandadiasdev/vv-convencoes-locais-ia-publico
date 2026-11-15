@@ -37,6 +37,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import consumo
@@ -50,6 +51,9 @@ REPOSITORIOS = RAIZ.parent / "repositorios-experimento"
 AGENTS_MD = RAIZ / "protocolo" / "agents-md"
 ORIGENS = {"a": REPOSITORIOS / "filesystem_spec", "b": REPOSITORIOS / "novelWriter"}
 MODELOS = {"claude-code": "claude-sonnet-5-5", "antigravity": "gemini-3.8-flash-medium"}
+# Acima disso, o lote não começa outro bloco: o próximo poderia esbarrar no limite do plano no meio.
+COTA_MAXIMA = 0.85
+JANELA_DA_COTA = timedelta(hours=5)
 # O mesmo padrão do `preparar_material_cego.py`.
 REVISAO_DA_TAREFA = re.compile(r"Revisão inicial usada nas execuções:\*\*\s*`([0-9a-f]{7,40})`")
 CONFIG_CLAUDE = Path.home() / "vv-config" / "claude"
@@ -172,6 +176,28 @@ def metadados_do_lote(saida: Path, inicio: str) -> list[dict]:
     return sorted((m for m in lidos if m.get("inicio", "") >= inicio), key=lambda m: m["inicio"])
 
 
+def cota_esgotada(args: argparse.Namespace, agora: datetime | None = None) -> str:
+    """Motivo para não começar outro bloco, ou vazio.
+
+    Usa a última leitura da cota de 5 horas gravada em `--saida`. A leitura é do
+    início da sessão e fica de fora quando tem mais de 5 horas, porque a janela já
+    reiniciou. Uma sessão que esbarra no limite do plano vira tentativa inválida, e
+    três delas param a célula (Seção 19).
+    """
+    if args.cota_maxima >= 1:
+        return ""
+    leituras = [m for m in metadados_do_lote(args.saida, "") if (m.get("cota") or {}).get("ultima")]
+    if not leituras:
+        return ""
+    usada = leituras[-1]["cota"]["ultima"].get("cinco_horas")
+    lida_em = datetime.fromisoformat(leituras[-1]["inicio"])
+    if usada is None or (agora or datetime.now(UTC)) - lida_em > JANELA_DA_COTA:
+        return ""
+    if usada < args.cota_maxima:
+        return ""
+    return f"cota de 5 h em {usada:.0%} na última sessão (limite {args.cota_maxima:.0%}). Espere a janela reiniciar e rode de novo"
+
+
 def resumo_do_lote(lote: list[dict]) -> dict:
     """Sessões, tokens, custo e cota do lote, nas colunas do `lotes.csv`."""
     usos = [m.get("consumo") or {} for m in lote]
@@ -208,6 +234,8 @@ def rodar_lote(args: argparse.Namespace) -> tuple[list[str], str]:
         bloco = escolher_bloco(args)
         if bloco is None:
             return feitos, ""
+        if motivo := cota_esgotada(args):
+            return feitos, motivo
         feitos.append(f"{bloco[0].tarefa}/{bloco[0].execucao}")
         try:
             for posicao in bloco:
@@ -234,6 +262,7 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tarefas", type=Path, default=RAIZ / "protocolo" / "tarefas")
     parser.add_argument("--enunciados", type=Path, default=situacao_coleta.ENUNCIADOS)
     parser.add_argument("--agents-md", type=Path, default=AGENTS_MD, help="pasta dos AGENTS.md da condição 3")
+    parser.add_argument("--cota-maxima", type=float, default=COTA_MAXIMA, help="fração da cota de 5 h que para o lote")
     parser.add_argument("--perguntar-cota", action="store_true", help="pergunta também a cota antes e depois do lote")
     parser.add_argument("--base", type=Path, help="onde as cópias moram; sem ela, o padrão do executar.py")
     parser.add_argument("--agente-falso", action="store_true", help="ensaio sem gastar cota, com o agente de mentira")

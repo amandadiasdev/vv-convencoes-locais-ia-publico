@@ -18,7 +18,7 @@ TODOS_OS_BLOCOS = 40
 PY ?= python3
 PEDIDO = $(if $(TAREFA),--tarefa $(TAREFA) --execucao $(EXECUCAO))
 
-.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes liberar-unshare exploratorio medir-exploratorio
+.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes liberar-unshare exploratorio medir-exploratorio exploratorio-haiku exploratorio-opus
 
 ajuda:
 	@echo "make tudo       testes, preparação, coleta inteira do agente e medidas (retoma de onde parou)"
@@ -35,6 +35,8 @@ ajuda:
 	@echo "make testes     roda a suíte dos scripts"
 	@echo "make exploratorio      seis tarefas grandes, condições 2 e 3, 4 execuções, em dados/exploratorio/tentativa-2 (fora do protocolo)"
 	@echo "make medir-exploratorio    mede o exploratório: Ruff, suíte e as três regras"
+	@echo "make exploratorio-haiku    a mesma bateria com o Claude Haiku 5.5, em dados/exploratorio/haiku-5-5"
+	@echo "make exploratorio-opus     a mesma bateria com o Claude Opus 5.5, em dados/exploratorio/opus-5-5"
 	@echo "make liberar-unshare   deixa o unshare -rn da suíte rodar no Ubuntu 24.04+ (pede sudo, uma vez)"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
 
@@ -99,3 +101,11 @@ medir-exploratorio:
 	$(PY) scripts/medir.py --brutos $(EXP_DADOS) --agente $(AGENTE) --tarefas $(EXP)/tarefas --agents-md $(EXP)/agents-md \
 	  --linha-base $(EXP_BASE)/linha-base.csv --brutos-linha-base $(EXP_BASE)/linha-base \
 	  --automatico $(EXP_DADOS)/automatico.csv --funcional $(EXP_DADOS)/funcional.csv --regras $(EXP_DADOS)/regras.csv
+
+# A mesma bateria com os outros modelos da família, cada um na sua pasta. A
+# tentativa 2 (dados/exploratorio/tentativa-2) é a do Claude Sonnet 5.5.
+exploratorio-haiku:
+	$(MAKE) exploratorio EXP_DADOS=$(EXP_BASE)/haiku-5-5 OPCOES="--modelo claude-haiku-5-5 $(OPCOES)"
+
+exploratorio-opus:
+	$(MAKE) exploratorio EXP_DADOS=$(EXP_BASE)/opus-5-5 OPCOES="--modelo claude-opus-5-5 $(OPCOES)"

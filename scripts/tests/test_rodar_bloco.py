@@ -1,6 +1,7 @@
 """Testes de `scripts/rodar_bloco.py`, com o agente falso e a sessão rodando no próprio processo."""
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -168,3 +169,24 @@ def test_pasta_de_agents_md_pedida(estudo: dict, tmp_path: Path) -> None:
     rb.main(estudo["argv"] + ["--agents-md", str(pasta)])
     terceira = estudo["chamadas"][2]
     assert terceira[terceira.index("--agents-md") + 1] == str(pasta / "repositorio-a.md")
+
+
+def metadados_com_cota(saida: Path, usada: float, inicio: str) -> None:
+    pasta = saida / "x" / "y"
+    pasta.mkdir(parents=True, exist_ok=True)
+    cota = {"primeira": {"cinco_horas": usada}, "ultima": {"cinco_horas": usada}}
+    (pasta / "metadados.json").write_text(json.dumps({"inicio": inicio, "cota": cota}), encoding="utf-8")
+
+
+def test_cota_alta_para_o_lote_antes_do_bloco(estudo: dict) -> None:
+    agora = rb.datetime.now(rb.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    metadados_com_cota(estudo["saida"], 0.9, agora)
+    assert "cota de 5 h em 90%" in rb.main(estudo["argv"])
+    assert estudo["chamadas"] == []
+
+
+def test_leitura_de_cota_antiga_ou_limite_desligado_nao_param(estudo: dict) -> None:
+    metadados_com_cota(estudo["saida"], 0.9, "2026-01-01T00:00:00Z")
+    assert rb.main(estudo["argv"]) == ""
+    args = rb.construir_parser().parse_args(estudo["argv"] + ["--cota-maxima", "1"])
+    assert rb.cota_esgotada(args) == ""

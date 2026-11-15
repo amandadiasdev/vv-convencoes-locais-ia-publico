@@ -26,6 +26,18 @@ Cada tarefa roda nas condições 2 (repositório sem `AGENTS.md`) e 3 (repositó
 
 O `agents-md/repositorio-b.md` é o do estudo com a pasta dos testes corrigida para `tests/<subpacote>/` e a lista de subpacotes atualizada, porque as revisões de 2026 mudaram essa estrutura.
 
+## Outros modelos da família
+
+A mesma bateria (6 tarefas, condições 2 e 3, 4 execuções, mesma ordem sorteada) roda também com o Claude Haiku 5.5 e o Claude Opus 5.5, para ver se o efeito do `AGENTS.md` muda com o porte do modelo. Os três modelos têm data de corte de treinamento em junho de 2026, segundo a tabela de https://platform.claude.com/docs/en/models/overview (consultada em 15/11/2026), e todas as tarefas são de julho a outubro de 2026. O esforço continua fixo em `medium`, como no Sonnet.
+
+| Modelo            | Comando                   | Pasta dos dados                   |
+| ----------------- | ------------------------- | --------------------------------- |
+| Claude Sonnet 5.5 | `make exploratorio`       | `dados/exploratorio/tentativa-2/` |
+| Claude Haiku 5.5  | `make exploratorio-haiku` | `dados/exploratorio/haiku-5-5/`   |
+| Claude Opus 5.5   | `make exploratorio-opus`  | `dados/exploratorio/opus-5-5/`    |
+
+O lote para antes de começar um bloco quando a última leitura da cota de 5 horas passa de 85%, e basta rodar o mesmo comando de novo depois que a janela reiniciar. A opção `OPCOES="--cota-maxima 1"` desliga essa trava. Para os testes estatísticos de um modelo, passe a pasta dele ao `estatistica.py`.
+
 ## Arquivos
 
 | Arquivo                             | Conteúdo                                                              |

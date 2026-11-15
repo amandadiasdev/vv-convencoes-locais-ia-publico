@@ -1,6 +1,9 @@
-"""Testes estatísticos da tentativa 2 do exploratório (exploratorio/README.md).
+"""Testes estatísticos de uma bateria do exploratório (exploratorio/README.md).
 
-Uso, da raiz: uv run --with scipy==1.16.3 python exploratorio/estatistica.py
+Uso, da raiz: uv run --with scipy==1.16.3 python exploratorio/estatistica.py [pasta]
+
+A pasta padrão é `dados/exploratorio/tentativa-2` (Claude Sonnet 5.5). As do Haiku
+e do Opus são `dados/exploratorio/haiku-5-5` e `dados/exploratorio/opus-5-5`.
 
 McNemar exato por bloco (tarefa e execução), com Holm nas quatro medidas, e
 Wilcoxon pareado por tarefa na densidade média do Ruff, como no estudo (Seção 8.9).
@@ -8,14 +11,24 @@ Wilcoxon pareado por tarefa na densidade média do Ruff, como no estudo (Seção
 
 import csv
 import statistics as st
+import sys
 from pathlib import Path
 
 from scipy.stats import binomtest, wilcoxon
 
-B = Path("dados/exploratorio/tentativa-2")
-a = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "automatico.csv").read_text(encoding="utf-8").splitlines())}
-f = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "funcional.csv").read_text(encoding="utf-8").splitlines())}
-r = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "regras.csv").read_text(encoding="utf-8").splitlines())}
+B = Path(sys.argv[1] if len(sys.argv) > 1 else "dados/exploratorio/tentativa-2")
+a = {
+    (x["tarefa"], x["condicao"], x["execucao"]): x
+    for x in csv.DictReader((B / "automatico.csv").read_text(encoding="utf-8").splitlines())
+}
+f = {
+    (x["tarefa"], x["condicao"], x["execucao"]): x
+    for x in csv.DictReader((B / "funcional.csv").read_text(encoding="utf-8").splitlines())
+}
+r = {
+    (x["tarefa"], x["condicao"], x["execucao"]): x
+    for x in csv.DictReader((B / "regras.csv").read_text(encoding="utf-8").splitlines())
+}
 tarefas = sorted({k[0] for k in a})
 execucoes = sorted({k[2] for k in a})
 blocos = sorted({(k[0], k[2]) for k in a})
