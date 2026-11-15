@@ -1046,6 +1046,16 @@ def _bloqueio_de_web(parser: argparse.ArgumentParser, args: argparse.Namespace) 
     return list(padrao or [])
 
 
+# Fechar o terminal (SIGHUP) ou encerrar o script (SIGTERM) segue o caminho do
+# Ctrl+C: o grupo da sessão é encerrado e a pasta de trabalho é apagada. Sem isso,
+# o agente continuava rodando sozinho e a cópia ficava em /var/tmp (piloto, #27).
+SINAIS_DE_TERMINO = (signal.SIGTERM, signal.SIGHUP)
+
+
+def _interromper(sinal: int, _quadro) -> None:
+    raise KeyboardInterrupt(f"sinal {signal.Signals(sinal).name}")
+
+
 def main(argv: list[str] | None = None) -> dict:
     parser = construir_parser()
     args = parser.parse_args(argv)
@@ -1068,10 +1078,14 @@ def main(argv: list[str] | None = None) -> dict:
     args.bloqueio_web = _bloqueio_de_web(parser, args)
     if args.base.resolve().is_relative_to(Path.home().resolve()):
         parser.error(f"--base precisa ficar fora da pasta pessoal, senão o agente lê os arquivos dela: {args.base}")
+    anteriores = {sinal: signal.signal(sinal, _interromper) for sinal in SINAIS_DE_TERMINO}
     try:
         metadados = executar(args)
     except ErroDeIsolamento as erro:
         parser.exit(2, f"execução cancelada: {erro}\n")
+    finally:
+        for sinal, tratador in anteriores.items():
+            signal.signal(sinal, tratador)
     print(json.dumps(metadados, ensure_ascii=False))
     return metadados
 

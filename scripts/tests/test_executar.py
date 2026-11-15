@@ -11,6 +11,7 @@ import os
 import platform
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -876,6 +877,28 @@ def test_processo_em_segundo_plano_nao_sobrevive_a_sessao(projeto: dict) -> None
             return
         subprocess.run(["sleep", "0.1"], check=False)
     pytest.fail(f"o processo {pid}, aberto em segundo plano pelo agente, continua vivo")
+
+
+@pytest.mark.parametrize("sinal", ["SIGTERM", "SIGHUP"])
+def test_sinal_de_termino_encerra_o_agente_e_apaga_a_copia(projeto: dict, tmp_path: Path, sinal: str) -> None:
+    arquivo_pid = tmp_path / "pid-do-agente"
+    fonte = f"import os, pathlib, time; pathlib.Path({str(arquivo_pid)!r}).write_text(str(os.getpid())); time.sleep(60)"
+    argv = argumentos(projeto, comando=programa(fonte), modelo="modelo-x", manter_copia=False)
+    script = Path(__file__).resolve().parents[1] / "executar.py"
+    processo = subprocess.Popen([sys.executable, str(script), *argv], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    for _ in range(300):
+        if arquivo_pid.exists() and arquivo_pid.read_text():
+            break
+        subprocess.run(["sleep", "0.1"], check=False)
+    pid = int(arquivo_pid.read_text())
+    processo.send_signal(getattr(signal, sinal))
+    processo.wait(timeout=60)
+    with pytest.raises(ProcessLookupError):
+        for _ in range(50):
+            os.kill(pid, 0)
+            subprocess.run(["sleep", "0.1"], check=False)
+    trabalho = projeto["base"] / "a" / "a-1" / "2" / "claude-code" / "3"
+    assert not trabalho.exists()
 
 
 def test_home_do_antigravity_recebe_so_o_arquivo_do_login(tmp_path: Path) -> None:
