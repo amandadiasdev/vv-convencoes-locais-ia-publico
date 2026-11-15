@@ -6,9 +6,11 @@ McNemar exato por bloco (tarefa e execução), com Holm nas quatro medidas, e
 Wilcoxon pareado por tarefa na densidade média do Ruff, como no estudo (Seção 8.9).
 """
 
-import csv, statistics as st
+import csv
+import statistics as st
 from pathlib import Path
-from scipy.stats import wilcoxon, binomtest
+
+from scipy.stats import binomtest, wilcoxon
 
 B = Path("dados/exploratorio/tentativa-2")
 a = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader(open(B / "automatico.csv"))}
