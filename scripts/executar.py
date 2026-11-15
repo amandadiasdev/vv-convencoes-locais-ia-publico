@@ -161,19 +161,24 @@ def _existe(caminho: Path) -> bool:
     return caminho.exists() or caminho.is_symlink()
 
 
-def _git(*args: str, cwd: Path | None = None) -> str:
+def _git_bytes(*args: str, cwd: Path | None = None) -> bytes:
+    """Saída do git em bytes, sem decodificar: um arquivo fora do UTF-8 passa intacto."""
     comando = ["git", *args]
     processo = subprocess.run(
         comando,
-        check=False, cwd=cwd,
+        check=False,
+        cwd=cwd,
         env={**os.environ, **AMBIENTE_GIT},
         capture_output=True,
-        text=True,
-        errors="replace",
     )
     if processo.returncode != 0:
-        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")
+        erro = processo.stderr.decode("utf-8", errors="replace").strip()[-500:]
+        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {erro}")
     return processo.stdout
+
+
+def _git(*args: str, cwd: Path | None = None) -> str:
+    return _git_bytes(*args, cwd=cwd).decode("utf-8", errors="replace")
 
 
 # --- passo 1: pastas acima da cópia ------------------------------------------
@@ -477,14 +482,16 @@ def _encerrar_grupo(processo: subprocess.Popen) -> None:
 # --- passo 7: diff ------------------------------------------------------------
 
 
-def coletar_diff(copia: Path, commit: str) -> str:
+def coletar_diff(copia: Path, commit: str) -> bytes:
     """Diff da cópia contra o commit inicial, com arquivos novos, alterados e apagados.
 
     Comparar com o commit do passo 5, e não com o índice, faz o diff pegar também as
-    mudanças que o próprio agente tiver commitado.
+    mudanças que o próprio agente tiver commitado. O diff fica em bytes do começo ao
+    fim: lido como texto, um arquivo fora do UTF-8 sairia corrompido, e o `git apply`
+    da verificação refaria uma cópia diferente da original (piloto, #27).
     """
     _git("add", "-A", cwd=copia)
-    return _git("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
+    return _git_bytes("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
 
 
 def arquivos_acrescentados_ou_modificados(copia: Path, commit: str) -> list[str]:
@@ -609,7 +616,7 @@ def comandos_de_rede(comandos: list[str]) -> list[str]:
 
 
 def gravar(
-    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: str, comandos: list[str]
+    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: bytes, comandos: list[str]
 ) -> None:
     """Grava os seis arquivos da execução. Falha se a pasta já existe."""
     saida.mkdir(parents=True)
@@ -617,7 +624,7 @@ def gravar(
     (saida / "enunciado.txt").write_text(enunciado)
     (saida / "contexto.txt").write_text("\n".join(contexto) + "\n")
     (saida / "saida-agente.log").write_text(log)
-    (saida / "mudancas.diff").write_text(diff)
+    (saida / "mudancas.diff").write_bytes(diff)
     (saida / "comandos.log").write_text("".join(comando.rstrip("\n") + "\n" for comando in comandos))
 
 
@@ -793,7 +800,7 @@ def _executar_numa_pasta_nova(
     try:
         diff = coletar_diff(copia, commit)
     except RuntimeError as erro:
-        diff, status = "", "falha"
+        diff, status = b"", "falha"
         contexto += ["", f"[passo 7] PROBLEMA: não foi possível tirar o diff: {erro}"]
     conferencia = _conferir_validade(copia, commit, status)
     contexto += validade.linhas_do_contexto(conferencia)
