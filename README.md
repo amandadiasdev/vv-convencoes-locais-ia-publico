@@ -92,6 +92,7 @@ python scripts/executar.py \
 - No fim, a pasta de trabalho da execução, com a cópia, é apagada (Seção 4.7 do
   protocolo), e a `HOME` do Antigravity é nova a cada execução. Rode uma execução
   por vez em cada máquina. `--manter-copia` serve só para depurar o script.
+- O `comandos.log` tem um comando de terminal do agente por linha. O comando com quebra de linha vai como string JSON, entre aspas: a linha que começa com `"` se lê com `json.loads` (ou com `ler_comandos`, do `executar.py`). Em `ferramentas.habilitadas`, nos metadados, fica a lista de ferramentas que a sessão anunciou no início do trace, sem as de web desligadas; no Claude Code, também `skills`, `plugins` e `servidores_mcp` (Seção 21 do protocolo).
 - A sessão recebe `TMPDIR`, `TMP` e `TEMP` dentro da pasta de trabalho, e o grupo de processos dela é encerrado no fim, mesmo no fim normal. As entradas novas de `/tmp` e `/var/tmp` citadas nos comandos do agente, e os caches derivados, são apagadas e vão para `sobras_apagadas`. As outras entradas novas ficam em `sobras_fora_da_copia`, nos metadados e no `contexto.txt`: confira e apague à mão antes da sessão seguinte (Seção 21 do protocolo).
 - O script só roda em Linux (ou WSL): usa `/var/tmp`, grupos de processo e
   vínculos simbólicos.
