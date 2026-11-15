@@ -13,9 +13,9 @@ from pathlib import Path
 from scipy.stats import binomtest, wilcoxon
 
 B = Path("dados/exploratorio/tentativa-2")
-a = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader(open(B / "automatico.csv"))}
-f = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader(open(B / "funcional.csv"))}
-r = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader(open(B / "regras.csv"))}
+a = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "automatico.csv").read_text(encoding="utf-8").splitlines())}
+f = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "funcional.csv").read_text(encoding="utf-8").splitlines())}
+r = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "regras.csv").read_text(encoding="utf-8").splitlines())}
 tarefas = sorted({k[0] for k in a})
 blocos = sorted({(k[0], k[2]) for k in a})
 medidas = {
