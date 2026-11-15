@@ -156,6 +156,20 @@ def test_ruff_quebrado_falha_alto_em_vez_de_devolver_conforme(copia: Path) -> No
         va.medir(copia, diff_do_agente(copia), RUFF_QUEBRADO)
 
 
+def test_linhas_adicionadas_desfaz_as_aspas_do_nome_com_acento() -> None:
+    diff = (
+        'diff --git "a/caf\\303\\251.py" "b/caf\\303\\251.py"\n'
+        "new file mode 100644\n"
+        "--- /dev/null\n"
+        '+++ "b/caf\\303\\251.py"\n'
+        "@@ -0,0 +1 @@\n"
+        "+X = 1\n"
+    )
+    assert va.linhas_adicionadas(diff) == {"café.py": {1}}
+    assert va.desfazer_aspas('"b/com\\"aspas\\\\.py"') == 'b/com"aspas\\.py'
+    assert va.desfazer_aspas("b/simples.py") == "b/simples.py"
+
+
 def test_linhas_adicionadas_le_hunks_e_arquivos_novos() -> None:
     diff = """diff --git a/a.py b/a.py
 --- a/a.py

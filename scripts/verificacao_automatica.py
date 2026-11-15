@@ -43,6 +43,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import executar
+
+RAIZ = Path(__file__).resolve().parents[1]
+
 EXTENSOES_PYTHON = {".py", ".pyi"}
 CABECALHO_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 COLUNAS = [
@@ -66,9 +70,35 @@ LinhasPorArquivo = dict[str, set[int]]
 AMBIENTE_GIT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
 
 
+ESCAPES_DO_GIT = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
+
+
+def desfazer_aspas(caminho: str) -> str:
+    """Nome do arquivo como está no disco, a partir do nome que o git escreve no diff.
+
+    Um nome com acento sai entre aspas, com cada byte fora do ASCII em octal
+    (`"b/caf\\303\\251.py"`). Sem desfazer isso, o arquivo não casa com o que está
+    na cópia e some da medida (piloto, #27).
+    """
+    if not (len(caminho) >= 2 and caminho[0] == caminho[-1] == '"'):
+        return caminho
+    interno, bruto, i = caminho[1:-1], bytearray(), 0
+    while i < len(interno):
+        if interno[i] != "\\":
+            bruto += interno[i].encode("utf-8")
+            i += 1
+        elif interno[i + 1] in "01234567":
+            bruto.append(int(interno[i + 1 : i + 4], 8))
+            i += 4
+        else:
+            bruto.append(ESCAPES_DO_GIT[interno[i + 1]])
+            i += 2
+    return bruto.decode("utf-8", errors="replace")
+
+
 def _caminho_do_cabecalho(linha: str) -> str | None:
-    """Caminho de um cabeçalho `+++`/`---`, sem o prefixo `a/` ou `b/`."""
-    caminho = linha[4:].split("\t")[0].strip()
+    """Caminho de um cabeçalho `+++`/`---`, sem as aspas do git e sem o prefixo `a/` ou `b/`."""
+    caminho = desfazer_aspas(linha[4:].split("\t")[0].strip())
     if caminho == "/dev/null":
         return None
     return caminho[2:] if caminho[:2] in ("a/", "b/") else caminho
@@ -250,24 +280,36 @@ def apagar(pasta: Path) -> None:
     shutil.rmtree(pasta, onexc=liberar_e_repetir)
 
 
-def reconstruir_copia(diff: Path, destino: Path, origem: str | None = None, revisao: str | None = None) -> None:
+def reconstruir_copia(
+    diff: Path,
+    destino: Path,
+    origem: str | None = None,
+    revisao: str | None = None,
+    agents_md: Path | None = None,
+) -> None:
     """Refaz a cópia de depois da sessão a partir do `mudancas.diff` (protocolo, seção 12.1).
 
     A cópia da execução fica fora do repositório, e o dado bruto guarda só o diff.
-    A base é a mesma do commit inicial da execução: uma pasta vazia na condição 1;
-    o projeto na revisão inicial, sem o histórico, nas condições 2 e 3. Para as duas
-    medidas, a cópia refeita equivale à original, porque elas olham só os arquivos e
-    as linhas do diff. Um diff que não aplica falha alto.
+    A base é a mesma do commit inicial da execução, montada pelos passos 2 a 5 do
+    `scripts/executar.py`: uma pasta vazia na condição 1; o projeto na revisão
+    inicial, sem o histórico e sem os arquivos de instrução do próprio projeto, nas
+    condições 2 e 3; e, na condição 3, com o `AGENTS.md` experimental e o vínculo
+    `CLAUDE.md`. Sem os passos 3 e 4, um diff que mexe no `AGENTS.md` não aplicaria
+    (piloto, #27). Para as duas medidas, a cópia refeita equivale à original, porque
+    elas olham só os arquivos e as linhas do diff. Um diff que não aplica falha alto.
     """
     if origem:
         _git("clone", "--quiet", origem, str(destino))
         _git("checkout", "--quiet", "--detach", revisao, cwd=destino)
         apagar(destino / ".git")
+        executar.limpar_arquivos_de_instrucao(destino)
     else:
         destino.mkdir(parents=True)
+    if agents_md:
+        executar.instalar_agents_md(destino, agents_md)
     # O repositório próprio impede que o `git apply` suba até um repositório acima.
-    _git("init", "-q", cwd=destino)
-    if diff.exists() and diff.read_text().strip():
+    executar.commit_inicial(destino)
+    if diff.exists() and diff.read_bytes().strip():
         _git("apply", "--binary", "--whitespace=nowarn", str(diff.resolve()), cwd=destino)
 
 
@@ -289,6 +331,11 @@ def main() -> None:
     )
     parser.add_argument("--origem", help="clone do projeto, para refazer a cópia nas condições 2 e 3")
     parser.add_argument("--revisao-inicial", help="revisão inicial da tarefa, para refazer a cópia nas condições 2 e 3")
+    parser.add_argument(
+        "--agents-md",
+        type=Path,
+        help="AGENTS.md experimental da condição 3; sem ele, o de protocolo/agents-md/repositorio-<repo>.md",
+    )
     parser.add_argument("--diff", type=Path, required=True)
     for campo in ("repo", "tarefa", "condicao", "agente", "execucao"):
         parser.add_argument(f"--{campo}", required=True)
@@ -328,14 +375,19 @@ def main() -> None:
         parser.error(f"a configuração não existe: {args.config}")
     # O Ruff roda de dentro da cópia; um caminho relativo seria lido a partir dela.
     args.config = args.config.resolve()
-    diff = args.diff.read_text() if args.diff.exists() else ""
+    # Em bytes e decodificado sem falhar: aqui só os números de linha importam, e o
+    # `git apply` da cópia refeita lê o arquivo original.
+    diff = args.diff.read_bytes().decode("utf-8", errors="replace") if args.diff.exists() else ""
     ruff = shlex.split(args.ruff) if args.ruff else ["uvx", f"ruff@{versao}"]
     if args.copia:
         medida = medir(args.copia, diff, ruff, args.config, cobrada, versao)
     else:
         with tempfile.TemporaryDirectory(prefix="vv-copia-") as temporaria:
             copia = Path(temporaria) / "copia"
-            reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial)
+            agents_md = None
+            if args.condicao == "3":
+                agents_md = args.agents_md or RAIZ / "protocolo" / "agents-md" / f"repositorio-{args.repo}.md"
+            reconstruir_copia(args.diff, copia, args.origem, args.revisao_inicial, agents_md)
             medida = medir(copia, diff, ruff, args.config, cobrada, versao)
     identificacao = {campo: getattr(args, campo) for campo in ("repo", "tarefa", "condicao", "agente", "execucao")}
     gravar_linha(args.saida, {**identificacao, **medida})

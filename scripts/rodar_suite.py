@@ -133,7 +133,7 @@ def refazer_copia(
         executar.instalar_agents_md(copia, agents_md)
     executar.commit_inicial(copia)
     for mudanca in (diff, correcao):
-        if mudanca and mudanca.exists() and mudanca.read_text(encoding="utf-8").strip():
+        if mudanca and mudanca.exists() and mudanca.read_bytes().strip():
             executar._git("apply", "--binary", "--whitespace=nowarn", str(mudanca.resolve()), cwd=copia)
 
 

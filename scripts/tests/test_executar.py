@@ -11,6 +11,7 @@ import os
 import platform
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import executar as ex
 import validade
+import verificacao_automatica as va
 
 AGENTS_MD = "# Convenções do repositório A\n\n- Use `pathlib`.\n"
 # Arquivos de instrução que o próprio projeto traz e que precisam sair da cópia.
@@ -461,7 +463,8 @@ def test_metadados_cobrem_os_cinco_itens_do_protocolo(projeto: dict) -> None:
     assert "versao_cli" in metadados  # versão da CLI
     assert metadados["inicio"].endswith("Z") and metadados["fim"].endswith("Z")  # data
     assert metadados["comando"] and metadados["limite_de_tempo_min"] == ex.LIMITE_PADRAO_MIN  # parâmetros
-    assert set(metadados["ferramentas"]) == {"habilitadas", "desabilitadas"}  # conjunto de ferramentas
+    assert set(metadados["ferramentas"]) == {"habilitadas", "fonte", "desabilitadas"}  # conjunto de ferramentas
+    assert metadados["ferramentas"]["habilitadas"] == ["padrao-da-cli"]  # o agente falso não anuncia ferramentas
     # O agente falso não é uma sessão de verdade, e os metadados não prometem bloqueio.
     assert metadados["acesso_web"] is True and metadados["mecanismo_de_bloqueio_web"] == "nenhum"
     assert metadados["status"] == "concluida" and metadados["codigo_de_saida"] == 0
@@ -647,6 +650,50 @@ def test_comandos_de_rede_marcam_a_execucao() -> None:
     assert ex.comandos_de_rede(comandos) == comandos[1:3]
 
 
+def test_comandos_log_tem_um_comando_por_linha_mesmo_com_quebra(projeto: dict) -> None:
+    varias = 'python3 -c "\nimport sys\nprint(sys.version)\n"'
+    entre_aspas = '"$HOME/bin/ruff" check .'
+    passos = [
+        passo_do_antigravity(i, "DONE", "run_command", {"CommandLine": comando})
+        for i, comando in enumerate(["ls", varias, entre_aspas, "grep -n 'a\\\\b' x.py"])
+    ]
+    fonte = "import pathlib; pathlib.Path('novo.py').write_text('X = 1\\n')\n" + "".join(
+        f"print({passo!r})\n" for passo in passos
+    )
+    rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    texto = (pasta_de_saida(projeto) / "comandos.log").read_text()
+    assert len(texto.splitlines()) == 4
+    assert texto.splitlines()[0] == "ls"
+    assert ex.ler_comandos(texto) == ["ls", varias, entre_aspas, "grep -n 'a\\\\b' x.py"]
+
+
+def test_ferramentas_vem_do_evento_inicial_do_antigravity_sem_as_desligadas() -> None:
+    inicio = {"event": "init", "init": {"model": "m", "tools": ["run_command", "read_url_content", "search_web"]}}
+    registro = ex.registro_de_ferramentas(ex.inicio_da_sessao(json.dumps(inicio)), None, ["read_url_content"])
+    assert registro == {
+        "habilitadas": ["run_command", "search_web"],
+        "fonte": "evento inicial do trace, sem as desligadas",
+        "desabilitadas": ["read_url_content"],
+    }
+
+
+def test_ferramentas_skills_e_plugins_vem_do_evento_inicial_do_claude_code() -> None:
+    inicio = {
+        "type": "system",
+        "subtype": "init",
+        "tools": ["Bash", "Edit"],
+        "skills": ["pdf"],
+        "plugins": [{"name": "cc-plugin-agents-md", "path": "/x"}],
+        "mcp_servers": [],
+    }
+    bruto = json.dumps(inicio) + "\n" + json.dumps({"type": "result"}) + "\n"
+    registro = ex.registro_de_ferramentas(ex.inicio_da_sessao(bruto), None, [])
+    assert registro["habilitadas"] == ["Bash", "Edit"]
+    assert registro["skills"] == ["pdf"]
+    assert registro["plugins"] == ["cc-plugin-agents-md"]
+    assert registro["servidores_mcp"] == []
+
+
 def test_comandos_log_e_marca_de_rede_na_execucao(projeto: dict) -> None:
     fonte = (
         "import json\n"
@@ -825,3 +872,119 @@ def test_limpar_arquivos_de_instrucao_pega_pasta_e_subpasta(tmp_path: Path) -> N
     assert sorted(removidos) == [".agents", ".claude", "CLAUDE.md", "GEMINI.md", "docs/AGENTS.md"]
     assert (tmp_path / "pkg" / "modulo.py").exists()
     assert not (tmp_path / ".claude").exists()
+
+
+# --- diff completo: a cópia refeita a partir dele é igual (piloto, #27) --------
+
+
+def rediff(refeita: Path) -> bytes:
+    """O diff tirado de novo na cópia refeita, com o mesmo comando do passo 7."""
+    git(refeita, "add", "-A")
+    return subprocess.run(
+        ["git", "diff", "--cached", "--binary", "--no-color", "HEAD"], cwd=refeita, capture_output=True, check=True
+    ).stdout
+
+
+def test_diff_guarda_arquivo_fora_do_utf8_byte_a_byte(projeto: dict, tmp_path: Path) -> None:
+    fonte = (
+        "import pathlib\n"
+        "pathlib.Path('novo.py').write_text('X = 1\\n')\n"
+        "pathlib.Path('dados.txt').write_bytes(b'caf\\xe9\\n')\n"
+    )
+    rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    diff = pasta_de_saida(projeto) / "mudancas.diff"
+    assert b"+caf\xe9\n" in diff.read_bytes()
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(diff, refeita, str(projeto["origem"]), projeto["revisao"])
+    assert (refeita / "dados.txt").read_bytes() == b"caf\xe9\n"
+    assert rediff(refeita) == diff.read_bytes()
+
+
+def test_sessao_tem_pasta_temporaria_propria_fora_da_copia(projeto: dict) -> None:
+    fonte = "import pathlib, tempfile; pathlib.Path('tmp.py').write_text(repr(tempfile.gettempdir()))"
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    copia = copia_de(metadados)
+    assert (copia / "tmp.py").read_text() == repr(str(copia.parent / "tmp"))
+
+
+def test_processo_em_segundo_plano_nao_sobrevive_a_sessao(projeto: dict) -> None:
+    fonte = (
+        "import pathlib, subprocess, sys\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        "pathlib.Path('pid.py').write_text(f'PID = {p.pid}\\n')\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    pid = int((copia_de(metadados) / "pid.py").read_text().split("=")[1])
+    for _ in range(50):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return
+        subprocess.run(["sleep", "0.1"], check=False)
+    pytest.fail(f"o processo {pid}, aberto em segundo plano pelo agente, continua vivo")
+
+
+@pytest.mark.parametrize("sinal", ["SIGTERM", "SIGHUP"])
+def test_sinal_de_termino_encerra_o_agente_e_apaga_a_copia(projeto: dict, tmp_path: Path, sinal: str) -> None:
+    arquivo_pid = tmp_path / "pid-do-agente"
+    fonte = f"import os, pathlib, time; pathlib.Path({str(arquivo_pid)!r}).write_text(str(os.getpid())); time.sleep(60)"
+    argv = argumentos(projeto, comando=programa(fonte), modelo="modelo-x", manter_copia=False)
+    script = Path(__file__).resolve().parents[1] / "executar.py"
+    processo = subprocess.Popen([sys.executable, str(script), *argv], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    for _ in range(300):
+        if arquivo_pid.exists() and arquivo_pid.read_text():
+            break
+        subprocess.run(["sleep", "0.1"], check=False)
+    pid = int(arquivo_pid.read_text())
+    processo.send_signal(getattr(signal, sinal))
+    processo.wait(timeout=60)
+    with pytest.raises(ProcessLookupError):
+        for _ in range(50):
+            os.kill(pid, 0)
+            subprocess.run(["sleep", "0.1"], check=False)
+    trabalho = projeto["base"] / "a" / "a-1" / "2" / "claude-code" / "3"
+    assert not trabalho.exists()
+
+
+def test_home_do_antigravity_recebe_so_o_arquivo_do_login(tmp_path: Path) -> None:
+    pessoal = tmp_path / "pessoal" / ".gemini"
+    escrever(pessoal / "antigravity-cli" / "antigravity-oauth-token", "segredo")
+    escrever(pessoal / "GEMINI.md", "regra global")
+    escrever(pessoal / "antigravity-cli" / "brain" / "nota.md", "memória")
+    credencial = pessoal / "antigravity-cli" / "antigravity-oauth-token"
+    ambiente = ex.ambiente_da_sessao("antigravity", tmp_path / "trabalho", None, None, credencial)
+    home = Path(ambiente["HOME"])
+    arquivos = sorted(p.relative_to(home).as_posix() for p in home.rglob("*") if p.is_file())
+    assert arquivos == [".gemini/antigravity-cli/antigravity-oauth-token"]
+    assert (home / ex.CREDENCIAL_ANTIGRAVITY).read_text() == "segredo"
+    assert not any(linha.startswith("PROBLEMA") for linha in ex.conferir_configuracao_global("antigravity", ambiente))
+
+
+def test_limpar_sobras_apaga_so_o_citado_e_os_caches(tmp_path: Path) -> None:
+    temporaria = tmp_path / "tmp"
+    (temporaria / "antiga").mkdir(parents=True)
+    antes = ex.entradas_temporarias((temporaria,))
+    for nome in ("v", "vv", "__pycache__", "base"):
+        (temporaria / nome).mkdir()
+    (temporaria / "t.py").write_text("x = 1\n")
+    comandos = [f"python -m venv {temporaria}/v", f"pytest {temporaria}/t.py"]
+    apagadas, mantidas = ex.limpar_sobras(antes, comandos, temporaria / "base", (temporaria,))
+    assert sorted(Path(p).name for p in apagadas) == ["__pycache__", "t.py", "v"]
+    assert [Path(p).name for p in mantidas] == ["vv"]
+    assert sorted(p.name for p in temporaria.iterdir()) == ["antiga", "base", "vv"]
+
+
+def test_copia_refeita_aplica_diff_que_mexe_no_agents_md(projeto: dict, tmp_path: Path) -> None:
+    fonte = (
+        "import pathlib\n"
+        "p = pathlib.Path('AGENTS.md')\n"
+        "p.write_text(p.read_text() + '- Nova regra.\\n')\n"
+        "pathlib.Path('novo.py').write_text('X = 1\\n')\n"
+    )
+    rodar(projeto, condicao="3", comando=programa(fonte), modelo="modelo-x")
+    diff = pasta_de_saida(projeto, "3") / "mudancas.diff"
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(diff, refeita, str(projeto["origem"]), projeto["revisao"], projeto["agents_md"])
+    assert (refeita / "AGENTS.md").read_text() == AGENTS_MD + "- Nova regra.\n"
+    assert not (refeita / "GEMINI.md").exists()
+    assert rediff(refeita) == diff.read_bytes()

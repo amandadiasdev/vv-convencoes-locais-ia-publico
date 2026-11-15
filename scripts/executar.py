@@ -18,7 +18,8 @@ pelo mesmo procedimento, sempre nesta ordem:
 7. tira o diff contra o commit do passo 5 e classifica a tentativa (seção 19);
 8. grava os seis arquivos da tentativa válida em `dados/brutos/<...>/`, e os da
    inválida em `dados/brutos/tentativas-invalidas/<...>/tentativa-<n>/`;
-9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo).
+9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo),
+   e o que a sessão deixou citado em `/tmp` e `/var/tmp` (seção 21).
 
 Qualquer instrução que sobre de outro lugar entra no prompt do agente e contamina
 a medida: por isso os passos 1, 4 e 6 cancelam a execução quando encontram algo, e
@@ -42,6 +43,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -122,6 +124,13 @@ PADRAO_DE_REDE = re.compile(
     re.IGNORECASE,
 )
 
+# Pastas temporárias da máquina, fora da cópia, onde o agente costuma deixar
+# ambientes Python e scripts de teste. O que a sessão deixar ali e citar nos
+# próprios comandos é apagado no fim, para que a sessão seguinte não encontre
+# nada pronto (piloto, #27). Os caches derivados saem mesmo sem citação.
+PASTAS_TEMPORARIAS = (Path("/tmp"), Path("/var/tmp"))
+CACHES_DERIVADOS = frozenset({"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"})
+
 # O git do experimento roda sem a configuração pessoal de quem executa: um
 # `init.templateDir` instalaria ganchos na cópia e um `core.excludesFile` deixaria
 # arquivos do agente fora do diff.
@@ -161,19 +170,24 @@ def _existe(caminho: Path) -> bool:
     return caminho.exists() or caminho.is_symlink()
 
 
-def _git(*args: str, cwd: Path | None = None) -> str:
+def _git_bytes(*args: str, cwd: Path | None = None) -> bytes:
+    """Saída do git em bytes, sem decodificar: um arquivo fora do UTF-8 passa intacto."""
     comando = ["git", *args]
     processo = subprocess.run(
         comando,
-        check=False, cwd=cwd,
+        check=False,
+        cwd=cwd,
         env={**os.environ, **AMBIENTE_GIT},
         capture_output=True,
-        text=True,
-        errors="replace",
     )
     if processo.returncode != 0:
-        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {processo.stderr.strip()[-500:]}")
+        erro = processo.stderr.decode("utf-8", errors="replace").strip()[-500:]
+        raise RuntimeError(f"`{shlex.join(comando)}` falhou ({processo.returncode}): {erro}")
     return processo.stdout
+
+
+def _git(*args: str, cwd: Path | None = None) -> str:
+    return _git_bytes(*args, cwd=cwd).decode("utf-8", errors="replace")
 
 
 # --- passo 1: pastas acima da cópia ------------------------------------------
@@ -277,8 +291,26 @@ def commit_inicial(copia: Path) -> str:
 # --- passo 6: configuração global e sessão ------------------------------------
 
 
+CREDENCIAL_ANTIGRAVITY = Path(".gemini") / "antigravity-cli" / "antigravity-oauth-token"
+
+
+def credencial_antigravity_padrao() -> Path | None:
+    """Arquivo do login do Antigravity na pasta pessoal de quem roda, se existir.
+
+    Sem chaveiro do sistema (no WSL, por exemplo), o `agy` guarda o login nesse
+    arquivo, e não no chaveiro, e a sessão com `HOME` vazio pede login de novo
+    (piloto, #27).
+    """
+    caminho = Path.home() / CREDENCIAL_ANTIGRAVITY
+    return caminho if caminho.is_file() else None
+
+
 def ambiente_da_sessao(
-    agente: str, trabalho: Path, config_claude: Path | None, home_vazio: Path | None
+    agente: str,
+    trabalho: Path,
+    config_claude: Path | None,
+    home_vazio: Path | None,
+    credencial_antigravity: Path | None = None,
 ) -> dict[str, str]:
     """Ambiente que neutraliza a configuração global do usuário na sessão.
 
@@ -288,9 +320,17 @@ def ambiente_da_sessao(
     somam em vez de se substituírem, então a sessão roda com `HOME` numa pasta
     vazia. Essa pasta é nova a cada execução: o Antigravity grava nela o próprio
     estado (`brain/`, `knowledge/`, `conversations/`), e uma pasta compartilhada
-    levaria a memória de uma execução para a seguinte (protocolo, seção 4.7).
+    levaria a memória de uma execução para a seguinte (protocolo, seção 4.7). Quando
+    o login fica num arquivo, só esse arquivo entra na pasta (seção 21).
     """
     ambiente = dict(os.environ)
+    # Pasta temporária própria, dentro da pasta de trabalho, que é apagada no fim:
+    # o que o agente e as ferramentas dele gravam no temporário padrão não passa
+    # para a sessão seguinte (piloto, #27).
+    temporaria = trabalho / "tmp"
+    temporaria.mkdir(parents=True, exist_ok=True)
+    for nome in ("TMPDIR", "TMP", "TEMP"):
+        ambiente[nome] = str(temporaria)
     if agente == "claude-code":
         config = config_claude or (trabalho / "config-claude")
         config.mkdir(parents=True, exist_ok=True)
@@ -302,6 +342,11 @@ def ambiente_da_sessao(
         home = home_vazio or (trabalho / "home")
         home.mkdir(parents=True, exist_ok=True)
         ambiente["HOME"] = str(home)
+        if credencial_antigravity:
+            destino = home / CREDENCIAL_ANTIGRAVITY
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(credencial_antigravity, destino)
+            destino.chmod(0o600)
     return ambiente
 
 
@@ -439,12 +484,17 @@ def rodar_sessao(
     corte não dependa de como cada CLI o implementa. A sessão roda em grupo de
     processos próprio, de modo que o corte leve junto os processos que o agente
     tiver aberto, que de outro modo continuariam mexendo na cópia durante o diff.
+    O grupo é encerrado também no fim normal: um processo que o agente deixou em
+    segundo plano (`comando &`) sobreviveria à sessão (piloto, #27).
     """
     with log.open("w") as saida:
         processo = subprocess.Popen(
             comando,
             cwd=copia,
             env=ambiente,
+            # Sem a entrada do terminal: um pedido de login ou de confirmação falha
+            # na hora, em vez de esperar uma resposta que nunca vem (piloto, #27).
+            stdin=subprocess.DEVNULL,
             stdout=saida,
             stderr=subprocess.STDOUT,
             start_new_session=True,
@@ -458,33 +508,92 @@ def rodar_sessao(
             # O grupo próprio não recebe o Ctrl+C do terminal, então sai junto aqui.
             _encerrar_grupo(processo)
             raise
+        _encerrar_grupo(processo)
     return codigo, "concluida" if codigo == 0 else "falha"
 
 
-def _encerrar_grupo(processo: subprocess.Popen) -> None:
-    for sinal, espera in ((signal.SIGTERM, 10), (signal.SIGKILL, 10)):
+def _encerrar_grupo(processo: subprocess.Popen, espera: float = 10) -> None:
+    """Encerra o grupo de processos da sessão, com SIGTERM e depois SIGKILL.
+
+    Com `start_new_session`, o número do grupo é o do processo que o abriu, e ele
+    continua valendo depois que esse processo termina, enquanto houver outro no
+    grupo. Por isso o grupo é procurado pelo número, e não pelo `getpgid`.
+    """
+    grupo = processo.pid
+    for sinal in (signal.SIGTERM, signal.SIGKILL):
         try:
-            os.killpg(os.getpgid(processo.pid), sinal)
+            os.killpg(grupo, sinal)
         except (ProcessLookupError, PermissionError):
             return
+        prazo = time.monotonic() + espera
+        while time.monotonic() < prazo:
+            processo.poll()
+            try:
+                os.killpg(grupo, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(0.1)
+
+
+# --- passo 9: sobras fora da cópia --------------------------------------------
+
+
+def entradas_temporarias(pastas: tuple[Path, ...] | None = None) -> set[Path]:
+    """Entradas de primeiro nível das pastas temporárias da máquina."""
+    achadas: set[Path] = set()
+    for pasta in pastas or PASTAS_TEMPORARIAS:
         try:
-            processo.wait(timeout=espera)
-            return
-        except subprocess.TimeoutExpired:
+            achadas |= set(pasta.iterdir())
+        except OSError:
             continue
+    return achadas
+
+
+def _citada(entrada: Path, texto: str) -> bool:
+    """A entrada aparece num comando do agente, e não só como começo de outro nome."""
+    return re.search(re.escape(str(entrada)) + r"(?![\w.-])", texto) is not None
+
+
+def limpar_sobras(
+    antes: set[Path], comandos: list[str], base: Path, pastas: tuple[Path, ...] | None = None
+) -> tuple[list[str], list[str]]:
+    """Apaga o que a sessão deixou nas pastas temporárias e devolve (apagadas, mantidas).
+
+    Só sai o que é novo, comparado com `antes`, e que o agente citou nos comandos,
+    além dos caches derivados. O resto fica e é registrado: pode ser de outro
+    programa da máquina, e quem executa confere à mão.
+    """
+    base = base.resolve()
+    apagadas, mantidas = [], []
+    texto = "\n".join(comandos)
+    for entrada in sorted(entradas_temporarias(pastas) - antes):
+        resolvida = entrada.resolve()
+        if resolvida == base or base.is_relative_to(resolvida):
+            continue  # a base das execuções, que tem a própria limpeza
+        if entrada.name in CACHES_DERIVADOS or _citada(entrada, texto):
+            if entrada.is_dir() and not entrada.is_symlink():
+                shutil.rmtree(entrada, ignore_errors=True)
+            else:
+                entrada.unlink(missing_ok=True)
+            apagadas.append(str(entrada))
+        else:
+            mantidas.append(str(entrada))
+    return apagadas, mantidas
 
 
 # --- passo 7: diff ------------------------------------------------------------
 
 
-def coletar_diff(copia: Path, commit: str) -> str:
+def coletar_diff(copia: Path, commit: str) -> bytes:
     """Diff da cópia contra o commit inicial, com arquivos novos, alterados e apagados.
 
     Comparar com o commit do passo 5, e não com o índice, faz o diff pegar também as
-    mudanças que o próprio agente tiver commitado.
+    mudanças que o próprio agente tiver commitado. O diff fica em bytes do começo ao
+    fim: lido como texto, um arquivo fora do UTF-8 sairia corrompido, e o `git apply`
+    da verificação refaria uma cópia diferente da original (piloto, #27).
     """
     _git("add", "-A", cwd=copia)
-    return _git("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
+    return _git_bytes("diff", "--cached", "--binary", "--no-color", commit, cwd=copia)
 
 
 def arquivos_acrescentados_ou_modificados(copia: Path, commit: str) -> list[str]:
@@ -604,12 +713,87 @@ def modelo_do_log(bruto: str) -> str | None:
     return None
 
 
+def linha_do_comando(comando: str) -> str:
+    """O comando numa linha só do `comandos.log`, sem perder nada.
+
+    Um comando de uma linha vai como está. Um comando com quebra de linha, como
+    `python3 -c "..."` com várias linhas, vai como string JSON, entre aspas e com
+    `\\n`; o mesmo vale para um comando que já começa com aspas, para que a regra
+    de leitura não tenha exceção: linha que começa com `"` é JSON. Antes, cada
+    linha do comando virava uma linha do arquivo, e o arquivo deixava de ter um
+    comando por linha (piloto, #27).
+    """
+    comando = comando.rstrip("\n")
+    if "\n" in comando or "\r" in comando or comando.startswith('"'):
+        return json.dumps(comando, ensure_ascii=False)
+    return comando
+
+
+def ler_comandos(texto: str) -> list[str]:
+    """Os comandos de um `comandos.log`, desfazendo a regra de `linha_do_comando`."""
+    return [json.loads(linha) if linha.startswith('"') else linha for linha in texto.splitlines()]
+
+
+def _nomes(valor) -> list[str]:
+    """Nomes de uma lista do evento inicial, que traz textos ou objetos com `name`."""
+    if not isinstance(valor, list):
+        return []
+    nomes = [item.get("name") if isinstance(item, dict) else item for item in valor]
+    return [str(nome) for nome in nomes if nome]
+
+
+def inicio_da_sessao(bruto: str) -> dict[str, list[str]]:
+    """Ferramentas, skills, plugins e servidores MCP que a sessão anunciou no início.
+
+    O Claude Code abre o `stream-json` com `{"type": "system", "subtype": "init"}`,
+    e o Antigravity, com `{"event": "init", "init": {...}}`. Os dois trazem a lista
+    `tools`; o Claude Code traz também `skills`, `plugins` e `mcp_servers`. Devolve
+    só as listas que vieram, e um dicionário vazio quando não há evento inicial.
+    """
+    for objeto in _objetos_json(bruto):
+        if not isinstance(objeto, dict):
+            continue
+        if objeto.get("type") == "system" and objeto.get("subtype") == "init":
+            inicio = objeto
+        elif objeto.get("event") == "init" and isinstance(objeto.get("init"), dict):
+            inicio = objeto["init"]
+        else:
+            continue
+        chaves = {"ferramentas": "tools", "skills": "skills", "plugins": "plugins", "servidores_mcp": "mcp_servers"}
+        return {nome: _nomes(inicio[chave]) for nome, chave in chaves.items() if chave in inicio}
+    return {}
+
+
+def registro_de_ferramentas(inicio: dict[str, list[str]], declaradas: list[str] | None, desligadas: list[str]) -> dict:
+    """Campo `ferramentas` dos metadados.
+
+    `habilitadas` é a lista que a própria sessão anunciou, sem as ferramentas de web
+    desligadas por regra de permissão (o Antigravity as anuncia mesmo negadas).
+    Sem evento inicial, como no agente de mentira, vale o que foi declarado na
+    chamada ou `padrao-da-cli`. Antes, o campo trazia sempre `padrao-da-cli`, e a
+    lista real só aparecia no `saida-agente.log` (piloto, #27).
+    """
+    anunciadas = inicio.get("ferramentas")
+    if anunciadas:
+        registro = {
+            "habilitadas": [nome for nome in anunciadas if nome not in desligadas],
+            "fonte": "evento inicial do trace, sem as desligadas",
+        }
+    else:
+        registro = {"habilitadas": declaradas or ["padrao-da-cli"], "fonte": "declaradas na chamada"}
+    registro["desabilitadas"] = desligadas
+    for nome in ("skills", "plugins", "servidores_mcp"):
+        if nome in inicio:
+            registro[nome] = inicio[nome]
+    return registro
+
+
 def comandos_de_rede(comandos: list[str]) -> list[str]:
     return [comando for comando in comandos if PADRAO_DE_REDE.search(comando)]
 
 
 def gravar(
-    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: str, comandos: list[str]
+    saida: Path, metadados: dict, enunciado: str, contexto: list[str], log: str, diff: bytes, comandos: list[str]
 ) -> None:
     """Grava os seis arquivos da execução. Falha se a pasta já existe."""
     saida.mkdir(parents=True)
@@ -617,8 +801,8 @@ def gravar(
     (saida / "enunciado.txt").write_text(enunciado)
     (saida / "contexto.txt").write_text("\n".join(contexto) + "\n")
     (saida / "saida-agente.log").write_text(log)
-    (saida / "mudancas.diff").write_text(diff)
-    (saida / "comandos.log").write_text("".join(comando.rstrip("\n") + "\n" for comando in comandos))
+    (saida / "mudancas.diff").write_bytes(diff)
+    (saida / "comandos.log").write_text("".join(linha_do_comando(comando) + "\n" for comando in comandos))
 
 
 # --- a execução inteira -------------------------------------------------------
@@ -773,9 +957,14 @@ def _executar_numa_pasta_nova(
     preparacao, commit, sha_agents_md = _preparar_passos_1_a_5(args, trabalho, copia)
     contexto += preparacao
 
-    ambiente = ambiente_da_sessao(args.agente, trabalho, args.config_claude, args.home_vazio)
+    credencial = None
+    if args.agente == "antigravity" and not de_mentira:
+        credencial = args.credencial_antigravity or credencial_antigravity_padrao()
+    ambiente = ambiente_da_sessao(args.agente, trabalho, args.config_claude, args.home_vazio, credencial)
     linhas = conferir_configuracao_global(args.agente, ambiente)
     contexto += ["", "[passo 6] configuração global do agente:"] + [f"  {linha}" for linha in linhas]
+    if args.agente == "antigravity":
+        contexto += [f"  credencial copiada para o HOME da sessão: {credencial or 'nenhuma (login no chaveiro)'}"]
     if any(linha.startswith("PROBLEMA") for linha in linhas):
         raise ErroDeIsolamento(f"há regra global para o agente {args.agente}: {linhas}")
 
@@ -784,6 +973,7 @@ def _executar_numa_pasta_nova(
     comando = _comando_da_sessao(args, enunciado, bloqueio)
     comando_de_versao = None if de_mentira else COMANDO_DE_VERSAO[args.agente]
 
+    temporarias_antes = entradas_temporarias()
     inicio = agora()
     log = trabalho / "saida-agente.log"
     codigo, status = rodar_sessao(comando, copia, ambiente, args.limite_min * 60, log)
@@ -793,7 +983,7 @@ def _executar_numa_pasta_nova(
     try:
         diff = coletar_diff(copia, commit)
     except RuntimeError as erro:
-        diff, status = "", "falha"
+        diff, status = b"", "falha"
         contexto += ["", f"[passo 7] PROBLEMA: não foi possível tirar o diff: {erro}"]
     conferencia = _conferir_validade(copia, commit, status)
     contexto += validade.linhas_do_contexto(conferencia)
@@ -803,6 +993,14 @@ def _executar_numa_pasta_nova(
     rede = comandos_de_rede(comandos)
     contexto += ["", "[rede] comandos do agente que alcançam a internet pelo terminal:"]
     contexto += [f"  {comando_de_rede}" for comando_de_rede in rede] or ["  nenhum"]
+
+    apagadas, mantidas = limpar_sobras(temporarias_antes, comandos, args.base)
+    contexto += ["", "[sobras] entradas novas em /tmp e /var/tmp apagadas (citadas pelo agente ou caches):"]
+    contexto += [f"  {entrada}" for entrada in apagadas] or ["  nenhuma"]
+    contexto += ["", "[sobras] entradas novas em /tmp e /var/tmp mantidas (sem citação; conferir à mão):"]
+    contexto += [f"  {entrada}" for entrada in mantidas] or ["  nenhuma"]
+    if mantidas:
+        print(f"atenção: entradas novas fora da cópia, sem citação, para conferir: {mantidas}", file=sys.stderr)
 
     web = _registro_de_web(args.agente, bloqueio, de_mentira, bruto)
     contexto += web["contexto"]
@@ -823,10 +1021,7 @@ def _executar_numa_pasta_nova(
         "comando": shlex.join(comando),
         "limite_de_tempo_min": args.limite_min,
         "modo_de_permissao": "n/a" if de_mentira else shlex.join(OPCOES_DE_PERMISSAO[args.agente]),
-        "ferramentas": {
-            "habilitadas": args.ferramenta_habilitada or ["padrao-da-cli"],
-            "desabilitadas": web["desligadas"],
-        },
+        "ferramentas": registro_de_ferramentas(inicio_da_sessao(bruto), args.ferramenta_habilitada, web["desligadas"]),
         "acesso_web": bool(web["ligadas"]),
         "ferramentas_de_web_ligadas": web["ligadas"],
         "mecanismo_de_bloqueio_web": web["mecanismo"],
@@ -835,6 +1030,8 @@ def _executar_numa_pasta_nova(
         "copia_removida": False,
         "comandos_de_rede": rede,
         "chamadas_de_web": web["chamadas"],
+        "sobras_apagadas": apagadas,
+        "sobras_fora_da_copia": mantidas,
         "codigo_de_saida": codigo,
         "status": status,
         **conferencia,
@@ -874,6 +1071,12 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--config-claude", type=Path, help="CLAUDE_CONFIG_DIR limpo; sem ela, uma pasta nova por execução"
+    )
+    parser.add_argument(
+        "--credencial-antigravity",
+        type=Path,
+        help="arquivo do login do agy, o único copiado para o HOME da sessão; "
+        "sem ela, ~/.gemini/antigravity-cli/antigravity-oauth-token, se existir",
     )
     parser.add_argument("--extra", action="append", default=[], help="opção a mais na linha de comando do agente")
     parser.add_argument("--ferramenta-habilitada", action="append", help="sem nenhuma, vale o padrão da CLI")
@@ -915,6 +1118,16 @@ def _bloqueio_de_web(parser: argparse.ArgumentParser, args: argparse.Namespace) 
     return list(padrao or [])
 
 
+# Fechar o terminal (SIGHUP) ou encerrar o script (SIGTERM) segue o caminho do
+# Ctrl+C: o grupo da sessão é encerrado e a pasta de trabalho é apagada. Sem isso,
+# o agente continuava rodando sozinho e a cópia ficava em /var/tmp (piloto, #27).
+SINAIS_DE_TERMINO = (signal.SIGTERM, signal.SIGHUP)
+
+
+def _interromper(sinal: int, _quadro) -> None:
+    raise KeyboardInterrupt(f"sinal {signal.Signals(sinal).name}")
+
+
 def main(argv: list[str] | None = None) -> dict:
     parser = construir_parser()
     args = parser.parse_args(argv)
@@ -937,10 +1150,14 @@ def main(argv: list[str] | None = None) -> dict:
     args.bloqueio_web = _bloqueio_de_web(parser, args)
     if args.base.resolve().is_relative_to(Path.home().resolve()):
         parser.error(f"--base precisa ficar fora da pasta pessoal, senão o agente lê os arquivos dela: {args.base}")
+    anteriores = {sinal: signal.signal(sinal, _interromper) for sinal in SINAIS_DE_TERMINO}
     try:
         metadados = executar(args)
     except ErroDeIsolamento as erro:
         parser.exit(2, f"execução cancelada: {erro}\n")
+    finally:
+        for sinal, tratador in anteriores.items():
+            signal.signal(sinal, tratador)
     print(json.dumps(metadados, ensure_ascii=False))
     return metadados
 
