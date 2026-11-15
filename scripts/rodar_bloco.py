@@ -47,6 +47,7 @@ import terminal
 
 RAIZ = Path(__file__).resolve().parents[1]
 REPOSITORIOS = RAIZ.parent / "repositorios-experimento"
+AGENTS_MD = RAIZ / "protocolo" / "agents-md"
 ORIGENS = {"a": REPOSITORIOS / "filesystem_spec", "b": REPOSITORIOS / "novelWriter"}
 MODELOS = {"claude-code": "claude-sonnet-5-5", "antigravity": "gemini-3.8-flash-medium"}
 # O mesmo padrão do `preparar_material_cego.py`.
@@ -92,7 +93,7 @@ def comando_da_posicao(p: situacao_coleta.Posicao, args: argparse.Namespace) -> 
         comando += ["--origem", str(args.origens[p.repo])]
         comando += ["--revisao-inicial", revisao_da_tarefa(args.tarefas, p.tarefa)]
     if p.condicao == "3":
-        comando += ["--agents-md", str(RAIZ / "protocolo" / "agents-md" / f"repositorio-{p.repo}.md")]
+        comando += ["--agents-md", str(args.agents_md / f"repositorio-{p.repo}.md")]
     if p.agente == "claude-code" and args.config_claude:
         comando += ["--config-claude", str(args.config_claude)]
     if args.base:
@@ -232,6 +233,7 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ordem", type=Path, default=situacao_coleta.ORDEM_PADRAO)
     parser.add_argument("--tarefas", type=Path, default=RAIZ / "protocolo" / "tarefas")
     parser.add_argument("--enunciados", type=Path, default=situacao_coleta.ENUNCIADOS)
+    parser.add_argument("--agents-md", type=Path, default=AGENTS_MD, help="pasta dos AGENTS.md da condição 3")
     parser.add_argument("--perguntar-cota", action="store_true", help="pergunta também a cota antes e depois do lote")
     parser.add_argument("--base", type=Path, help="onde as cópias moram; sem ela, o padrão do executar.py")
     parser.add_argument("--agente-falso", action="store_true", help="ensaio sem gastar cota, com o agente de mentira")
@@ -276,7 +278,7 @@ def main(argv: list[str] | None = None) -> str:
         "parou_por": parou_por,
     }
     registro = registrar_lote(args, linha)
-    situacao_coleta.main(["--agente", args.agente, "--brutos", str(args.saida)])
+    situacao_coleta.main(["--agente", args.agente, "--brutos", str(args.saida), "--ordem", str(args.ordem)])
     pintar = terminal.Pintor(terminal.cores_ligadas(False))
     print(terminal.faixa())
     sessoes, tokens = resumo["sessoes"], consumo.milhar(resumo["tokens_total"])

@@ -80,15 +80,21 @@ def comando_automatico(pasta: Path, chave: tuple[str, ...], args: argparse.Names
     comando += ["--diff", str(pasta / "mudancas.diff"), "--repo", repo, "--tarefa", tarefa, "--condicao", condicao]
     comando += ["--agente", agente, "--execucao", execucao, "--saida", str(args.automatico)]
     comando += ["--config", str(config_da_tarefa(origem, revisao, tarefa, args.configs))]
+    comando += ["--linha-base", str(args.linha_base)]
     if condicao != "1":
         comando += ["--origem", str(origem), "--revisao-inicial", revisao]
+    if condicao == "3":
+        comando += ["--agents-md", str(args.agents_md / f"repositorio-{repo}.md")]
     return comando
 
 
 def comando_funcional(pasta: Path, chave: tuple[str, ...], args: argparse.Namespace) -> list[str]:
     repo, tarefa, condicao = chave[:3]
     comando = [sys.executable, str(RAIZ / "scripts" / "rodar_suite.py"), "--pasta", str(pasta)]
-    comando += ["--saida", str(args.funcional)]
+    comando += ["--saida", str(args.funcional), "--linha-base", str(args.linha_base)]
+    comando += ["--brutos-linha-base", str(args.brutos_linha_base)]
+    if condicao == "3":
+        comando += ["--agents-md", str(args.agents_md / f"repositorio-{repo}.md")]
     if condicao != "1":
         comando += [
             "--origem",
@@ -116,6 +122,18 @@ def medir_execucao(pasta: Path, args: argparse.Namespace, feitas: dict[str, set]
     relato["funcional" if rodar(comando_funcional(pasta, chave, args)) else "falhas"].append(nome)
 
 
+def medir_regras(pastas: list[Path], args: argparse.Namespace, relato: dict[str, list]) -> None:
+    """Regras do `AGENTS.md` exploratório (`scripts/verificar_regras.py`), só com `--regras`."""
+    feitas = ja_medidas(args.regras)
+    for pasta in pastas:
+        chave = pasta.relative_to(args.brutos).parts
+        if chave in feitas:
+            continue
+        comando = [sys.executable, str(RAIZ / "scripts" / "verificar_regras.py"), "--pasta", str(pasta)]
+        comando += ["--saida", str(args.regras)]
+        relato["regras" if rodar(comando) else "falhas"].append("/".join(chave))
+
+
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brutos", type=Path, default=RAIZ / "dados" / "brutos")
@@ -127,6 +145,12 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tarefas", type=Path, default=RAIZ / "protocolo" / "tarefas")
     parser.add_argument("--venvs", type=Path, default=VENVS, help="pasta dos ambientes teste-a e teste-b-<n>")
     parser.add_argument("--configs", type=Path, default=CONFIGS, help="onde guardar o pyproject.toml de cada tarefa")
+    parser.add_argument("--linha-base", type=Path, default=RAIZ / "dados" / "processados" / "linha-base.csv")
+    parser.add_argument("--brutos-linha-base", type=Path, default=RAIZ / "dados" / "brutos" / "linha-base")
+    parser.add_argument(
+        "--agents-md", type=Path, default=rodar_bloco.AGENTS_MD, help="pasta dos AGENTS.md da condição 3"
+    )
+    parser.add_argument("--regras", type=Path, help="CSV das regras do AGENTS.md exploratório; sem ela, não mede")
     return parser
 
 
@@ -135,11 +159,18 @@ def main(argv: list[str] | None = None) -> dict[str, list]:
     args.brutos = args.brutos.resolve()
     args.automatico, args.funcional = args.automatico.resolve(), args.funcional.resolve()
     args.origens = {"a": args.origem_a.resolve(), "b": args.origem_b.resolve()}
+    args.linha_base, args.brutos_linha_base = args.linha_base.resolve(), args.brutos_linha_base.resolve()
+    args.agents_md = args.agents_md.resolve()
     feitas = {"automatico": ja_medidas(args.automatico), "funcional": ja_medidas(args.funcional)}
-    relato: dict[str, list] = {"automatico": [], "funcional": [], "sem_ambiente": [], "falhas": []}
-    for pasta in execucoes(args.brutos, args.agente):
+    relato: dict[str, list] = {"automatico": [], "funcional": [], "regras": [], "sem_ambiente": [], "falhas": []}
+    pastas = execucoes(args.brutos, args.agente)
+    for pasta in pastas:
         medir_execucao(pasta, args, feitas, relato)
-    print(f"\nMedidas novas: {len(relato['automatico'])} no Ruff, {len(relato['funcional'])} na suíte.")
+    if args.regras:
+        args.regras = args.regras.resolve()
+        medir_regras(pastas, args, relato)
+    novas = f"{len(relato['automatico'])} no Ruff, {len(relato['funcional'])} na suíte"
+    print(f"\nMedidas novas: {novas}, {len(relato['regras'])} nas regras.")
     for nome in relato["sem_ambiente"]:
         print(f"Sem ambiente da linha de base, suíte não medida: {nome} (veja o README, seção da correção funcional)")
     for nome in relato["falhas"]:

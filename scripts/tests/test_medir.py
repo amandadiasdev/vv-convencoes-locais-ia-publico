@@ -66,3 +66,23 @@ def test_medida_que_falha_nao_para_as_outras(estudo: dict, monkeypatch: pytest.M
     monkeypatch.setattr(medir, "rodar", lambda comando: estudo["rodados"].append(comando) or False)
     relato = medir.main(estudo["argv"] + ["--agente", "claude-code"])
     assert len(relato["falhas"]) == 4 and len(estudo["rodados"]) == 4
+
+
+def test_linha_base_e_agents_md_passam_adiante(estudo: dict, tmp_path: Path) -> None:
+    extras = ["--linha-base", str(tmp_path / "lb.csv"), "--brutos-linha-base", str(tmp_path / "lb")]
+    extras += ["--agents-md", str(tmp_path / "agents"), "--regras", str(tmp_path / "regras.csv")]
+    relato = medir.main(estudo["argv"] + extras)
+    ruff_c1 = estudo["rodados"][0]
+    assert ruff_c1[ruff_c1.index("--linha-base") + 1] == str(tmp_path / "lb.csv")
+    assert "--agents-md" not in ruff_c1
+    ruff_c3 = [c for c in estudo["rodados"] if c[1].endswith("verificacao_automatica.py") and "--agents-md" in c]
+    assert ruff_c3[0][ruff_c3[0].index("--agents-md") + 1] == str(tmp_path / "agents" / "repositorio-b.md")
+    suite_c2 = [c for c in estudo["rodados"] if c[1].endswith("rodar_suite.py")][1]
+    assert suite_c2[suite_c2.index("--brutos-linha-base") + 1] == str(tmp_path / "lb")
+    assert "--agents-md" not in suite_c2
+    assert len(relato["regras"]) == 3
+
+
+def test_sem_regras_nao_mede_regras(estudo: dict) -> None:
+    medir.main(estudo["argv"])
+    assert not [c for c in estudo["rodados"] if c[1].endswith("verificar_regras.py")]

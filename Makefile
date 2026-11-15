@@ -18,7 +18,7 @@ TODOS_OS_BLOCOS = 40
 PY ?= python3
 PEDIDO = $(if $(TAREFA),--tarefa $(TAREFA) --execucao $(EXECUCAO))
 
-.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes liberar-unshare
+.PHONY: ajuda tudo preparar coleta piloto-do-zero bloco piloto situacao situacao-piloto medir medir-piloto enunciados testes liberar-unshare exploratorio medir-exploratorio
 
 ajuda:
 	@echo "make tudo       testes, preparação, coleta inteira do agente e medidas (retoma de onde parou)"
@@ -33,6 +33,8 @@ ajuda:
 	@echo "make medir-piloto      mede o piloto, com os CSV em dados/piloto"
 	@echo "make enunciados gera os enunciados em /var/tmp/vv-enunciados"
 	@echo "make testes     roda a suíte dos scripts"
+	@echo "make exploratorio      tarefa grande a-5 com as regras de documentação, em dados/exploratorio (fora do protocolo)"
+	@echo "make medir-exploratorio    mede a a-5: Ruff, suíte e as três regras"
 	@echo "make liberar-unshare   deixa o unshare -rn da suíte rodar no Ubuntu 24.04+ (pede sudo, uma vez)"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
 
@@ -81,3 +83,17 @@ liberar-unshare:
 	sudo install -m 644 scripts/apparmor/vv-unshare /etc/apparmor.d/vv-unshare
 	sudo apparmor_parser -r /etc/apparmor.d/vv-unshare
 	unshare -rn true && echo "unshare -rn liberado"
+
+# Teste exploratório, fora do protocolo (exploratorio/README.md): a tarefa a-5,
+# com os mesmos scripts e outra ordem, outras tarefas e outro AGENTS.md.
+EXP = exploratorio
+EXP_DADOS = dados/exploratorio
+EXP_OPCOES = --ordem $(EXP)/ordem-blocos.csv --tarefas $(EXP)/tarefas --agents-md $(EXP)/agents-md
+
+exploratorio: preparar
+	$(MAKE) bloco SAIDA=$(EXP_DADOS) BLOCOS=5 OPCOES="$(EXP_OPCOES) $(OPCOES)"; estado=$$?; $(MAKE) medir-exploratorio; exit $$estado
+
+medir-exploratorio:
+	$(PY) scripts/medir.py --brutos $(EXP_DADOS) --agente $(AGENTE) --tarefas $(EXP)/tarefas --agents-md $(EXP)/agents-md \
+	  --linha-base $(EXP_DADOS)/linha-base.csv --brutos-linha-base $(EXP_DADOS)/linha-base \
+	  --automatico $(EXP_DADOS)/automatico.csv --funcional $(EXP_DADOS)/funcional.csv --regras $(EXP_DADOS)/regras.csv

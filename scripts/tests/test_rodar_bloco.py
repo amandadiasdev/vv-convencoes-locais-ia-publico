@@ -159,3 +159,12 @@ def test_lote_sem_cota_no_trace_deixa_colunas_vazias(estudo: dict) -> None:
     rb.main(estudo["argv"])
     linha = lotes(estudo["saida"])[0]
     assert linha["cota_5h_primeira"] == "" and linha["cota_anotada_antes"] == ""
+
+
+def test_pasta_de_agents_md_pedida(estudo: dict, tmp_path: Path) -> None:
+    pasta = tmp_path / "outros"
+    pasta.mkdir()
+    (pasta / "repositorio-a.md").write_text("# outro\n", encoding="utf-8")
+    rb.main(estudo["argv"] + ["--agents-md", str(pasta)])
+    terceira = estudo["chamadas"][2]
+    assert terceira[terceira.index("--agents-md") + 1] == str(pasta / "repositorio-a.md")
