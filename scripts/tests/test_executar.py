@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import executar as ex
 import validade
+import verificacao_automatica as va
 
 AGENTS_MD = "# Convenções do repositório A\n\n- Use `pathlib`.\n"
 # Arquivos de instrução que o próprio projeto traz e que precisam sair da cópia.
@@ -825,3 +826,45 @@ def test_limpar_arquivos_de_instrucao_pega_pasta_e_subpasta(tmp_path: Path) -> N
     assert sorted(removidos) == [".agents", ".claude", "CLAUDE.md", "GEMINI.md", "docs/AGENTS.md"]
     assert (tmp_path / "pkg" / "modulo.py").exists()
     assert not (tmp_path / ".claude").exists()
+
+
+# --- diff completo: a cópia refeita a partir dele é igual (piloto, #27) --------
+
+
+def rediff(refeita: Path) -> bytes:
+    """O diff tirado de novo na cópia refeita, com o mesmo comando do passo 7."""
+    git(refeita, "add", "-A")
+    return subprocess.run(
+        ["git", "diff", "--cached", "--binary", "--no-color", "HEAD"], cwd=refeita, capture_output=True, check=True
+    ).stdout
+
+
+def test_diff_guarda_arquivo_fora_do_utf8_byte_a_byte(projeto: dict, tmp_path: Path) -> None:
+    fonte = (
+        "import pathlib\n"
+        "pathlib.Path('novo.py').write_text('X = 1\\n')\n"
+        "pathlib.Path('dados.txt').write_bytes(b'caf\\xe9\\n')\n"
+    )
+    rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    diff = pasta_de_saida(projeto) / "mudancas.diff"
+    assert b"+caf\xe9\n" in diff.read_bytes()
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(diff, refeita, str(projeto["origem"]), projeto["revisao"])
+    assert (refeita / "dados.txt").read_bytes() == b"caf\xe9\n"
+    assert rediff(refeita) == diff.read_bytes()
+
+
+def test_copia_refeita_aplica_diff_que_mexe_no_agents_md(projeto: dict, tmp_path: Path) -> None:
+    fonte = (
+        "import pathlib\n"
+        "p = pathlib.Path('AGENTS.md')\n"
+        "p.write_text(p.read_text() + '- Nova regra.\\n')\n"
+        "pathlib.Path('novo.py').write_text('X = 1\\n')\n"
+    )
+    rodar(projeto, condicao="3", comando=programa(fonte), modelo="modelo-x")
+    diff = pasta_de_saida(projeto, "3") / "mudancas.diff"
+    refeita = tmp_path / "refeita"
+    va.reconstruir_copia(diff, refeita, str(projeto["origem"]), projeto["revisao"], projeto["agents_md"])
+    assert (refeita / "AGENTS.md").read_text() == AGENTS_MD + "- Nova regra.\n"
+    assert not (refeita / "GEMINI.md").exists()
+    assert rediff(refeita) == diff.read_bytes()
