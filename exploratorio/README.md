@@ -60,6 +60,8 @@ Na tentativa 1, o `AGENTS.md` mudou durante a medida, e duas medidas da suíte f
 
 ## Testes estatísticos da tentativa 2
 
+**Execução 4, acrescentada depois dos dados.** Com 3 execuções, nenhum teste passou de 0,05 depois da correção de Holm. Em 15/11/2026, depois de ver esses resultados, a P4 decidiu acrescentar uma execução 4 em cada tarefa (12 sessões, ordem sorteada com a semente 202611153), porque o McNemar do Ruff precisa de 8 blocos discordantes e, na taxa observada, 24 blocos bastam. A decisão é fixa: a coleta para na execução 4, qualquer que seja o resultado, e o Wilcoxon por tarefa fica fora da meta. Acrescentar dados depois de olhar o valor p aumenta a chance de falso positivo, e por isso a tabela abaixo, com 3 execuções, fica registrada como está, e o resultado com 4 execuções entra numa tabela própria.
+
 O `estatistica.py` roda dois testes. O McNemar exato compara, em cada um dos 18 blocos (tarefa e execução), o resultado sim ou não das duas condições, e a correção de Holm ajusta os quatro valores p. O Wilcoxon pareado por tarefa, o mesmo do estudo (Seção 8.9), compara a densidade média do Ruff nas 6 tarefas.
 
 | Medida                        | Só sem `AGENTS.md` | Só com | p     | p com Holm |

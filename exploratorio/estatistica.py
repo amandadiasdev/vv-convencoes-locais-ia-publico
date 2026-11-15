@@ -17,6 +17,7 @@ a = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B /
 f = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "funcional.csv").read_text(encoding="utf-8").splitlines())}
 r = {(x["tarefa"], x["condicao"], x["execucao"]): x for x in csv.DictReader((B / "regras.csv").read_text(encoding="utf-8").splitlines())}
 tarefas = sorted({k[0] for k in a})
+execucoes = sorted({k[2] for k in a})
 blocos = sorted({(k[0], k[2]) for k in a})
 medidas = {
     "violacao_ruff": lambda d, t, c, e: int(d["a"][(t, c, e)]["violacoes"]) > 0,
@@ -44,8 +45,8 @@ for i, (n, p) in enumerate(ordem):
 print("Wilcoxon pareado por tarefa (densidade média do Ruff, 6 tarefas)")
 dif = []
 for t in tarefas:
-    m2 = st.mean(float(a[(t, "2", e)]["densidade"]) for e in "123")
-    m3 = st.mean(float(a[(t, "3", e)]["densidade"]) for e in "123")
+    m2 = st.mean(float(a[(t, "2", e)]["densidade"]) for e in execucoes)
+    m3 = st.mean(float(a[(t, "3", e)]["densidade"]) for e in execucoes)
     dif.append(m2 - m3)
     print(f"  {t}: sem={m2:.3f} com={m3:.3f}")
 nz = [x for x in dif if x != 0]
