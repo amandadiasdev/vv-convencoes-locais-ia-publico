@@ -854,6 +854,44 @@ def test_diff_guarda_arquivo_fora_do_utf8_byte_a_byte(projeto: dict, tmp_path: P
     assert rediff(refeita) == diff.read_bytes()
 
 
+def test_sessao_tem_pasta_temporaria_propria_fora_da_copia(projeto: dict) -> None:
+    fonte = "import pathlib, tempfile; pathlib.Path('tmp.py').write_text(repr(tempfile.gettempdir()))"
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    copia = copia_de(metadados)
+    assert (copia / "tmp.py").read_text() == repr(str(copia.parent / "tmp"))
+
+
+def test_processo_em_segundo_plano_nao_sobrevive_a_sessao(projeto: dict) -> None:
+    fonte = (
+        "import pathlib, subprocess, sys\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        "pathlib.Path('pid.py').write_text(f'PID = {p.pid}\\n')\n"
+    )
+    metadados = rodar(projeto, comando=programa(fonte), modelo="modelo-x")
+    pid = int((copia_de(metadados) / "pid.py").read_text().split("=")[1])
+    for _ in range(50):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return
+        subprocess.run(["sleep", "0.1"], check=False)
+    pytest.fail(f"o processo {pid}, aberto em segundo plano pelo agente, continua vivo")
+
+
+def test_limpar_sobras_apaga_so_o_citado_e_os_caches(tmp_path: Path) -> None:
+    temporaria = tmp_path / "tmp"
+    (temporaria / "antiga").mkdir(parents=True)
+    antes = ex.entradas_temporarias((temporaria,))
+    for nome in ("v", "vv", "__pycache__", "base"):
+        (temporaria / nome).mkdir()
+    (temporaria / "t.py").write_text("x = 1\n")
+    comandos = [f"python -m venv {temporaria}/v", f"pytest {temporaria}/t.py"]
+    apagadas, mantidas = ex.limpar_sobras(antes, comandos, temporaria / "base", (temporaria,))
+    assert sorted(Path(p).name for p in apagadas) == ["__pycache__", "t.py", "v"]
+    assert [Path(p).name for p in mantidas] == ["vv"]
+    assert sorted(p.name for p in temporaria.iterdir()) == ["antiga", "base", "vv"]
+
+
 def test_copia_refeita_aplica_diff_que_mexe_no_agents_md(projeto: dict, tmp_path: Path) -> None:
     fonte = (
         "import pathlib\n"

@@ -18,7 +18,8 @@ pelo mesmo procedimento, sempre nesta ordem:
 7. tira o diff contra o commit do passo 5 e classifica a tentativa (seção 19);
 8. grava os seis arquivos da tentativa válida em `dados/brutos/<...>/`, e os da
    inválida em `dados/brutos/tentativas-invalidas/<...>/tentativa-<n>/`;
-9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo).
+9. apaga a pasta de trabalho da execução, com a cópia (seção 4.7 do protocolo),
+   e o que a sessão deixou citado em `/tmp` e `/var/tmp` (seção 21).
 
 Qualquer instrução que sobre de outro lugar entra no prompt do agente e contamina
 a medida: por isso os passos 1, 4 e 6 cancelam a execução quando encontram algo, e
@@ -42,6 +43,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -121,6 +123,13 @@ PADRAO_DE_REDE = re.compile(
     r"|https?://|github\.com",
     re.IGNORECASE,
 )
+
+# Pastas temporárias da máquina, fora da cópia, onde o agente costuma deixar
+# ambientes Python e scripts de teste. O que a sessão deixar ali e citar nos
+# próprios comandos é apagado no fim, para que a sessão seguinte não encontre
+# nada pronto (piloto, #27). Os caches derivados saem mesmo sem citação.
+PASTAS_TEMPORARIAS = (Path("/tmp"), Path("/var/tmp"))
+CACHES_DERIVADOS = frozenset({"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"})
 
 # O git do experimento roda sem a configuração pessoal de quem executa: um
 # `init.templateDir` instalaria ganchos na cópia e um `core.excludesFile` deixaria
@@ -296,6 +305,13 @@ def ambiente_da_sessao(
     levaria a memória de uma execução para a seguinte (protocolo, seção 4.7).
     """
     ambiente = dict(os.environ)
+    # Pasta temporária própria, dentro da pasta de trabalho, que é apagada no fim:
+    # o que o agente e as ferramentas dele gravam no temporário padrão não passa
+    # para a sessão seguinte (piloto, #27).
+    temporaria = trabalho / "tmp"
+    temporaria.mkdir(parents=True, exist_ok=True)
+    for nome in ("TMPDIR", "TMP", "TEMP"):
+        ambiente[nome] = str(temporaria)
     if agente == "claude-code":
         config = config_claude or (trabalho / "config-claude")
         config.mkdir(parents=True, exist_ok=True)
@@ -444,6 +460,8 @@ def rodar_sessao(
     corte não dependa de como cada CLI o implementa. A sessão roda em grupo de
     processos próprio, de modo que o corte leve junto os processos que o agente
     tiver aberto, que de outro modo continuariam mexendo na cópia durante o diff.
+    O grupo é encerrado também no fim normal: um processo que o agente deixou em
+    segundo plano (`comando &`) sobreviveria à sessão (piloto, #27).
     """
     with log.open("w") as saida:
         processo = subprocess.Popen(
@@ -463,20 +481,77 @@ def rodar_sessao(
             # O grupo próprio não recebe o Ctrl+C do terminal, então sai junto aqui.
             _encerrar_grupo(processo)
             raise
+        _encerrar_grupo(processo)
     return codigo, "concluida" if codigo == 0 else "falha"
 
 
-def _encerrar_grupo(processo: subprocess.Popen) -> None:
-    for sinal, espera in ((signal.SIGTERM, 10), (signal.SIGKILL, 10)):
+def _encerrar_grupo(processo: subprocess.Popen, espera: float = 10) -> None:
+    """Encerra o grupo de processos da sessão, com SIGTERM e depois SIGKILL.
+
+    Com `start_new_session`, o número do grupo é o do processo que o abriu, e ele
+    continua valendo depois que esse processo termina, enquanto houver outro no
+    grupo. Por isso o grupo é procurado pelo número, e não pelo `getpgid`.
+    """
+    grupo = processo.pid
+    for sinal in (signal.SIGTERM, signal.SIGKILL):
         try:
-            os.killpg(os.getpgid(processo.pid), sinal)
+            os.killpg(grupo, sinal)
         except (ProcessLookupError, PermissionError):
             return
+        prazo = time.monotonic() + espera
+        while time.monotonic() < prazo:
+            processo.poll()
+            try:
+                os.killpg(grupo, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(0.1)
+
+
+# --- passo 9: sobras fora da cópia --------------------------------------------
+
+
+def entradas_temporarias(pastas: tuple[Path, ...] | None = None) -> set[Path]:
+    """Entradas de primeiro nível das pastas temporárias da máquina."""
+    achadas: set[Path] = set()
+    for pasta in pastas or PASTAS_TEMPORARIAS:
         try:
-            processo.wait(timeout=espera)
-            return
-        except subprocess.TimeoutExpired:
+            achadas |= set(pasta.iterdir())
+        except OSError:
             continue
+    return achadas
+
+
+def _citada(entrada: Path, texto: str) -> bool:
+    """A entrada aparece num comando do agente, e não só como começo de outro nome."""
+    return re.search(re.escape(str(entrada)) + r"(?![\w.-])", texto) is not None
+
+
+def limpar_sobras(
+    antes: set[Path], comandos: list[str], base: Path, pastas: tuple[Path, ...] | None = None
+) -> tuple[list[str], list[str]]:
+    """Apaga o que a sessão deixou nas pastas temporárias e devolve (apagadas, mantidas).
+
+    Só sai o que é novo, comparado com `antes`, e que o agente citou nos comandos,
+    além dos caches derivados. O resto fica e é registrado: pode ser de outro
+    programa da máquina, e quem executa confere à mão.
+    """
+    base = base.resolve()
+    apagadas, mantidas = [], []
+    texto = "\n".join(comandos)
+    for entrada in sorted(entradas_temporarias(pastas) - antes):
+        resolvida = entrada.resolve()
+        if resolvida == base or base.is_relative_to(resolvida):
+            continue  # a base das execuções, que tem a própria limpeza
+        if entrada.name in CACHES_DERIVADOS or _citada(entrada, texto):
+            if entrada.is_dir() and not entrada.is_symlink():
+                shutil.rmtree(entrada, ignore_errors=True)
+            else:
+                entrada.unlink(missing_ok=True)
+            apagadas.append(str(entrada))
+        else:
+            mantidas.append(str(entrada))
+    return apagadas, mantidas
 
 
 # --- passo 7: diff ------------------------------------------------------------
@@ -791,6 +866,7 @@ def _executar_numa_pasta_nova(
     comando = _comando_da_sessao(args, enunciado, bloqueio)
     comando_de_versao = None if de_mentira else COMANDO_DE_VERSAO[args.agente]
 
+    temporarias_antes = entradas_temporarias()
     inicio = agora()
     log = trabalho / "saida-agente.log"
     codigo, status = rodar_sessao(comando, copia, ambiente, args.limite_min * 60, log)
@@ -810,6 +886,14 @@ def _executar_numa_pasta_nova(
     rede = comandos_de_rede(comandos)
     contexto += ["", "[rede] comandos do agente que alcançam a internet pelo terminal:"]
     contexto += [f"  {comando_de_rede}" for comando_de_rede in rede] or ["  nenhum"]
+
+    apagadas, mantidas = limpar_sobras(temporarias_antes, comandos, args.base)
+    contexto += ["", "[sobras] entradas novas em /tmp e /var/tmp apagadas (citadas pelo agente ou caches):"]
+    contexto += [f"  {entrada}" for entrada in apagadas] or ["  nenhuma"]
+    contexto += ["", "[sobras] entradas novas em /tmp e /var/tmp mantidas (sem citação; conferir à mão):"]
+    contexto += [f"  {entrada}" for entrada in mantidas] or ["  nenhuma"]
+    if mantidas:
+        print(f"atenção: entradas novas fora da cópia, sem citação, para conferir: {mantidas}", file=sys.stderr)
 
     web = _registro_de_web(args.agente, bloqueio, de_mentira, bruto)
     contexto += web["contexto"]
@@ -842,6 +926,8 @@ def _executar_numa_pasta_nova(
         "copia_removida": False,
         "comandos_de_rede": rede,
         "chamadas_de_web": web["chamadas"],
+        "sobras_apagadas": apagadas,
+        "sobras_fora_da_copia": mantidas,
         "codigo_de_saida": codigo,
         "status": status,
         **conferencia,
