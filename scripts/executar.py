@@ -291,8 +291,26 @@ def commit_inicial(copia: Path) -> str:
 # --- passo 6: configuração global e sessão ------------------------------------
 
 
+CREDENCIAL_ANTIGRAVITY = Path(".gemini") / "antigravity-cli" / "antigravity-oauth-token"
+
+
+def credencial_antigravity_padrao() -> Path | None:
+    """Arquivo do login do Antigravity na pasta pessoal de quem roda, se existir.
+
+    Sem chaveiro do sistema (no WSL, por exemplo), o `agy` guarda o login nesse
+    arquivo, e não no chaveiro, e a sessão com `HOME` vazio pede login de novo
+    (piloto, #27).
+    """
+    caminho = Path.home() / CREDENCIAL_ANTIGRAVITY
+    return caminho if caminho.is_file() else None
+
+
 def ambiente_da_sessao(
-    agente: str, trabalho: Path, config_claude: Path | None, home_vazio: Path | None
+    agente: str,
+    trabalho: Path,
+    config_claude: Path | None,
+    home_vazio: Path | None,
+    credencial_antigravity: Path | None = None,
 ) -> dict[str, str]:
     """Ambiente que neutraliza a configuração global do usuário na sessão.
 
@@ -302,7 +320,8 @@ def ambiente_da_sessao(
     somam em vez de se substituírem, então a sessão roda com `HOME` numa pasta
     vazia. Essa pasta é nova a cada execução: o Antigravity grava nela o próprio
     estado (`brain/`, `knowledge/`, `conversations/`), e uma pasta compartilhada
-    levaria a memória de uma execução para a seguinte (protocolo, seção 4.7).
+    levaria a memória de uma execução para a seguinte (protocolo, seção 4.7). Quando
+    o login fica num arquivo, só esse arquivo entra na pasta (seção 21).
     """
     ambiente = dict(os.environ)
     # Pasta temporária própria, dentro da pasta de trabalho, que é apagada no fim:
@@ -323,6 +342,11 @@ def ambiente_da_sessao(
         home = home_vazio or (trabalho / "home")
         home.mkdir(parents=True, exist_ok=True)
         ambiente["HOME"] = str(home)
+        if credencial_antigravity:
+            destino = home / CREDENCIAL_ANTIGRAVITY
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(credencial_antigravity, destino)
+            destino.chmod(0o600)
     return ambiente
 
 
@@ -468,6 +492,9 @@ def rodar_sessao(
             comando,
             cwd=copia,
             env=ambiente,
+            # Sem a entrada do terminal: um pedido de login ou de confirmação falha
+            # na hora, em vez de esperar uma resposta que nunca vem (piloto, #27).
+            stdin=subprocess.DEVNULL,
             stdout=saida,
             stderr=subprocess.STDOUT,
             start_new_session=True,
@@ -855,9 +882,14 @@ def _executar_numa_pasta_nova(
     preparacao, commit, sha_agents_md = _preparar_passos_1_a_5(args, trabalho, copia)
     contexto += preparacao
 
-    ambiente = ambiente_da_sessao(args.agente, trabalho, args.config_claude, args.home_vazio)
+    credencial = None
+    if args.agente == "antigravity" and not de_mentira:
+        credencial = args.credencial_antigravity or credencial_antigravity_padrao()
+    ambiente = ambiente_da_sessao(args.agente, trabalho, args.config_claude, args.home_vazio, credencial)
     linhas = conferir_configuracao_global(args.agente, ambiente)
     contexto += ["", "[passo 6] configuração global do agente:"] + [f"  {linha}" for linha in linhas]
+    if args.agente == "antigravity":
+        contexto += [f"  credencial copiada para o HOME da sessão: {credencial or 'nenhuma (login no chaveiro)'}"]
     if any(linha.startswith("PROBLEMA") for linha in linhas):
         raise ErroDeIsolamento(f"há regra global para o agente {args.agente}: {linhas}")
 
@@ -967,6 +999,12 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--config-claude", type=Path, help="CLAUDE_CONFIG_DIR limpo; sem ela, uma pasta nova por execução"
+    )
+    parser.add_argument(
+        "--credencial-antigravity",
+        type=Path,
+        help="arquivo do login do agy, o único copiado para o HOME da sessão; "
+        "sem ela, ~/.gemini/antigravity-cli/antigravity-oauth-token, se existir",
     )
     parser.add_argument("--extra", action="append", default=[], help="opção a mais na linha de comando do agente")
     parser.add_argument("--ferramenta-habilitada", action="append", help="sem nenhuma, vale o padrão da CLI")

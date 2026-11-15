@@ -878,6 +878,20 @@ def test_processo_em_segundo_plano_nao_sobrevive_a_sessao(projeto: dict) -> None
     pytest.fail(f"o processo {pid}, aberto em segundo plano pelo agente, continua vivo")
 
 
+def test_home_do_antigravity_recebe_so_o_arquivo_do_login(tmp_path: Path) -> None:
+    pessoal = tmp_path / "pessoal" / ".gemini"
+    escrever(pessoal / "antigravity-cli" / "antigravity-oauth-token", "segredo")
+    escrever(pessoal / "GEMINI.md", "regra global")
+    escrever(pessoal / "antigravity-cli" / "brain" / "nota.md", "memória")
+    credencial = pessoal / "antigravity-cli" / "antigravity-oauth-token"
+    ambiente = ex.ambiente_da_sessao("antigravity", tmp_path / "trabalho", None, None, credencial)
+    home = Path(ambiente["HOME"])
+    arquivos = sorted(p.relative_to(home).as_posix() for p in home.rglob("*") if p.is_file())
+    assert arquivos == [".gemini/antigravity-cli/antigravity-oauth-token"]
+    assert (home / ex.CREDENCIAL_ANTIGRAVITY).read_text() == "segredo"
+    assert not any(linha.startswith("PROBLEMA") for linha in ex.conferir_configuracao_global("antigravity", ambiente))
+
+
 def test_limpar_sobras_apaga_so_o_citado_e_os_caches(tmp_path: Path) -> None:
     temporaria = tmp_path / "tmp"
     (temporaria / "antiga").mkdir(parents=True)
