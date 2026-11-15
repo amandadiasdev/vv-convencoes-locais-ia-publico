@@ -376,6 +376,24 @@ def memoria_entre_sessoes(agente: str, ambiente: dict[str, str]) -> list[Path]:
     return [Path(ambiente["CLAUDE_CONFIG_DIR"]) / "projects"]
 
 
+def apagar_estado_da_sessao(agente: str, ambiente: dict[str, str]) -> list[str]:
+    """Apaga o que a sessão do Claude Code deixou em `projects/` e devolve os caminhos.
+
+    Mesmo com `--no-session-persistence`, o Claude Code guarda ali a saída grande
+    de um comando (`tool-results`) e, no fim, deixa a pasta do projeto vazia. Sem a
+    limpeza, a conferência da próxima sessão acharia memória de outra execução.
+    """
+    if agente != "claude-code":
+        return []
+    apagados = []
+    for caminho in memoria_entre_sessoes(agente, ambiente):
+        if caminho.is_dir():
+            for item in sorted(caminho.iterdir()):
+                apagados.append(str(item))
+                shutil.rmtree(item) if item.is_dir() and not item.is_symlink() else item.unlink()
+    return apagados
+
+
 def conferir_configuracao_global(agente: str, ambiente: dict[str, str]) -> list[str]:
     """Uma linha por lugar de regra global ou de memória: `ausente` ou `PROBLEMA`."""
     linhas = []
@@ -775,6 +793,7 @@ def _executar_numa_pasta_nova(
         # Falha depois do enunciado: a tentativa conta e é gravada (protocolo, seção 19).
         codigo, status = interrupcao.codigo, "interrompida"
     fim = agora()
+    estado = apagar_estado_da_sessao(args.agente, ambiente)
 
     bruto = log.read_text(errors="replace")
     objetos = _objetos_json(bruto)
@@ -793,6 +812,8 @@ def _executar_numa_pasta_nova(
     contexto += ["", "[rede] comandos do agente que alcançam a internet pelo terminal:"]
     contexto += [f"  {comando_de_rede}" for comando_de_rede in rede] or ["  nenhum"]
     contexto += sobras.linhas_do_contexto(restos)
+    contexto += ["", "[memória] estado da sessão apagado em projects/ do Claude Code:"]
+    contexto += [f"  {caminho}" for caminho in estado] or ["  nenhum"]
 
     web = _registro_de_web(args.agente, bloqueio, de_mentira, bruto)
     contexto += web["contexto"]

@@ -990,3 +990,17 @@ def test_erro_de_argumento_sai_num_quadro(projeto: dict, capsys: pytest.CaptureF
     assert saida.value.code == 2
     erro = capsys.readouterr().err
     assert " ERRO NOS ARGUMENTOS" in erro and "a condição 1 não tem projeto" in erro and "usage" not in erro
+
+
+def test_estado_que_a_sessao_deixa_em_projects_e_apagado(projeto: dict, tmp_path: Path) -> None:
+    """A saída grande guardada pelo Claude Code em `projects/` não chega à sessão seguinte."""
+    config = tmp_path / "config-claude"
+    config.mkdir()
+    pasta = '"$CLAUDE_CONFIG_DIR/projects/copia/s1/tool-results"'
+    deixa = f"sh -c 'mkdir -p {pasta} && echo x > {pasta}/a.txt && echo y = 1 > novo.py'"
+    rodar(projeto, config_claude=config, comando=deixa)
+    assert not any((config / "projects").iterdir())
+    contexto = (pasta_de_saida(projeto) / "contexto.txt").read_text()
+    assert "projects/copia" in contexto
+    rodar(projeto, execucao="4", config_claude=config)
+    assert (pasta_de_saida(projeto).parent / "4" / "metadados.json").is_file()
