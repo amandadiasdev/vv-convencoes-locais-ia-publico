@@ -57,3 +57,16 @@ Os resultados saem em `automatico.csv` (Ruff), `funcional.csv` (suíte), `regras
 | 2         | 15/11/2026 | a-5, a-6, a-8, b-6, b-7 e b-8, condições 2 e 3, 3 execuções, em `dados/exploratorio/tentativa-2/` | Ruff: violações em 6 de 18 execuções da condição 2 (2 de 9 em A e 4 de 9 em B) e 0 de 18 da condição 3. Formatação fora do padrão em 6 de 18 na condição 2 e 2 de 18 na 3 (as duas em b-6). Suíte: falha nova em 2 de 18 na condição 2 (a-6 execução 2 e b-7 execução 3) e 0 de 18 na 3, sem teste sumido. Regras de A: changelog em 2 de 9 na condição 2 e 9 de 9 na 3, `api.rst` em 3 de 3 nas duas, numpydoc em 1 de 16 itens na condição 2 e 2 de 16 na 3. Tokens por sessão (mediana): 1,01 milhão na condição 2 e 1,11 milhão na 3. Sem teste estatístico, com 3 execuções por célula. |
 
 Na tentativa 1, o `AGENTS.md` mudou durante a medida, e duas medidas da suíte foram refeitas com a versão da sessão, guardada em `tentativa-1/agents-md-repositorio-a.md`.
+
+## Testes estatísticos da tentativa 2
+
+O `estatistica.py` roda dois testes. O McNemar exato compara, em cada um dos 18 blocos (tarefa e execução), o resultado sim ou não das duas condições, e a correção de Holm ajusta os quatro valores p. O Wilcoxon pareado por tarefa, o mesmo do estudo (Seção 8.9), compara a densidade média do Ruff nas 6 tarefas.
+
+| Medida                        | Só sem `AGENTS.md` | Só com | p     | p com Holm |
+| ----------------------------- | ------------------ | ------ | ----- | ---------- |
+| Violação do Ruff              | 6                  | 0      | 0,031 | 0,094      |
+| Sem changelog (9 blocos de A) | 7                  | 0      | 0,016 | 0,063      |
+| Fora da formatação            | 5                  | 1      | 0,219 | 0,438      |
+| Falha nova na suíte           | 2                  | 0      | 0,500 | 0,500      |
+
+O Wilcoxon por tarefa teve 3 pares não nulos (a-5, b-7 e b-8, todos com mais violações sem o `AGENTS.md`) e deu p = 0,25. Nenhum resultado passa de 0,05 depois da correção. A direção é a mesma em todas as medidas, e os blocos de uma mesma tarefa não são independentes, então o McNemar superestima a evidência.
