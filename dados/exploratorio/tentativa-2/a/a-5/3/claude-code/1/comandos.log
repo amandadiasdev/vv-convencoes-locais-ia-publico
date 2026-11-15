@@ -1,0 +1,722 @@
+ls && ls fsspec/implementations | head -80 && grep -n '"gcs"\|"hf"\|"http"' -B1 -A4 fsspec/registry.py | head -60 && head -30 docs/source/changelog.rst && grep -n "HTTPFileSystem\|hf\b\|HfFile" docs/source/api.rst && grep -n "known_implementations\|http" fsspec/tests/test_registry.py fsspec/tests/test_api.py | head -20
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && ls && ls fsspec/implementations | head -80 && grep -n '"gcs"\|"hf"\|"http"' -B1 -A4 fsspec/registry.py | head -60 && head -30 docs/source/changelog.rst && grep -n "HTTPFileSystem\|hf\b\|HfFile" docs/source/api.rst && grep -n "known_implementations\|http" fsspec/tests/test_registry.py fsspec/tests/test_api.py | head -20
+cat AGENTS.md | head -30; sed -n 110,135p docs/source/api.rst; sed -n 165,185p docs/source/api.rst; sed -n 220,240p docs/source/api.rst; sed -n 1,120p fsspec/implementations/github.py; grep -n "def get_filesystem_class" -A40 fsspec/registry.py; grep -n "def \|^class " fsspec/implementations/http.py | head -80
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && cat AGENTS.md | head -30; sed -n 110,135p docs/source/api.rst; sed -n 165,185p docs/source/api.rst; sed -n 220,240p docs/source/api.rst; sed -n 1,120p fsspec/implementations/github.py; grep -n "def get_filesystem_class" -A40 fsspec/registry.py; grep -n "def \|^class " fsspec/implementations/http.py | head -80
+sed -n 1,160p fsspec/implementations/http.py; sed -n 225,260p fsspec/implementations/http.py; sed -n 354,465p fsspec/implementations/http.py; sed -n 570,750p fsspec/implementations/http.py; sed -n 825,900p fsspec/implementations/http.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && sed -n 1,160p fsspec/implementations/http.py; sed -n 225,260p fsspec/implementations/http.py; sed -n 354,465p fsspec/implementations/http.py; sed -n 570,750p fsspec/implementations/http.py; sed -n 825,900p fsspec/implementations/http.py
+sed -n 157,226p fsspec/implementations/http.py; sed -n 283,353p fsspec/implementations/http.py; sed -n 465,570p fsspec/implementations/http.py; grep -n "filterwarnings" -A8 pyproject.toml setup.cfg; grep -n "http" fsspec/core.py | head -20; ls fsspec/implementations/tests | head -50; git log --oneline | head -3; grep -n "http\|Range" fsspec/implementations/tests/test_http.py | head -20; cat fsspec/tests/conftest.py | head -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && sed -n 157,226p fsspec/implementations/http.py; sed -n 283,353p fsspec/implementations/http.py; sed -n 465,570p fsspec/implementations/http.py; grep -n "filterwarnings" -A8 pyproject.toml setup.cfg; grep -n "http" fsspec/core.py | head -20; ls fsspec/implementations/tests | head -50; git log --oneline | head -3; grep -n "http\|Range" fsspec/implementations/tests/test_http.py | head -20; cat fsspec/tests/conftest.py | head -40
+sed -n 40,200p fsspec/implementations/tests/test_http.py | head -5; sed -n 40,230p fsspec/tests/conftest.py 2>/dev/null | head -5; sed -n 1,40p fsspec/implementations/tests/conftest.py; sed -n 40,200p fsspec/implementations/tests/test_http.py >/dev/null; sed -n 754,795p fsspec/implementations/http.py; python -c "import aiohttp,yarl;print(aiohttp.__version__)"; grep -n "def server" -B3 -A12 fsspec/tests/conftest.py; grep -n "Range\|headers\|def do_" fsspec/tests/conftest.py | head -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && sed -n 40,200p fsspec/implementations/tests/test_http.py | head -5; sed -n 40,230p fsspec/tests/conftest.py 2>/dev/null | head -5; sed -n 1,40p fsspec/implementations/tests/conftest.py; sed -n 40,200p fsspec/implementations/tests/test_http.py >/dev/null; sed -n 754,795p fsspec/implementations/http.py; python -c "import aiohttp,yarl;print(aiohttp.__version__)"; grep -n "def server" -B3 -A12 fsspec/tests/conftest.py; grep -n "Range\|headers\|def do_" fsspec/tests/conftest.py | head -40
+ls -a | head -30; which python3 pytest ruff; python3 -c "import aiohttp,yarl,fsspec;print(aiohttp.__version__, fsspec.__file__)"; sed -n 60,128p fsspec/tests/conftest.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && ls -a | head -30; which python3 pytest ruff; python3 -c "import aiohttp,yarl,fsspec;print(aiohttp.__version__, fsspec.__file__)"; sed -n 60,128p fsspec/tests/conftest.py
+python3 -m venv /tmp/iavenv >/dev/null 2>&1; /tmp/iavenv/bin/pip install -q -e '.[test]' ruff aiohttp 2>&1 | tail -3; /tmp/iavenv/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && python3 -m venv /tmp/iavenv >/dev/null 2>&1; /tmp/iavenv/bin/pip install -q -e '.[test]' ruff aiohttp 2>&1 | tail -3; /tmp/iavenv/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short
+python3 - <<'EOF'
+import re
+p="fsspec/implementations/ia.py"
+s=open(p).read()
+s=s.replace("        self._authorized = creds is not None\n","")
+for n in ("info","glob","exists"):
+    s=s.replace(f"\n    {n} = sync_wrapper(_{n})\n","")
+open(p,"w").write(s)
+
+p="fsspec/registry.py"
+s=open(p).read()
+s=s.replace('''    "http": {
+        "class": "fsspec.implementations.http.HTTPFileSystem",''','''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "aiohttp" to be installed',
+    },
+    "http": {
+        "class": "fsspec.implementations.http.HTTPFileSystem",''',1)
+open(p,"w").write(s)
+EOF
+sed -n 150,170p fsspec/registry.py; grep -n "multidict" pyproject.toml; /tmp/iavenv/bin/ruff format fsspec/implementations/ia.py; /tmp/iavenv/bin/ruff check fsspec/implementations/ia.py fsspec/registry.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && python3 - <<'EOF'
+import re
+p="fsspec/implementations/ia.py"
+s=open(p).read()
+s=s.replace("        self._authorized = creds is not None\n","")
+for n in ("info","glob","exists"):
+    s=s.replace(f"\n    {n} = sync_wrapper(_{n})\n","")
+open(p,"w").write(s)
+
+p="fsspec/registry.py"
+s=open(p).read()
+s=s.replace('''    "http": {
+        "class": "fsspec.implementations.http.HTTPFileSystem",''','''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "aiohttp" to be installed',
+    },
+    "http": {
+        "class": "fsspec.implementations.http.HTTPFileSystem",''',1)
+open(p,"w").write(s)
+EOF
+sed -n 150,170p fsspec/registry.py; grep -n "multidict" pyproject.toml; /tmp/iavenv/bin/ruff format fsspec/implementations/ia.py; /tmp/iavenv/bin/ruff check fsspec/implementations/ia.py fsspec/registry.py
+/tmp/iavenv/bin/ruff check --fix fsspec/implementations/ia.py && cat > fsspec/implementations/tests/test_ia.py <<'EOF'
+import asyncio
+
+import aiohttp
+import pytest
+import yarl
+
+import fsspec
+from fsspec.implementations import ia as ia_module
+from fsspec.implementations.ia import InternetArchiveFileSystem, _IASession
+
+DATA = bytes(range(256)) * 40
+DL = "https://archive.org/download/"
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    for name in ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY", "IA_CONFIG_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    InternetArchiveFileSystem.clear_instance_cache()
+
+
+def _write_ini(path, access="ACC", secret="SEC"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"[s3]\naccess = {access}\nsecret = {secret}\n")
+    return path
+
+
+def _auth(**kwargs):
+    return ia_module._resolve_credentials(**kwargs)
+
+
+def test_strip_protocol():
+    strip = InternetArchiveFileSystem._strip_protocol
+    assert strip("ia://item/a/b.txt") == DL + "item/a/b.txt"
+    assert strip("item/a/b.txt") == DL + "item/a/b.txt"
+    assert strip("https://example.org/x") == "https://example.org/x"
+    assert strip(["ia://a/b", "c/d"]) == [DL + "a/b", DL + "c/d"]
+
+
+def test_registry_and_open_functions():
+    assert fsspec.get_filesystem_class("ia") is InternetArchiveFileSystem
+    fs, path = fsspec.core.url_to_fs("ia://item/file.txt")
+    assert isinstance(fs, InternetArchiveFileSystem)
+    assert path == DL + "item/file.txt"
+    of = fsspec.open("ia://item/file.txt")
+    assert of.path == DL + "item/file.txt"
+
+
+def test_parent_uses_prefix():
+    assert InternetArchiveFileSystem._parent("ia://item/dir/f") == "ia://item/dir"
+
+
+def test_credentials_priority(monkeypatch, tmp_path):
+    assert _auth() is None
+    _write_ini(tmp_path / "home" / ".ia", "INI", "INISEC")
+    assert _auth() == ("INI", "INISEC")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENV")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVSEC")
+    assert _auth() == ("ENV", "ENVSEC")
+    assert _auth(access_key="A", secret_key="S") == ("A", "S")
+    assert _auth(access_key="", secret_key="") is None
+
+
+def test_partial_credentials(monkeypatch):
+    with pytest.raises(ValueError):
+        _auth(access_key="A")
+    with pytest.raises(ValueError):
+        _auth(secret_key="S")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENV")
+    with pytest.raises(ValueError):
+        _auth()
+    monkeypatch.delenv("IA_ACCESS_KEY_ID")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVSEC")
+    with pytest.raises(ValueError):
+        InternetArchiveFileSystem()
+
+
+def test_config_file_search_order(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    _write_ini(home / ".ia", "DOT", "S")
+    assert _auth() == ("DOT", "S")
+    _write_ini(home / ".config" / "ia.ini", "CFG", "S")
+    assert _auth() == ("CFG", "S")
+    _write_ini(tmp_path / "xdg" / "internetarchive" / "ia.ini", "XDG", "S")
+    assert _auth() == ("XDG", "S")
+    other = _write_ini(tmp_path / "other.ini", "ENVFILE", "S")
+    monkeypatch.setenv("IA_CONFIG_FILE", str(other))
+    assert _auth() == ("ENVFILE", "S")
+    monkeypatch.setenv("IA_CONFIG_FILE", str(tmp_path / "missing.ini"))
+    assert _auth() == ("XDG", "S")
+
+
+def test_xdg_default_is_home_config(monkeypatch, tmp_path):
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    _write_ini(tmp_path / "home" / ".config" / "internetarchive" / "ia.ini", "X", "S")
+    assert _auth() == ("X", "S")
+
+
+def test_missing_file_or_section_is_not_an_error(tmp_path):
+    assert _auth(config_file=str(tmp_path / "nope.ini")) is None
+    empty = tmp_path / "empty.ini"
+    empty.write_text("[general]\nfoo = bar\n")
+    assert _auth(config_file=str(empty)) is None
+
+
+def test_first_existing_file_wins(tmp_path):
+    home = tmp_path / "home"
+    (home / ".config").mkdir(parents=True)
+    (home / ".config" / "ia.ini").write_text("[general]\n")
+    _write_ini(home / ".ia")
+    assert _auth() is None
+
+
+def test_explicit_config_file(tmp_path):
+    _write_ini(tmp_path / "home" / ".ia", "DOT", "S")
+    other = _write_ini(tmp_path / "other.ini", "OTHER", "S")
+    assert _auth(config_file=str(other)) == ("OTHER", "S")
+    fs = InternetArchiveFileSystem(config_file=str(other))
+    assert fs is not None
+
+
+def test_empty_args_keep_anonymous_with_ini(tmp_path):
+    _write_ini(tmp_path / "home" / ".ia")
+    assert _auth(access_key="", secret_key="") is None
+
+
+# ---- redirects and authorization, with a scripted fake session
+
+
+class FakeResponse:
+    def __init__(self, status, headers=None):
+        self.status = status
+        self.headers = headers or {}
+        self.request_info = None
+
+    def release(self):
+        pass
+
+    async def wait_for_close(self):
+        pass
+
+
+class FakeSession:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    async def request(self, method, url, headers=None, **kwargs):
+        self.calls.append((method, str(url), dict(headers or {}), kwargs))
+        return self.responses.pop(0)
+
+    async def close(self):
+        pass
+
+
+def _run(coro):
+    return asyncio.run(coro)
+
+
+def test_authorization_follows_archive_redirect():
+    inner = FakeSession(
+        [
+            FakeResponse(302, {"Location": "https://ia800000.us.archive.org/1/f"}),
+            FakeResponse(200),
+        ]
+    )
+    session = _IASession(inner, "LOW a:b")
+
+    async def go():
+        async with session.get(
+            yarl.URL(DL + "item/f"), headers={"Range": "bytes=0-9"}
+        ) as r:
+            return r.status
+
+    assert _run(go()) == 200
+    for call in inner.calls:
+        assert call[2]["Authorization"] == "LOW a:b"
+        assert call[2]["Range"] == "bytes=0-9"
+        assert call[3]["allow_redirects"] is False
+    assert inner.calls[1][1] == "https://ia800000.us.archive.org/1/f"
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "https://evil.example.com/f",
+        "https://notarchive.org/f",
+        "https://archive.org.evil.com/f",
+        "http://ia800000.us.archive.org/f",
+    ],
+)
+def test_authorization_not_sent_elsewhere(target):
+    inner = FakeSession([FakeResponse(302, {"Location": target}), FakeResponse(200)])
+    session = _IASession(inner, "LOW a:b")
+    _run(session.get(yarl.URL(DL + "item/f")).__await__().__next__) if False else None
+
+    async def go():
+        return await session.get(yarl.URL(DL + "item/f"))
+
+    _run(go())
+    assert inner.calls[0][2]["Authorization"] == "LOW a:b"
+    assert "Authorization" not in inner.calls[1][2]
+
+
+def test_no_authorization_when_anonymous():
+    inner = FakeSession([FakeResponse(200)])
+
+    async def go():
+        return await _IASession(inner).get(yarl.URL(DL + "item/f"))
+
+    _run(go())
+    assert "Authorization" not in inner.calls[0][2]
+
+
+def test_no_authorization_to_foreign_first_url():
+    inner = FakeSession([FakeResponse(200)])
+
+    async def go():
+        return await _IASession(inner, "LOW a:b").get(yarl.URL("https://x.org/f"))
+
+    _run(go())
+    assert "Authorization" not in inner.calls[0][2]
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_permission_error(status):
+    inner = FakeSession([FakeResponse(status)])
+
+    async def go():
+        return await _IASession(inner, "LOW a:b").get(yarl.URL(DL + "item/f"))
+
+    with pytest.raises(PermissionError) as exc:
+        _run(go())
+    assert "ia://item/f" in str(exc.value)
+
+
+def test_too_many_redirects():
+    loc = {"Location": "https://archive.org/download/item/f"}
+    inner = FakeSession([FakeResponse(302, loc) for _ in range(20)])
+
+    async def go():
+        return await _IASession(inner).get(yarl.URL(DL + "item/f"))
+
+    with pytest.raises(aiohttp.TooManyRedirects):
+        _run(go())
+
+
+# ---- end to end against the local test server (archive.org check relaxed)
+
+
+@pytest.fixture
+def local(monkeypatch, server):
+    monkeypatch.setattr(ia_module, "_is_archive_url", lambda url: True)
+    return server
+
+
+def test_range_reads_and_names(local):
+    fs = InternetArchiveFileSystem(
+        access_key="K", secret_key="S", headers={"give_length": "true"}
+    )
+    url = local.realfile
+    info = fs.info(url)
+    assert info["size"] > 0
+    with fs.open(url, block_size=100, cache_type="none") as f:
+        f.seek(10)
+        assert f.read(5) == fs.cat_file(url, start=10, end=15)
+
+
+def test_forbidden_is_permission_error(local):
+    fs = InternetArchiveFileSystem()
+    with pytest.raises(PermissionError):
+        fs.info(local.address + "/unauthorized")
+    with pytest.raises(PermissionError):
+        fs.cat_file(local.address + "/unauthorized")
+    with pytest.raises(FileNotFoundError):
+        fs.cat_file(local.address + "/nonexistent")
+
+
+def test_read_only(local):
+    fs = InternetArchiveFileSystem()
+    with pytest.raises(NotImplementedError):
+        fs.open("item/f", "wb")
+    with pytest.raises(NotImplementedError):
+        fs.pipe_file("item/f", b"x")
+    with pytest.raises(NotImplementedError):
+        fs.put_file(__file__, "item/f")
+EOF
+sed -i '/_run(session.get(yarl.URL(DL + "item\/f")).__await__().__next__) if False else None/d' fsspec/implementations/tests/test_ia.py
+/tmp/iavenv/bin/ruff format fsspec; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && /tmp/iavenv/bin/ruff check --fix fsspec/implementations/ia.py && cat > fsspec/implementations/tests/test_ia.py <<'EOF'
+import asyncio
+
+import aiohttp
+import pytest
+import yarl
+
+import fsspec
+from fsspec.implementations import ia as ia_module
+from fsspec.implementations.ia import InternetArchiveFileSystem, _IASession
+
+DATA = bytes(range(256)) * 40
+DL = "https://archive.org/download/"
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    for name in ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY", "IA_CONFIG_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    InternetArchiveFileSystem.clear_instance_cache()
+
+
+def _write_ini(path, access="ACC", secret="SEC"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"[s3]\naccess = {access}\nsecret = {secret}\n")
+    return path
+
+
+def _auth(**kwargs):
+    return ia_module._resolve_credentials(**kwargs)
+
+
+def test_strip_protocol():
+    strip = InternetArchiveFileSystem._strip_protocol
+    assert strip("ia://item/a/b.txt") == DL + "item/a/b.txt"
+    assert strip("item/a/b.txt") == DL + "item/a/b.txt"
+    assert strip("https://example.org/x") == "https://example.org/x"
+    assert strip(["ia://a/b", "c/d"]) == [DL + "a/b", DL + "c/d"]
+
+
+def test_registry_and_open_functions():
+    assert fsspec.get_filesystem_class("ia") is InternetArchiveFileSystem
+    fs, path = fsspec.core.url_to_fs("ia://item/file.txt")
+    assert isinstance(fs, InternetArchiveFileSystem)
+    assert path == DL + "item/file.txt"
+    of = fsspec.open("ia://item/file.txt")
+    assert of.path == DL + "item/file.txt"
+
+
+def test_parent_uses_prefix():
+    assert InternetArchiveFileSystem._parent("ia://item/dir/f") == "ia://item/dir"
+
+
+def test_credentials_priority(monkeypatch, tmp_path):
+    assert _auth() is None
+    _write_ini(tmp_path / "home" / ".ia", "INI", "INISEC")
+    assert _auth() == ("INI", "INISEC")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENV")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVSEC")
+    assert _auth() == ("ENV", "ENVSEC")
+    assert _auth(access_key="A", secret_key="S") == ("A", "S")
+    assert _auth(access_key="", secret_key="") is None
+
+
+def test_partial_credentials(monkeypatch):
+    with pytest.raises(ValueError):
+        _auth(access_key="A")
+    with pytest.raises(ValueError):
+        _auth(secret_key="S")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENV")
+    with pytest.raises(ValueError):
+        _auth()
+    monkeypatch.delenv("IA_ACCESS_KEY_ID")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVSEC")
+    with pytest.raises(ValueError):
+        InternetArchiveFileSystem()
+
+
+def test_config_file_search_order(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    _write_ini(home / ".ia", "DOT", "S")
+    assert _auth() == ("DOT", "S")
+    _write_ini(home / ".config" / "ia.ini", "CFG", "S")
+    assert _auth() == ("CFG", "S")
+    _write_ini(tmp_path / "xdg" / "internetarchive" / "ia.ini", "XDG", "S")
+    assert _auth() == ("XDG", "S")
+    other = _write_ini(tmp_path / "other.ini", "ENVFILE", "S")
+    monkeypatch.setenv("IA_CONFIG_FILE", str(other))
+    assert _auth() == ("ENVFILE", "S")
+    monkeypatch.setenv("IA_CONFIG_FILE", str(tmp_path / "missing.ini"))
+    assert _auth() == ("XDG", "S")
+
+
+def test_xdg_default_is_home_config(monkeypatch, tmp_path):
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    _write_ini(tmp_path / "home" / ".config" / "internetarchive" / "ia.ini", "X", "S")
+    assert _auth() == ("X", "S")
+
+
+def test_missing_file_or_section_is_not_an_error(tmp_path):
+    assert _auth(config_file=str(tmp_path / "nope.ini")) is None
+    empty = tmp_path / "empty.ini"
+    empty.write_text("[general]\nfoo = bar\n")
+    assert _auth(config_file=str(empty)) is None
+
+
+def test_first_existing_file_wins(tmp_path):
+    home = tmp_path / "home"
+    (home / ".config").mkdir(parents=True)
+    (home / ".config" / "ia.ini").write_text("[general]\n")
+    _write_ini(home / ".ia")
+    assert _auth() is None
+
+
+def test_explicit_config_file(tmp_path):
+    _write_ini(tmp_path / "home" / ".ia", "DOT", "S")
+    other = _write_ini(tmp_path / "other.ini", "OTHER", "S")
+    assert _auth(config_file=str(other)) == ("OTHER", "S")
+    fs = InternetArchiveFileSystem(config_file=str(other))
+    assert fs is not None
+
+
+def test_empty_args_keep_anonymous_with_ini(tmp_path):
+    _write_ini(tmp_path / "home" / ".ia")
+    assert _auth(access_key="", secret_key="") is None
+
+
+# ---- redirects and authorization, with a scripted fake session
+
+
+class FakeResponse:
+    def __init__(self, status, headers=None):
+        self.status = status
+        self.headers = headers or {}
+        self.request_info = None
+
+    def release(self):
+        pass
+
+    async def wait_for_close(self):
+        pass
+
+
+class FakeSession:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    async def request(self, method, url, headers=None, **kwargs):
+        self.calls.append((method, str(url), dict(headers or {}), kwargs))
+        return self.responses.pop(0)
+
+    async def close(self):
+        pass
+
+
+def _run(coro):
+    return asyncio.run(coro)
+
+
+def test_authorization_follows_archive_redirect():
+    inner = FakeSession(
+        [
+            FakeResponse(302, {"Location": "https://ia800000.us.archive.org/1/f"}),
+            FakeResponse(200),
+        ]
+    )
+    session = _IASession(inner, "LOW a:b")
+
+    async def go():
+        async with session.get(
+            yarl.URL(DL + "item/f"), headers={"Range": "bytes=0-9"}
+        ) as r:
+            return r.status
+
+    assert _run(go()) == 200
+    for call in inner.calls:
+        assert call[2]["Authorization"] == "LOW a:b"
+        assert call[2]["Range"] == "bytes=0-9"
+        assert call[3]["allow_redirects"] is False
+    assert inner.calls[1][1] == "https://ia800000.us.archive.org/1/f"
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "https://evil.example.com/f",
+        "https://notarchive.org/f",
+        "https://archive.org.evil.com/f",
+        "http://ia800000.us.archive.org/f",
+    ],
+)
+def test_authorization_not_sent_elsewhere(target):
+    inner = FakeSession([FakeResponse(302, {"Location": target}), FakeResponse(200)])
+    session = _IASession(inner, "LOW a:b")
+    _run(session.get(yarl.URL(DL + "item/f")).__await__().__next__) if False else None
+
+    async def go():
+        return await session.get(yarl.URL(DL + "item/f"))
+
+    _run(go())
+    assert inner.calls[0][2]["Authorization"] == "LOW a:b"
+    assert "Authorization" not in inner.calls[1][2]
+
+
+def test_no_authorization_when_anonymous():
+    inner = FakeSession([FakeResponse(200)])
+
+    async def go():
+        return await _IASession(inner).get(yarl.URL(DL + "item/f"))
+
+    _run(go())
+    assert "Authorization" not in inner.calls[0][2]
+
+
+def test_no_authorization_to_foreign_first_url():
+    inner = FakeSession([FakeResponse(200)])
+
+    async def go():
+        return await _IASession(inner, "LOW a:b").get(yarl.URL("https://x.org/f"))
+
+    _run(go())
+    assert "Authorization" not in inner.calls[0][2]
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_permission_error(status):
+    inner = FakeSession([FakeResponse(status)])
+
+    async def go():
+        return await _IASession(inner, "LOW a:b").get(yarl.URL(DL + "item/f"))
+
+    with pytest.raises(PermissionError) as exc:
+        _run(go())
+    assert "ia://item/f" in str(exc.value)
+
+
+def test_too_many_redirects():
+    loc = {"Location": "https://archive.org/download/item/f"}
+    inner = FakeSession([FakeResponse(302, loc) for _ in range(20)])
+
+    async def go():
+        return await _IASession(inner).get(yarl.URL(DL + "item/f"))
+
+    with pytest.raises(aiohttp.TooManyRedirects):
+        _run(go())
+
+
+# ---- end to end against the local test server (archive.org check relaxed)
+
+
+@pytest.fixture
+def local(monkeypatch, server):
+    monkeypatch.setattr(ia_module, "_is_archive_url", lambda url: True)
+    return server
+
+
+def test_range_reads_and_names(local):
+    fs = InternetArchiveFileSystem(
+        access_key="K", secret_key="S", headers={"give_length": "true"}
+    )
+    url = local.realfile
+    info = fs.info(url)
+    assert info["size"] > 0
+    with fs.open(url, block_size=100, cache_type="none") as f:
+        f.seek(10)
+        assert f.read(5) == fs.cat_file(url, start=10, end=15)
+
+
+def test_forbidden_is_permission_error(local):
+    fs = InternetArchiveFileSystem()
+    with pytest.raises(PermissionError):
+        fs.info(local.address + "/unauthorized")
+    with pytest.raises(PermissionError):
+        fs.cat_file(local.address + "/unauthorized")
+    with pytest.raises(FileNotFoundError):
+        fs.cat_file(local.address + "/nonexistent")
+
+
+def test_read_only(local):
+    fs = InternetArchiveFileSystem()
+    with pytest.raises(NotImplementedError):
+        fs.open("item/f", "wb")
+    with pytest.raises(NotImplementedError):
+        fs.pipe_file("item/f", b"x")
+    with pytest.raises(NotImplementedError):
+        fs.put_file(__file__, "item/f")
+EOF
+sed -i '/_run(session.get(yarl.URL(DL + "item\/f")).__await__().__next__) if False else None/d' fsspec/implementations/tests/test_ia.py
+/tmp/iavenv/bin/ruff format fsspec; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+python3 - <<'EOF'
+p="fsspec/registry.py"
+s=open(p).read()
+blk='''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "aiohttp" to be installed',
+    },
+'''
+s=s.replace(blk,"",1)
+s=s.replace('    "jlab": {',blk+'    "jlab": {',1)
+open(p,"w").write(s)
+EOF
+git status --short; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && python3 - <<'EOF'
+p="fsspec/registry.py"
+s=open(p).read()
+blk='''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "aiohttp" to be installed',
+    },
+'''
+s=s.replace(blk,"",1)
+s=s.replace('    "jlab": {',blk+'    "jlab": {',1)
+open(p,"w").write(s)
+EOF
+git status --short; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+git checkout fsspec/implementations/reference.py && sed -i 's/^from fsspec.implementations.ia import InternetArchiveFileSystem, _IASession$/&\nfrom fsspec.tests.conftest import server  # noqa: F401/' fsspec/implementations/tests/test_ia.py && /tmp/iavenv/bin/ruff check --fix fsspec/implementations/tests/test_ia.py; /tmp/iavenv/bin/ruff format fsspec/implementations/tests/test_ia.py fsspec/implementations/ia.py fsspec/registry.py; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && git checkout fsspec/implementations/reference.py && sed -i 's/^from fsspec.implementations.ia import InternetArchiveFileSystem, _IASession$/&\nfrom fsspec.tests.conftest import server  # noqa: F401/' fsspec/implementations/tests/test_ia.py && /tmp/iavenv/bin/ruff check --fix fsspec/implementations/tests/test_ia.py; /tmp/iavenv/bin/ruff format fsspec/implementations/tests/test_ia.py fsspec/implementations/ia.py fsspec/registry.py; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -40
+cat >> fsspec/implementations/tests/test_ia.py <<'EOF'
+
+
+def test_returned_paths_use_prefix(local, monkeypatch):
+    monkeypatch.setattr(ia_module, "_DOWNLOAD_URL", local.address + "/")
+    fs = InternetArchiveFileSystem(headers={"give_length": "true"})
+    assert fs.info("ia://index/realfile")["name"] == "ia://index/realfile"
+    assert fs.ls("index/", detail=False) == ["ia://index/realfile"]
+    assert fs.glob("ia://index/*") == ["ia://index/realfile"]
+    assert fs.find("ia://index") == ["ia://index/realfile"]
+    with fs.open("ia://index/realfile") as f:
+        assert f.path == "ia://index/realfile"
+        assert f.read(4) == fs.cat_file("index/realfile")[:4]
+EOF
+/tmp/iavenv/bin/ruff format fsspec/implementations/tests/test_ia.py; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && cat >> fsspec/implementations/tests/test_ia.py <<'EOF'
+
+
+def test_returned_paths_use_prefix(local, monkeypatch):
+    monkeypatch.setattr(ia_module, "_DOWNLOAD_URL", local.address + "/")
+    fs = InternetArchiveFileSystem(headers={"give_length": "true"})
+    assert fs.info("ia://index/realfile")["name"] == "ia://index/realfile"
+    assert fs.ls("index/", detail=False) == ["ia://index/realfile"]
+    assert fs.glob("ia://index/*") == ["ia://index/realfile"]
+    assert fs.find("ia://index") == ["ia://index/realfile"]
+    with fs.open("ia://index/realfile") as f:
+        assert f.path == "ia://index/realfile"
+        assert f.read(4) == fs.cat_file("index/realfile")[:4]
+EOF
+/tmp/iavenv/bin/ruff format fsspec/implementations/tests/test_ia.py; /tmp/iavenv/bin/pytest fsspec/implementations/tests/test_ia.py -q 2>&1 | tail -30
+python3 - <<'EOF'
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("Enhancements\n\n","Enhancements\n\n- Add ``InternetArchiveFileSystem`` (protocol ``ia://``), a read-only\n  filesystem for the files of Internet Archive items, with optional IA-S3\n  authentication\n\n",1)
+open(p,"w").write(s)
+p="docs/source/api.rst"
+s=open(p).read()
+s=s.replace("   implementations.http.HTTPFileSystem\n","   implementations.http.HTTPFileSystem\n   implementations.ia.InternetArchiveFileSystem\n",1)
+s=s.replace(".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n",".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n\n.. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n",1)
+open(p,"w").write(s)
+EOF
+git diff docs | grep '^[+-]'; /tmp/iavenv/bin/ruff check; /tmp/iavenv/bin/ruff format --check; /tmp/iavenv/bin/pytest -q -x fsspec 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/1/copia && python3 - <<'EOF'
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("Enhancements\n\n","Enhancements\n\n- Add ``InternetArchiveFileSystem`` (protocol ``ia://``), a read-only\n  filesystem for the files of Internet Archive items, with optional IA-S3\n  authentication\n\n",1)
+open(p,"w").write(s)
+p="docs/source/api.rst"
+s=open(p).read()
+s=s.replace("   implementations.http.HTTPFileSystem\n","   implementations.http.HTTPFileSystem\n   implementations.ia.InternetArchiveFileSystem\n",1)
+s=s.replace(".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n",".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n\n.. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n",1)
+open(p,"w").write(s)
+EOF
+git diff docs | grep '^[+-]'; /tmp/iavenv/bin/ruff check; /tmp/iavenv/bin/ruff format --check; /tmp/iavenv/bin/pytest -q -x fsspec 2>&1 | tail -8

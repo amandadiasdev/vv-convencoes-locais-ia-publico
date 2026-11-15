@@ -1,0 +1,81 @@
+{
+  "repo": "b",
+  "tarefa": "b-7",
+  "condicao": "3",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "d41f3c6d76bf4bfd225604e96e33d367b16ead56",
+  "commit_inicial_da_copia": "2a47b5b4d3f847781079149492cb7c5cbd6ed52b",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T19:29:33Z",
+  "fim": "2026-11-15T19:32:24Z",
+  "comando": "claude -p 'A vista de esboço (outline) da história mostra hoje três colunas: título,\npersonagens e sinopse. Ela deve mostrar uma coluna para cada tipo de\nreferência, que o usuário liga ou desliga nas configurações da vista. O\ncomportamento esperado:\n\n- As colunas, em ordem: título, personagens, trama, mundo, personalizado,\n  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de\n  referência do programa, traduzidos.\n- Personagens: ponto de vista e foco numa linha, e os demais personagens\n  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.\n- Trama: as referências de trama numa linha e as de linha do tempo abaixo.\n- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa\n  ordem. A coluna some quando nenhum dos três está ligado.\n- Personalizado e menções: o texto das referências quebrado na largura da\n  coluna, sem rótulo.\n- As configurações da vista ganham um grupo de referências, com um\n  interruptor para cada tipo (personagens, trama, local, objeto, entidade,\n  personalizado e menções). Por padrão, personagens, trama e local vêm\n  ligados, e os demais desligados. Cada coluna aparece ou some conforme o\n  interruptor.\n- As opções já existentes de mostrar partes, cenas e seções passam a valer: a\n  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só\n  quando a opção correspondente está ligada.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": "ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb",
+  "copia": "/var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "python3 - <<'EOF'\np=\"novelwriter/story/outline.py\"\ns=open(p).read()\ni=s.index(\"            case OutlineModel.C_PLOT:\")\nj=s.index(\"            case OutlineModel.C_SYNOPSIS:\",i)\ns=s[:i]+s[j:]   # remove erroneous block inside _setupHeader\ns=s.replace(\"[k for s, k in WORLD_KEYS if self._tree.settings().getBool(s)]\",\"model.worldKeys\")\ns=s.replace(\"import WORLD_KEYS, OutlineModel\",\"import OutlineModel\")\nopen(p,\"w\").write(s)\np=\"novelwriter/models/outlinemodel.py\"\ns=open(p).read()\ns=s.replace('(\"_columns\", \"_headers\"','(\"_columns\", \"_headers\", \"_worldKeys\"')\ns=s.replace(\"        self._columns: list[int] = list(self._headers)\\n\",\"        self._columns: list[int] = list(self._headers)\\n        self._worldKeys: list[str] = []\\n\")\ns=s.replace('''    def columnId(''','''    @property\n    def worldKeys(self) -> list[str]:\n        \"\"\"The enabled world reference keywords, in display order.\"\"\"\n        return self._worldKeys\n\n    def columnId(''')\ns=s.replace(\"        self._columns = columns\\n\",\"        self._columns = columns\\n        self._worldKeys = [k for s, k in WORLD_KEYS if settings.getBool(s)]\\n\")\nopen(p,\"w\").write(s)\nEOF\nsed -n 205,245p novelwriter/story/outline.py; uv run ruff check; uv run ruff format --check novelwriter | tail -3",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && python3 - <<'EOF'\np=\"novelwriter/story/outline.py\"\ns=open(p).read()\ni=s.index(\"            case OutlineModel.C_PLOT:\")\nj=s.index(\"            case OutlineModel.C_SYNOPSIS:\",i)\ns=s[:i]+s[j:]   # remove erroneous block inside _setupHeader\ns=s.replace(\"[k for s, k in WORLD_KEYS if self._tree.settings().getBool(s)]\",\"model.worldKeys\")\ns=s.replace(\"import WORLD_KEYS, OutlineModel\",\"import OutlineModel\")\nopen(p,\"w\").write(s)\np=\"novelwriter/models/outlinemodel.py\"\ns=open(p).read()\ns=s.replace('(\"_columns\", \"_headers\"','(\"_columns\", \"_headers\", \"_worldKeys\"')\ns=s.replace(\"        self._columns: list[int] = list(self._headers)\\n\",\"        self._columns: list[int] = list(self._headers)\\n        self._worldKeys: list[str] = []\\n\")\ns=s.replace('''    def columnId(''','''    @property\n    def worldKeys(self) -> list[str]:\n        \"\"\"The enabled world reference keywords, in display order.\"\"\"\n        return self._worldKeys\n\n    def columnId(''')\ns=s.replace(\"        self._columns = columns\\n\",\"        self._columns = columns\\n        self._worldKeys = [k for s, k in WORLD_KEYS if settings.getBool(s)]\\n\")\nopen(p,\"w\").write(s)\nEOF\nsed -n 205,245p novelwriter/story/outline.py; uv run ruff check; uv run ruff format --check novelwriter | tail -3",
+    "sed -i 's/\"\"\"The translated label and the references for a keyword.\"\"\"/\"\"\"Return the translated label and references for a keyword.\"\"\"/' novelwriter/models/outlinemodel.py && uv run ruff check --fix -q; uv run ruff format --check novelwriter|tail -1; uv sync --no-dev --group test -q 2>&1|tail -2; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && sed -i 's/\"\"\"The translated label and the references for a keyword.\"\"\"/\"\"\"Return the translated label and references for a keyword.\"\"\"/' novelwriter/models/outlinemodel.py && uv run ruff check --fix -q; uv run ruff format --check novelwriter|tail -1; uv sync --no-dev --group test -q 2>&1|tail -2; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15",
+    "cat > tests/models/test_outlinemodel.py <<'EOF'\n\"\"\"\nnovelWriter - Outline Model Tester\n==================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom PyQt6.QtCore import QModelIndex, Qt\n\nfrom novelwriter import SHARED\nfrom novelwriter.models.outlinemodel import OutlineModel\nfrom novelwriter.story.storysettings import OutlineViewSettings\n\n\ndef _headers(model: OutlineModel) -> list[str]:\n    return [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(\n        model.columnCount(QModelIndex())\n    )]\n\n\n@pytest.mark.gui\ndef testOutlineModel_Columns(nwGUI, prjLipsum):\n    \"\"\"Test the columns and rows of the outline model.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    index = SHARED.project.index\n\n    settings = OutlineViewSettings()\n    model = OutlineModel()\n\n    # Defaults: characters, plot and location\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Characters\", \"Plot\", \"Locations\", \"Synopsis\"]\n    assert model.worldKeys == [\"@location\"]\n\n    # World column goes when none of its types are enabled\n    settings.setValue(\"outline.refLocation\", False)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Characters\", \"Plot\", \"Synopsis\"]\n\n    # All columns, in order\n    for key in (\"refChars\", \"refPlot\", \"refLocation\", \"refObject\", \"refEntity\", \"refCustom\", \"refMentions\"):\n        settings.setValue(f\"outline.{key}\", True)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\n        \"Story\", \"Characters\", \"Plot\", \"Locations\", \"Custom\", \"Mentions\", \"Synopsis\",\n    ]  # fmt: skip\n    assert model.worldKeys == [\"@location\", \"@object\", \"@entity\"]\n\n    # Only the title and synopsis\n    for key in (\"refChars\", \"refPlot\", \"refLocation\", \"refObject\", \"refEntity\", \"refCustom\", \"refMentions\"):\n        settings.setValue(f\"outline.{key}\", False)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Synopsis\"]\n\n\n@pytest.mark.gui\ndef testOutlineModel_Levels(nwGUI, prjLipsum):\n    \"\"\"Test that the level options filter the rows.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    index = SHARED.project.index\n\n    settings = OutlineViewSettings()\n    model = OutlineModel()\n    count = model.rowCount\n\n    def levels() -> set[int]:\n        return {model.node(model.index(i, 0)).level for i in range(count(QModelIndex()))}\n\n    settings.setValue(\"outline.showSections\", True)\n    model.buildOutline(index, None, settings)\n    assert levels() >= {2, 3}\n\n    settings.setValue(\"outline.showParts\", False)\n    settings.setValue(\"outline.showScenes\", False)\n    settings.setValue(\"outline.showSections\", False)\n    model.buildOutline(index, None, settings)\n    assert levels() == {2}\nEOF\nuv run ruff check -q --fix; uv run ruff format tests/models/test_outlinemodel.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -8",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && cat > tests/models/test_outlinemodel.py <<'EOF'\n\"\"\"\nnovelWriter - Outline Model Tester\n==================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom PyQt6.QtCore import QModelIndex, Qt\n\nfrom novelwriter import SHARED\nfrom novelwriter.models.outlinemodel import OutlineModel\nfrom novelwriter.story.storysettings import OutlineViewSettings\n\n\ndef _headers(model: OutlineModel) -> list[str]:\n    return [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(\n        model.columnCount(QModelIndex())\n    )]\n\n\n@pytest.mark.gui\ndef testOutlineModel_Columns(nwGUI, prjLipsum):\n    \"\"\"Test the columns and rows of the outline model.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    index = SHARED.project.index\n\n    settings = OutlineViewSettings()\n    model = OutlineModel()\n\n    # Defaults: characters, plot and location\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Characters\", \"Plot\", \"Locations\", \"Synopsis\"]\n    assert model.worldKeys == [\"@location\"]\n\n    # World column goes when none of its types are enabled\n    settings.setValue(\"outline.refLocation\", False)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Characters\", \"Plot\", \"Synopsis\"]\n\n    # All columns, in order\n    for key in (\"refChars\", \"refPlot\", \"refLocation\", \"refObject\", \"refEntity\", \"refCustom\", \"refMentions\"):\n        settings.setValue(f\"outline.{key}\", True)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\n        \"Story\", \"Characters\", \"Plot\", \"Locations\", \"Custom\", \"Mentions\", \"Synopsis\",\n    ]  # fmt: skip\n    assert model.worldKeys == [\"@location\", \"@object\", \"@entity\"]\n\n    # Only the title and synopsis\n    for key in (\"refChars\", \"refPlot\", \"refLocation\", \"refObject\", \"refEntity\", \"refCustom\", \"refMentions\"):\n        settings.setValue(f\"outline.{key}\", False)\n    model.buildOutline(index, None, settings)\n    assert _headers(model) == [\"Story\", \"Synopsis\"]\n\n\n@pytest.mark.gui\ndef testOutlineModel_Levels(nwGUI, prjLipsum):\n    \"\"\"Test that the level options filter the rows.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    index = SHARED.project.index\n\n    settings = OutlineViewSettings()\n    model = OutlineModel()\n    count = model.rowCount\n\n    def levels() -> set[int]:\n        return {model.node(model.index(i, 0)).level for i in range(count(QModelIndex()))}\n\n    settings.setValue(\"outline.showSections\", True)\n    model.buildOutline(index, None, settings)\n    assert levels() >= {2, 3}\n\n    settings.setValue(\"outline.showParts\", False)\n    settings.setValue(\"outline.showScenes\", False)\n    settings.setValue(\"outline.showSections\", False)\n    model.buildOutline(index, None, settings)\n    assert levels() == {2}\nEOF\nuv run ruff check -q --fix; uv run ruff format tests/models/test_outlinemodel.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -8",
+    "git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -3; git stash pop -q; git status --short; uv run ruff check",
+    "cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -3; git stash pop -q; git status --short; uv run ruff check"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 26,
+    "saida": 12294,
+    "cache_escrita": 51318,
+    "cache_leitura": 605191,
+    "total": 668829,
+    "raciocinio": 1581,
+    "custo_usd_tabela": 0.3887831,
+    "turnos": 13
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.38,
+      "sete_dias": 0.23
+    },
+    "ultima": {
+      "cinco_horas": 0.38,
+      "sete_dias": 0.23
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/models/test_outlinemodel.py",
+    "tests/story/test_storysettings.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

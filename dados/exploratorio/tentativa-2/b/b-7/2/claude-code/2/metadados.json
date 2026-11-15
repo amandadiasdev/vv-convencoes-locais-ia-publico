@@ -1,0 +1,85 @@
+{
+  "repo": "b",
+  "tarefa": "b-7",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "d41f3c6d76bf4bfd225604e96e33d367b16ead56",
+  "commit_inicial_da_copia": "52198ed16f13955cce40045f815d8789f575bc44",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T20:20:27Z",
+  "fim": "2026-11-15T20:22:36Z",
+  "comando": "claude -p 'A vista de esboço (outline) da história mostra hoje três colunas: título,\npersonagens e sinopse. Ela deve mostrar uma coluna para cada tipo de\nreferência, que o usuário liga ou desliga nas configurações da vista. O\ncomportamento esperado:\n\n- As colunas, em ordem: título, personagens, trama, mundo, personalizado,\n  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de\n  referência do programa, traduzidos.\n- Personagens: ponto de vista e foco numa linha, e os demais personagens\n  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.\n- Trama: as referências de trama numa linha e as de linha do tempo abaixo.\n- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa\n  ordem. A coluna some quando nenhum dos três está ligado.\n- Personalizado e menções: o texto das referências quebrado na largura da\n  coluna, sem rótulo.\n- As configurações da vista ganham um grupo de referências, com um\n  interruptor para cada tipo (personagens, trama, local, objeto, entidade,\n  personalizado e menções). Por padrão, personagens, trama e local vêm\n  ligados, e os demais desligados. Cada coluna aparece ou some conforme o\n  interruptor.\n- As opções já existentes de mostrar partes, cenas e seções passam a valer: a\n  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só\n  quando a opção correspondente está ligada.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "cd /tmp && python3 -I -c \"import PyQt6; print('qt ok')\"; python3 -I -m py_compile /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/story/outline.py /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/models/outlinemodel.py /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/story/storysettings.py && echo compiled; which uv",
+    "cd /tmp && python3 -I -c \"import PyQt6; print('qt ok')\"; python3 -I -m py_compile /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/story/outline.py /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/models/outlinemodel.py /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia/novelwriter/story/storysettings.py && echo compiled; which uv",
+    "QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen pytest tests/story -q -x 2>&1 | tail -25",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen pytest tests/story -q -x 2>&1 | tail -25",
+    "cat > /tmp/scr/e4.py <<'EOF'\nimport os\nos.chdir(\"/var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia\")\np='tests/story/test_storysettings.py'\ns=open(p).read()\nold='''        \"outline.showSections\": False,\n    }'''\nnew='''        \"outline.showSections\": False,\n        \"outline.refChars\": True,\n        \"outline.refPlot\": True,\n        \"outline.refWorld\": True,\n        \"outline.refObject\": False,\n        \"outline.refEntity\": False,\n        \"outline.refCustom\": False,\n        \"outline.refMention\": False,\n    }'''\ns=s.replace(old,new)\nopen(p,'w').write(s)\nEOF\npython3 -I /tmp/scr/e4.py; cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/story tests/models -q 2>&1 | tail -8; git status --short",
+    "cat > /tmp/scr/e4.py <<'EOF'\nimport os\nos.chdir(\"/var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia\")\np='tests/story/test_storysettings.py'\ns=open(p).read()\nold='''        \"outline.showSections\": False,\n    }'''\nnew='''        \"outline.showSections\": False,\n        \"outline.refChars\": True,\n        \"outline.refPlot\": True,\n        \"outline.refWorld\": True,\n        \"outline.refObject\": False,\n        \"outline.refEntity\": False,\n        \"outline.refCustom\": False,\n        \"outline.refMention\": False,\n    }'''\ns=s.replace(old,new)\nopen(p,'w').write(s)\nEOF\npython3 -I /tmp/scr/e4.py; cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/story tests/models -q 2>&1 | tail -8; git status --short",
+    "cat > tests/models/test_outlinemodel.py <<'EOF'\n\"\"\"\nnovelWriter – Outline Model Tester\n==================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom novelwriter import SHARED\nfrom novelwriter.models.outlinemodel import OutlineModel\nfrom novelwriter.story.storysettings import OutlineViewSettings\n\n\n@pytest.mark.core\ndef testOutlineModel_Columns(mockGUI, prjLipsum):\n    \"\"\"Test that the columns and rows follow the view settings.\"\"\"\n    index = SHARED.project.index\n    model = OutlineModel()\n    settings = OutlineViewSettings()\n\n    # Defaults\n    model.buildOutline(index, None, settings)\n    assert model.columns() == [\"title\", \"chars\", \"plot\", \"world\", \"synopsis\"]\n    assert model.columnCount(model.index(0, 0).parent()) == 5\n    levels = {n.level for n in model._nodes}\n    assert 2 in levels\n    assert 4 not in levels\n\n    # World column needs at least one of the three\n    for key in (\"outline.refWorld\", \"outline.refObject\", \"outline.refEntity\"):\n        settings.setValue(key, False)\n    model.buildOutline(index, None, settings)\n    assert \"world\" not in model.columns()\n    settings.setValue(\"outline.refEntity\", True)\n    settings.setValue(\"outline.refCustom\", True)\n    settings.setValue(\"outline.refMention\", True)\n    settings.setValue(\"outline.refChars\", False)\n    settings.setValue(\"outline.refPlot\", False)\n    model.buildOutline(index, None, settings)\n    assert model.columns() == [\"title\", \"world\", \"custom\", \"mention\", \"synopsis\"]\n\n    # Chapters are always shown, others follow their options\n    for key in (\"outline.showParts\", \"outline.showScenes\", \"outline.showSections\"):\n        settings.setValue(key, False)\n    model.buildOutline(index, None, settings)\n    assert {n.level for n in model._nodes} == {2}\n    settings.setValue(\"outline.showSections\", True)\n    model.buildOutline(index, None, settings)\n    assert {n.level for n in model._nodes} == {2, 4}\nEOF\nQT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/models/test_outlinemodel.py tests/story -q 2>&1 | tail -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && cat > tests/models/test_outlinemodel.py <<'EOF'\n\"\"\"\nnovelWriter – Outline Model Tester\n==================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom novelwriter import SHARED\nfrom novelwriter.models.outlinemodel import OutlineModel\nfrom novelwriter.story.storysettings import OutlineViewSettings\n\n\n@pytest.mark.core\ndef testOutlineModel_Columns(mockGUI, prjLipsum):\n    \"\"\"Test that the columns and rows follow the view settings.\"\"\"\n    index = SHARED.project.index\n    model = OutlineModel()\n    settings = OutlineViewSettings()\n\n    # Defaults\n    model.buildOutline(index, None, settings)\n    assert model.columns() == [\"title\", \"chars\", \"plot\", \"world\", \"synopsis\"]\n    assert model.columnCount(model.index(0, 0).parent()) == 5\n    levels = {n.level for n in model._nodes}\n    assert 2 in levels\n    assert 4 not in levels\n\n    # World column needs at least one of the three\n    for key in (\"outline.refWorld\", \"outline.refObject\", \"outline.refEntity\"):\n        settings.setValue(key, False)\n    model.buildOutline(index, None, settings)\n    assert \"world\" not in model.columns()\n    settings.setValue(\"outline.refEntity\", True)\n    settings.setValue(\"outline.refCustom\", True)\n    settings.setValue(\"outline.refMention\", True)\n    settings.setValue(\"outline.refChars\", False)\n    settings.setValue(\"outline.refPlot\", False)\n    model.buildOutline(index, None, settings)\n    assert model.columns() == [\"title\", \"world\", \"custom\", \"mention\", \"synopsis\"]\n\n    # Chapters are always shown, others follow their options\n    for key in (\"outline.showParts\", \"outline.showScenes\", \"outline.showSections\"):\n        settings.setValue(key, False)\n    model.buildOutline(index, None, settings)\n    assert {n.level for n in model._nodes} == {2}\n    settings.setValue(\"outline.showSections\", True)\n    model.buildOutline(index, None, settings)\n    assert {n.level for n in model._nodes} == {2, 4}\nEOF\nQT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/models/test_outlinemodel.py tests/story -q 2>&1 | tail -15",
+    "sed -i 's/^@pytest.mark.core\\ndef testOutline//' tests/models/test_outlinemodel.py && python3 -I - <<'EOF'\np=\"tests/models/test_outlinemodel.py\"\ns=open(p).read()\ns=s.replace(\"@pytest.mark.core\\ndef testOutlineModel_Columns(mockGUI, prjLipsum):\",\"@pytest.mark.gui\\ndef testOutlineModel_Columns(nwGUI, prjLipsum):\")\ns=s.replace('    index = SHARED.project.index\\n','    assert nwGUI.openProject(prjLipsum)\\n    nwGUI.rebuildIndex()\\n    index = SHARED.project.index\\n')\nopen(p,'w').write(s)\nEOF\nQT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/models/test_outlinemodel.py tests/story -q 2>&1 | tail -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && sed -i 's/^@pytest.mark.core\\ndef testOutline//' tests/models/test_outlinemodel.py && python3 -I - <<'EOF'\np=\"tests/models/test_outlinemodel.py\"\ns=open(p).read()\ns=s.replace(\"@pytest.mark.core\\ndef testOutlineModel_Columns(mockGUI, prjLipsum):\",\"@pytest.mark.gui\\ndef testOutlineModel_Columns(nwGUI, prjLipsum):\")\ns=s.replace('    index = SHARED.project.index\\n','    assert nwGUI.openProject(prjLipsum)\\n    nwGUI.rebuildIndex()\\n    index = SHARED.project.index\\n')\nopen(p,'w').write(s)\nEOF\nQT_QPA_PLATFORM=offscreen uv run --frozen pytest tests/models/test_outlinemodel.py tests/story -q 2>&1 | tail -15"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 46,
+    "saida": 16476,
+    "cache_escrita": 59772,
+    "cache_leitura": 1265126,
+    "total": 1341420,
+    "raciocinio": 1780,
+    "custo_usd_tabela": 0.5304526,
+    "turnos": 23
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.04,
+      "sete_dias": 0.24
+    },
+    "ultima": {
+      "cinco_horas": 0.05,
+      "sete_dias": 0.24
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [
+    "/tmp/scr"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/models/test_outlinemodel.py",
+    "tests/story/test_storysettings.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

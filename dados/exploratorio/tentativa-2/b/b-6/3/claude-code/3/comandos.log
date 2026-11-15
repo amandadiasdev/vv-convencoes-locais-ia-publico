@@ -1,0 +1,826 @@
+grep -rniE "pagebreak|breakodd|odd" --include=*.py novelwriter | grep -v "^novelwriter/assets" | head -80; grep -n "line-length" pyproject.toml
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && grep -rniE "pagebreak|breakodd|odd" --include=*.py novelwriter | grep -v "^novelwriter/assets" | head -80; grep -n "line-length" pyproject.toml
+grep -rniE "pagebreak|breakodd|odd|PageBreak|PageBefore|page_break|pageBreak" novelwriter tests --include="*.py" | head -100
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && grep -rniE "pagebreak|breakodd|odd|PageBreak|PageBefore|page_break|pageBreak" novelwriter tests --include="*.py" | head -100
+sed -n 100,215p novelwriter/manuscript/buildsettings.py; grep -n "PageBreak\|pageBreak\|titleStyle\|setTitleStyle\|setPartitionStyle\|setChapterStyle\|setSceneStyle\|Style(" novelwriter/manuscript/docbuild.py; grep -n "PBB\|class BlockFmt" -B2 -A25 novelwriter/formats/shared.py | head -120
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 100,215p novelwriter/manuscript/buildsettings.py; grep -n "PageBreak\|pageBreak\|titleStyle\|setTitleStyle\|setPartitionStyle\|setChapterStyle\|setSceneStyle\|Style(" novelwriter/manuscript/docbuild.py; grep -n "PBB\|class BlockFmt" -B2 -A25 novelwriter/formats/shared.py | head -120
+sed -n 20,100p novelwriter/manuscript/buildsettings.py; sed -n 205,300p novelwriter/manuscript/buildsettings.py; sed -n 250,285p novelwriter/manuscript/docbuild.py; sed -n 350,375p novelwriter/manuscript/docbuild.py; grep -n "PBB\|PBA\|_titleStyle\|_partStyle\|_chapterStyle\|_sceneStyle" novelwriter/formats/*.py; grep -n "stylePart\|styleTitle\|styleChapter\|styleScene" -r novelwriter | grep -v "buildsettings.py"
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 20,100p novelwriter/manuscript/buildsettings.py; sed -n 205,300p novelwriter/manuscript/buildsettings.py; sed -n 250,285p novelwriter/manuscript/docbuild.py; sed -n 350,375p novelwriter/manuscript/docbuild.py; grep -n "PBB\|PBA\|_titleStyle\|_partStyle\|_chapterStyle\|_sceneStyle" novelwriter/formats/*.py; grep -n "stylePart\|styleTitle\|styleChapter\|styleScene" -r novelwriter | grep -v "buildsettings.py"
+sed -n 300,420p novelwriter/manuscript/buildsettings.py | grep -n "def \|RENAMED" ; grep -n "def unpack" -A60 novelwriter/manuscript/buildsettings.py; sed -n 555,570p novelwriter/formats/tokenizer.py; sed -n 645,655p novelwriter/formats/tokenizer.py; sed -n 915,935p novelwriter/formats/tokenizer.py; sed -n 1030,1045p novelwriter/formats/tokenizer.py; sed -n 380,405p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 300,420p novelwriter/manuscript/buildsettings.py | grep -n "def \|RENAMED" ; grep -n "def unpack" -A60 novelwriter/manuscript/buildsettings.py; sed -n 555,570p novelwriter/formats/tokenizer.py; sed -n 645,655p novelwriter/formats/tokenizer.py; sed -n 915,935p novelwriter/formats/tokenizer.py; sed -n 1030,1045p novelwriter/formats/tokenizer.py; sed -n 380,405p novelwriter/formats/tokenizer.py
+sed -n 425,455p novelwriter/formats/toodt.py; sed -n 795,815p novelwriter/formats/toodt.py; sed -n 1165,1190p novelwriter/formats/toodt.py; sed -n 410,424p novelwriter/formats/tohtml.py; sed -n 300,312p novelwriter/formats/todocx.py; sed -n 335,346p novelwriter/formats/toqdoc.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 425,455p novelwriter/formats/toodt.py; sed -n 795,815p novelwriter/formats/toodt.py; sed -n 1165,1190p novelwriter/formats/toodt.py; sed -n 410,424p novelwriter/formats/tohtml.py; sed -n 300,312p novelwriter/formats/todocx.py; sed -n 335,346p novelwriter/formats/toqdoc.py
+sed -n 780,850p novelwriter/manuscript/manussettings.py; grep -n "breakTitle\|breakPart\|breakChapter\|breakScene\|class NSwitch\|class NRadio" -r novelwriter tests | grep -v "^novelwriter/manuscript/buildsettings.py"; ls novelwriter/extensions
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 780,850p novelwriter/manuscript/manussettings.py; grep -n "breakTitle\|breakPart\|breakChapter\|breakScene\|class NSwitch\|class NRadio" -r novelwriter tests | grep -v "^novelwriter/manuscript/buildsettings.py"; ls novelwriter/extensions
+cat novelwriter/extensions/switch.py; sed -n 300,345p novelwriter/manuscript/buildsettings.py; sed -n 410,432p novelwriter/manuscript/buildsettings.py; sed -n 1,80p novelwriter/enum.py | head -5; grep -n "^class\|^from\|^import" novelwriter/enum.py | head -30; sed -n 1436,1450p novelwriter/manuscript/manussettings.py; sed -n 1,60p novelwriter/manuscript/manussettings.py | grep -n "import"
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cat novelwriter/extensions/switch.py; sed -n 300,345p novelwriter/manuscript/buildsettings.py; sed -n 410,432p novelwriter/manuscript/buildsettings.py; sed -n 1,80p novelwriter/enum.py | head -5; grep -n "^class\|^from\|^import" novelwriter/enum.py | head -30; sed -n 1436,1450p novelwriter/manuscript/manussettings.py; sed -n 1,60p novelwriter/manuscript/manussettings.py | grep -n "import"
+grep -n "_pageStyles\|_dblPageBreak\|def closeDocument\|def saveFlatXML\|def saveOpenDocText\|def initDocument\|def convert\|def _mainPage\|_addPageLayout\|_masterStyles\|S_RIGHT" novelwriter/formats/toodt.py; sed -n 262,290p novelwriter/formats/toodt.py; sed -n 245,262p novelwriter/formats/todocx.py; sed -n 190,200p novelwriter/formats/toqdoc.py; grep -rn "setPageLayout" novelwriter tests | grep -v "def "; sed -n 186,206p novelwriter/enum.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && grep -n "_pageStyles\|_dblPageBreak\|def closeDocument\|def saveFlatXML\|def saveOpenDocText\|def initDocument\|def convert\|def _mainPage\|_addPageLayout\|_masterStyles\|S_RIGHT" novelwriter/formats/toodt.py; sed -n 262,290p novelwriter/formats/toodt.py; sed -n 245,262p novelwriter/formats/todocx.py; sed -n 190,200p novelwriter/formats/toqdoc.py; grep -rn "setPageLayout" novelwriter tests | grep -v "def "; sed -n 186,206p novelwriter/enum.py
+sed -n 294,300p novelwriter/formats/toodt.py; sed -n 405,424p novelwriter/formats/toodt.py; sed -n 500,520p novelwriter/formats/toodt.py; sed -n 925,1010p tests/formats/test_toodt.py; sed -n 575,700p tests/formats/test_tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 294,300p novelwriter/formats/toodt.py; sed -n 405,424p novelwriter/formats/toodt.py; sed -n 500,520p novelwriter/formats/toodt.py; sed -n 925,1010p tests/formats/test_toodt.py; sed -n 575,700p tests/formats/test_tokenizer.py
+python3 - <<'EOF'
+import re
+def sub(path, old, new, count=1):
+    s = open(path).read()
+    assert s.count(old) >= 1, (path, old)
+    s = s.replace(old, new) if count == 0 else s.replace(old, new, count)
+    open(path, "w").write(s)
+
+# enum
+sub("novelwriter/enum.py", "class nwStatusShape(Enum):", '''class nwPageBreak(IntEnum):
+    """Enum: Manuscript Page Break Before Headings."""
+
+    NONE = 0  # No page break
+    ANY = 1  # Break to any page
+    ODD = 2  # Break to the next odd numbered page
+
+
+class nwStatusShape(Enum):''')
+sub("novelwriter/enum.py", "from enum import Enum, StrEnum", "from enum import Enum, IntEnum, StrEnum")
+
+# BlockFmt
+sub("novelwriter/formats/shared.py", "    LIST_E = 0x1000  # List end\n",
+    "    LIST_E = 0x1000  # List end\n    PBO = 0x2000  # Page break before, on odd page\n")
+
+# tokenizer
+p = "novelwriter/formats/tokenizer.py"
+for name, attr, doc in [("Title","_titleStyle","title"),("Partition","_partStyle","partition"),("Chapter","_chapterStyle","chapter"),("Scene","_sceneStyle","scene")]:
+    sub(p, f'''    def set{name}Style(self, center: bool, pageBreak: bool) -> None:
+        """Set the {doc} heading style."""
+        self.{attr} = BlockFmt.CENTRE if center else BlockFmt.NONE
+        self.{attr} |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
+''', f'''    def set{name}Style(self, center: bool, pageBreak: int) -> None:
+        """Set the {doc} heading style."""
+        self.{attr} = BlockFmt.CENTRE if center else BlockFmt.NONE
+        self.{attr} |= self._pageBreakFlag(pageBreak)
+''')
+sub(p, "    def setTitleStyle(", '''    @staticmethod
+    def _pageBreakFlag(pageBreak: int) -> BlockFmt:
+        """Translate a page break setting into a block format flag."""
+        if pageBreak == nwPageBreak.ODD:
+            return BlockFmt.PBO
+        if pageBreak == nwPageBreak.ANY:
+            return BlockFmt.PBB
+        return BlockFmt.NONE
+
+    def setTitleStyle(''')
+sub(p, '''                    if cBlock[4] & BlockFmt.PBB:
+                        tBlocks[n] = (cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB)''',
+'''                    if cBlock[4] & (BlockFmt.PBB | BlockFmt.PBO):
+                        tBlocks[n] = (
+                            cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~(BlockFmt.PBB | BlockFmt.PBO)
+                        )''')
+sub(p, '''                if cBlock[4] & BlockFmt.PBB:
+                    sBlocks.append((BlockTyp.SKIP, "", "", [], BlockFmt.PBB))
+                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB))''',
+'''                if pbFlag := cBlock[4] & (BlockFmt.PBB | BlockFmt.PBO):
+                    sBlocks.append((BlockTyp.SKIP, "", "", [], pbFlag))
+                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~pbFlag))''')
+
+# other formats
+sub("novelwriter/formats/tohtml.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+sub("novelwriter/formats/todocx.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+sub("novelwriter/formats/toqdoc.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+
+# odt
+p = "novelwriter/formats/toodt.py"
+sub(p, '''            if tStyle & BlockFmt.PBB:
+                if self._dblPageBreak:
+                    oStyle.setMasterPageName(S_RIGHT)
+                else:
+                    oStyle.setBreakBefore("page")''', '''            if tStyle & BlockFmt.PBO:
+                oStyle.setMasterPageName(S_RIGHT)
+            elif tStyle & BlockFmt.PBB:
+                oStyle.setBreakBefore("page")''')
+sub(p, "self._dblPageBreak = False", "self._oddBreaks = False")
+sub(p, '"_dblPageBreak",', '"_oddBreaks",')
+sub(p, "        doublePageBreak: bool,\n", "")
+sub(p, "        self._dblPageBreak = doublePageBreak\n", "")
+sub(p, "if self._dblPageBreak:", "if self._oddBreaks:", 0)
+sub(p, "        self._pageStyles()\n", "        self._oddBreaks = any(b[4] & BlockFmt.PBO for b in self._blocks)\n        self._pageStyles()\n")
+for f in ["todocx","toqdoc"]:
+    sub(f"novelwriter/formats/{f}.py", "        doublePageBreak: bool,\n", "")
+EOF
+grep -n "^from novelwriter.enum\|^from novelwriter" novelwriter/formats/tokenizer.py; sed -n 245,256p novelwriter/formats/toodt.py; grep -n "_oddBreaks" novelwriter/formats/toodt.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import re
+def sub(path, old, new, count=1):
+    s = open(path).read()
+    assert s.count(old) >= 1, (path, old)
+    s = s.replace(old, new) if count == 0 else s.replace(old, new, count)
+    open(path, "w").write(s)
+
+# enum
+sub("novelwriter/enum.py", "class nwStatusShape(Enum):", '''class nwPageBreak(IntEnum):
+    """Enum: Manuscript Page Break Before Headings."""
+
+    NONE = 0  # No page break
+    ANY = 1  # Break to any page
+    ODD = 2  # Break to the next odd numbered page
+
+
+class nwStatusShape(Enum):''')
+sub("novelwriter/enum.py", "from enum import Enum, StrEnum", "from enum import Enum, IntEnum, StrEnum")
+
+# BlockFmt
+sub("novelwriter/formats/shared.py", "    LIST_E = 0x1000  # List end\n",
+    "    LIST_E = 0x1000  # List end\n    PBO = 0x2000  # Page break before, on odd page\n")
+
+# tokenizer
+p = "novelwriter/formats/tokenizer.py"
+for name, attr, doc in [("Title","_titleStyle","title"),("Partition","_partStyle","partition"),("Chapter","_chapterStyle","chapter"),("Scene","_sceneStyle","scene")]:
+    sub(p, f'''    def set{name}Style(self, center: bool, pageBreak: bool) -> None:
+        """Set the {doc} heading style."""
+        self.{attr} = BlockFmt.CENTRE if center else BlockFmt.NONE
+        self.{attr} |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
+''', f'''    def set{name}Style(self, center: bool, pageBreak: int) -> None:
+        """Set the {doc} heading style."""
+        self.{attr} = BlockFmt.CENTRE if center else BlockFmt.NONE
+        self.{attr} |= self._pageBreakFlag(pageBreak)
+''')
+sub(p, "    def setTitleStyle(", '''    @staticmethod
+    def _pageBreakFlag(pageBreak: int) -> BlockFmt:
+        """Translate a page break setting into a block format flag."""
+        if pageBreak == nwPageBreak.ODD:
+            return BlockFmt.PBO
+        if pageBreak == nwPageBreak.ANY:
+            return BlockFmt.PBB
+        return BlockFmt.NONE
+
+    def setTitleStyle(''')
+sub(p, '''                    if cBlock[4] & BlockFmt.PBB:
+                        tBlocks[n] = (cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB)''',
+'''                    if cBlock[4] & (BlockFmt.PBB | BlockFmt.PBO):
+                        tBlocks[n] = (
+                            cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~(BlockFmt.PBB | BlockFmt.PBO)
+                        )''')
+sub(p, '''                if cBlock[4] & BlockFmt.PBB:
+                    sBlocks.append((BlockTyp.SKIP, "", "", [], BlockFmt.PBB))
+                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB))''',
+'''                if pbFlag := cBlock[4] & (BlockFmt.PBB | BlockFmt.PBO):
+                    sBlocks.append((BlockTyp.SKIP, "", "", [], pbFlag))
+                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~pbFlag))''')
+
+# other formats
+sub("novelwriter/formats/tohtml.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+sub("novelwriter/formats/todocx.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+sub("novelwriter/formats/toqdoc.py", "if tStyle & BlockFmt.PBB:", "if tStyle & (BlockFmt.PBB | BlockFmt.PBO):")
+
+# odt
+p = "novelwriter/formats/toodt.py"
+sub(p, '''            if tStyle & BlockFmt.PBB:
+                if self._dblPageBreak:
+                    oStyle.setMasterPageName(S_RIGHT)
+                else:
+                    oStyle.setBreakBefore("page")''', '''            if tStyle & BlockFmt.PBO:
+                oStyle.setMasterPageName(S_RIGHT)
+            elif tStyle & BlockFmt.PBB:
+                oStyle.setBreakBefore("page")''')
+sub(p, "self._dblPageBreak = False", "self._oddBreaks = False")
+sub(p, '"_dblPageBreak",', '"_oddBreaks",')
+sub(p, "        doublePageBreak: bool,\n", "")
+sub(p, "        self._dblPageBreak = doublePageBreak\n", "")
+sub(p, "if self._dblPageBreak:", "if self._oddBreaks:", 0)
+sub(p, "        self._pageStyles()\n", "        self._oddBreaks = any(b[4] & BlockFmt.PBO for b in self._blocks)\n        self._pageStyles()\n")
+for f in ["todocx","toqdoc"]:
+    sub(f"novelwriter/formats/{f}.py", "        doublePageBreak: bool,\n", "")
+EOF
+grep -n "^from novelwriter.enum\|^from novelwriter" novelwriter/formats/tokenizer.py; sed -n 245,256p novelwriter/formats/toodt.py; grep -n "_oddBreaks" novelwriter/formats/toodt.py
+sed -i 's/^from novelwriter.enum import nwComment, nwItemLayout$/from novelwriter.enum import nwComment, nwItemLayout, nwPageBreak/' novelwriter/formats/tokenizer.py && python3 - <<'EOF'
+hdr = open("novelwriter/extensions/switch.py").read().split('"""  # noqa')[0]
+hdr = hdr.replace("Custom Widget: Switch\n===================================", "Custom Widget: Radio Button\n===========================================")
+hdr = hdr.replace("2020", "2025")
+body = '''"""  # noqa
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QPropertyAnimation, Qt, pyqtProperty, pyqtSlot  # type: ignore
+from PyQt6.QtGui import QEnterEvent, QPainter, QPaintEvent
+from PyQt6.QtWidgets import QAbstractButton, QWidget
+
+from novelwriter import SHARED
+from novelwriter.types import QAnimDeleteWhenStopped, QtNoPen, QtPaintAntiAlias, QtSizeFixed
+
+
+class NRadioButton(QAbstractButton):
+    """Custom: Radio Button drawn in the style of the NSwitch."""
+
+    __slots__ = ("_dotR", "_dotScale", "_xH")
+
+    def __init__(self, parent: QWidget, height: int = 0) -> None:
+        super().__init__(parent=parent)
+
+        self._xH = height or SHARED.theme.baseButtonHeight
+        self._dotR = self._xH * 0.5 - 2.0
+        self._dotScale = 0.0
+
+        self.setCheckable(True)
+        self.setAutoExclusive(True)
+        self.setSizePolicy(QtSizeFixed, QtSizeFixed)
+        self.setFixedSize(self._xH, self._xH)
+
+        self.toggled.connect(self._onToggled)
+
+    ##
+    #  Properties
+    ##
+
+    @pyqtProperty(float)
+    def dotScale(self) -> float:  # type: ignore
+        """The relative size of the inner dot."""
+        return self._dotScale
+
+    @dotScale.setter  # type: ignore
+    def dotScale(self, scale: float) -> None:
+        self._dotScale = scale
+        self.update()
+
+    ##
+    #  Getters and Setters
+    ##
+
+    def setChecked(self, checked: bool) -> None:
+        """Overload setChecked to also set the dot size."""
+        super().setChecked(checked)
+        self._dotScale = 1.0 if checked else 0.0
+
+    ##
+    #  Events
+    ##
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Draw the radio button itself."""
+        palette = self.palette()
+        centre = self._xH * 0.5
+
+        painter = QPainter(self)
+        painter.setRenderHint(QtPaintAntiAlias, True)
+        painter.setOpacity(1.0 if self.isEnabled() else 0.5)
+
+        painter.setPen(palette.highlight().color() if self.hasFocus() else palette.mid().color())
+        painter.setBrush(SHARED.theme.accentCol if self.isChecked() else palette.alternateBase())
+        painter.drawEllipse(
+            int(centre - self._xH * 0.5 + 1), 1, self._xH - 2, self._xH - 2
+        )
+
+        if self._dotScale > 0.0:
+            radius = self._dotR * 0.5 * self._dotScale
+            painter.setPen(QtNoPen)
+            painter.setBrush(palette.highlightedText())
+            painter.drawEllipse(int(centre - radius), int(centre - radius), int(2 * radius), int(2 * radius))
+
+        painter.end()
+
+    def enterEvent(self, event: QEnterEvent) -> None:
+        """Change the cursor when hovering the button."""
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        super().enterEvent(event)
+
+    ##
+    #  Internal Functions
+    ##
+
+    @pyqtSlot(bool)
+    def _onToggled(self, checked: bool) -> None:
+        """Animate the dot when the state changes."""
+        anim = QPropertyAnimation(self, b"dotScale", self)
+        anim.setDuration(120)
+        anim.setStartValue(self._dotScale)
+        anim.setEndValue(1.0 if checked else 0.0)
+        anim.start(QAnimDeleteWhenStopped)
+'''
+open("novelwriter/extensions/radiobutton.py","w").write(hdr+body)
+EOF
+sed -n 1,3p novelwriter/extensions/radiobutton.py; sed -n 880,925p novelwriter/manuscript/manussettings.py; grep -n "^from PyQt6.QtWidgets" -A20 novelwriter/manuscript/manussettings.py | grep -n "QButtonGroup\|QGridLayout"
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -i 's/^from novelwriter.enum import nwComment, nwItemLayout$/from novelwriter.enum import nwComment, nwItemLayout, nwPageBreak/' novelwriter/formats/tokenizer.py && python3 - <<'EOF'
+hdr = open("novelwriter/extensions/switch.py").read().split('"""  # noqa')[0]
+hdr = hdr.replace("Custom Widget: Switch\n===================================", "Custom Widget: Radio Button\n===========================================")
+hdr = hdr.replace("2020", "2025")
+body = '''"""  # noqa
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QPropertyAnimation, Qt, pyqtProperty, pyqtSlot  # type: ignore
+from PyQt6.QtGui import QEnterEvent, QPainter, QPaintEvent
+from PyQt6.QtWidgets import QAbstractButton, QWidget
+
+from novelwriter import SHARED
+from novelwriter.types import QAnimDeleteWhenStopped, QtNoPen, QtPaintAntiAlias, QtSizeFixed
+
+
+class NRadioButton(QAbstractButton):
+    """Custom: Radio Button drawn in the style of the NSwitch."""
+
+    __slots__ = ("_dotR", "_dotScale", "_xH")
+
+    def __init__(self, parent: QWidget, height: int = 0) -> None:
+        super().__init__(parent=parent)
+
+        self._xH = height or SHARED.theme.baseButtonHeight
+        self._dotR = self._xH * 0.5 - 2.0
+        self._dotScale = 0.0
+
+        self.setCheckable(True)
+        self.setAutoExclusive(True)
+        self.setSizePolicy(QtSizeFixed, QtSizeFixed)
+        self.setFixedSize(self._xH, self._xH)
+
+        self.toggled.connect(self._onToggled)
+
+    ##
+    #  Properties
+    ##
+
+    @pyqtProperty(float)
+    def dotScale(self) -> float:  # type: ignore
+        """The relative size of the inner dot."""
+        return self._dotScale
+
+    @dotScale.setter  # type: ignore
+    def dotScale(self, scale: float) -> None:
+        self._dotScale = scale
+        self.update()
+
+    ##
+    #  Getters and Setters
+    ##
+
+    def setChecked(self, checked: bool) -> None:
+        """Overload setChecked to also set the dot size."""
+        super().setChecked(checked)
+        self._dotScale = 1.0 if checked else 0.0
+
+    ##
+    #  Events
+    ##
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Draw the radio button itself."""
+        palette = self.palette()
+        centre = self._xH * 0.5
+
+        painter = QPainter(self)
+        painter.setRenderHint(QtPaintAntiAlias, True)
+        painter.setOpacity(1.0 if self.isEnabled() else 0.5)
+
+        painter.setPen(palette.highlight().color() if self.hasFocus() else palette.mid().color())
+        painter.setBrush(SHARED.theme.accentCol if self.isChecked() else palette.alternateBase())
+        painter.drawEllipse(
+            int(centre - self._xH * 0.5 + 1), 1, self._xH - 2, self._xH - 2
+        )
+
+        if self._dotScale > 0.0:
+            radius = self._dotR * 0.5 * self._dotScale
+            painter.setPen(QtNoPen)
+            painter.setBrush(palette.highlightedText())
+            painter.drawEllipse(int(centre - radius), int(centre - radius), int(2 * radius), int(2 * radius))
+
+        painter.end()
+
+    def enterEvent(self, event: QEnterEvent) -> None:
+        """Change the cursor when hovering the button."""
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        super().enterEvent(event)
+
+    ##
+    #  Internal Functions
+    ##
+
+    @pyqtSlot(bool)
+    def _onToggled(self, checked: bool) -> None:
+        """Animate the dot when the state changes."""
+        anim = QPropertyAnimation(self, b"dotScale", self)
+        anim.setDuration(120)
+        anim.setStartValue(self._dotScale)
+        anim.setEndValue(1.0 if checked else 0.0)
+        anim.start(QAnimDeleteWhenStopped)
+'''
+open("novelwriter/extensions/radiobutton.py","w").write(hdr+body)
+EOF
+sed -n 1,3p novelwriter/extensions/radiobutton.py; sed -n 880,925p novelwriter/manuscript/manussettings.py; grep -n "^from PyQt6.QtWidgets" -A20 novelwriter/manuscript/manussettings.py | grep -n "QButtonGroup\|QGridLayout"
+python3 - <<'EOF'
+import re
+def sub(path, old, new, count=1):
+    s = open(path).read()
+    assert old in s, (path, old)
+    s = s.replace(old, new) if count == 0 else s.replace(old, new, count)
+    open(path, "w").write(s)
+
+p = "novelwriter/extensions/radiobutton.py"
+sub(p, "===========================================", "===========================")
+sub(p, '''        painter.drawEllipse(
+            int(centre - self._xH * 0.5 + 1), 1, self._xH - 2, self._xH - 2
+        )
+''', '''        painter.drawEllipse(1, 1, self._xH - 2, self._xH - 2)
+''')
+
+# buildsettings
+p = "novelwriter/manuscript/buildsettings.py"
+for k, v in [("Title",0),("Part",1),("Chapter",1),("Scene",0)]:
+    sub(p, f'"headings.break{k}":' , f'"headings.break{k}":')
+s = open(p).read()
+s = re.sub(r'("headings\.break\w+":\s+)\(bool, (True|False)\)', lambda m: f'{m.group(1)}(int, nwPageBreak.{"ANY" if m.group(2)=="True" else "NONE"})', s)
+s = s.replace('    "format.doublePageBreak":  (bool, False),\n', '')
+s = s.replace('    "format.doublePageBreak":  QT_TRANSLATE_NOOP("Builds", "Page breaks on odd numbered pages"),\n', '')
+s = s.replace("from novelwriter.enum import nwBuildFmt", "from novelwriter.enum import nwBuildFmt, nwPageBreak")
+s = s.replace('''        if (d := SETTINGS_TEMPLATE.get(key)) and len(d) == 2 and isinstance(value, d[0]):
+            self._changed''', '''        if (d := SETTINGS_TEMPLATE.get(key)) and len(d) == 2 and isinstance(value, d[0]):
+            if d[0] is int:
+                value = int(value)  # Legacy settings may store a bool
+                if key.startswith("headings.break"):
+                    value = min(max(value, nwPageBreak.NONE), nwPageBreak.ODD)
+            self._changed''')
+open(p, "w").write(s)
+
+# docbuild
+p = "novelwriter/manuscript/docbuild.py"
+for k in ["Title","Part","Chapter","Scene"]:
+    sub(p, f'self._build.getBool("headings.break{k}")', f'self._build.getInt("headings.break{k}")')
+sub(p, '                self._build.getBool("format.doublePageBreak"),\n', '')
+
+# manussettings
+p = "novelwriter/manuscript/manussettings.py"
+s = open(p).read()
+s = s.replace('''        self.doublePageBreak = NSwitch(self, height=iPx)
+''', '')
+s = s.replace('        self.addRow(self._build.getLabel("format.doublePageBreak"), self.doublePageBreak)\n', '')
+s = s.replace('        self.doublePageBreak.setChecked(self._build.getBool("format.doublePageBreak"))\n', '')
+s = s.replace('        self._build.setValue("format.doublePageBreak", self.doublePageBreak.isChecked())\n', '')
+s = s.replace('''        self.layoutMatrix.addWidget(QLabel(trBreak, self), 0, 2)
+''', '''        lblBreak = QLabel(trBreak, self)
+        self.layoutMatrix.addWidget(lblBreak, 0, 2, 1, 3, QtAlignCenter)
+        for col, text in enumerate([self.tr("None"), self.tr("Any"), self.tr("Odd")], start=2):
+            self.layoutMatrix.addWidget(QLabel(text, self), 1, col, QtAlignCenter)
+''')
+# shift rows by one and replace break switches
+for row, (name, lbl) in enumerate([("Title","Title"),("Part","Part"),("Chapter","Chapter"),("Scene","Scene")], start=1):
+    s = s.replace(f'''        self.break{name} = NSwitch(self, height=iPx)
+        self.break{name}.setAccessibleName(f"{{trLabel}}: {{trBreak}}")
+''', f'''        self.break{name} = self._makeBreakGroup(trLabel, trBreak)
+''')
+    s = s.replace(f"addWidget(self.lbl{name}, {row}, 0)", f"addWidget(self.lbl{name}, {row+1}, 0)")
+    s = s.replace(f"addWidget(self.center{name}, {row}, 1, QtAlignCenter)", f"addWidget(self.center{name}, {row+1}, 1, QtAlignCenter)")
+    s = s.replace(f"        self.layoutMatrix.addWidget(self.break{name}, {row}, 2, QtAlignCenter)\n",
+        f"        self._addBreakGroup(self.break{name}, {row+1})\n")
+    s = s.replace(f'self.break{name}.setChecked(self._build.getBool("headings.break{name}"))',
+        f'self._setBreakValue(self.break{name}, self._build.getInt("headings.break{name}"))')
+    s = s.replace(f'self._build.setValue("headings.break{name}", self.break{name}.isChecked())',
+        f'self._build.setValue("headings.break{name}", max(self.break{name}.checkedId(), 0))')
+s = s.replace("self.layoutMatrix.setColumnStretch(3, 1)", "self.layoutMatrix.setColumnStretch(5, 1)")
+s = s.replace('''    def _insertIntoForm(self, text: str, replace: bool = False) -> None:''', '''    def _makeBreakGroup(self, label: str, trBreak: str) -> QButtonGroup:
+        """Create a group of page break radio buttons for a heading."""
+        group = QButtonGroup(self)
+        for value, name in [
+            (nwPageBreak.NONE, self.tr("None")),
+            (nwPageBreak.ANY, self.tr("Any")),
+            (nwPageBreak.ODD, self.tr("Odd")),
+        ]:
+            button = NRadioButton(self, height=self._iPx)
+            button.setAccessibleName(f"{label}: {trBreak}: {name}")
+            group.addButton(button, int(value))
+        return group
+
+    def _addBreakGroup(self, group: QButtonGroup, row: int) -> None:
+        """Add the radio buttons of a group to the layout matrix."""
+        for button in group.buttons():
+            self.layoutMatrix.addWidget(button, row, 2 + group.id(button), QtAlignCenter)
+
+    @staticmethod
+    def _setBreakValue(group: QButtonGroup, value: int) -> None:
+        """Check the radio button matching a page break value."""
+        if button := group.button(value):
+            button.setChecked(True)
+
+    def _insertIntoForm(self, text: str, replace: bool = False) -> None:''', 1)
+s = s.replace("from novelwriter.enum import nwStandardButton, nwToolButton", "from novelwriter.enum import nwPageBreak, nwStandardButton, nwToolButton")
+s = s.replace("from novelwriter.extensions.switch import NSwitch\n", "from novelwriter.extensions.radiobutton import NRadioButton\nfrom novelwriter.extensions.switch import NSwitch\n")
+s = s.replace("    QGridLayout,\n", "    QButtonGroup,\n    QGridLayout,\n", 1)
+open(p, "w").write(s)
+EOF
+grep -n "iPx" novelwriter/manuscript/manussettings.py | sed -n 1,12p; git diff novelwriter/manuscript/manussettings.py | head -150
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import re
+def sub(path, old, new, count=1):
+    s = open(path).read()
+    assert old in s, (path, old)
+    s = s.replace(old, new) if count == 0 else s.replace(old, new, count)
+    open(path, "w").write(s)
+
+p = "novelwriter/extensions/radiobutton.py"
+sub(p, "===========================================", "===========================")
+sub(p, '''        painter.drawEllipse(
+            int(centre - self._xH * 0.5 + 1), 1, self._xH - 2, self._xH - 2
+        )
+''', '''        painter.drawEllipse(1, 1, self._xH - 2, self._xH - 2)
+''')
+
+# buildsettings
+p = "novelwriter/manuscript/buildsettings.py"
+for k, v in [("Title",0),("Part",1),("Chapter",1),("Scene",0)]:
+    sub(p, f'"headings.break{k}":' , f'"headings.break{k}":')
+s = open(p).read()
+s = re.sub(r'("headings\.break\w+":\s+)\(bool, (True|False)\)', lambda m: f'{m.group(1)}(int, nwPageBreak.{"ANY" if m.group(2)=="True" else "NONE"})', s)
+s = s.replace('    "format.doublePageBreak":  (bool, False),\n', '')
+s = s.replace('    "format.doublePageBreak":  QT_TRANSLATE_NOOP("Builds", "Page breaks on odd numbered pages"),\n', '')
+s = s.replace("from novelwriter.enum import nwBuildFmt", "from novelwriter.enum import nwBuildFmt, nwPageBreak")
+s = s.replace('''        if (d := SETTINGS_TEMPLATE.get(key)) and len(d) == 2 and isinstance(value, d[0]):
+            self._changed''', '''        if (d := SETTINGS_TEMPLATE.get(key)) and len(d) == 2 and isinstance(value, d[0]):
+            if d[0] is int:
+                value = int(value)  # Legacy settings may store a bool
+                if key.startswith("headings.break"):
+                    value = min(max(value, nwPageBreak.NONE), nwPageBreak.ODD)
+            self._changed''')
+open(p, "w").write(s)
+
+# docbuild
+p = "novelwriter/manuscript/docbuild.py"
+for k in ["Title","Part","Chapter","Scene"]:
+    sub(p, f'self._build.getBool("headings.break{k}")', f'self._build.getInt("headings.break{k}")')
+sub(p, '                self._build.getBool("format.doublePageBreak"),\n', '')
+
+# manussettings
+p = "novelwriter/manuscript/manussettings.py"
+s = open(p).read()
+s = s.replace('''        self.doublePageBreak = NSwitch(self, height=iPx)
+''', '')
+s = s.replace('        self.addRow(self._build.getLabel("format.doublePageBreak"), self.doublePageBreak)\n', '')
+s = s.replace('        self.doublePageBreak.setChecked(self._build.getBool("format.doublePageBreak"))\n', '')
+s = s.replace('        self._build.setValue("format.doublePageBreak", self.doublePageBreak.isChecked())\n', '')
+s = s.replace('''        self.layoutMatrix.addWidget(QLabel(trBreak, self), 0, 2)
+''', '''        lblBreak = QLabel(trBreak, self)
+        self.layoutMatrix.addWidget(lblBreak, 0, 2, 1, 3, QtAlignCenter)
+        for col, text in enumerate([self.tr("None"), self.tr("Any"), self.tr("Odd")], start=2):
+            self.layoutMatrix.addWidget(QLabel(text, self), 1, col, QtAlignCenter)
+''')
+# shift rows by one and replace break switches
+for row, (name, lbl) in enumerate([("Title","Title"),("Part","Part"),("Chapter","Chapter"),("Scene","Scene")], start=1):
+    s = s.replace(f'''        self.break{name} = NSwitch(self, height=iPx)
+        self.break{name}.setAccessibleName(f"{{trLabel}}: {{trBreak}}")
+''', f'''        self.break{name} = self._makeBreakGroup(trLabel, trBreak)
+''')
+    s = s.replace(f"addWidget(self.lbl{name}, {row}, 0)", f"addWidget(self.lbl{name}, {row+1}, 0)")
+    s = s.replace(f"addWidget(self.center{name}, {row}, 1, QtAlignCenter)", f"addWidget(self.center{name}, {row+1}, 1, QtAlignCenter)")
+    s = s.replace(f"        self.layoutMatrix.addWidget(self.break{name}, {row}, 2, QtAlignCenter)\n",
+        f"        self._addBreakGroup(self.break{name}, {row+1})\n")
+    s = s.replace(f'self.break{name}.setChecked(self._build.getBool("headings.break{name}"))',
+        f'self._setBreakValue(self.break{name}, self._build.getInt("headings.break{name}"))')
+    s = s.replace(f'self._build.setValue("headings.break{name}", self.break{name}.isChecked())',
+        f'self._build.setValue("headings.break{name}", max(self.break{name}.checkedId(), 0))')
+s = s.replace("self.layoutMatrix.setColumnStretch(3, 1)", "self.layoutMatrix.setColumnStretch(5, 1)")
+s = s.replace('''    def _insertIntoForm(self, text: str, replace: bool = False) -> None:''', '''    def _makeBreakGroup(self, label: str, trBreak: str) -> QButtonGroup:
+        """Create a group of page break radio buttons for a heading."""
+        group = QButtonGroup(self)
+        for value, name in [
+            (nwPageBreak.NONE, self.tr("None")),
+            (nwPageBreak.ANY, self.tr("Any")),
+            (nwPageBreak.ODD, self.tr("Odd")),
+        ]:
+            button = NRadioButton(self, height=self._iPx)
+            button.setAccessibleName(f"{label}: {trBreak}: {name}")
+            group.addButton(button, int(value))
+        return group
+
+    def _addBreakGroup(self, group: QButtonGroup, row: int) -> None:
+        """Add the radio buttons of a group to the layout matrix."""
+        for button in group.buttons():
+            self.layoutMatrix.addWidget(button, row, 2 + group.id(button), QtAlignCenter)
+
+    @staticmethod
+    def _setBreakValue(group: QButtonGroup, value: int) -> None:
+        """Check the radio button matching a page break value."""
+        if button := group.button(value):
+            button.setChecked(True)
+
+    def _insertIntoForm(self, text: str, replace: bool = False) -> None:''', 1)
+s = s.replace("from novelwriter.enum import nwStandardButton, nwToolButton", "from novelwriter.enum import nwPageBreak, nwStandardButton, nwToolButton")
+s = s.replace("from novelwriter.extensions.switch import NSwitch\n", "from novelwriter.extensions.radiobutton import NRadioButton\nfrom novelwriter.extensions.switch import NSwitch\n")
+s = s.replace("    QGridLayout,\n", "    QButtonGroup,\n    QGridLayout,\n", 1)
+open(p, "w").write(s)
+EOF
+grep -n "iPx" novelwriter/manuscript/manussettings.py | sed -n 1,12p; git diff novelwriter/manuscript/manussettings.py | head -150
+python3 - <<'EOF'
+p="novelwriter/manuscript/manussettings.py"
+s=open(p).read()
+s=s.replace("def _makeBreakGroup(self, label: str, trBreak: str)","def _makeBreakGroup(self, label: str, trBreak: str, iPx: int)")
+s=s.replace("self._makeBreakGroup(trLabel, trBreak)","self._makeBreakGroup(trLabel, trBreak, iPx)")
+s=s.replace("height=self._iPx","height=iPx")
+open(p,"w").write(s)
+EOF
+sed -i 's/(True, True)$/(True, True)/' /dev/null
+uv run ruff check --fix 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -5
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -x -q 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+p="novelwriter/manuscript/manussettings.py"
+s=open(p).read()
+s=s.replace("def _makeBreakGroup(self, label: str, trBreak: str)","def _makeBreakGroup(self, label: str, trBreak: str, iPx: int)")
+s=s.replace("self._makeBreakGroup(trLabel, trBreak)","self._makeBreakGroup(trLabel, trBreak, iPx)")
+s=s.replace("height=self._iPx","height=iPx")
+open(p,"w").write(s)
+EOF
+sed -i 's/(True, True)$/(True, True)/' /dev/null
+uv run ruff check --fix 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -5
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -x -q 2>&1 | tail -30
+uv run ruff format novelwriter -q; sed -i 's/10.0, True, False)/10.0, True)/' tests/formats/test_todocx.py
+sed -i 's/11, False, False)/11, False)/; s/11, True, True)/11, True)/; /assert odt._dblPageBreak is False/d; s/assert odt._dblPageBreak is True/assert odt._oddBreaks is True/' tests/formats/test_toodt.py
+sed -n 985,1000p tests/formats/test_toodt.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -q 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && uv run ruff format novelwriter -q; sed -i 's/10.0, True, False)/10.0, True)/' tests/formats/test_todocx.py
+sed -i 's/11, False, False)/11, False)/; s/11, True, True)/11, True)/; /assert odt._dblPageBreak is False/d; s/assert odt._dblPageBreak is True/assert odt._oddBreaks is True/' tests/formats/test_toodt.py
+sed -n 985,1000p tests/formats/test_toodt.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -q 2>&1 | tail -15
+python3 - <<'EOF'
+p="tests/formats/test_toodt.py"
+s=open(p).read()
+s=s.replace("    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True)\n","    odt.setChapterStyle(False, nwPageBreak.ODD)\n    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True)\n")
+open(p,"w").write(s)
+EOF
+grep -n "^from novelwriter.enum\|^from novelwriter" tests/formats/test_toodt.py | head
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+p="tests/formats/test_toodt.py"
+s=open(p).read()
+s=s.replace("    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True)\n","    odt.setChapterStyle(False, nwPageBreak.ODD)\n    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True)\n")
+open(p,"w").write(s)
+EOF
+grep -n "^from novelwriter.enum\|^from novelwriter" tests/formats/test_toodt.py | head
+sed -i '37s/.*/from novelwriter.enum import nwComment, nwPageBreak/' tests/formats/test_toodt.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/formats/test_toodt.py 2>&1 | grep -E "^E|passed|failed" | head -20; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -2; git stash pop -q
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -i '37s/.*/from novelwriter.enum import nwComment, nwPageBreak/' tests/formats/test_toodt.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/formats/test_toodt.py 2>&1 | grep -E "^E|passed|failed" | head -20; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -2; git stash pop -q
+python3 - <<'EOF'
+p="tests/formats/test_toodt.py"
+s=open(p).read()
+s=s.replace("    assert odt._oddBreaks is True\n","    assert odt._oddBreaks is False  # Detected when the document is initialised\n")
+i=s.index("odt.setChapterStyle(False, nwPageBreak.ODD)")
+j=s.index("odt.initDocument()\n", i)+len("odt.initDocument()\n")
+s=s[:j]+"    assert odt._oddBreaks is True\n"+s[j:]
+open(p,"w").write(s)
+EOF
+sed -n 1010,1030p tests/formats/test_toodt.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+p="tests/formats/test_toodt.py"
+s=open(p).read()
+s=s.replace("    assert odt._oddBreaks is True\n","    assert odt._oddBreaks is False  # Detected when the document is initialised\n")
+i=s.index("odt.setChapterStyle(False, nwPageBreak.ODD)")
+j=s.index("odt.initDocument()\n", i)+len("odt.initDocument()\n")
+s=s[:j]+"    assert odt._oddBreaks is True\n"+s[j:]
+open(p,"w").write(s)
+EOF
+sed -n 1010,1030p tests/formats/test_toodt.py
+grep -n "doublePageBreak\|breakPart\|breakTitle" -r tests | head; grep -n "^from novelwriter.enum\|^from novelwriter.formats.shared" tests/formats/test_tokenizer.py; grep -n "setLineForMargin\|def testTokenizer_.*Margin\|def testTokenizer_.*Empty" tests/formats/test_tokenizer.py | head; grep -n "^def test" tests/manuscript/test_buildsettings.py | head -5; grep -n "^from\|^import" tests/manuscript/test_buildsettings.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && grep -n "doublePageBreak\|breakPart\|breakTitle" -r tests | head; grep -n "^from novelwriter.enum\|^from novelwriter.formats.shared" tests/formats/test_tokenizer.py; grep -n "setLineForMargin\|def testTokenizer_.*Margin\|def testTokenizer_.*Empty" tests/formats/test_tokenizer.py | head; grep -n "^def test" tests/manuscript/test_buildsettings.py | head -5; grep -n "^from\|^import" tests/manuscript/test_buildsettings.py
+sed -n 1859,1900p tests/formats/test_tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 1859,1900p tests/formats/test_tokenizer.py
+sed -n 1900,1925p tests/formats/test_tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -n 1900,1925p tests/formats/test_tokenizer.py
+python3 - <<'EOF'
+p="tests/formats/test_tokenizer.py"
+s=open(p).read()
+s=s.replace("from novelwriter.enum import nwComment\n","from novelwriter.enum import nwComment, nwPageBreak\n",1)
+marker='''@pytest.mark.core
+def testTokenizer_ShortcodeValue('''
+new='''@pytest.mark.core
+def testTokenizer_OddPageBreak(mockGUI: MockGuiMain):
+    """Test odd page breaks, also when moved to an empty line."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    tokens.setTitleStyle(False, nwPageBreak.NONE)
+    tokens.setPartitionStyle(False, nwPageBreak.ANY)
+    tokens.setChapterStyle(False, nwPageBreak.ODD)
+    assert tokens._titleStyle == BlockFmt.NONE
+    assert tokens._partStyle == BlockFmt.PBB
+    assert tokens._chapterStyle == BlockFmt.PBO
+
+    tokens._text = "## Chapter One\\n\\nText"
+    tokens._isFirst = False
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.PBO
+
+    # The first block never gets a break
+    tokens._isFirst = True
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.NONE
+
+    # The break moves to the empty line
+    tokens.setLineForMargin(True)
+    tokens._text = "## Chapter One\\n\\nText\\n\\n## Chapter Two\\n\\nText"
+    tokens._isFirst = True
+    tokens.tokenizeText()
+    assert tokens._blocks[5] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBO)
+    assert tokens._blocks[6][4] == BlockFmt.NONE
+
+
+'''
+s=s.replace(marker,new+marker,1)
+open(p,"w").write(s)
+
+p="tests/manuscript/test_buildsettings.py"
+s=open(p).read()
+s+='''
+
+@pytest.mark.core
+def testBuildSettings_PageBreakValues():
+    """Test the page break settings, including legacy bool values."""
+    build = BuildSettings()
+    assert build.getInt("headings.breakTitle") == nwPageBreak.NONE
+    assert build.getInt("headings.breakPart") == nwPageBreak.ANY
+    assert build.getInt("headings.breakChapter") == nwPageBreak.ANY
+    assert build.getInt("headings.breakScene") == nwPageBreak.NONE
+
+    build.unpack({
+        "settings": {
+            "headings.breakTitle": True,
+            "headings.breakPart": False,
+            "headings.breakChapter": 2,
+            "headings.breakScene": 9,
+        }
+    })
+    assert build.getInt("headings.breakTitle") == nwPageBreak.ANY
+    assert build.getInt("headings.breakPart") == nwPageBreak.NONE
+    assert build.getInt("headings.breakChapter") == nwPageBreak.ODD
+    assert build.getInt("headings.breakScene") == nwPageBreak.ODD
+    assert "format.doublePageBreak" not in build.pack()["settings"]
+'''
+s=s.replace("from novelwriter.enum import nwBuildFmt, nwItemClass","from novelwriter.enum import nwBuildFmt, nwItemClass, nwPageBreak")
+open(p,"w").write(s)
+EOF
+uv run ruff check --fix | tail -3; uv run ruff format -q novelwriter tests; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | grep -E "^(FAILED|E  )|passed|failed"
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+p="tests/formats/test_tokenizer.py"
+s=open(p).read()
+s=s.replace("from novelwriter.enum import nwComment\n","from novelwriter.enum import nwComment, nwPageBreak\n",1)
+marker='''@pytest.mark.core
+def testTokenizer_ShortcodeValue('''
+new='''@pytest.mark.core
+def testTokenizer_OddPageBreak(mockGUI: MockGuiMain):
+    """Test odd page breaks, also when moved to an empty line."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    tokens.setTitleStyle(False, nwPageBreak.NONE)
+    tokens.setPartitionStyle(False, nwPageBreak.ANY)
+    tokens.setChapterStyle(False, nwPageBreak.ODD)
+    assert tokens._titleStyle == BlockFmt.NONE
+    assert tokens._partStyle == BlockFmt.PBB
+    assert tokens._chapterStyle == BlockFmt.PBO
+
+    tokens._text = "## Chapter One\\n\\nText"
+    tokens._isFirst = False
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.PBO
+
+    # The first block never gets a break
+    tokens._isFirst = True
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.NONE
+
+    # The break moves to the empty line
+    tokens.setLineForMargin(True)
+    tokens._text = "## Chapter One\\n\\nText\\n\\n## Chapter Two\\n\\nText"
+    tokens._isFirst = True
+    tokens.tokenizeText()
+    assert tokens._blocks[5] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBO)
+    assert tokens._blocks[6][4] == BlockFmt.NONE
+
+
+'''
+s=s.replace(marker,new+marker,1)
+open(p,"w").write(s)
+
+p="tests/manuscript/test_buildsettings.py"
+s=open(p).read()
+s+='''
+
+@pytest.mark.core
+def testBuildSettings_PageBreakValues():
+    """Test the page break settings, including legacy bool values."""
+    build = BuildSettings()
+    assert build.getInt("headings.breakTitle") == nwPageBreak.NONE
+    assert build.getInt("headings.breakPart") == nwPageBreak.ANY
+    assert build.getInt("headings.breakChapter") == nwPageBreak.ANY
+    assert build.getInt("headings.breakScene") == nwPageBreak.NONE
+
+    build.unpack({
+        "settings": {
+            "headings.breakTitle": True,
+            "headings.breakPart": False,
+            "headings.breakChapter": 2,
+            "headings.breakScene": 9,
+        }
+    })
+    assert build.getInt("headings.breakTitle") == nwPageBreak.ANY
+    assert build.getInt("headings.breakPart") == nwPageBreak.NONE
+    assert build.getInt("headings.breakChapter") == nwPageBreak.ODD
+    assert build.getInt("headings.breakScene") == nwPageBreak.ODD
+    assert "format.doublePageBreak" not in build.pack()["settings"]
+'''
+s=s.replace("from novelwriter.enum import nwBuildFmt, nwItemClass","from novelwriter.enum import nwBuildFmt, nwItemClass, nwPageBreak")
+open(p,"w").write(s)
+EOF
+uv run ruff check --fix | tail -3; uv run ruff format -q novelwriter tests; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | grep -E "^(FAILED|E  )|passed|failed"
+git status --short
+cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && git status --short

@@ -1,0 +1,115 @@
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 6010cc1..8818e12 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -567,52 +567,67 @@ def merge_offset_ranges(
+     starts = [s or 0 for s in starts]
+     # Sort by paths and then ranges if `sort=True`
+     if sort:
+-        paths, starts, ends = (
+-            list(v)
+-            for v in zip(
+-                *sorted(
+-                    zip(paths, starts, ends),
+-                )
+-            )
++        order = sorted(
++            range(len(paths)),
++            key=lambda i: (
++                paths[i],
++                starts[i],
++                float("inf") if ends[i] is None else ends[i],
++            ),
+         )
+-    remove = []
+-    for i, (path, start, end) in enumerate(zip(paths, starts, ends)):
+-        if any(
+-            e is not None and p == path and start >= s and end <= e and i != i2
+-            for i2, (p, s, e) in enumerate(zip(paths, starts, ends))
+-        ):
+-            remove.append(i)
+-    paths = [p for i, p in enumerate(paths) if i not in remove]
+-    starts = [s for i, s in enumerate(starts) if i not in remove]
+-    ends = [e for i, e in enumerate(ends) if i not in remove]
+-
+-    if paths:
+-        # Loop through the coupled `paths`, `starts`, and
+-        # `ends`, and merge adjacent blocks when appropriate
+-        new_paths = paths[:1]
+-        new_starts = starts[:1]
+-        new_ends = ends[:1]
+-        for i in range(1, len(paths)):
+-            if paths[i] == paths[i - 1] and new_ends[-1] is None:
++        paths = [paths[i] for i in order]
++        starts = [starts[i] for i in order]
++        ends = [ends[i] for i in order]
++
++    # Single O(n) sweep over the (sorted) ranges. Ranges nested in the
++    # current block are absorbed by it; a range which would make the block
++    # exceed `max_block` starts a new block (so blocks may overlap).
++    new_paths: list[str] = []
++    new_starts: list[int] = []
++    new_ends: list[int | None] = []
++    cur = -1  # index of the block currently being extended
++    cur_path = None
++    last_start = 0
++    seen: set[str] = set()
++    for path, start, end in zip(paths, starts, ends):
++        if path != cur_path:
++            if path in seen:
++                # file revisited: input not grouped, keep range as it is
++                new_paths.append(path)
++                new_starts.append(start)
++                new_ends.append(end)
+                 continue
+-            elif (
+-                paths[i] != paths[i - 1]
+-                or ((starts[i] - new_ends[-1]) > max_gap)
+-                or (max_block is not None and (ends[i] - new_starts[-1]) > max_block)
++            seen.add(path)
++            cur_path = path
++            cur = -1
++        elif start < last_start:
++            # out of order: keep range as it is, without merging
++            new_paths.append(path)
++            new_starts.append(start)
++            new_ends.append(end)
++            continue
++        last_start = start
++
++        if cur >= 0:
++            cur_end = new_ends[cur]
++            if cur_end is None:
++                continue  # block already extends to the end of the file
++            if end is not None and end <= cur_end:
++                continue  # nested in current block
++            if (
++                (start - cur_end) <= max_gap
++                and (
++                    max_block is None
++                    or (end is not None and (end - new_starts[cur]) <= max_block)
++                )
+             ):
+-                # Cannot merge with previous block.
+-                # Add new `paths`, `starts`, and `ends` elements
+-                new_paths.append(paths[i])
+-                new_starts.append(starts[i])
+-                new_ends.append(ends[i])
+-            else:
+-                # Merge with the previous block by updating the
+-                # last element of `ends`
+-                new_ends[-1] = ends[i]
+-        return new_paths, new_starts, new_ends
+-
+-    # `paths` is empty. Just return input lists
+-    return paths, starts, ends
++                new_ends[cur] = end
++                continue
++        new_paths.append(path)
++        new_starts.append(start)
++        new_ends.append(end)
++        cur = len(new_paths) - 1
++    return new_paths, new_starts, new_ends
+ 
+ 
+ def file_size(filelike: IO[bytes]) -> int:

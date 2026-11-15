@@ -1,0 +1,80 @@
+{
+  "repo": "b",
+  "tarefa": "b-8",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "7c5deeacdd985e6db15f7f2246bbb88a2a5f3901",
+  "commit_inicial_da_copia": "23675df90ca3fc2bc72907cc6495eb7057512382",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T20:15:24Z",
+  "fim": "2026-11-15T20:20:25Z",
+  "comando": "claude -p 'Na vista de esboço (outline) da história, a última coluna mostra hoje só a\nsinopse de cada título. O usuário deve poder definir as próprias colunas de\ncomentários. O comportamento esperado:\n\n- As configurações da vista ganham uma página de colunas de comentários, onde\n  se cria, renomeia e apaga colunas e, em cada coluna, se adiciona e remove\n  comentários.\n- Os comentários que podem entrar numa coluna são a sinopse e os comentários\n  com nome dos tipos estrutura da história e nota (`%story.<nome>:` e\n  `%note.<nome>:` no texto). Cada coluna aceita no máximo cinco comentários.\n  Um comentário já usado não aparece de novo entre as opções.\n- Cada coluna tem um identificador curto, gerado na criação, e um nome. As\n  colunas ficam gravadas com as configurações da vista. Colunas inválidas ou\n  repetidas são descartadas ao ler as configurações. Sem colunas gravadas,\n  existe uma coluna padrão, \"Comments\", com a sinopse.\n- A vista mostra as colunas de comentários depois das colunas fixas, com o\n  nome dado pelo usuário no cabeçalho. Para cada título, a coluna mostra os\n  comentários configurados que o título tiver, cada um com um rótulo (por\n  exemplo, \"Synopsis\", \"Story Structure (Nome)\" ou \"Note (Nome)\") e o texto,\n  sem as linhas vazias.\n- O nome do comentário no texto é comparado com o da configuração sem\n  diferenciar maiúsculas e minúsculas.\n- Os rótulos usam o idioma do projeto.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-8/2/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "sed -i '/^WRAP_FLAGS/d' novelwriter/story/outline.py && grep -n \"QtAlignLeftTop\" novelwriter/story/outline.py; ls ~/.local/bin /opt 2>/dev/null | head; which uv pytest; python3 -c \"import PyQt6\" 2>&1",
+    "cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/1/copia && sed -i '/^WRAP_FLAGS/d' novelwriter/story/outline.py && grep -n \"QtAlignLeftTop\" novelwriter/story/outline.py; ls ~/.local/bin /opt 2>/dev/null | head; which uv pytest; python3 -c \"import PyQt6\" 2>&1",
+    "sed -i '/^    QtAlignLeftTop,$/d' novelwriter/story/outline.py && grep -n \"QtAlignLeftTop\" novelwriter/story/outline.py; (timeout 500 uv venv /tmp/nwvenv -q && VIRTUAL_ENV=/tmp/nwvenv timeout 500 uv pip install -q pyqt6 pytest pytest-qt pytest-mock lxml 2>&1 | tail -5); /tmp/nwvenv/bin/python -c \"import PyQt6; print('ok')\"",
+    "cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/1/copia && sed -i '/^    QtAlignLeftTop,$/d' novelwriter/story/outline.py && grep -n \"QtAlignLeftTop\" novelwriter/story/outline.py; (timeout 500 uv venv /tmp/nwvenv -q && VIRTUAL_ENV=/tmp/nwvenv timeout 500 uv pip install -q pyqt6 pytest pytest-qt pytest-mock lxml 2>&1 | tail -5); /tmp/nwvenv/bin/python -c \"import PyQt6; print('ok')\""
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 60,
+    "saida": 31925,
+    "cache_escrita": 93933,
+    "cache_leitura": 2247870,
+    "total": 2373788,
+    "raciocinio": 7857,
+    "custo_usd_tabela": 0.9198890000000001,
+    "turnos": 31
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.03,
+      "sete_dias": 0.24
+    },
+    "ultima": {
+      "cinco_horas": 0.04,
+      "sete_dias": 0.24
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [
+    "/tmp/nwvenv"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/models/test_outlinemodel.py",
+    "tests/story/test_outline.py",
+    "tests/story/test_storysettings.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

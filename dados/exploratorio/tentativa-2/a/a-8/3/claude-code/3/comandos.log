@@ -1,0 +1,378 @@
+grep -n "_merge_ranges\|def merge_offset_ranges" -r fsspec | head; 
+grep -n "_merge_ranges\|def merge_offset_ranges" -r fsspec | head; 
+sed -n 1,25p docs/source/changelog.rst; grep -n "merge_offset" -r fsspec --include=*.py | grep -v "^fsspec/utils.py"
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && sed -n 1,25p docs/source/changelog.rst; grep -n "merge_offset" -r fsspec --include=*.py | grep -v "^fsspec/utils.py"
+python - <<'EOF'
+import re
+p="fsspec/utils.py"
+s=open(p).read()
+a=s.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=s.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An end of `None`
+    # (end of file) sorts after any finite end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                float("inf") if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the (assumed grouped and ascending) ranges. `cur` is the
+    # index in the output lists of the block currently being extended.
+    new_paths = [paths[0]]
+    new_starts = [starts[0]]
+    new_ends = [ends[0]]
+    cur = 0
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != new_paths[cur]:
+            cur = len(new_paths)
+        elif start < new_starts[cur]:
+            # Out of order: keep as its own range, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        elif new_ends[cur] is None:
+            # Already covered up to the end of the file
+            continue
+        elif (start - new_ends[cur]) <= max_gap and (
+            max_block is None or (end is not None and end - new_starts[cur] <= max_block)
+        ):
+            # Merge with the current block; never shrink it
+            if end is None or end > new_ends[cur]:
+                new_ends[cur] = end
+            continue
+        else:
+            cur = len(new_paths)
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+EOF
+python - <<'EOF'
+import re
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("- Implement topdown in async walk() (#2052)\n","- Implement topdown in async walk() (#2052)\n- merge_offset_ranges is now O(n log n) instead of quadratic\n",1)
+open(p,"w").write(s)
+EOF
+ruff format fsspec/utils.py; ruff check fsspec/utils.py
+python - <<'EOF'
+import random
+from fsspec.utils import merge_offset_ranges as m
+for t in range(3000):
+    n=random.randint(0,8)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(0,30)]) for _ in range(n)]
+    E=[random.choice([None]+[x for x in range(5,60)]) for _ in range(n)]
+    E=[None if e is None else max(e,(s or 0)) for s,e in zip(S,E)]
+    for sort in (True,False):
+        for mb in (None,10,25):
+            p,s,e=m(list(P),list(S),list(E),max_gap=random.randint(0,3),max_block=mb,sort=sort)
+            for pp,ss,ee in zip(P,S,E):
+                ss=ss or 0
+                assert any(pp==a and ss>=b and (d is None or (ee is not None and ee<=d)) for a,b,d in zip(p,s,e)),(P,S,E,p,s,e)
+import time
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=10,max_block=1000);print(time.time()-t)
+EOF
+python -m pytest -q fsspec -k "merge or parquet" 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && python - <<'EOF'
+import re
+p="fsspec/utils.py"
+s=open(p).read()
+a=s.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=s.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An end of `None`
+    # (end of file) sorts after any finite end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                float("inf") if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the (assumed grouped and ascending) ranges. `cur` is the
+    # index in the output lists of the block currently being extended.
+    new_paths = [paths[0]]
+    new_starts = [starts[0]]
+    new_ends = [ends[0]]
+    cur = 0
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != new_paths[cur]:
+            cur = len(new_paths)
+        elif start < new_starts[cur]:
+            # Out of order: keep as its own range, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        elif new_ends[cur] is None:
+            # Already covered up to the end of the file
+            continue
+        elif (start - new_ends[cur]) <= max_gap and (
+            max_block is None or (end is not None and end - new_starts[cur] <= max_block)
+        ):
+            # Merge with the current block; never shrink it
+            if end is None or end > new_ends[cur]:
+                new_ends[cur] = end
+            continue
+        else:
+            cur = len(new_paths)
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+EOF
+python - <<'EOF'
+import re
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("- Implement topdown in async walk() (#2052)\n","- Implement topdown in async walk() (#2052)\n- merge_offset_ranges is now O(n log n) instead of quadratic\n",1)
+open(p,"w").write(s)
+EOF
+ruff format fsspec/utils.py; ruff check fsspec/utils.py
+python - <<'EOF'
+import random
+from fsspec.utils import merge_offset_ranges as m
+for t in range(3000):
+    n=random.randint(0,8)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(0,30)]) for _ in range(n)]
+    E=[random.choice([None]+[x for x in range(5,60)]) for _ in range(n)]
+    E=[None if e is None else max(e,(s or 0)) for s,e in zip(S,E)]
+    for sort in (True,False):
+        for mb in (None,10,25):
+            p,s,e=m(list(P),list(S),list(E),max_gap=random.randint(0,3),max_block=mb,sort=sort)
+            for pp,ss,ee in zip(P,S,E):
+                ss=ss or 0
+                assert any(pp==a and ss>=b and (d is None or (ee is not None and ee<=d)) for a,b,d in zip(p,s,e)),(P,S,E,p,s,e)
+import time
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=10,max_block=1000);print(time.time()-t)
+EOF
+python -m pytest -q fsspec -k "merge or parquet" 2>&1 | tail -3
+ls; which python3 ruff pytest; ls -d .venv venv 2>/dev/null
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && ls; which python3 ruff pytest; ls -d .venv venv 2>/dev/null
+cat > /tmp/edit.py <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+a=s.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=s.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An end of `None`
+    # (end of file) sorts after any finite end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                float("inf") if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the (assumed grouped and ascending) ranges. `cur` is the
+    # index in the output lists of the block currently being extended.
+    new_paths = [paths[0]]
+    new_starts = [starts[0]]
+    new_ends = [ends[0]]
+    cur = 0
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != new_paths[cur]:
+            cur = len(new_paths)
+        elif start < new_starts[cur]:
+            # Out of order: keep as its own range, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        elif new_ends[cur] is None:
+            # Already covered up to the end of the file
+            continue
+        elif (start - new_ends[cur]) <= max_gap and (
+            max_block is None
+            or (end is not None and end - new_starts[cur] <= max_block)
+        ):
+            # Merge with the current block; never shrink it
+            if end is None or end > new_ends[cur]:
+                new_ends[cur] = end
+            continue
+        else:
+            cur = len(new_paths)
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("- Implement topdown in async walk() (#2052)\n","- Implement topdown in async walk() (#2052)\n- merge_offset_ranges is now O(n log n) instead of quadratic\n",1)
+open(p,"w").write(s)
+EOF
+python3 -I /tmp/edit.py && cat > /tmp/t.py <<'EOF'
+import random, sys, time
+sys.path.insert(0, ".")
+from fsspec.utils import merge_offset_ranges as m
+for t in range(3000):
+    n=random.randint(0,8)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(0,30)]) for _ in range(n)]
+    E=[random.choice([None]+list(range(5,60))) for _ in range(n)]
+    E=[None if e is None else max(e,(s or 0)) for s,e in zip(S,E)]
+    for sort in (True,False):
+        for mb in (None,10,25):
+            p,s,e=m(list(P),list(S),list(E),max_gap=random.randint(0,3),max_block=mb,sort=sort)
+            for pp,ss,ee in zip(P,S,E):
+                ss=ss or 0
+                assert any(pp==a and ss>=b and (d is None or (ee is not None and ee<=d)) for a,b,d in zip(p,s,e)),(P,S,E,p,s,e)
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=10,max_block=1000);print("time",time.time()-t)
+EOF
+python3 /tmp/t.py; git status --short; awk 'length>88' fsspec/utils.py | head -3
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && cat > /tmp/edit.py <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+a=s.index("    starts = [s or 0 for s in starts]\n    # Sort by paths")
+b=s.index("def file_size")
+new='''    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An end of `None`
+    # (end of file) sorts after any finite end.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (
+                paths[i],
+                starts[i],
+                float("inf") if ends[i] is None else ends[i],
+            ),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the (assumed grouped and ascending) ranges. `cur` is the
+    # index in the output lists of the block currently being extended.
+    new_paths = [paths[0]]
+    new_starts = [starts[0]]
+    new_ends = [ends[0]]
+    cur = 0
+    for path, start, end in zip(paths[1:], starts[1:], ends[1:]):
+        if path != new_paths[cur]:
+            cur = len(new_paths)
+        elif start < new_starts[cur]:
+            # Out of order: keep as its own range, without merging
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            continue
+        elif new_ends[cur] is None:
+            # Already covered up to the end of the file
+            continue
+        elif (start - new_ends[cur]) <= max_gap and (
+            max_block is None
+            or (end is not None and end - new_starts[cur] <= max_block)
+        ):
+            # Merge with the current block; never shrink it
+            if end is None or end > new_ends[cur]:
+                new_ends[cur] = end
+            continue
+        else:
+            cur = len(new_paths)
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+p="docs/source/changelog.rst"
+s=open(p).read()
+s=s.replace("- Implement topdown in async walk() (#2052)\n","- Implement topdown in async walk() (#2052)\n- merge_offset_ranges is now O(n log n) instead of quadratic\n",1)
+open(p,"w").write(s)
+EOF
+python3 -I /tmp/edit.py && cat > /tmp/t.py <<'EOF'
+import random, sys, time
+sys.path.insert(0, ".")
+from fsspec.utils import merge_offset_ranges as m
+for t in range(3000):
+    n=random.randint(0,8)
+    P=[random.choice("ab") for _ in range(n)]
+    S=[random.choice([None,*range(0,30)]) for _ in range(n)]
+    E=[random.choice([None]+list(range(5,60))) for _ in range(n)]
+    E=[None if e is None else max(e,(s or 0)) for s,e in zip(S,E)]
+    for sort in (True,False):
+        for mb in (None,10,25):
+            p,s,e=m(list(P),list(S),list(E),max_gap=random.randint(0,3),max_block=mb,sort=sort)
+            for pp,ss,ee in zip(P,S,E):
+                ss=ss or 0
+                assert any(pp==a and ss>=b and (d is None or (ee is not None and ee<=d)) for a,b,d in zip(p,s,e)),(P,S,E,p,s,e)
+N=200000
+t=time.time();m(["f"]*N,list(range(0,N*10,10)),list(range(5,N*10+5,10)),max_gap=10,max_block=1000);print("time",time.time()-t)
+EOF
+python3 /tmp/t.py; git status --short; awk 'length>88' fsspec/utils.py | head -3
+cat > /tmp/e2.py <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace("""    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+""","""    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+""")
+open(p,"w").write(s)
+EOF
+python3 -I /tmp/e2.py && python3 /tmp/t.py; git diff --stat
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && cat > /tmp/e2.py <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace("""    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+""","""    starts = [s or 0 for s in starts]
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+""")
+open(p,"w").write(s)
+EOF
+python3 -I /tmp/e2.py && python3 /tmp/t.py; git diff --stat

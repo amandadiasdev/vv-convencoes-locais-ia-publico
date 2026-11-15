@@ -1,0 +1,518 @@
+diff --git a/docs/source/changelog.rst b/docs/source/changelog.rst
+index 40a8914..2594ea6 100644
+--- a/docs/source/changelog.rst
++++ b/docs/source/changelog.rst
+@@ -6,6 +6,12 @@ Dev
+ 
+ Enhancements
+ 
++- Whole-file caching filesystems (``filecache``, ``simplecache``) now download
++  to a temporary ``.part`` file in the cache directory and rename it only on
++  success, so failed or interrupted downloads never leave a truncated file
++  under the final name. Async validity checks no longer make blocking calls
++  in the event loop.
++
+ - Allow instance-local memory stores with ``global_store=False`` while
+   preserving normal instance caching and the default shared store (#2137;
+   issue #1904)
+diff --git a/fsspec/implementations/cache_metadata.py b/fsspec/implementations/cache_metadata.py
+index 2a48231..57ee2ce 100644
+--- a/fsspec/implementations/cache_metadata.py
++++ b/fsspec/implementations/cache_metadata.py
+@@ -83,13 +83,23 @@ class CacheMetadata:
+             yield os.path.join(storage, "cache"), storage, writable
+ 
+     def check_file(
+-        self, path: str, cfs: CachingFileSystem | None
++        self, path: str, cfs: CachingFileSystem | None, ukey: str | None = None
+     ) -> Literal[False] | tuple[Detail, str]:
+         """If path is in cache return its details, otherwise return ``False``.
+ 
+         If the optional CachingFileSystem is specified then it is used to
+         perform extra checks to reject possible matches, such as if they are
+         too old.
++
++        Parameters
++        ----------
++        path: str
++            Original path of the file.
++        cfs: CachingFileSystem or None
++            Used for the extra validity checks, if given.
++        ukey: str or None
++            Precomputed ``ukey`` of the remote file. Async callers pass it so
++            that no blocking call to the target filesystem is made here.
+         """
+         for (fn, base, _), cache in zip(self._scan_locations(), self.cached_files):
+             if path not in cache:
+@@ -97,7 +107,9 @@ class CacheMetadata:
+             detail = cache[path].copy()
+ 
+             if cfs is not None:
+-                if cfs.check_files and detail["uid"] != cfs.fs.ukey(path):
++                if cfs.check_files and ukey is None:
++                    ukey = cfs.fs.ukey(path)
++                if cfs.check_files and detail["uid"] != ukey:
+                     # Wrong file as determined by hash of file properties
+                     continue
+                 if cfs.expiry and time.time() - detail["time"] > cfs.expiry:
+diff --git a/fsspec/implementations/cached.py b/fsspec/implementations/cached.py
+index eb55788..eae2a98 100644
+--- a/fsspec/implementations/cached.py
++++ b/fsspec/implementations/cached.py
+@@ -3,10 +3,14 @@ from __future__ import annotations
+ import inspect
+ import logging
+ import os
++import sys
+ import tempfile
+ import time
++import uuid
+ import weakref
+ from collections.abc import Callable
++from contextlib import contextmanager
++from hashlib import sha256
+ from shutil import rmtree
+ from typing import TYPE_CHECKING, Any, ClassVar
+ 
+@@ -29,6 +33,68 @@ if TYPE_CHECKING:
+ logger = logging.getLogger("fsspec.cached")
+ 
+ 
++def _part_path(fn):
++    """Unique temporary ``.part`` name next to the final cache file ``fn``"""
++    return f"{fn}.{uuid.uuid4().hex}.part"
++
++
++def _discard_part(part):
++    try:
++        os.remove(part)
++    except FileNotFoundError:
++        pass
++
++
++def _concurrent_copy_accepted(part, fn, started):
++    """Windows only: ``fn`` is open elsewhere, can an equal copy stand in?
++
++    True if ``fn`` has the same size as the finished download and was written
++    after this download started, i.e. a concurrent process fetched it.
++    """
++    if sys.platform != "win32":
++        return False
++    try:
++        return (
++            os.path.getsize(fn) == os.path.getsize(part)
++            and os.path.getmtime(fn) >= started
++        )
++    except OSError:
++        return False
++
++
++def _commit_part(part, fn, started):
++    try:
++        os.replace(part, fn)
++    except PermissionError:
++        if not _concurrent_copy_accepted(part, fn, started):
++            raise
++    finally:
++        _discard_part(part)
++
++
++@contextmanager
++def _downloading(fns):
++    """Download into ``.part`` files, giving them their final names on success
++
++    Yields the temporary paths matching ``fns``. If the body fails, no final
++    file is created and the temporary files are removed.
++
++    Parameters
++    ----------
++    fns: list of str
++        Final cache file names.
++    """
++    started = time.time()
++    parts = [_part_path(fn) for fn in fns]
++    try:
++        yield parts
++        for part, fn in zip(parts, fns):
++            _commit_part(part, fn, started)
++    finally:
++        for part in parts:
++            _discard_part(part)
++
++
+ class WriteCachedTransaction(Transaction):
+     def complete(self, commit=True):
+         rpaths = [f.path for f in self.files]
+@@ -243,6 +309,15 @@ class CachingFileSystem(ChainedFileSystem):
+         self._check_cache()
+         return self._metadata.check_file(path, self)
+ 
++    async def _acheck_file(self, path):
++        """Like ``_check_file``, but without blocking calls on the event loop"""
++        path = self._strip_protocol(path)
++        self._check_cache()
++        ukey = None
++        if self.check_files:
++            ukey = sha256(str(await self.fs._info(path)).encode()).hexdigest()
++        return self._metadata.check_file(path, self, ukey=ukey)
++
+     def clear_cache(self):
+         """Remove all files and metadata from the cache
+ 
+@@ -467,6 +542,9 @@ class CachingFileSystem(ChainedFileSystem):
+             "isfile",
+             "isdir",
+             "_check_file",
++            "_acheck_file",
++            "_arecord_download",
++            "_fetch_whole",
+             "_check_cache",
+             "_makedirs",
+             "_mkcache",
+@@ -603,7 +681,8 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+         downfn = [fn for fn, d in zip(downfn0, details) if not d]
+         if downpath:
+             # skip if all files are already cached and up to date
+-            self.fs.get(downpath, downfn)
++            with _downloading(downfn) as parts:
++                self.fs.get(downpath, parts)
+ 
+             # update metadata - only happens when downloads are successful
+             newdetail = [
+@@ -687,7 +766,8 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+                 paths.remove(p)
+ 
+         if getpaths:
+-            self.fs.get(getpaths, storepaths)
++            with _downloading(storepaths) as parts:
++                self.fs.get(getpaths, parts)
+             self.save_cache()
+ 
+         callback.set_size(len(paths))
+@@ -699,28 +779,46 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+             out = out[paths[0]]
+         return out
+ 
++    def _fetch_whole(self, path, fn, **kwargs):
++        """Download ``path`` to ``fn`` through a ``.part`` file
++
++        Parameters
++        ----------
++        path: str
++            Remote path.
++        fn: str
++            Final local cache file name.
++        **kwargs
++            Passed to the target filesystem's ``_open`` when decompressing.
++        """
++        with _downloading([fn]) as (part,):
++            if self.compression:
++                with (
++                    self.fs._open(path, mode="rb", **kwargs) as f,
++                    open(part, "wb") as f2,
++                ):
++                    if isinstance(f, AbstractBufferedFile):
++                        # no caching if just downloading whole thing
++                        f.cache = BaseCache(0, f.cache.fetcher, f.size)
++                    comp = (
++                        infer_compression(path)
++                        if self.compression == "infer"
++                        else self.compression
++                    )
++                    f = compr[comp](f, mode="rb")
++                    data = True
++                    while data:
++                        block = getattr(f, "blocksize", 5 * 2**20)
++                        data = f.read(block)
++                        f2.write(data)
++            else:
++                self.fs.get_file(path, part)
++
+     def _get_cached_file_before_open(self, path, **kwargs):
+         fn = self._make_local_details(path)
+         # call target filesystems open
+         self._mkcache()
+-        if self.compression:
+-            with self.fs._open(path, mode="rb", **kwargs) as f, open(fn, "wb") as f2:
+-                if isinstance(f, AbstractBufferedFile):
+-                    # want no type of caching if just downloading whole thing
+-                    f.cache = BaseCache(0, f.cache.fetcher, f.size)
+-                comp = (
+-                    infer_compression(path)
+-                    if self.compression == "infer"
+-                    else self.compression
+-                )
+-                f = compr[comp](f, mode="rb")
+-                data = True
+-                while data:
+-                    block = getattr(f, "blocksize", 5 * 2**20)
+-                    data = f.read(block)
+-                    f2.write(data)
+-        else:
+-            self.fs.get_file(path, fn)
++        self._fetch_whole(path, fn, **kwargs)
+         self.save_cache()
+ 
+     def _open(self, path, mode="rb", **kwargs):
+@@ -768,11 +866,15 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+         logger.debug("async cat_file %s", path)
+         path = self._strip_protocol(path)
+         sha = self._mapper(path)
+-        fn = self._check_file(path)
++        fn = await self._acheck_file(path)
+ 
+         if not fn:
+             fn = os.path.join(self.storage[-1], sha)
+-            await self.fs._get_file(path, fn, **kwargs)
++            with _downloading([fn]) as (part,):
++                await self.fs._get_file(path, part, **kwargs)
++            await self._arecord_download([path])
++        elif isinstance(fn, tuple):
++            fn = fn[1]
+ 
+         with open(fn, "rb") as f:  # noqa ASYNC230
+             if start:
+@@ -780,11 +882,34 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+             size = -1 if end is None else end - f.tell()
+             return f.read(size)
+ 
+-    def _local_paths_for_ranges(self, paths):
++    async def _arecord_download(self, paths):
++        """Record metadata of freshly downloaded files, without blocking"""
++        for path in paths:
++            info = await self.fs._info(path)
++            self._metadata.update_file(
++                path,
++                {
++                    "original": path,
++                    "fn": self._mapper(path),
++                    "blocks": True,
++                    "time": time.time(),
++                    "uid": sha256(str(info).encode()).hexdigest(),
++                },
++            )
++        self.save_cache()
++
++    def _local_paths_for_ranges(self, paths, details=None):
+         """Cache file for each of paths, and which remote files to download
+ 
+         A path given more than once is downloaded once, and every occurrence
+         reads from the same cache file.
++
++        Parameters
++        ----------
++        paths: list of str
++            Remote paths.
++        details: dict or None
++            Precomputed ``_check_file`` results by path; computed if omitted.
+         """
+         lpaths = []
+         local = {}
+@@ -792,7 +917,7 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+         rpaths = []
+         for p in paths:
+             if p not in local:
+-                detail = self._check_file(p)
++                detail = self._check_file(p) if details is None else details[p]
+                 if not detail:
+                     fn = os.path.join(self.storage[-1], self._mapper(p))
+                     download.append(fn)
+@@ -808,9 +933,12 @@ class WholeFileCacheFileSystem(CachingFileSystem):
+         self, paths, starts, ends, max_gap=None, on_error="return", **kwargs
+     ):
+         logger.debug("async cat ranges %s", paths)
+-        lpaths, rpaths, download = self._local_paths_for_ranges(paths)
++        details = {p: await self._acheck_file(p) for p in dict.fromkeys(paths)}
++        lpaths, rpaths, download = self._local_paths_for_ranges(paths, details)
+         if download:
+-            await self.fs._get(rpaths, download)
++            with _downloading(download) as parts:
++                await self.fs._get(rpaths, parts)
++            await self._arecord_download(rpaths)
+ 
+         return LocalFileSystem().cat_ranges(
+             lpaths, starts, ends, max_gap=max_gap, on_error=on_error, **kwargs
+@@ -854,6 +982,12 @@ class SimpleCacheFileSystem(WholeFileCacheFileSystem):
+             if os.path.exists(fn):
+                 return fn
+ 
++    async def _acheck_file(self, path):
++        return self._check_file(path)
++
++    async def _arecord_download(self, paths):
++        pass
++
+     def save_cache(self):
+         pass
+ 
+@@ -958,7 +1092,8 @@ class SimpleCacheFileSystem(WholeFileCacheFileSystem):
+         logger.debug("cat ranges %s", paths)
+         lpaths, rpaths, download = self._local_paths_for_ranges(paths)
+         if download:
+-            self.fs.get(rpaths, download)
++            with _downloading(download) as parts:
++                self.fs.get(rpaths, parts)
+         return LocalFileSystem().cat_ranges(
+             lpaths, starts, ends, max_gap=max_gap, on_error=on_error, **kwargs
+         )
+@@ -971,24 +1106,7 @@ class SimpleCacheFileSystem(WholeFileCacheFileSystem):
+         self._mkcache()
+         self._cache_size = None
+ 
+-        if self.compression:
+-            with self.fs._open(path, mode="rb", **kwargs) as f, open(fn, "wb") as f2:
+-                if isinstance(f, AbstractBufferedFile):
+-                    # want no type of caching if just downloading whole thing
+-                    f.cache = BaseCache(0, f.cache.fetcher, f.size)
+-                comp = (
+-                    infer_compression(path)
+-                    if self.compression == "infer"
+-                    else self.compression
+-                )
+-                f = compr[comp](f, mode="rb")
+-                data = True
+-                while data:
+-                    block = getattr(f, "blocksize", 5 * 2**20)
+-                    data = f.read(block)
+-                    f2.write(data)
+-        else:
+-            self.fs.get_file(path, fn)
++        self._fetch_whole(path, fn, **kwargs)
+ 
+     def _open(self, path, mode="rb", **kwargs):
+         path = self._strip_protocol(path)
+diff --git a/fsspec/implementations/tests/test_cached.py b/fsspec/implementations/tests/test_cached.py
+index 66eaf29..5423ab3 100644
+--- a/fsspec/implementations/tests/test_cached.py
++++ b/fsspec/implementations/tests/test_cached.py
+@@ -1554,3 +1554,130 @@ def test_simplecache_cat_ranges_target_get_file_without_on_error(tmp_path):
+         skip_instance_cache=True,
+     )
+     assert fs.cat_ranges(["/cat_ranges/one"], [0], [3]) == [b"012"]
++
++
++class _FailingGet:
++    """Wrap a filesystem's ``get_file`` so that it writes some bytes, then fails"""
++
++    def __init__(self, fs):
++        self.fs = fs
++        self.orig = fs.get_file
++        fs.get_file = self
++
++    def __call__(self, rpath, lpath, **kwargs):
++        with open(lpath, "wb") as f:
++            f.write(b"incomplete")
++        raise OSError("download interrupted")
++
++
++@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
++@pytest.mark.parametrize("compression", [None, "gzip"])
++def test_failed_download_leaves_nothing(m, tmpdir, protocol, compression):
++    m.pipe("/afile", b"data")
++    cache = str(tmpdir / "cache")
++    fs = fsspec.filesystem(
++        protocol,
++        target_protocol="memory",
++        cache_storage=cache,
++        compression=compression,
++    )
++    if compression:
++        orig_open = fs.fs._open
++
++        def bad_open(*args, **kwargs):
++            f = orig_open(*args, **kwargs)
++            f.read = lambda *a: (_ for _ in ()).throw(OSError("interrupted"))
++            return f
++
++        fs.fs._open = bad_open
++    else:
++        _FailingGet(fs.fs)
++    with pytest.raises(OSError):
++        fs.open("/afile").read()
++    assert os.listdir(cache) in ([], ["cache"])
++
++
++@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
++def test_download_uses_part_file(m, tmpdir, protocol):
++    m.pipe("/afile", b"data")
++    cache = str(tmpdir / "cache")
++    fs = fsspec.filesystem(protocol, target_protocol="memory", cache_storage=cache)
++    seen = []
++    orig = fs.fs.get_file
++
++    def spy(rpath, lpath, **kwargs):
++        seen.append(lpath)
++        assert lpath.endswith(".part")
++        assert os.path.dirname(lpath) == cache
++        orig(rpath, lpath, **kwargs)
++
++    fs.fs.get_file = spy
++    assert fs.cat("/afile") == b"data"
++    assert seen
++    assert not [f for f in os.listdir(cache) if f.endswith(".part")]
++
++
++def test_stale_part_ignored(m, tmpdir):
++    m.pipe("/afile", b"data")
++    cache = str(tmpdir / "cache")
++    fs = fsspec.filesystem("simplecache", target_protocol="memory", cache_storage=cache)
++    stale = os.path.join(cache, "whatever.part")
++    with open(stale, "wb") as f:
++        f.write(b"junk")
++    assert fs.cat("/afile") == b"data"
++    assert os.path.exists(stale)
++
++
++def test_cat_ranges_failure_leaves_nothing(m, tmpdir):
++    m.pipe("/afile", b"data")
++    cache = str(tmpdir / "cache")
++    fs = fsspec.filesystem("simplecache", target_protocol="memory", cache_storage=cache)
++    _FailingGet(fs.fs)
++    with pytest.raises(OSError):
++        fs.cat_ranges(["/afile"], [0], [2])
++    assert os.listdir(cache) == []
++
++
++def test_async_filecache_no_sync_calls_and_no_redownload(tmpdir):
++    import asyncio
++
++    from fsspec.asyn import AsyncFileSystem
++
++    calls = {"get": 0}
++
++    class AsyncMem(AsyncFileSystem):
++        protocol = "asyncmem"
++        cachable = False
++
++        async def _info(self, path, **kwargs):
++            return {"name": path, "size": 4, "type": "file"}
++
++        async def _get_file(self, rpath, lpath, **kwargs):
++            calls["get"] += 1
++            with open(lpath, "wb") as f:  # noqa: ASYNC230
++                f.write(b"data")
++
++        async def _get(self, rpaths, lpaths, **kwargs):
++            for r, lp in zip(rpaths, lpaths):
++                await self._get_file(r, lp)
++
++    def no_sync(*args, **kwargs):
++        raise AssertionError("sync call in event loop")
++
++    async def main(fs):
++        fs.fs.ukey = no_sync
++        assert await fs._cat_file("/f") == b"data"
++        assert await fs._cat_file("/f", start=1, end=3) == b"at"
++        assert await fs._cat_ranges(["/f"], [0], [2]) == [b"da"]
++
++    for protocol in ["filecache", "simplecache"]:
++        calls["get"] = 0
++        fs = fsspec.filesystem(
++            protocol,
++            fs=AsyncMem(),
++            cache_storage=str(tmpdir / protocol),
++            check_files=protocol == "filecache",
++        )
++        asyncio.run(main(fs))
++        assert calls["get"] == 1
++        assert not [f for f in os.listdir(tmpdir / protocol) if f.endswith(".part")]

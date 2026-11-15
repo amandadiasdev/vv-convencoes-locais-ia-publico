@@ -1,0 +1,333 @@
+execucao: b/b-7/3/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/tentativa-2/b/b-7/3/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão d41f3c6d76bf4bfd225604e96e33d367b16ead56, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de exploratorio/agents-md/repositorio-b.md
+  sha256: ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: 5d5b3537b528fbce2c5cab3068bb034996d696ce
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  python3 - <<'EOF'
+p="novelwriter/story/outline.py"
+s=open(p).read()
+s=s.replace("self._settings().getBool(setting)","self._settings.getBool(setting)")
+s=s.replace("    COL_CHARS,\n    COL_CUSTOM,\n    COL_MENTION,\n    COL_PLOT,\n","").replace("    COL_WORLD,\n","").replace("    OutlineNode,\n","")
+s=s.replace('__slots__ = ("_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_textCol")','__slots__ = ("_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_settings", "_textCol")')
+s=s.replace('''    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent=parent)
+        self._margin = 8''','''    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent=parent)
+        self._settings = settings
+        self._margin = 8''')
+s=s.replace("_OutlineDelegate(self)","_OutlineDelegate(self, settings)")
+open(p,"w").write(s)
+EOF
+uv run ruff check 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -3
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && python3 - <<'EOF'
+p="novelwriter/story/outline.py"
+s=open(p).read()
+s=s.replace("self._settings().getBool(setting)","self._settings.getBool(setting)")
+s=s.replace("    COL_CHARS,\n    COL_CUSTOM,\n    COL_MENTION,\n    COL_PLOT,\n","").replace("    COL_WORLD,\n","").replace("    OutlineNode,\n","")
+s=s.replace('__slots__ = ("_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_textCol")','__slots__ = ("_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_settings", "_textCol")')
+s=s.replace('''    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent=parent)
+        self._margin = 8''','''    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent=parent)
+        self._settings = settings
+        self._margin = 8''')
+s=s.replace("_OutlineDelegate(self)","_OutlineDelegate(self, settings)")
+open(p,"w").write(s)
+EOF
+uv run ruff check 2>&1 | tail -20; uv run ruff format --check novelwriter 2>&1 | tail -3
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -8
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "site-packages" | head -30; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story 2>&1 | tail -3; git stash pop -q
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "site-packages" | head -30; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story 2>&1 | tail -3; git stash pop -q
+  sed -n 20,35p tests/models/test_novelmodel.py && cat > tests/models/test_outlinemodel.py <<'EOF'
+"""
+novelWriter - Outline Model Tests
+=================================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import pytest
+
+from PyQt6.QtCore import QModelIndex, Qt
+
+from novelwriter import SHARED
+from novelwriter.models.outlinemodel import OutlineModel
+from novelwriter.story.storysettings import OutlineViewSettings
+
+from tests.helpers import C, buildTestProject
+
+
+def columns(model: OutlineModel) -> list[str]:
+    """Return the column keys of a model."""
+    return [model.columnKey(i) for i in range(model.columnCount(QModelIndex()))]
+
+
+@pytest.mark.core
+def testOutlineModel_Columns(nwGUI, fncPath, mockRnd):
+    """Test the columns and rows of the outline model."""
+    project = SHARED.project
+    buildTestProject(project, fncPath)
+    index = project.index
+    model = OutlineModel()
+    settings = OutlineViewSettings()
+
+    # Defaults: characters, plot and locations
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "chars", "plot", "world", "synopsis"]
+    headers = [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(5)]
+    assert headers == ["Story", "Characters", "Plot", "Locations", "Synopsis"]
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert 2 in levels
+    assert 4 not in levels
+
+    # Everything on
+    for key in (
+        "outline.showObject",
+        "outline.showEntity",
+        "outline.showCustom",
+        "outline.showMention",
+    ):
+        settings.setValue(key, True)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "chars", "plot", "world", "custom", "mention", "synopsis"]
+
+    # The world column disappears when none of its types are on
+    for key in ("outline.showWorld", "outline.showObject", "outline.showEntity"):
+        settings.setValue(key, False)
+    settings.setValue("outline.showChars", False)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "plot", "custom", "mention", "synopsis"]
+    assert model.columnKey(99) == ""
+
+    # Chapters are always shown, other levels follow the settings
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", False)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert levels == {2}
+
+    settings.setValue("outline.showSections", True)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert levels <= {2, 4}
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15; uv run ruff check; uv run ruff format --check
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && sed -n 20,35p tests/models/test_novelmodel.py && cat > tests/models/test_outlinemodel.py <<'EOF'
+"""
+novelWriter - Outline Model Tests
+=================================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import pytest
+
+from PyQt6.QtCore import QModelIndex, Qt
+
+from novelwriter import SHARED
+from novelwriter.models.outlinemodel import OutlineModel
+from novelwriter.story.storysettings import OutlineViewSettings
+
+from tests.helpers import C, buildTestProject
+
+
+def columns(model: OutlineModel) -> list[str]:
+    """Return the column keys of a model."""
+    return [model.columnKey(i) for i in range(model.columnCount(QModelIndex()))]
+
+
+@pytest.mark.core
+def testOutlineModel_Columns(nwGUI, fncPath, mockRnd):
+    """Test the columns and rows of the outline model."""
+    project = SHARED.project
+    buildTestProject(project, fncPath)
+    index = project.index
+    model = OutlineModel()
+    settings = OutlineViewSettings()
+
+    # Defaults: characters, plot and locations
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "chars", "plot", "world", "synopsis"]
+    headers = [model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for i in range(5)]
+    assert headers == ["Story", "Characters", "Plot", "Locations", "Synopsis"]
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert 2 in levels
+    assert 4 not in levels
+
+    # Everything on
+    for key in (
+        "outline.showObject",
+        "outline.showEntity",
+        "outline.showCustom",
+        "outline.showMention",
+    ):
+        settings.setValue(key, True)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "chars", "plot", "world", "custom", "mention", "synopsis"]
+
+    # The world column disappears when none of its types are on
+    for key in ("outline.showWorld", "outline.showObject", "outline.showEntity"):
+        settings.setValue(key, False)
+    settings.setValue("outline.showChars", False)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    assert columns(model) == ["title", "plot", "custom", "mention", "synopsis"]
+    assert model.columnKey(99) == ""
+
+    # Chapters are always shown, other levels follow the settings
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", False)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert levels == {2}
+
+    settings.setValue("outline.showSections", True)
+    model.buildOutline(index, C.hNovelRoot, settings)
+    levels = {model.node(model.index(i, 0)).level for i in range(model.rowCount(QModelIndex()))}  # type: ignore
+    assert levels <= {2, 4}
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15; uv run ruff check; uv run ruff format --check
+  python3 - <<'EOF'
+p="tests/story/test_storysettings.py"
+s=open(p).read()
+s=s.replace('''        "outline.showSections": False,
+    }
+
+    # Invalid''','''        "outline.showSections": False,
+        "outline.showChars": True,
+        "outline.showPlot": True,
+        "outline.showWorld": True,
+        "outline.showObject": False,
+        "outline.showEntity": False,
+        "outline.showCustom": False,
+        "outline.showMention": False,
+    }
+
+    # Invalid''')
+open(p,"w").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | tail -4; uv run ruff check; uv run ruff format --check | tail -1
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && python3 - <<'EOF'
+p="tests/story/test_storysettings.py"
+s=open(p).read()
+s=s.replace('''        "outline.showSections": False,
+    }
+
+    # Invalid''','''        "outline.showSections": False,
+        "outline.showChars": True,
+        "outline.showPlot": True,
+        "outline.showWorld": True,
+        "outline.showObject": False,
+        "outline.showEntity": False,
+        "outline.showCustom": False,
+        "outline.showMention": False,
+    }
+
+    # Invalid''')
+open(p,"w").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | tail -4; uv run ruff check; uv run ruff format --check | tail -1
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story/test_storysettings.py 2>&1 | grep -B5 "^E" | head -30; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -2; git stash pop -q
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story/test_storysettings.py 2>&1 | grep -B5 "^E" | head -30; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/tools/test_welcome.py 2>&1 | tail -2; git stash pop -q
+  python3 - <<'EOF'
+p="tests/story/test_storysettings.py"
+s=open(p).read()
+s=s.replace('''    assert skipped.pack()["settings"] == {
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }''','''    assert skipped.pack()["settings"] == OutlineViewSettings().pack()["settings"]''')
+open(p,"w").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -3; uv run ruff check; uv run ruff format --check | tail -1
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && python3 - <<'EOF'
+p="tests/story/test_storysettings.py"
+s=open(p).read()
+s=s.replace('''    assert skipped.pack()["settings"] == {
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }''','''    assert skipped.pack()["settings"] == OutlineViewSettings().pack()["settings"]''')
+open(p,"w").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -3; uv run ruff check; uv run ruff format --check | tail -1
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  mantida, conferir na #33: /tmp/launchpadlib.cache.n671xb9m
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

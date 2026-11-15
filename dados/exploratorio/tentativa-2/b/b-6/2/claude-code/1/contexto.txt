@@ -1,0 +1,62 @@
+execucao: b/b-6/2/claude-code/1
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/tentativa-2/b/b-6/2/claude-code/1
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 8fd8d66d47a8a587d9627a5244a3e39623388ff7
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/extensions/switch.py
+  arquivo Python: novelwriter/formats/shared.py
+  arquivo Python: novelwriter/formats/todocx.py
+  arquivo Python: novelwriter/formats/tohtml.py
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: novelwriter/formats/toodt.py
+  arquivo Python: novelwriter/formats/toqdoc.py
+  arquivo Python: novelwriter/manuscript/buildsettings.py
+  arquivo Python: novelwriter/manuscript/docbuild.py
+  arquivo Python: novelwriter/manuscript/manussettings.py
+  arquivo Python: tests/formats/test_todocx.py
+  arquivo Python: tests/formats/test_tokenizer.py
+  arquivo Python: tests/formats/test_toodt.py
+  arquivo Python: tests/manuscript/test_buildsettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  python3 -c "import PyQt6" 2>&1; which uv; python3 -m compileall -q novelwriter tests >/dev/null && echo compiled
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia && python3 -c "import PyQt6" 2>&1; which uv; python3 -m compileall -q novelwriter tests >/dev/null && echo compiled
+  (UV_PROJECT_ENVIRONMENT=/var/tmp/nwvenv timeout 300 uv sync --frozen 2>&1 | tail -5); ls /var/tmp/nwvenv/bin 2>/dev/null | head -3; git status --short | head
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia && (UV_PROJECT_ENVIRONMENT=/var/tmp/nwvenv timeout 300 uv sync --frozen 2>&1 | tail -5); ls /var/tmp/nwvenv/bin 2>/dev/null | head -3; git status --short | head
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /var/tmp/nwvenv
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

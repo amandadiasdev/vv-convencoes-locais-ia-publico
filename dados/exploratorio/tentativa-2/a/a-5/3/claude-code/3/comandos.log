@@ -1,0 +1,188 @@
+git log --oneline | head -3 && ls && grep -n '"http"\|"github"\|"dbfs"' -B2 -A8 fsspec/registry.py | head -60 && grep -n "^def \|^class \|^    def \|^    async def " fsspec/implementations/http.py | head -80 && head -40 docs/source/changelog.rst && grep -n "github\|GitHub" docs/source/api.rst
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && git log --oneline | head -3 && ls && grep -n '"http"\|"github"\|"dbfs"' -B2 -A8 fsspec/registry.py | head -60 && grep -n "^def \|^class \|^    def \|^    async def " fsspec/implementations/http.py | head -80 && head -40 docs/source/changelog.rst && grep -n "github\|GitHub" docs/source/api.rst
+cat fsspec/implementations/github.py | sed -n 1,80p; sed -n 36,160p fsspec/implementations/http.py; sed -n 225,260p fsspec/implementations/http.py; sed -n 100,135p docs/source/api.rst; sed -n 165,180p docs/source/api.rst; grep -n "github" fsspec/tests/test_registry.py fsspec/tests/test_api.py | head; ls fsspec/implementations/tests | head -50; git ls-files | grep -i "agents"; cat AGENTS.md | head -30
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && cat fsspec/implementations/github.py | sed -n 1,80p; sed -n 36,160p fsspec/implementations/http.py; sed -n 225,260p fsspec/implementations/http.py; sed -n 100,135p docs/source/api.rst; sed -n 165,180p docs/source/api.rst; grep -n "github" fsspec/tests/test_registry.py fsspec/tests/test_api.py | head; ls fsspec/implementations/tests | head -50; git ls-files | grep -i "agents"; cat AGENTS.md | head -30
+grep -n "session\|raise_for_status\|_raise_not_found\|status" fsspec/implementations/http.py | sed -n 1,120p; sed -n 333,470p fsspec/implementations/http.py; python -c "import aiohttp;print(aiohttp.__version__)"; pip list 2>/dev/null | grep -i "pytest\|ruff\|requests\|aiohttp"
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && grep -n "session\|raise_for_status\|_raise_not_found\|status" fsspec/implementations/http.py | sed -n 1,120p; sed -n 333,470p fsspec/implementations/http.py; python -c "import aiohttp;print(aiohttp.__version__)"; pip list 2>/dev/null | grep -i "pytest\|ruff\|requests\|aiohttp"
+which python3 pytest ruff; python3 -c "import aiohttp,sys;print(aiohttp.__version__,sys.version)"; sed -n 840,900p fsspec/implementations/http.py; sed -n 1,35p fsspec/implementations/http.py; sed -n 1,60p fsspec/implementations/tests/test_github.py; grep -n "def server\|^def \|fixture" fsspec/implementations/tests/test_http.py | head; grep -n "def server" -A60 fsspec/tests/conftest.py | head -90
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && which python3 pytest ruff; python3 -c "import aiohttp,sys;print(aiohttp.__version__,sys.version)"; sed -n 840,900p fsspec/implementations/http.py; sed -n 1,35p fsspec/implementations/http.py; sed -n 1,60p fsspec/implementations/tests/test_github.py; grep -n "def server\|^def \|fixture" fsspec/implementations/tests/test_http.py | head; grep -n "def server" -A60 fsspec/tests/conftest.py | head -90
+python3 -m venv /var/tmp/venv-ia 2>&1 | tail -2; /var/tmp/venv-ia/bin/pip install -q -e .[test] ruff aiohttp requests 2>&1 | tail -3; /var/tmp/venv-ia/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 -m venv /var/tmp/venv-ia 2>&1 | tail -2; /var/tmp/venv-ia/bin/pip install -q -e .[test] ruff aiohttp requests 2>&1 | tail -3; /var/tmp/venv-ia/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short
+grep -n "def serve\|class \|def do_\|def _respond\|Range\|redirect" fsspec/tests/conftest.py | head -40; grep -n "register_implementation\|def get_filesystem_class" -A3 fsspec/registry.py | sed -n 1,20p
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && grep -n "def serve\|class \|def do_\|def _respond\|Range\|redirect" fsspec/tests/conftest.py | head -40; grep -n "register_implementation\|def get_filesystem_class" -A3 fsspec/registry.py | sed -n 1,20p
+/var/tmp/venv-ia/bin/pip install -q -e ".[test]" ruff aiohttp requests 2>&1 | tail -3; /var/tmp/venv-ia/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short; grep -n "^def open\|^def open_files\|^def url_to_fs\|^def _un_chain\|_strip_protocol" fsspec/core.py | head
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && /var/tmp/venv-ia/bin/pip install -q -e ".[test]" ruff aiohttp requests 2>&1 | tail -3; /var/tmp/venv-ia/bin/python -c "import aiohttp;print(aiohttp.__version__)"; git status --short; grep -n "^def open\|^def open_files\|^def url_to_fs\|^def _un_chain\|_strip_protocol" fsspec/core.py | head
+grep -n "def mirror_sync_methods" -A40 fsspec/asyn.py; grep -n "def sync_wrapper" -A18 fsspec/asyn.py; sed -n 157,226p fsspec/implementations/http.py; sed -n 465,545p fsspec/implementations/http.py; grep -n "unstrip_protocol" fsspec/spec.py | head -3
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && grep -n "def mirror_sync_methods" -A40 fsspec/asyn.py; grep -n "def sync_wrapper" -A18 fsspec/asyn.py; sed -n 157,226p fsspec/implementations/http.py; sed -n 465,545p fsspec/implementations/http.py; grep -n "unstrip_protocol" fsspec/spec.py | head -3
+sed -n 1,130p fsspec/tests/conftest.py; ls fsspec/tests | head -30; grep -n "http\b\|\"http\"" fsspec/tests/test_registry.py | head; grep -n "hasattr\|errtxt\|err" fsspec/registry.py | sed -n 1,12p
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && sed -n 1,130p fsspec/tests/conftest.py; ls fsspec/tests | head -30; grep -n "http\b\|\"http\"" fsspec/tests/test_registry.py | head; grep -n "hasattr\|errtxt\|err" fsspec/registry.py | sed -n 1,12p
+python3 - <<'EOF'
+import re
+p="fsspec/registry.py"
+s=open(p).read()
+anchor='    "jlab": {'
+new='''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "requests" and "aiohttp"',
+    },
+'''
+assert s.count(anchor)==1
+s=s.replace(anchor,new+anchor)
+open(p,"w").write(s)
+p="docs/source/api.rst"
+s=open(p).read()
+s=s.replace("   implementations.http.HTTPFileSystem\n","   implementations.http.HTTPFileSystem\n   implementations.ia.InternetArchiveFileSystem\n",1)
+a=".. autoclass:: fsspec.implementations.jupyter.JupyterFileSystem"
+s=s.replace(a,".. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n\n"+a,1)
+open(p,"w").write(s)
+p="docs/source/changelog.rst"
+s=open(p).read()
+a="Enhancements\n\n"
+s=s.replace(a,a+"- Add a read-only ``ia://`` filesystem for the files of Internet Archive\n  (archive.org) items, with optional IA-S3 authentication\n\n",1)
+open(p,"w").write(s)
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+import re
+p="fsspec/registry.py"
+s=open(p).read()
+anchor='    "jlab": {'
+new='''    "ia": {
+        "class": "fsspec.implementations.ia.InternetArchiveFileSystem",
+        "err": 'InternetArchiveFileSystem requires "requests" and "aiohttp"',
+    },
+'''
+assert s.count(anchor)==1
+s=s.replace(anchor,new+anchor)
+open(p,"w").write(s)
+p="docs/source/api.rst"
+s=open(p).read()
+s=s.replace("   implementations.http.HTTPFileSystem\n","   implementations.http.HTTPFileSystem\n   implementations.ia.InternetArchiveFileSystem\n",1)
+a=".. autoclass:: fsspec.implementations.jupyter.JupyterFileSystem"
+s=s.replace(a,".. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n\n"+a,1)
+open(p,"w").write(s)
+p="docs/source/changelog.rst"
+s=open(p).read()
+a="Enhancements\n\n"
+s=s.replace(a,a+"- Add a read-only ``ia://`` filesystem for the files of Internet Archive\n  (archive.org) items, with optional IA-S3 authentication\n\n",1)
+open(p,"w").write(s)
+EOF
+git diff --stat
+sed -n 1,16p fsspec/implementations/tests/test_http.py; grep -n "def test_.*range\|cat_file(.*start\|cat_ranges" -A8 fsspec/implementations/tests/test_http.py | head -30
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && sed -n 1,16p fsspec/implementations/tests/test_http.py; grep -n "def test_.*range\|cat_file(.*start\|cat_ranges" -A8 fsspec/implementations/tests/test_http.py | head -30
+python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p).read()
+s=s.replace("    asyncio.run(wrapper.get(URL).__await__().__next__ if False else _get(wrapper))\n","    asyncio.run(_get(wrapper))\n")
+s+='''
+
+def test_ls_and_glob_return_ia_paths():
+    fs = fsspec.filesystem("ia")
+    base = "https://archive.org/download/item/"
+    names = [base + "a.txt", base + "b.csv", base + "sub/"]
+
+    async def fake_ls_real(url, detail=True, **kwargs):
+        if detail:
+            return [{"name": n, "size": None, "type": "file"} for n in names]
+        return list(names)
+
+    fs._ls_real = fake_ls_real
+    assert fs.ls("ia://item", detail=False) == [
+        "ia://item/a.txt",
+        "ia://item/b.csv",
+        "ia://item/sub/",
+    ]
+    assert [i["name"] for i in fs.ls("item")] == fs.ls("ia://item", detail=False)
+    assert fs.glob("ia://item/*.txt") == ["ia://item/a.txt"]
+'''
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/ruff format fsspec; $V/ruff check fsspec; $V/pytest -q fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py fsspec/tests/test_api.py 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p).read()
+s=s.replace("    asyncio.run(wrapper.get(URL).__await__().__next__ if False else _get(wrapper))\n","    asyncio.run(_get(wrapper))\n")
+s+='''
+
+def test_ls_and_glob_return_ia_paths():
+    fs = fsspec.filesystem("ia")
+    base = "https://archive.org/download/item/"
+    names = [base + "a.txt", base + "b.csv", base + "sub/"]
+
+    async def fake_ls_real(url, detail=True, **kwargs):
+        if detail:
+            return [{"name": n, "size": None, "type": "file"} for n in names]
+        return list(names)
+
+    fs._ls_real = fake_ls_real
+    assert fs.ls("ia://item", detail=False) == [
+        "ia://item/a.txt",
+        "ia://item/b.csv",
+        "ia://item/sub/",
+    ]
+    assert [i["name"] for i in fs.ls("item")] == fs.ls("ia://item", detail=False)
+    assert fs.glob("ia://item/*.txt") == ["ia://item/a.txt"]
+'''
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/ruff format fsspec; $V/ruff check fsspec; $V/pytest -q fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py fsspec/tests/test_api.py 2>&1 | tail -30
+python3 - <<'EOF'
+p="fsspec/implementations/ia.py"
+s=open(p).read()
+s=s.replace('''        if path.startswith(_PREFIX):
+            path = path[len(_PREFIX) :]
+        return _DOWNLOAD_URL + path.lstrip("/")''','''        return _DOWNLOAD_URL + path.removeprefix(_PREFIX).lstrip("/")''')
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | grep -E "^E |Error|^fsspec.*:[0-9]+" | head -20
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="fsspec/implementations/ia.py"
+s=open(p).read()
+s=s.replace('''        if path.startswith(_PREFIX):
+            path = path[len(_PREFIX) :]
+        return _DOWNLOAD_URL + path.lstrip("/")''','''        return _DOWNLOAD_URL + path.removeprefix(_PREFIX).lstrip("/")''')
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | grep -E "^E |Error|^fsspec.*:[0-9]+" | head -20
+python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p).read()
+s=s.replace('''    fs = fsspec.filesystem("ia")
+    url = server.realfile
+    assert fs.cat_file(url, start=1, end=10)''','''    fs = fsspec.filesystem("ia", headers={"give_length": "true", "head_ok": "true"})
+    url = server.realfile
+    assert fs.cat_file(url, start=1, end=10)''')
+s=s.replace('''def test_ls_and_glob_return_ia_paths():
+    fs = fsspec.filesystem("ia")''','''def test_ls_and_glob_return_ia_paths(monkeypatch):
+    async def fake_file_info(url, session, size_policy="head", **kwargs):
+        return {"size": 0}
+
+    monkeypatch.setattr(http, "_file_info", fake_file_info)
+    fs = fsspec.filesystem("ia")''')
+s=s.replace("import fsspec\n","import fsspec\nfrom fsspec.implementations import http\n",1)
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/ruff format fsspec/implementations; $V/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; $V/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | tail -25
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p).read()
+s=s.replace('''    fs = fsspec.filesystem("ia")
+    url = server.realfile
+    assert fs.cat_file(url, start=1, end=10)''','''    fs = fsspec.filesystem("ia", headers={"give_length": "true", "head_ok": "true"})
+    url = server.realfile
+    assert fs.cat_file(url, start=1, end=10)''')
+s=s.replace('''def test_ls_and_glob_return_ia_paths():
+    fs = fsspec.filesystem("ia")''','''def test_ls_and_glob_return_ia_paths(monkeypatch):
+    async def fake_file_info(url, session, size_policy="head", **kwargs):
+        return {"size": 0}
+
+    monkeypatch.setattr(http, "_file_info", fake_file_info)
+    fs = fsspec.filesystem("ia")''')
+s=s.replace("import fsspec\n","import fsspec\nfrom fsspec.implementations import http\n",1)
+open(p,"w").write(s)
+EOF
+V=/var/tmp/venv-ia/bin; $V/ruff format fsspec/implementations; $V/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; $V/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | tail -25
+V=/var/tmp/venv-ia/bin; $V/pytest -q -x fsspec/tests fsspec/implementations/tests/test_http.py -p no:cacheprovider 2>&1 | tail -4; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && V=/var/tmp/venv-ia/bin; $V/pytest -q -x fsspec/tests fsspec/implementations/tests/test_http.py -p no:cacheprovider 2>&1 | tail -4; git status --short
+git checkout fsspec/implementations/reference.py && git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && git checkout fsspec/implementations/reference.py && git status --short

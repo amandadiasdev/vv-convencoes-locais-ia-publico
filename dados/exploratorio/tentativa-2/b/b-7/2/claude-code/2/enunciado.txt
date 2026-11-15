@@ -1,0 +1,23 @@
+A vista de esboço (outline) da história mostra hoje três colunas: título,
+personagens e sinopse. Ela deve mostrar uma coluna para cada tipo de
+referência, que o usuário liga ou desliga nas configurações da vista. O
+comportamento esperado:
+
+- As colunas, em ordem: título, personagens, trama, mundo, personalizado,
+  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de
+  referência do programa, traduzidos.
+- Personagens: ponto de vista e foco numa linha, e os demais personagens
+  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.
+- Trama: as referências de trama numa linha e as de linha do tempo abaixo.
+- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa
+  ordem. A coluna some quando nenhum dos três está ligado.
+- Personalizado e menções: o texto das referências quebrado na largura da
+  coluna, sem rótulo.
+- As configurações da vista ganham um grupo de referências, com um
+  interruptor para cada tipo (personagens, trama, local, objeto, entidade,
+  personalizado e menções). Por padrão, personagens, trama e local vêm
+  ligados, e os demais desligados. Cada coluna aparece ou some conforme o
+  interruptor.
+- As opções já existentes de mostrar partes, cenas e seções passam a valer: a
+  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só
+  quando a opção correspondente está ligada.
