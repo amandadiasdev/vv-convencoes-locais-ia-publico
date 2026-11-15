@@ -129,8 +129,14 @@ def medir_regras(pastas: list[Path], args: argparse.Namespace, relato: dict[str,
         chave = pasta.relative_to(args.brutos).parts
         if chave in feitas:
             continue
+        repo, tarefa, condicao = chave[:3]
         comando = [sys.executable, str(RAIZ / "scripts" / "verificar_regras.py"), "--pasta", str(pasta)]
         comando += ["--saida", str(args.regras)]
+        if condicao != "1":
+            comando += ["--origem", str(args.origens[repo])]
+            comando += ["--revisao-inicial", rodar_bloco.revisao_da_tarefa(args.tarefas, tarefa)]
+        if condicao == "3":
+            comando += ["--agents-md", str(args.agents_md / f"repositorio-{repo}.md")]
         relato["regras" if rodar(comando) else "falhas"].append("/".join(chave))
 
 

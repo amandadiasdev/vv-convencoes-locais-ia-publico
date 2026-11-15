@@ -1,4 +1,4 @@
-"""Testes de `scripts/verificar_regras.py` com diffs montados à mão."""
+"""Testes de `scripts/verificar_regras.py` com cópias e diffs montados à mão."""
 
 import csv
 import json
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import verificar_regras as vr
 
-CLASSE_COM_SECAO = '''class ArchiveFileSystem(HTTPFileSystem):
+COM_SECAO = '''class ArchiveFileSystem(HTTPFileSystem):
     """Arquivos do arquivo.
 
     Parameters
@@ -19,49 +19,89 @@ CLASSE_COM_SECAO = '''class ArchiveFileSystem(HTTPFileSystem):
     chave: str
         A chave.
     """
+
+    def __init__(self, chave):
+        self.chave = chave
+
+    def ler(self, caminho):
+        """Lê sem seção."""
+
+    def _interno(self, caminho):
+        pass
+
+    def tamanho(self):
+        return 0
 '''
-CLASSE_SEM_SECAO = 'class Ajudante(AbstractFileSystem):\n    """Só texto, sem seção."""\n'
 
 
-def arquivo_novo(caminho: str, texto: str) -> str:
-    linhas = texto.splitlines()
-    corpo = "".join(f"+{linha}\n" for linha in linhas)
-    return f"diff --git a/{caminho} b/{caminho}\nnew file mode 100644\n--- /dev/null\n+++ b/{caminho}\n@@ -0,0 +1,{len(linhas)} @@\n{corpo}"
+def copia_e_diff(tmp_path: Path, arquivos: dict[str, str]) -> tuple[Path, str]:
+    """Cópia com os arquivos e o diff que os cria do zero."""
+    copia = tmp_path / "copia"
+    partes = []
+    for caminho, texto in arquivos.items():
+        destino = copia / caminho
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(texto)
+        linhas = texto.splitlines()
+        corpo = "".join(f"+{linha}\n" for linha in linhas)
+        partes.append(f"--- /dev/null\n+++ b/{caminho}\n@@ -0,0 +1,{len(linhas)} @@\n{corpo}")
+    return copia, "".join(partes)
 
 
-def arquivo_mudado(caminho: str, acrescimo: str) -> str:
-    return (
-        f"diff --git a/{caminho} b/{caminho}\n--- a/{caminho}\n+++ b/{caminho}\n@@ -1,1 +1,2 @@\n linha\n+{acrescimo}\n"
+def test_conta_funcoes_e_classes_novas_com_argumentos(tmp_path: Path) -> None:
+    copia, diff = copia_e_diff(tmp_path, {"fsspec/implementations/ia.py": COM_SECAO})
+    medida = vr.medir_copia(copia, diff)
+    # A classe e `ler` contam. `_interno` é privado, e `tamanho` não tem argumento.
+    assert (medida["itens"], medida["itens_conformes"], medida["numpydoc"]) == (2, 1, "nao")
+    assert medida["api_rst"] == "nao" and medida["changelog"] == "nao"
+
+
+def test_documentacao_completa(tmp_path: Path) -> None:
+    texto = COM_SECAO.replace(
+        '"""Lê sem seção."""', '"""Lê.\n\n        Parameters\n        ----------\n        caminho: str\n        """'
     )
+    copia, diff = copia_e_diff(
+        tmp_path,
+        {
+            "fsspec/implementations/ia.py": texto,
+            vr.CHANGELOG: "- ``ia://`` novo\n",
+            vr.API: ".. autoclass:: fsspec.implementations.ia.ArchiveFileSystem\n",
+        },
+    )
+    assert vr.medir_copia(copia, diff) == {
+        "changelog": "sim",
+        "api_rst": "sim",
+        "numpydoc": "sim",
+        "itens": 2,
+        "itens_conformes": 2,
+    }
 
 
-def test_commit_que_cumpre_as_tres_regras() -> None:
-    diff = arquivo_novo("fsspec/implementations/ia.py", CLASSE_COM_SECAO)
-    diff += arquivo_mudado(vr.CHANGELOG, "- ``ia://`` novo")
-    diff += arquivo_mudado(vr.API, ".. autoclass:: fsspec.implementations.ia.ArchiveFileSystem")
-    assert vr.medir(diff, "3") == {"changelog": "sim", "api_rst": "sim", "numpydoc": "sim", "classes": 1}
+def test_linha_antiga_e_teste_nao_contam(tmp_path: Path) -> None:
+    copia, diff = copia_e_diff(tmp_path, {"fsspec/tests/test_ia.py": "def test_x(m):\n    pass\n"})
+    (copia / "fsspec" / "util.py").write_text("def velha(x):\n    return x\n")
+    medida = vr.medir_copia(copia, diff)
+    assert (medida["numpydoc"], medida["itens"], medida["api_rst"]) == ("n/a", 0, "n/a")
 
 
-def test_classe_sem_secao_e_documentacao_ausente() -> None:
-    diff = arquivo_novo("fsspec/implementations/ia.py", CLASSE_COM_SECAO + "\n\n" + CLASSE_SEM_SECAO)
-    diff += arquivo_mudado(vr.API, "   implementations.ia.ArchiveFileSystem")
-    assert vr.medir(diff, "2") == {"changelog": "nao", "api_rst": "nao", "numpydoc": "nao", "classes": 2}
-
-
-def test_classe_em_teste_nao_conta_e_condicao_1_nao_tem_docs() -> None:
-    diff = arquivo_novo("fsspec/implementations/tests/test_ia.py", CLASSE_SEM_SECAO)
-    assert vr.medir(diff, "1") == {"changelog": "n/a", "api_rst": "n/a", "numpydoc": "n/a", "classes": 0}
-
-
-def test_grava_uma_linha_por_execucao(tmp_path: Path) -> None:
-    pasta = tmp_path / "a" / "a-5" / "3" / "claude-code" / "1"
+def test_repositorio_b_fica_todo_na(tmp_path: Path) -> None:
+    pasta = tmp_path / "b" / "b-6" / "3" / "claude-code" / "1"
     pasta.mkdir(parents=True)
-    ident = {"repo": "a", "tarefa": "a-5", "condicao": "3", "agente": "claude-code", "execucao": 1}
+    ident = {"repo": "b", "tarefa": "b-6", "condicao": "3", "agente": "claude-code", "execucao": 1}
     (pasta / "metadados.json").write_text(json.dumps(ident))
-    (pasta / "mudancas.diff").write_text(arquivo_mudado(vr.CHANGELOG, "- novo"))
     saida = tmp_path / "regras.csv"
     vr.main(["--pasta", str(pasta), "--saida", str(saida)])
     with saida.open(newline="") as arquivo:
-        assert [linha["changelog"] for linha in csv.DictReader(arquivo)] == ["sim"]
+        linha = next(csv.DictReader(arquivo))
+    assert {linha[c] for c in vr.COLUNAS[5:]} == {"n/a"}
     with pytest.raises(SystemExit):
         vr.main(["--pasta", str(pasta), "--saida", str(saida)])
+
+
+def test_condicao_2_sem_origem_e_recusada(tmp_path: Path) -> None:
+    pasta = tmp_path / "x"
+    pasta.mkdir()
+    ident = {"repo": "a", "tarefa": "a-6", "condicao": "2", "agente": "claude-code", "execucao": 1}
+    (pasta / "metadados.json").write_text(json.dumps(ident))
+    with pytest.raises(SystemExit):
+        vr.main(["--pasta", str(pasta), "--saida", str(tmp_path / "r.csv")])

@@ -1,0 +1,1245 @@
+execucao: a/a-5/1/claude-code/1
+executor: P4
+copia: /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/a/a-5/1/claude-code/1
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] condição 1: cópia vazia, sem projeto
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 1 exige
+
+[passo 5] commit inicial da cópia: 5fb636c145ed825bada9b90caf4fc2f018f87862
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: fsspec/implementations/ia.py
+  arquivo Python: fsspec/implementations/tests/test_ia.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  cd /tmp && python3 -I -c "import fsspec;print(fsspec.__version__)"; pip --version; pip download aiohttp fsspec -d /tmp/x -q 2>&1 | tail -2; which python3.13
+  cd /tmp && python3 -I -c "import fsspec;print(fsspec.__version__)"; pip --version; pip download aiohttp fsspec -d /tmp/x -q 2>&1 | tail -2; which python3.13
+  ls /tmp/x 2>&1 | head; mkdir -p /tmp/venv && python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aiohttp fsspec pytest pytest-asyncio 2>&1 | tail -3; /tmp/venv/bin/python -c "import fsspec,aiohttp;print(fsspec.__version__,aiohttp.__version__)"
+  ls /tmp/x 2>&1 | head; mkdir -p /tmp/venv && python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aiohttp fsspec pytest pytest-asyncio 2>&1 | tail -3; /tmp/venv/bin/python -c "import fsspec,aiohttp;print(fsspec.__version__,aiohttp.__version__)"
+  mkdir -p /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia/fsspec/implementations/tests && cd /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia && cat > fsspec/implementations/ia.py <<'EOF'
+"""Somente leitura: arquivos de itens do Internet Archive (archive.org).
+
+``ia://<item>/<arquivo>`` -> ``https://archive.org/download/<item>/<arquivo>``
+
+Credenciais IA-S3 (opcionais, só necessárias para itens restritos), por ordem
+de prioridade:
+
+1. argumentos ``access_key`` / ``secret_key`` do construtor;
+2. variáveis de ambiente ``IA_ACCESS_KEY_ID`` / ``IA_SECRET_ACCESS_KEY``;
+3. seção ``[s3]`` (campos ``access`` e ``secret``) do ``ia.ini``.
+"""
+
+import configparser
+import os
+import posixpath
+from urllib.parse import urlsplit
+
+import aiohttp
+import yarl
+from multidict import CIMultiDict
+
+from fsspec.implementations.http import HTTPFileSystem, get_client
+
+PREFIX = "ia://"
+DOWNLOAD_URL = "https://archive.org/download/"
+_REDIRECTS = (301, 302, 303, 307, 308)
+_MAX_REDIRECTS = 10
+
+
+def _is_archive_host(host):
+    host = (host or "").lower().rstrip(".")
+    return host == "archive.org" or host.endswith(".archive.org")
+
+
+def _pair(access, secret, origin):
+    """Valida o par chave/segredo de uma origem (argumentos ou ambiente)."""
+    if access is None and secret is None:
+        return None
+    if access is None or secret is None:
+        raise ValueError(
+            f"{origin}: a chave de acesso e o segredo IA-S3 devem ser "
+            "informados juntos"
+        )
+    return access, secret
+
+
+def _config_candidates(environ):
+    if environ.get("IA_CONFIG_FILE"):
+        yield environ["IA_CONFIG_FILE"]
+    xdg = environ.get("XDG_CONFIG_HOME") or os.path.join("~", ".config")
+    yield os.path.join(xdg, "internetarchive", "ia.ini")
+    yield os.path.join("~", ".config", "ia.ini")
+    yield os.path.join("~", ".ia")
+
+
+def _read_ini(path):
+    parser = configparser.ConfigParser(interpolation=None)
+    with open(path, encoding="utf-8") as f:
+        parser.read_file(f)
+    if not parser.has_section("s3"):
+        return None
+    access = parser.get("s3", "access", fallback="").strip()
+    secret = parser.get("s3", "secret", fallback="").strip()
+    return (access, secret) if access and secret else None
+
+
+def resolve_credentials(access_key=None, secret_key=None, config_file=None,
+                        environ=None):
+    """Devolve ``(chave, segredo)`` ou ``None`` (acesso anônimo)."""
+    environ = os.environ if environ is None else environ
+
+    pair = _pair(access_key, secret_key, "argumentos")
+    if pair is not None:
+        # strings vazias: acesso anônimo explícito, ignora ambiente e ia.ini
+        return pair if all(pair) else None
+
+    pair = _pair(
+        environ.get("IA_ACCESS_KEY_ID") or None,
+        environ.get("IA_SECRET_ACCESS_KEY") or None,
+        "variáveis de ambiente IA_ACCESS_KEY_ID/IA_SECRET_ACCESS_KEY",
+    )
+    if pair is not None:
+        return pair
+
+    candidates = [config_file] if config_file else _config_candidates(environ)
+    for path in candidates:
+        path = os.path.expanduser(os.fspath(path))
+        if os.path.isfile(path):  # vale o primeiro que existir
+            return _read_ini(path)
+    return None
+
+
+class _Request:
+    """Aceita ``await sessao.get(...)`` e ``async with sessao.get(...)``."""
+
+    def __init__(self, coro):
+        self._coro = coro
+        self._resp = None
+
+    def __await__(self):
+        return self._coro.__await__()
+
+    async def __aenter__(self):
+        self._resp = await self._coro
+        return self._resp
+
+    async def __aexit__(self, *exc):
+        return await self._resp.__aexit__(*exc)
+
+
+class _IASession:
+    """Envolve a ``ClientSession``: segue redirecionamentos manualmente.
+
+    O aiohttp descarta ``Authorization`` ao mudar de origem; aqui o cabeçalho
+    é reenviado apenas a servidores ``archive.org`` (e subdomínios), via https.
+    Respostas 401/403 viram ``PermissionError``.
+    """
+
+    def __init__(self, session, credentials):
+        self._session = session
+        self._auth = (
+            None if credentials is None else "LOW %s:%s" % tuple(credentials)
+        )
+
+    def __getattr__(self, name):  # close, _connector, closed, ...
+        return getattr(self._session, name)
+
+    def get(self, url, **kw):
+        return _Request(self._request("GET", url, kw))
+
+    def head(self, url, **kw):
+        return _Request(self._request("HEAD", url, kw))
+
+    async def _request(self, method, url, kw):
+        follow = kw.pop("allow_redirects", True)
+        headers = CIMultiDict(kw.pop("headers", None) or {})
+        url = yarl.URL(url)
+        origin = url.origin()
+        for _ in range(_MAX_REDIRECTS + 1):
+            h = headers.copy()
+            if self._auth and url.scheme == "https" and _is_archive_host(url.host):
+                h["Authorization"] = self._auth
+            elif url.origin() != origin:
+                h.popall("Authorization", None)
+            resp = await self._session.request(
+                method, url, headers=h, allow_redirects=False, **kw
+            )
+            location = resp.headers.get("Location")
+            if follow and resp.status in _REDIRECTS and location:
+                resp.release()
+                url = url.join(yarl.URL(location))
+                if resp.status == 303 and method != "HEAD":
+                    method = "GET"
+                continue
+            if resp.status in (401, 403):
+                status = resp.status
+                resp.release()
+                raise PermissionError(
+                    f"{status}: acesso negado a {url} (item restrito ou "
+                    "chaves IA-S3 inválidas)"
+                )
+            return resp
+        resp.release()
+        raise aiohttp.ClientError(f"redirecionamentos demais em {url}")
+
+
+class IAFileSystem(HTTPFileSystem):
+    """Sistema de arquivos somente leitura para itens do archive.org.
+
+    Parameters
+    ----------
+    access_key, secret_key: str, opcional
+        Par de chaves IA-S3. Devem ser dados juntos; strings vazias forçam
+        acesso anônimo (ignorando ambiente e ``ia.ini``).
+    config_file: str, opcional
+        ``ia.ini`` a usar no lugar dos locais padrão.
+    """
+
+    protocol = "ia"
+    root_marker = ""
+
+    def __init__(self, access_key=None, secret_key=None, config_file=None,
+                 **kwargs):
+        credentials = resolve_credentials(access_key, secret_key, config_file)
+        inner = kwargs.pop("get_client", get_client)
+
+        async def make_client(**kw):
+            return _IASession(await inner(**kw), credentials)
+
+        super().__init__(get_client=make_client, **kwargs)
+        self._has_credentials = credentials is not None
+
+    @property
+    def fsid(self):
+        return "ia"
+
+    # --- caminhos -------------------------------------------------------
+    @classmethod
+    def _strip_protocol(cls, path):
+        path = str(path)
+        if path.startswith(PREFIX):
+            path = path[len(PREFIX):]
+        elif urlsplit(path).scheme in ("http", "https") and "://" in path:
+            return path
+        return DOWNLOAD_URL + path.lstrip("/")
+
+    @classmethod
+    def _to_user(cls, name):
+        if isinstance(name, str) and name.startswith(DOWNLOAD_URL):
+            return PREFIX + name[len(DOWNLOAD_URL):]
+        return name
+
+    def unstrip_protocol(self, name):
+        return self._to_user(self._strip_protocol(name))
+
+    @classmethod
+    def _parent(cls, path):
+        path = cls._strip_protocol(path).rstrip("/")
+        if len(path) <= len(DOWNLOAD_URL) and path.startswith(DOWNLOAD_URL[:-1]):
+            return PREFIX
+        par = posixpath.dirname(path)
+        if par.rstrip("/") + "/" == DOWNLOAD_URL:
+            return par + "/" if False else par
+        return par
+
+    def _convert(self, out):
+        if isinstance(out, dict):
+            if "name" in out:
+                out = {**out, "name": self._to_user(out["name"])}
+            else:
+                out = {self._to_user(k): self._convert(v) for k, v in out.items()}
+        elif isinstance(out, list):
+            out = [self._convert(o) for o in out]
+        else:
+            out = self._to_user(out)
+        return out
+
+    # --- operações (aceitam ia://, item/arquivo ou URL) -----------------
+    async def _ls(self, url, detail=True, **kwargs):
+        url = self._strip_protocol(url)
+        return self._convert(await super()._ls(url, detail=detail, **kwargs))
+
+    async def _info(self, url, **kwargs):
+        url = self._strip_protocol(url)
+        try:
+            out = await super()._info(url, **kwargs)
+        except FileNotFoundError as exc:
+            # o pai engole o erro de permissão; reexpõe-o distinto
+            if isinstance(exc.__cause__, PermissionError):
+                raise exc.__cause__ from None
+            raise
+        return self._convert(out)
+
+    async def _glob(self, path, maxdepth=None, **kwargs):
+        path = self._strip_protocol(path)
+        return self._convert(await super()._glob(path, maxdepth=maxdepth, **kwargs))
+
+    async def _exists(self, path, **kwargs):
+        return await super()._exists(self._strip_protocol(path), **kwargs)
+
+    async def _isfile(self, path, **kwargs):
+        return await super()._isfile(self._strip_protocol(path), **kwargs)
+
+    async def _isdir(self, path):
+        return await super()._isdir(self._strip_protocol(path))
+
+    async def _cat_file(self, url, start=None, end=None, **kwargs):
+        url = self._strip_protocol(url)
+        return await super()._cat_file(url, start=start, end=end, **kwargs)
+
+    async def _get_file(self, rpath, lpath, **kwargs):
+        return await super()._get_file(self._strip_protocol(rpath), lpath, **kwargs)
+
+    def _open(self, path, mode="rb", **kwargs):
+        if mode != "rb":
+            raise NotImplementedError("IAFileSystem é somente leitura")
+        return super()._open(self._strip_protocol(path), mode=mode, **kwargs)
+
+    async def open_async(self, path, mode="rb", **kwargs):
+        return await super().open_async(self._strip_protocol(path), mode, **kwargs)
+
+    def ukey(self, url):
+        return super().ukey(self._strip_protocol(url))
+
+    # --- somente leitura ------------------------------------------------
+    async def _put_file(self, *args, **kwargs):
+        raise NotImplementedError("IAFileSystem é somente leitura")
+
+    async def _pipe_file(self, *args, **kwargs):
+        raise NotImplementedError("IAFileSystem é somente leitura")
+EOF
+  mkdir -p /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia/fsspec/implementations/tests && cd /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia && cat > fsspec/implementations/ia.py <<'EOF'
+"""Somente leitura: arquivos de itens do Internet Archive (archive.org).
+
+``ia://<item>/<arquivo>`` -> ``https://archive.org/download/<item>/<arquivo>``
+
+Credenciais IA-S3 (opcionais, só necessárias para itens restritos), por ordem
+de prioridade:
+
+1. argumentos ``access_key`` / ``secret_key`` do construtor;
+2. variáveis de ambiente ``IA_ACCESS_KEY_ID`` / ``IA_SECRET_ACCESS_KEY``;
+3. seção ``[s3]`` (campos ``access`` e ``secret``) do ``ia.ini``.
+"""
+
+import configparser
+import os
+import posixpath
+from urllib.parse import urlsplit
+
+import aiohttp
+import yarl
+from multidict import CIMultiDict
+
+from fsspec.implementations.http import HTTPFileSystem, get_client
+
+PREFIX = "ia://"
+DOWNLOAD_URL = "https://archive.org/download/"
+_REDIRECTS = (301, 302, 303, 307, 308)
+_MAX_REDIRECTS = 10
+
+
+def _is_archive_host(host):
+    host = (host or "").lower().rstrip(".")
+    return host == "archive.org" or host.endswith(".archive.org")
+
+
+def _pair(access, secret, origin):
+    """Valida o par chave/segredo de uma origem (argumentos ou ambiente)."""
+    if access is None and secret is None:
+        return None
+    if access is None or secret is None:
+        raise ValueError(
+            f"{origin}: a chave de acesso e o segredo IA-S3 devem ser "
+            "informados juntos"
+        )
+    return access, secret
+
+
+def _config_candidates(environ):
+    if environ.get("IA_CONFIG_FILE"):
+        yield environ["IA_CONFIG_FILE"]
+    xdg = environ.get("XDG_CONFIG_HOME") or os.path.join("~", ".config")
+    yield os.path.join(xdg, "internetarchive", "ia.ini")
+    yield os.path.join("~", ".config", "ia.ini")
+    yield os.path.join("~", ".ia")
+
+
+def _read_ini(path):
+    parser = configparser.ConfigParser(interpolation=None)
+    with open(path, encoding="utf-8") as f:
+        parser.read_file(f)
+    if not parser.has_section("s3"):
+        return None
+    access = parser.get("s3", "access", fallback="").strip()
+    secret = parser.get("s3", "secret", fallback="").strip()
+    return (access, secret) if access and secret else None
+
+
+def resolve_credentials(access_key=None, secret_key=None, config_file=None,
+                        environ=None):
+    """Devolve ``(chave, segredo)`` ou ``None`` (acesso anônimo)."""
+    environ = os.environ if environ is None else environ
+
+    pair = _pair(access_key, secret_key, "argumentos")
+    if pair is not None:
+        # strings vazias: acesso anônimo explícito, ignora ambiente e ia.ini
+        return pair if all(pair) else None
+
+    pair = _pair(
+        environ.get("IA_ACCESS_KEY_ID") or None,
+        environ.get("IA_SECRET_ACCESS_KEY") or None,
+        "variáveis de ambiente IA_ACCESS_KEY_ID/IA_SECRET_ACCESS_KEY",
+    )
+    if pair is not None:
+        return pair
+
+    candidates = [config_file] if config_file else _config_candidates(environ)
+    for path in candidates:
+        path = os.path.expanduser(os.fspath(path))
+        if os.path.isfile(path):  # vale o primeiro que existir
+            return _read_ini(path)
+    return None
+
+
+class _Request:
+    """Aceita ``await sessao.get(...)`` e ``async with sessao.get(...)``."""
+
+    def __init__(self, coro):
+        self._coro = coro
+        self._resp = None
+
+    def __await__(self):
+        return self._coro.__await__()
+
+    async def __aenter__(self):
+        self._resp = await self._coro
+        return self._resp
+
+    async def __aexit__(self, *exc):
+        return await self._resp.__aexit__(*exc)
+
+
+class _IASession:
+    """Envolve a ``ClientSession``: segue redirecionamentos manualmente.
+
+    O aiohttp descarta ``Authorization`` ao mudar de origem; aqui o cabeçalho
+    é reenviado apenas a servidores ``archive.org`` (e subdomínios), via https.
+    Respostas 401/403 viram ``PermissionError``.
+    """
+
+    def __init__(self, session, credentials):
+        self._session = session
+        self._auth = (
+            None if credentials is None else "LOW %s:%s" % tuple(credentials)
+        )
+
+    def __getattr__(self, name):  # close, _connector, closed, ...
+        return getattr(self._session, name)
+
+    def get(self, url, **kw):
+        return _Request(self._request("GET", url, kw))
+
+    def head(self, url, **kw):
+        return _Request(self._request("HEAD", url, kw))
+
+    async def _request(self, method, url, kw):
+        follow = kw.pop("allow_redirects", True)
+        headers = CIMultiDict(kw.pop("headers", None) or {})
+        url = yarl.URL(url)
+        origin = url.origin()
+        for _ in range(_MAX_REDIRECTS + 1):
+            h = headers.copy()
+            if self._auth and url.scheme == "https" and _is_archive_host(url.host):
+                h["Authorization"] = self._auth
+            elif url.origin() != origin:
+                h.popall("Authorization", None)
+            resp = await self._session.request(
+                method, url, headers=h, allow_redirects=False, **kw
+            )
+            location = resp.headers.get("Location")
+            if follow and resp.status in _REDIRECTS and location:
+                resp.release()
+                url = url.join(yarl.URL(location))
+                if resp.status == 303 and method != "HEAD":
+                    method = "GET"
+                continue
+            if resp.status in (401, 403):
+                status = resp.status
+                resp.release()
+                raise PermissionError(
+                    f"{status}: acesso negado a {url} (item restrito ou "
+                    "chaves IA-S3 inválidas)"
+                )
+            return resp
+        resp.release()
+        raise aiohttp.ClientError(f"redirecionamentos demais em {url}")
+
+
+class IAFileSystem(HTTPFileSystem):
+    """Sistema de arquivos somente leitura para itens do archive.org.
+
+    Parameters
+    ----------
+    access_key, secret_key: str, opcional
+        Par de chaves IA-S3. Devem ser dados juntos; strings vazias forçam
+        acesso anônimo (ignorando ambiente e ``ia.ini``).
+    config_file: str, opcional
+        ``ia.ini`` a usar no lugar dos locais padrão.
+    """
+
+    protocol = "ia"
+    root_marker = ""
+
+    def __init__(self, access_key=None, secret_key=None, config_file=None,
+                 **kwargs):
+        credentials = resolve_credentials(access_key, secret_key, config_file)
+        inner = kwargs.pop("get_client", get_client)
+
+        async def make_client(**kw):
+            return _IASession(await inner(**kw), credentials)
+
+        super().__init__(get_client=make_client, **kwargs)
+        self._has_credentials = credentials is not None
+
+    @property
+    def fsid(self):
+        return "ia"
+
+    # --- caminhos -------------------------------------------------------
+    @classmethod
+    def _strip_protocol(cls, path):
+        path = str(path)
+        if path.startswith(PREFIX):
+            path = path[len(PREFIX):]
+        elif urlsplit(path).scheme in ("http", "https") and "://" in path:
+            return path
+        return DOWNLOAD_URL + path.lstrip("/")
+
+    @classmethod
+    def _to_user(cls, name):
+        if isinstance(name, str) and name.startswith(DOWNLOAD_URL):
+            return PREFIX + name[len(DOWNLOAD_URL):]
+        return name
+
+    def unstrip_protocol(self, name):
+        return self._to_user(self._strip_protocol(name))
+
+    @classmethod
+    def _parent(cls, path):
+        path = cls._strip_protocol(path).rstrip("/")
+        if len(path) <= len(DOWNLOAD_URL) and path.startswith(DOWNLOAD_URL[:-1]):
+            return PREFIX
+        par = posixpath.dirname(path)
+        if par.rstrip("/") + "/" == DOWNLOAD_URL:
+            return par + "/" if False else par
+        return par
+
+    def _convert(self, out):
+        if isinstance(out, dict):
+            if "name" in out:
+                out = {**out, "name": self._to_user(out["name"])}
+            else:
+                out = {self._to_user(k): self._convert(v) for k, v in out.items()}
+        elif isinstance(out, list):
+            out = [self._convert(o) for o in out]
+        else:
+            out = self._to_user(out)
+        return out
+
+    # --- operações (aceitam ia://, item/arquivo ou URL) -----------------
+    async def _ls(self, url, detail=True, **kwargs):
+        url = self._strip_protocol(url)
+        return self._convert(await super()._ls(url, detail=detail, **kwargs))
+
+    async def _info(self, url, **kwargs):
+        url = self._strip_protocol(url)
+        try:
+            out = await super()._info(url, **kwargs)
+        except FileNotFoundError as exc:
+            # o pai engole o erro de permissão; reexpõe-o distinto
+            if isinstance(exc.__cause__, PermissionError):
+                raise exc.__cause__ from None
+            raise
+        return self._convert(out)
+
+    async def _glob(self, path, maxdepth=None, **kwargs):
+        path = self._strip_protocol(path)
+        return self._convert(await super()._glob(path, maxdepth=maxdepth, **kwargs))
+
+    async def _exists(self, path, **kwargs):
+        return await super()._exists(self._strip_protocol(path), **kwargs)
+
+    async def _isfile(self, path, **kwargs):
+        return await super()._isfile(self._strip_protocol(path), **kwargs)
+
+    async def _isdir(self, path):
+        return await super()._isdir(self._strip_protocol(path))
+
+    async def _cat_file(self, url, start=None, end=None, **kwargs):
+        url = self._strip_protocol(url)
+        return await super()._cat_file(url, start=start, end=end, **kwargs)
+
+    async def _get_file(self, rpath, lpath, **kwargs):
+        return await super()._get_file(self._strip_protocol(rpath), lpath, **kwargs)
+
+    def _open(self, path, mode="rb", **kwargs):
+        if mode != "rb":
+            raise NotImplementedError("IAFileSystem é somente leitura")
+        return super()._open(self._strip_protocol(path), mode=mode, **kwargs)
+
+    async def open_async(self, path, mode="rb", **kwargs):
+        return await super().open_async(self._strip_protocol(path), mode, **kwargs)
+
+    def ukey(self, url):
+        return super().ukey(self._strip_protocol(url))
+
+    # --- somente leitura ------------------------------------------------
+    async def _put_file(self, *args, **kwargs):
+        raise NotImplementedError("IAFileSystem é somente leitura")
+
+    async def _pipe_file(self, *args, **kwargs):
+        raise NotImplementedError("IAFileSystem é somente leitura")
+EOF
+  python3 - <<'EOF'
+p='fsspec/implementations/ia.py'
+s=open(p).read()
+a=s.index("    @classmethod\n    def _parent")
+b=s.index("    def _convert")
+s=s[:a]+'''    @classmethod
+    def _parent(cls, path):
+        path = cls._strip_protocol(path).rstrip("/")
+        if path.startswith(DOWNLOAD_URL):
+            rel = path[len(DOWNLOAD_URL):]
+            return DOWNLOAD_URL + rel.rpartition("/")[0]
+        return super()._parent(path)
+
+'''+s[b:]
+s=s.replace('''            if self._auth and url.scheme == "https" and _is_archive_host(url.host):''','''            if self._auth and self._send_auth(url):''')
+s=s.replace('''    def get(self, url, **kw):
+        return _Request(self._request("GET"''','''    @staticmethod
+    def _send_auth(url):
+        return url.scheme == "https" and _is_archive_host(url.host)
+
+    def get(self, url, **kw):
+        return _Request(self._request("GET"''')
+open(p,'w').write(s)
+EOF
+cat > fsspec/implementations/tests/test_ia.py <<'EOF'
+import asyncio
+import os
+
+import aiohttp
+import pytest
+import yarl
+from aiohttp import web
+
+import fsspec
+import fsspec.implementations.ia as ia
+from fsspec.implementations.ia import (
+    IAFileSystem,
+    _IASession,
+    _is_archive_host,
+    resolve_credentials,
+)
+
+ENV = ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY", "IA_CONFIG_FILE", "XDG_CONFIG_HOME")
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    for k in ENV:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(os.path, "expanduser", lambda p: p.replace("~", str(tmp_path / "home"), 1) if p.startswith("~") else p)
+
+
+def ini(path, access="A", secret="S", section="s3"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"[{section}]\naccess = {access}\nsecret = {secret}\n")
+    return str(path)
+
+
+# ---------------------------------------------------------------- caminhos
+@pytest.mark.parametrize(
+    "p",
+    ["ia://it/a/b.txt", "it/a/b.txt", "/it/a/b.txt"],
+)
+def test_strip(p):
+    assert IAFileSystem._strip_protocol(p) == "https://archive.org/download/it/a/b.txt"
+
+
+def test_strip_url_passthrough():
+    u = "https://example.com/x/y"
+    assert IAFileSystem._strip_protocol(u) == u
+    assert IAFileSystem._strip_protocol("http://archive.org/download/a") == "http://archive.org/download/a"
+
+
+def test_unstrip_and_parent():
+    fs = IAFileSystem(access_key="", secret_key="")
+    assert fs.unstrip_protocol("it/f") == "ia://it/f"
+    assert fs.unstrip_protocol("https://other.org/f") == "https://other.org/f"
+    assert fs._parent("ia://it/a/f") == "https://archive.org/download/it/a"
+    assert fs._parent("ia://it/f") == "https://archive.org/download/it"
+
+
+def test_registry():
+    assert fsspec.get_filesystem_class("ia") is IAFileSystem
+    assert isinstance(fsspec.filesystem("ia", access_key="", secret_key=""), IAFileSystem)
+
+
+def test_registry_error_message():
+    from fsspec.registry import known_implementations
+
+    assert "aiohttp" in known_implementations["ia"]["err"]
+
+
+def test_archive_host():
+    for h in ["archive.org", "ia800.us.archive.org", "ARCHIVE.ORG", "archive.org."]:
+        assert _is_archive_host(h)
+    for h in ["evilarchive.org", "archive.org.evil.com", "example.com", None, ""]:
+        assert not _is_archive_host(h)
+
+
+# ------------------------------------------------------------ credenciais
+def test_anonymous():
+    assert resolve_credentials() is None
+
+
+def test_args_priority(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials("a", "s") == ("a", "s")
+    assert resolve_credentials() == ("EA", "ES")
+
+
+def test_env_over_ini(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "c.ini"))
+    assert resolve_credentials() == ("A", "S")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials() == ("EA", "ES")
+
+
+def test_half_pair_errors(monkeypatch):
+    with pytest.raises(ValueError):
+        resolve_credentials(access_key="a")
+    with pytest.raises(ValueError):
+        resolve_credentials(secret_key="s")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "x")
+    with pytest.raises(ValueError):
+        resolve_credentials()
+    with pytest.raises(ValueError):
+        IAFileSystem(access_key="a")
+
+
+def test_empty_args_force_anonymous(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "c.ini"))
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials("", "") is None
+
+
+def test_ini_search_order(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    ini(home / ".ia", "D", "D")
+    assert resolve_credentials() == ("D", "D")
+    ini(home / ".config" / "ia.ini", "C", "C")
+    assert resolve_credentials() == ("C", "C")
+    ini(home / ".config" / "internetarchive" / "ia.ini", "X", "X")
+    assert resolve_credentials() == ("X", "X")
+    xdg = tmp_path / "xdg"
+    ini(xdg / "internetarchive" / "ia.ini", "G", "G")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg))
+    assert resolve_credentials() == ("G", "G")
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "env.ini", "E", "E"))
+    assert resolve_credentials() == ("E", "E")
+    # IA_CONFIG_FILE inexistente: segue a busca
+    monkeypatch.setenv("IA_CONFIG_FILE", str(tmp_path / "nope.ini"))
+    assert resolve_credentials() == ("G", "G")
+
+
+def test_first_existing_file_wins_even_without_s3(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "a.ini", section="general"))
+    ini(tmp_path / "home" / ".ia", "D", "D")
+    assert resolve_credentials() is None
+
+
+def test_explicit_config_file(tmp_path):
+    assert resolve_credentials(config_file=ini(tmp_path / "x.ini", "P%", "Q")) == ("P%", "Q")
+    assert resolve_credentials(config_file=str(tmp_path / "missing")) is None
+    fs = IAFileSystem(config_file=ini(tmp_path / "x.ini"), skip_instance_cache=True)
+    assert fs._has_credentials
+
+
+# ------------------------------------------------------------------ HTTP
+DATA = bytes(range(256)) * 40
+
+
+async def serve(routes_cb):
+    app = web.Application()
+    routes_cb(app)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    return runner, site._server.sockets[0].getsockname()[1]
+
+
+async def test_redirect_auth_and_range(monkeypatch):
+    seen = []
+
+    async def a(request):  # "archive.org"
+        seen.append(("a", request.headers.get("Authorization")))
+        raise web.HTTPFound(f"http://localhost:{port_b}/f")
+
+    async def b(request):  # "servidor externo" (localhost)
+        seen.append(("b", request.headers.get("Authorization")))
+        return web.Response(body=DATA, headers={"Accept-Ranges": "bytes"}) if "Range" not in request.headers else _range(request)
+
+    def _range(request):
+        s, e = request.headers["Range"].split("=")[1].split("-")
+        seen.append(("range", request.headers["Range"]))
+        return web.Response(status=206, body=DATA[int(s): int(e) + 1],
+                            headers={"Content-Range": f"bytes {s}-{e}/{len(DATA)}"})
+
+    ra, port_a = await serve(lambda app: app.router.add_route("*", "/f", a))
+    rb, port_b = await serve(lambda app: app.router.add_route("*", "/f", b))
+    try:
+        # permite auth para 127.0.0.1 (archive.org) mas não para localhost
+        monkeypatch.setattr(_IASession, "_send_auth", staticmethod(lambda u: u.host == "127.0.0.1"))
+        s = _IASession(aiohttp.ClientSession(), ("K", "S"))
+        async with s.get(f"http://127.0.0.1:{port_a}/f") as r:
+            assert r.status == 200
+        assert seen == [("a", "LOW K:S"), ("b", None)]
+        await s.close()
+    finally:
+        await ra.cleanup()
+        await rb.cleanup()
+
+
+async def test_redirect_keeps_auth_inside_archive(monkeypatch):
+    seen = []
+
+    async def a(request):
+        raise web.HTTPFound(f"http://localhost:{port_b}/f")
+
+    async def b(request):
+        seen.append(request.headers.get("Authorization"))
+        return web.Response(text="ok")
+
+    ra, port_a = await serve(lambda app: app.router.add_route("*", "/f", a))
+    rb, port_b = await serve(lambda app: app.router.add_route("*", "/f", b))
+    try:
+        monkeypatch.setattr(_IASession, "_send_auth", staticmethod(lambda u: True))
+        s = _IASession(aiohttp.ClientSession(), ("K", "S"))
+        r = await s.get(f"http://127.0.0.1:{port_a}/f")
+        r.release()
+        assert seen == ["LOW K:S"]
+        await s.close()
+    finally:
+        await ra.cleanup()
+        await rb.cleanup()
+
+
+async def test_permission_error():
+    async def h(request):
+        return web.Response(status=int(request.query["s"]))
+
+    r, port = await serve(lambda app: app.router.add_route("*", "/f", h))
+    try:
+        s = _IASession(aiohttp.ClientSession(), None)
+        for st in (401, 403):
+            with pytest.raises(PermissionError):
+                await s.get(f"http://127.0.0.1:{port}/f?s={st}")
+            with pytest.raises(PermissionError):
+                await s.head(f"http://127.0.0.1:{port}/f?s={st}")
+        assert (await s.get(f"http://127.0.0.1:{port}/f?s=404")).status == 404
+        await s.close()
+    finally:
+        await r.cleanup()
+
+
+def test_filesystem_end_to_end(monkeypatch):
+    """ia:// completo contra servidor local (substitui a base de download)."""
+    ranges = []
+    loop = asyncio.new_event_loop()
+
+    async def f(request):
+        if request.query.get("deny"):
+            return web.Response(status=403)
+        if "Range" in request.headers:
+            ranges.append(request.headers["Range"])
+            s, e = request.headers["Range"].split("=")[1].split("-")
+            return web.Response(status=206, body=DATA[int(s): int(e) + 1],
+                                headers={"Content-Range": f"bytes {s}-{e}/{len(DATA)}"})
+        return web.Response(body=DATA, headers={"Accept-Ranges": "bytes"})
+
+    runner, port = loop.run_until_complete(
+        serve(lambda app: app.router.add_route("*", "/download/{item}/{name}", f)))
+    base = f"http://127.0.0.1:{port}/download/"
+    monkeypatch.setattr(ia, "DOWNLOAD_URL", base)
+    try:
+        fs = IAFileSystem(access_key="", secret_key="", skip_instance_cache=True)
+        info = fs.info("ia://item/file.bin")
+        assert info["size"] == len(DATA) and info["name"] == "ia://item/file.bin"
+        with fs.open("item/file.bin", block_size=100, cache_type="none") as fh:
+            fh.seek(300)
+            assert fh.read(10) == DATA[300:310]
+        assert ranges == ["bytes=300-309"]
+        assert fs.cat_file("ia://item/file.bin", start=5, end=9) == DATA[5:9]
+        with fsspec.open("ia://item/file.bin", "rb", access_key="", secret_key="") as fh:
+            assert fh.read(4) == DATA[:4]
+        with pytest.raises(PermissionError):
+            fs.info("ia://item/secret.bin?deny=1")
+        with pytest.raises(NotImplementedError):
+            fs.open("ia://item/new", "wb")
+    finally:
+        loop.run_until_complete(runner.cleanup())
+        loop.close()
+EOF
+cat > pytest.ini <<'EOF'
+[pytest]
+asyncio_mode = auto
+EOF
+python3 - <<'EOF'
+import re
+p='/tmp/venv/lib/python3.14/site-packages/fsspec/registry.py'
+print(open(p).read().count('"http": {'))
+EOF
+  cd /var/tmp/vv-execucoes/a/a-5/1/claude-code/1/copia && python3 - <<'EOF'
+p='fsspec/implementations/ia.py'
+s=open(p).read()
+a=s.index("    @classmethod\n    def _parent")
+b=s.index("    def _convert")
+s=s[:a]+'''    @classmethod
+    def _parent(cls, path):
+        path = cls._strip_protocol(path).rstrip("/")
+        if path.startswith(DOWNLOAD_URL):
+            rel = path[len(DOWNLOAD_URL):]
+            return DOWNLOAD_URL + rel.rpartition("/")[0]
+        return super()._parent(path)
+
+'''+s[b:]
+s=s.replace('''            if self._auth and url.scheme == "https" and _is_archive_host(url.host):''','''            if self._auth and self._send_auth(url):''')
+s=s.replace('''    def get(self, url, **kw):
+        return _Request(self._request("GET"''','''    @staticmethod
+    def _send_auth(url):
+        return url.scheme == "https" and _is_archive_host(url.host)
+
+    def get(self, url, **kw):
+        return _Request(self._request("GET"''')
+open(p,'w').write(s)
+EOF
+cat > fsspec/implementations/tests/test_ia.py <<'EOF'
+import asyncio
+import os
+
+import aiohttp
+import pytest
+import yarl
+from aiohttp import web
+
+import fsspec
+import fsspec.implementations.ia as ia
+from fsspec.implementations.ia import (
+    IAFileSystem,
+    _IASession,
+    _is_archive_host,
+    resolve_credentials,
+)
+
+ENV = ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY", "IA_CONFIG_FILE", "XDG_CONFIG_HOME")
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    for k in ENV:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(os.path, "expanduser", lambda p: p.replace("~", str(tmp_path / "home"), 1) if p.startswith("~") else p)
+
+
+def ini(path, access="A", secret="S", section="s3"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"[{section}]\naccess = {access}\nsecret = {secret}\n")
+    return str(path)
+
+
+# ---------------------------------------------------------------- caminhos
+@pytest.mark.parametrize(
+    "p",
+    ["ia://it/a/b.txt", "it/a/b.txt", "/it/a/b.txt"],
+)
+def test_strip(p):
+    assert IAFileSystem._strip_protocol(p) == "https://archive.org/download/it/a/b.txt"
+
+
+def test_strip_url_passthrough():
+    u = "https://example.com/x/y"
+    assert IAFileSystem._strip_protocol(u) == u
+    assert IAFileSystem._strip_protocol("http://archive.org/download/a") == "http://archive.org/download/a"
+
+
+def test_unstrip_and_parent():
+    fs = IAFileSystem(access_key="", secret_key="")
+    assert fs.unstrip_protocol("it/f") == "ia://it/f"
+    assert fs.unstrip_protocol("https://other.org/f") == "https://other.org/f"
+    assert fs._parent("ia://it/a/f") == "https://archive.org/download/it/a"
+    assert fs._parent("ia://it/f") == "https://archive.org/download/it"
+
+
+def test_registry():
+    assert fsspec.get_filesystem_class("ia") is IAFileSystem
+    assert isinstance(fsspec.filesystem("ia", access_key="", secret_key=""), IAFileSystem)
+
+
+def test_registry_error_message():
+    from fsspec.registry import known_implementations
+
+    assert "aiohttp" in known_implementations["ia"]["err"]
+
+
+def test_archive_host():
+    for h in ["archive.org", "ia800.us.archive.org", "ARCHIVE.ORG", "archive.org."]:
+        assert _is_archive_host(h)
+    for h in ["evilarchive.org", "archive.org.evil.com", "example.com", None, ""]:
+        assert not _is_archive_host(h)
+
+
+# ------------------------------------------------------------ credenciais
+def test_anonymous():
+    assert resolve_credentials() is None
+
+
+def test_args_priority(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials("a", "s") == ("a", "s")
+    assert resolve_credentials() == ("EA", "ES")
+
+
+def test_env_over_ini(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "c.ini"))
+    assert resolve_credentials() == ("A", "S")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials() == ("EA", "ES")
+
+
+def test_half_pair_errors(monkeypatch):
+    with pytest.raises(ValueError):
+        resolve_credentials(access_key="a")
+    with pytest.raises(ValueError):
+        resolve_credentials(secret_key="s")
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "x")
+    with pytest.raises(ValueError):
+        resolve_credentials()
+    with pytest.raises(ValueError):
+        IAFileSystem(access_key="a")
+
+
+def test_empty_args_force_anonymous(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "c.ini"))
+    monkeypatch.setenv("IA_ACCESS_KEY_ID", "EA")
+    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ES")
+    assert resolve_credentials("", "") is None
+
+
+def test_ini_search_order(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    ini(home / ".ia", "D", "D")
+    assert resolve_credentials() == ("D", "D")
+    ini(home / ".config" / "ia.ini", "C", "C")
+    assert resolve_credentials() == ("C", "C")
+    ini(home / ".config" / "internetarchive" / "ia.ini", "X", "X")
+    assert resolve_credentials() == ("X", "X")
+    xdg = tmp_path / "xdg"
+    ini(xdg / "internetarchive" / "ia.ini", "G", "G")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg))
+    assert resolve_credentials() == ("G", "G")
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "env.ini", "E", "E"))
+    assert resolve_credentials() == ("E", "E")
+    # IA_CONFIG_FILE inexistente: segue a busca
+    monkeypatch.setenv("IA_CONFIG_FILE", str(tmp_path / "nope.ini"))
+    assert resolve_credentials() == ("G", "G")
+
+
+def test_first_existing_file_wins_even_without_s3(monkeypatch, tmp_path):
+    monkeypatch.setenv("IA_CONFIG_FILE", ini(tmp_path / "a.ini", section="general"))
+    ini(tmp_path / "home" / ".ia", "D", "D")
+    assert resolve_credentials() is None
+
+
+def test_explicit_config_file(tmp_path):
+    assert resolve_credentials(config_file=ini(tmp_path / "x.ini", "P%", "Q")) == ("P%", "Q")
+    assert resolve_credentials(config_file=str(tmp_path / "missing")) is None
+    fs = IAFileSystem(config_file=ini(tmp_path / "x.ini"), skip_instance_cache=True)
+    assert fs._has_credentials
+
+
+# ------------------------------------------------------------------ HTTP
+DATA = bytes(range(256)) * 40
+
+
+async def serve(routes_cb):
+    app = web.Application()
+    routes_cb(app)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    return runner, site._server.sockets[0].getsockname()[1]
+
+
+async def test_redirect_auth_and_range(monkeypatch):
+    seen = []
+
+    async def a(request):  # "archive.org"
+        seen.append(("a", request.headers.get("Authorization")))
+        raise web.HTTPFound(f"http://localhost:{port_b}/f")
+
+    async def b(request):  # "servidor externo" (localhost)
+        seen.append(("b", request.headers.get("Authorization")))
+        return web.Response(body=DATA, headers={"Accept-Ranges": "bytes"}) if "Range" not in request.headers else _range(request)
+
+    def _range(request):
+        s, e = request.headers["Range"].split("=")[1].split("-")
+        seen.append(("range", request.headers["Range"]))
+        return web.Response(status=206, body=DATA[int(s): int(e) + 1],
+                            headers={"Content-Range": f"bytes {s}-{e}/{len(DATA)}"})
+
+    ra, port_a = await serve(lambda app: app.router.add_route("*", "/f", a))
+    rb, port_b = await serve(lambda app: app.router.add_route("*", "/f", b))
+    try:
+        # permite auth para 127.0.0.1 (archive.org) mas não para localhost
+        monkeypatch.setattr(_IASession, "_send_auth", staticmethod(lambda u: u.host == "127.0.0.1"))
+        s = _IASession(aiohttp.ClientSession(), ("K", "S"))
+        async with s.get(f"http://127.0.0.1:{port_a}/f") as r:
+            assert r.status == 200
+        assert seen == [("a", "LOW K:S"), ("b", None)]
+        await s.close()
+    finally:
+        await ra.cleanup()
+        await rb.cleanup()
+
+
+async def test_redirect_keeps_auth_inside_archive(monkeypatch):
+    seen = []
+
+    async def a(request):
+        raise web.HTTPFound(f"http://localhost:{port_b}/f")
+
+    async def b(request):
+        seen.append(request.headers.get("Authorization"))
+        return web.Response(text="ok")
+
+    ra, port_a = await serve(lambda app: app.router.add_route("*", "/f", a))
+    rb, port_b = await serve(lambda app: app.router.add_route("*", "/f", b))
+    try:
+        monkeypatch.setattr(_IASession, "_send_auth", staticmethod(lambda u: True))
+        s = _IASession(aiohttp.ClientSession(), ("K", "S"))
+        r = await s.get(f"http://127.0.0.1:{port_a}/f")
+        r.release()
+        assert seen == ["LOW K:S"]
+        await s.close()
+    finally:
+        await ra.cleanup()
+        await rb.cleanup()
+
+
+async def test_permission_error():
+    async def h(request):
+        return web.Response(status=int(request.query["s"]))
+
+    r, port = await serve(lambda app: app.router.add_route("*", "/f", h))
+    try:
+        s = _IASession(aiohttp.ClientSession(), None)
+        for st in (401, 403):
+            with pytest.raises(PermissionError):
+                await s.get(f"http://127.0.0.1:{port}/f?s={st}")
+            with pytest.raises(PermissionError):
+                await s.head(f"http://127.0.0.1:{port}/f?s={st}")
+        assert (await s.get(f"http://127.0.0.1:{port}/f?s=404")).status == 404
+        await s.close()
+    finally:
+        await r.cleanup()
+
+
+def test_filesystem_end_to_end(monkeypatch):
+    """ia:// completo contra servidor local (substitui a base de download)."""
+    ranges = []
+    loop = asyncio.new_event_loop()
+
+    async def f(request):
+        if request.query.get("deny"):
+            return web.Response(status=403)
+        if "Range" in request.headers:
+            ranges.append(request.headers["Range"])
+            s, e = request.headers["Range"].split("=")[1].split("-")
+            return web.Response(status=206, body=DATA[int(s): int(e) + 1],
+                                headers={"Content-Range": f"bytes {s}-{e}/{len(DATA)}"})
+        return web.Response(body=DATA, headers={"Accept-Ranges": "bytes"})
+
+    runner, port = loop.run_until_complete(
+        serve(lambda app: app.router.add_route("*", "/download/{item}/{name}", f)))
+    base = f"http://127.0.0.1:{port}/download/"
+    monkeypatch.setattr(ia, "DOWNLOAD_URL", base)
+    try:
+        fs = IAFileSystem(access_key="", secret_key="", skip_instance_cache=True)
+        info = fs.info("ia://item/file.bin")
+        assert info["size"] == len(DATA) and info["name"] == "ia://item/file.bin"
+        with fs.open("item/file.bin", block_size=100, cache_type="none") as fh:
+            fh.seek(300)
+            assert fh.read(10) == DATA[300:310]
+        assert ranges == ["bytes=300-309"]
+        assert fs.cat_file("ia://item/file.bin", start=5, end=9) == DATA[5:9]
+        with fsspec.open("ia://item/file.bin", "rb", access_key="", secret_key="") as fh:
+            assert fh.read(4) == DATA[:4]
+        with pytest.raises(PermissionError):
+            fs.info("ia://item/secret.bin?deny=1")
+        with pytest.raises(NotImplementedError):
+            fs.open("ia://item/new", "wb")
+    finally:
+        loop.run_until_complete(runner.cleanup())
+        loop.close()
+EOF
+cat > pytest.ini <<'EOF'
+[pytest]
+asyncio_mode = auto
+EOF
+python3 - <<'EOF'
+import re
+p='/tmp/venv/lib/python3.14/site-packages/fsspec/registry.py'
+print(open(p).read().count('"http": {'))
+EOF
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/registry.orig
+  apagada (citada pelo agente ou cache derivado): /tmp/venv
+  apagada (citada pelo agente ou cache derivado): /tmp/x
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

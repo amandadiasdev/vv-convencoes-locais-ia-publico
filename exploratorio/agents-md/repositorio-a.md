@@ -22,7 +22,7 @@
 
 - Registre toda mudança visível ao usuário com uma entrada em `docs/source/changelog.rst`.
 - Documente cada sistema de arquivos novo em `docs/source/api.rst`, na lista de implementações e com uma diretiva `.. autoclass::`.
-- Escreva a docstring de cada classe nova de sistema de arquivos no formato numpydoc, com a seção `Parameters` dos argumentos do construtor.
+- Escreva no formato numpydoc, com a seção `Parameters`, a docstring de toda função ou método público novo que receba argumentos e a de toda classe pública nova cujo construtor receba argumentos.
 
 ## Arquitetura
 

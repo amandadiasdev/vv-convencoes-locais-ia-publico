@@ -33,8 +33,8 @@ ajuda:
 	@echo "make medir-piloto      mede o piloto, com os CSV em dados/piloto"
 	@echo "make enunciados gera os enunciados em /var/tmp/vv-enunciados"
 	@echo "make testes     roda a suíte dos scripts"
-	@echo "make exploratorio      tarefa grande a-5 com as regras de documentação, em dados/exploratorio (fora do protocolo)"
-	@echo "make medir-exploratorio    mede a a-5: Ruff, suíte e as três regras"
+	@echo "make exploratorio      seis tarefas grandes, condições 2 e 3, 3 execuções, em dados/exploratorio/tentativa-2 (fora do protocolo)"
+	@echo "make medir-exploratorio    mede o exploratório: Ruff, suíte e as três regras"
 	@echo "make liberar-unshare   deixa o unshare -rn da suíte rodar no Ubuntu 24.04+ (pede sudo, uma vez)"
 	@echo "Agente atual: AGENTE=$(AGENTE) EXECUTOR=$(EXECUTOR)"
 
@@ -84,16 +84,18 @@ liberar-unshare:
 	sudo apparmor_parser -r /etc/apparmor.d/vv-unshare
 	unshare -rn true && echo "unshare -rn liberado"
 
-# Teste exploratório, fora do protocolo (exploratorio/README.md): a tarefa a-5,
+# Teste exploratório, fora do protocolo (exploratorio/README.md): seis tarefas grandes,
 # com os mesmos scripts e outra ordem, outras tarefas e outro AGENTS.md.
 EXP = exploratorio
-EXP_DADOS = dados/exploratorio
+EXP_BASE = dados/exploratorio
+# Cada tentativa grava numa pasta própria (exploratorio/README.md, seção Tentativas).
+EXP_DADOS = $(EXP_BASE)/tentativa-2
 EXP_OPCOES = --ordem $(EXP)/ordem-blocos.csv --tarefas $(EXP)/tarefas --agents-md $(EXP)/agents-md
 
 exploratorio: preparar
-	$(MAKE) bloco SAIDA=$(EXP_DADOS) BLOCOS=5 OPCOES="$(EXP_OPCOES) $(OPCOES)"; estado=$$?; $(MAKE) medir-exploratorio; exit $$estado
+	$(MAKE) bloco SAIDA=$(EXP_DADOS) BLOCOS=18 OPCOES="$(EXP_OPCOES) $(OPCOES)"; estado=$$?; $(MAKE) medir-exploratorio; exit $$estado
 
 medir-exploratorio:
 	$(PY) scripts/medir.py --brutos $(EXP_DADOS) --agente $(AGENTE) --tarefas $(EXP)/tarefas --agents-md $(EXP)/agents-md \
-	  --linha-base $(EXP_DADOS)/linha-base.csv --brutos-linha-base $(EXP_DADOS)/linha-base \
+	  --linha-base $(EXP_BASE)/linha-base.csv --brutos-linha-base $(EXP_BASE)/linha-base \
 	  --automatico $(EXP_DADOS)/automatico.csv --funcional $(EXP_DADOS)/funcional.csv --regras $(EXP_DADOS)/regras.csv

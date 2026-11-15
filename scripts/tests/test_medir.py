@@ -81,6 +81,9 @@ def test_linha_base_e_agents_md_passam_adiante(estudo: dict, tmp_path: Path) -> 
     assert suite_c2[suite_c2.index("--brutos-linha-base") + 1] == str(tmp_path / "lb")
     assert "--agents-md" not in suite_c2
     assert len(relato["regras"]) == 3
+    regras = [c for c in estudo["rodados"] if c[1].endswith("verificar_regras.py")]
+    assert "--origem" not in regras[0] and "--revisao-inicial" in regras[1]
+    assert regras[2][regras[2].index("--agents-md") + 1] == str(tmp_path / "agents" / "repositorio-b.md")
 
 
 def test_sem_regras_nao_mede_regras(estudo: dict) -> None:
