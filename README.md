@@ -42,9 +42,11 @@ scripts/                   seleção, execução isolada, verificação automát
 dados/brutos/              saídas completas das 120 execuções, sem edição
   selecao/                 busca e verificações locais da seleção dos repositórios
 dados/processados/         tabelas derivadas e resultados da análise
+artigo/                    cópia de leitura do artigo do Overleaf
+AGENTS.md                  regras para agentes de IA neste repositório
 ```
 
-O artigo (LaTeX, formato sigconf da ACM) fica no Overleaf do Squad 04 e não é versionado aqui.
+O artigo (LaTeX, formato sigconf da ACM) é editado no Overleaf do Squad 04. A pasta `artigo/` guarda uma cópia de leitura, explicada em `artigo/LEIAME.md`, e o `AGENTS.md` da raiz manda todo agente de IA ler essa cópia antes de escrever uma parte do artigo.
 
 ## Rodar a coleta com um comando
 

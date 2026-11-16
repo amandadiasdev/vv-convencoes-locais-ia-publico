@@ -17,4 +17,4 @@
 
 ## Artigo
 
-O fonte fica no Overleaf do Squad 04 e é editado e compilado lá. A pasta `artigo/` está no `.gitignore`.
+O fonte fica no Overleaf do Squad 04 e é editado e compilado lá. A pasta `artigo/` guarda uma cópia de leitura que só a P4 atualiza (`artigo/LEIAME.md`). Antes de escrever uma parte do artigo, leia essa cópia inteira e siga o `AGENTS.md`.
