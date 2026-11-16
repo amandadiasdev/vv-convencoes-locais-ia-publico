@@ -17,9 +17,8 @@ Lê de `--dados` os arquivos `automatico.csv` (#14), `humano-conciliado.csv` (#1
 grava em `--saida`:
 
 - `resultados.csv`, uma linha por célula e medida.
-- `testes.csv`, uma linha por teste (T1 a T4 da Seção 8.8).
+- `testes.csv`, uma linha por teste (T1 e T2 da Seção 8.8).
 - `corte.csv`, a análise descritiva das tarefas anteriores à data de corte (Seção 14).
-- `agregado.csv`, a mediana entre os dois agentes por tarefa e condição, só descritiva (Seção 8.7).
 - `invalidas-por-condicao.csv`, as tentativas inválidas por agente, condição e motivo,
   com a taxa sobre todas as tentativas (Seção 19).
 
@@ -40,7 +39,7 @@ Regras do protocolo aplicadas aqui:
 - Critério com leitura `descartado` no `concordancia.csv` sai da pontuação humana
   (Seção 16).
 - Wilcoxon pareado sobre as tarefas, com `zero_method="wilcox"` (Seção 8.9),
-  correção de Holm sobre os quatro testes (Seção 8.8) e delta de Cliff lido pelos
+  correção de Holm sobre os dois testes (Seção 8.8) e delta de Cliff lido pelos
   limiares de Romano (Seções 11 e 15).
 
 A correção funcional (`funcional.csv`, #15) fica fora dos testes estatísticos
@@ -66,7 +65,7 @@ from statsmodels.stats.multitest import multipletests
 
 NA = "n/a"
 CONDICOES = ("1", "2", "3")
-AGENTES = ("antigravity", "claude-code")
+AGENTES = ("claude-code",)
 EXECUCOES_AUTOMATICAS = 5
 EXECUCOES_HUMANAS = 2
 STATUS_DE_FALHA = frozenset({"falha", "timeout"})
@@ -74,18 +73,16 @@ ALFA = 0.05
 CASAS = 10  # arredonda as diferenças antes do teste, para que ruído de ponto flutuante não desfaça um empate
 # Seção 8.8: (teste, questão, agente, condição a, condição b, variável dependente).
 TESTES = (
-    ("T1", "QP1", "antigravity", "1", "2", "s_sup"),
-    ("T2", "QP2", "antigravity", "2", "3", "humano"),
-    ("T3", "QP1", "claude-code", "1", "2", "s_sup"),
-    ("T4", "QP2", "claude-code", "2", "3", "humano"),
+    ("T1", "QP1", "claude-code", "1", "2", "s_sup"),
+    ("T2", "QP2", "claude-code", "2", "3", "humano"),
 )
-# Seção 14: tarefas com commit de origem anterior à data de corte do modelo de cada agente.
-ANTES_DO_CORTE = {"antigravity": frozenset({"b-4"}), "claude-code": frozenset({"b-2", "b-3", "b-4"})}
+# Seção 14: tarefas com commit de origem anterior à data de corte do modelo.
+ANTES_DO_CORTE = {"claude-code": frozenset({"b-2", "b-3", "b-4"})}
 # Seção 8.5: dos critérios humanos, só a nomenclatura é de superfície.
 CRITERIOS_DE_SUPERFICIE = frozenset({"nomenclatura"})
 # Seção 15: limites superiores, em módulo, de cada faixa de Romano et al. (2006).
 FAIXAS_DE_ROMANO = ((0.147, "desprezivel"), (0.33, "pequeno"), (0.474, "medio"))
-METODO = "wilcoxon(zero_method='wilcox', method='auto'), bilateral, Holm sobre 4 testes"
+METODO = "wilcoxon(zero_method='wilcox', method='auto'), bilateral, Holm sobre 2 testes"
 
 COLUNAS_RESULTADOS = [
     "repo",
@@ -128,7 +125,6 @@ COLUNAS_TESTES = [
     "versao_statsmodels",
 ]
 COLUNAS_CORTE = ["agente", "grupo", "condicao", "medida", "n_tarefas", "mediana", "tarefas"]
-COLUNAS_AGREGADO = ["tarefa", "condicao", "medida", "n_agentes", "mediana"]
 COLUNAS_INVALIDAS = [
     "agente",
     "condicao",
@@ -455,7 +451,7 @@ def valores_por_tarefa(valores: Valores, agente: str, condicao: str) -> dict[str
 
 
 def testes(linhas: list[dict]) -> list[dict]:
-    """Os quatro testes da Seção 8.8, com o valor p bruto e o corrigido lado a lado."""
+    """Os dois testes da Seção 8.8, com o valor p bruto e o corrigido lado a lado."""
     saida = []
     for teste, questao, agente, cond_a, cond_b, variavel in TESTES:
         valores = valores_da_medida(linhas, variavel)
@@ -488,18 +484,6 @@ def analise_do_corte(linhas: list[dict]) -> list[dict]:
             | {"mediana": statistics.median(valores) if valores else None}
         )
     return saida
-
-
-def agregado(linhas: list[dict]) -> list[dict]:
-    """Seção 8.7: mediana entre os agentes por tarefa e condição, só descritiva."""
-    grupos: dict[tuple[str, str, str], list[float]] = defaultdict(list)
-    for linha in linhas:
-        if linha["medida"] in ("densidade", "formatacao", "humano", "s_sup") and linha["valor"] is not None:
-            grupos[(linha["tarefa"], linha["condicao"], linha["medida"])].append(linha["valor"])
-    return [
-        {"tarefa": t, "condicao": c, "medida": m, "n_agentes": len(v), "mediana": statistics.median(v)}
-        for (t, c, m), v in sorted(grupos.items())
-    ]
 
 
 def invalidas_por_condicao(tentativas: list[dict], automatico: list[dict]) -> list[dict]:
@@ -553,7 +537,6 @@ def analisar(dados: Path) -> dict[str, list[dict]]:
         "resultados": linhas,
         "testes": testes(linhas),
         "corte": analise_do_corte(linhas),
-        "agregado": agregado(linhas),
         "invalidas-por-condicao": invalidas_por_condicao(tentativas, automatico),
     }
 
@@ -582,7 +565,6 @@ SAIDAS = {
     "resultados": COLUNAS_RESULTADOS,
     "testes": COLUNAS_TESTES,
     "corte": COLUNAS_CORTE,
-    "agregado": COLUNAS_AGREGADO,
     "invalidas-por-condicao": COLUNAS_INVALIDAS,
 }
 

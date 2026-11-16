@@ -159,7 +159,7 @@ def test_execucao_com_falha_sai_das_medidas_automaticas():
 
 
 def test_formatacao_medida_em_tarefa_que_nao_a_cobrava_falha():
-    linha = {"repo": "b", "tarefa": "b-2", "condicao": "2", "agente": "antigravity", "execucao": "1"}
+    linha = {"repo": "b", "tarefa": "b-2", "condicao": "2", "agente": "claude-code", "execucao": "1"}
     with pytest.raises(ValueError, match="12.3"):
         analise.celulas_automaticas([linha | {"densidade": "1.00", "formatacao": "conforme"}], {"b-2": False})
 
@@ -253,25 +253,24 @@ def resultado(saida: Path, agente: str, tarefa: str, condicao: str, medida: str)
     raise KeyError((agente, tarefa, condicao, medida))
 
 
-def test_quatro_testes_com_o_menor_p_e_holm_sobre_quatro(saida):
+def test_dois_testes_com_o_menor_p_e_holm_sobre_dois(saida):
     testes = ler(saida / "testes.csv")
-    assert [t["teste"] for t in testes] == ["T1", "T2", "T3", "T4"]
-    assert [(t["questao"], t["condicao_a"], t["condicao_b"], t["variavel"]) for t in testes[:2]] == [
+    assert [t["teste"] for t in testes] == ["T1", "T2"]
+    assert [(t["questao"], t["condicao_a"], t["condicao_b"], t["variavel"]) for t in testes] == [
         ("QP1", "1", "2", "s_sup"),
         ("QP2", "2", "3", "humano"),
     ]
     for teste in testes:
         assert teste["n_tarefas"] == "8" and teste["n_sem_empate"] == "8"
         assert float(teste["p_bruto"]) == pytest.approx(0.0078125)
-        # Com quatro p iguais a 0,0078, o corrigido é `4 x 0,0078 = 0,03125` em todos, abaixo de 0,05.
-        # É o mesmo que comparar 0,0078 com 0,05 / 4 = 0,0125 (Seção 8.9), e os quatro passam.
-        assert float(teste["p_holm"]) == pytest.approx(0.03125)
+        # Com dois p iguais a 0,0078, o corrigido é `2 x 0,0078 = 0,015625` nos dois, abaixo de 0,05.
+        assert float(teste["p_holm"]) == pytest.approx(0.015625)
         assert teste["rejeita_holm"] == "sim"
         assert float(teste["delta_cliff"]) == 1.0 and teste["magnitude_delta"] == "grande"
 
 
 def test_mediana_e_iqr_das_cinco_execucoes(saida):
-    densidade = resultado(saida, "antigravity", "a-2", "1", "densidade")
+    densidade = resultado(saida, "claude-code", "a-2", "1", "densidade")
     # 3,5 4,0 4,5 5,0 5,5
     assert densidade["n"] == "5"
     assert [float(densidade[c]) for c in ("mediana", "q1", "q3", "iqr")] == [4.5, 4.0, 5.0, 1.0]
@@ -279,7 +278,7 @@ def test_mediana_e_iqr_das_cinco_execucoes(saida):
 
 
 def test_execucao_que_falhou_reduz_a_celula_e_a_sinaliza(saida):
-    densidade = resultado(saida, "antigravity", "a-1", "2", "densidade")
+    densidade = resultado(saida, "claude-code", "a-1", "2", "densidade")
     assert densidade["n"] == "4"
     assert densidade["sinalizacao"] == "execucoes_faltantes"
 
@@ -296,15 +295,15 @@ def test_criterio_descartado_pelo_kappa_sai_da_pontuacao(saida):
 
 
 def test_condicao_1_pontua_so_a_nomenclatura(saida):
-    assert resultado(saida, "antigravity", "a-1", "1", "humano")["valor"] == "0.0000000000"
+    assert resultado(saida, "claude-code", "a-1", "1", "humano")["valor"] == "0.0000000000"
 
 
 def test_s_sup_sem_formatacao_cobrada_tem_dois_componentes_e_sinal(saida):
-    s_sup = resultado(saida, "antigravity", "b-2", "2", "s_sup")
+    s_sup = resultado(saida, "claude-code", "b-2", "2", "s_sup")
     assert s_sup["n_componentes"] == "2"
     assert "formatacao_nao_cobrada" in s_sup["sinalizacao"]
-    assert resultado(saida, "antigravity", "b-2", "2", "formatacao")["valor"] == "n/a"
-    assert resultado(saida, "antigravity", "a-2", "2", "s_sup")["n_componentes"] == "3"
+    assert resultado(saida, "claude-code", "b-2", "2", "formatacao")["valor"] == "n/a"
+    assert resultado(saida, "claude-code", "a-2", "2", "s_sup")["n_componentes"] == "3"
 
 
 def test_faixa_do_lint_e_por_agente_nas_condicoes_1_e_2(saida):
@@ -319,16 +318,9 @@ def test_analise_separada_das_tarefas_anteriores_ao_corte(saida):
     corte = ler(saida / "corte.csv")
     grupos = {(c["agente"], c["grupo"], c["condicao"], c["medida"]): c for c in corte}
     assert grupos[("claude-code", "antes_do_corte", "1", "humano")]["tarefas"] == "b-2 b-3 b-4"
-    assert grupos[("antigravity", "antes_do_corte", "1", "humano")]["tarefas"] == "b-4"
-    assert grupos[("antigravity", "demais", "1", "humano")]["n_tarefas"] == "7"
-    # Na b-4 a formatação vale n/a, e a comparação fica sem essa medida.
-    assert grupos[("antigravity", "antes_do_corte", "2", "formatacao")]["n_tarefas"] == "0"
-
-
-def test_agregado_entre_agentes_e_so_descritivo(saida):
-    agregado = ler(saida / "agregado.csv")
-    linha = next(a for a in agregado if (a["tarefa"], a["condicao"], a["medida"]) == ("a-2", "3", "humano"))
-    assert linha["n_agentes"] == "2" and float(linha["mediana"]) == 1.0
+    assert grupos[("claude-code", "demais", "1", "humano")]["n_tarefas"] == "5"
+    # Na b-2 e na b-4 a formatação vale n/a, e sobra a b-3.
+    assert grupos[("claude-code", "antes_do_corte", "2", "formatacao")]["n_tarefas"] == "1"
 
 
 def test_tentativas_invalidas_por_agente_condicao_e_motivo(saida):
@@ -336,17 +328,17 @@ def test_tentativas_invalidas_por_agente_condicao_e_motivo(saida):
         (linha["agente"], linha["condicao"], linha["motivo"]): linha
         for linha in ler(saida / "invalidas-por-condicao.csv")
     }
-    assert len(linhas) == 2 * 3 * (len(analise.validade.MOTIVOS) + 1)
-    todos = linhas[("antigravity", "1", "todos")]
+    assert len(linhas) == 3 * (len(analise.validade.MOTIVOS) + 1)
+    todos = linhas[("claude-code", "1", "todos")]
     # Duas tentativas inválidas da mesma execução, ao lado das 40 válidas da condição.
     assert (todos["tentativas_invalidas"], todos["execucoes_afetadas"], todos["tentativas_validas"]) == ("2", "1", "40")
     assert math.isclose(float(todos["taxa_invalidas"]), 2 / 42)
-    assert linhas[("antigravity", "1", "tempo_esgotado")]["tentativas_invalidas"] == "1"
-    assert linhas[("antigravity", "1", "erro_de_sintaxe")]["tentativas_invalidas"] == "0"
+    assert linhas[("claude-code", "1", "tempo_esgotado")]["tentativas_invalidas"] == "1"
+    assert linhas[("claude-code", "1", "erro_de_sintaxe")]["tentativas_invalidas"] == "0"
     assert math.isclose(float(linhas[("claude-code", "3", "erro_de_sintaxe")]["taxa_invalidas"]), 1 / 41)
     # A execução que falhou por tempo (Seção 8.6) não conta como válida.
-    assert linhas[("antigravity", "2", "todos")]["tentativas_validas"] == "39"
-    assert float(linhas[("antigravity", "2", "todos")]["taxa_invalidas"]) == 0.0
+    assert linhas[("claude-code", "2", "todos")]["tentativas_validas"] == "39"
+    assert float(linhas[("claude-code", "2", "todos")]["taxa_invalidas"]) == 0.0
 
 
 def test_motivo_fora_da_lista_ganha_linha_propria():
@@ -355,7 +347,7 @@ def test_motivo_fora_da_lista_ganha_linha_propria():
     linhas = analise.invalidas_por_condicao(tentativas, [])
     linha = next(x for x in linhas if (x["agente"], x["condicao"], x["motivo"]) == ("claude-code", "2", "desconhecido"))
     assert linha["tentativas_invalidas"] == 1 and linha["taxa_invalidas"] == 1.0
-    vazia = next(x for x in linhas if (x["agente"], x["condicao"], x["motivo"]) == ("antigravity", "1", "todos"))
+    vazia = next(x for x in linhas if (x["agente"], x["condicao"], x["motivo"]) == ("claude-code", "1", "todos"))
     assert vazia["taxa_invalidas"] is None
 
 

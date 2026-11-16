@@ -7,7 +7,7 @@ Uso, pelo `Makefile` da raiz (`make preparar`, que `make tudo` também chama):
 Confere, nesta ordem, e para no fim com código 1 se algum item falhou:
 
 1. Os clones dos dois projetos e a revisão inicial de cada uma das oito tarefas.
-2. A CLI do agente (`claude` ou `agy`) e, no Claude Code, a credencial em
+2. A CLI do agente (`claude`) e a credencial em
    `~/vv-config/claude/.credentials.json`.
 3. O `uv`, os pacotes do sistema que a suíte de B pede (linha de base, README)
    e o `unshare -rn` que corta a rede da suíte.
@@ -46,7 +46,7 @@ PACOTES_DO_SISTEMA = (
     "libdbus-1-3",
     "libglib2.0-0t64",
 )
-CLI = {"claude-code": "claude", "antigravity": "agy"}
+CLI = {"claude-code": "claude"}
 
 
 def versoes_do_python(csv_da_linha_base: Path) -> dict[str, str]:

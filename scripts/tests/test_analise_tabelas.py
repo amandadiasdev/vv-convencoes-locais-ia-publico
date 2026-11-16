@@ -34,16 +34,17 @@ def test_cada_tabela_sai_em_csv_e_em_tex(pastas):
 
 
 def test_tex_usa_booktabs_virgula_decimal_e_na(pastas):
-    # No Claude Code nenhuma execução falha, e a condição 2 tem a menor densidade mediana (1,3).
+    # A a-1 na condição 2 perdeu uma execução e tem a menor densidade mediana (1,25).
     texto = (pastas / "tex" / "superficie-claude-code.tex").read_text(encoding="utf-8")
     assert "\\toprule" in texto and "\\midrule" in texto and "\\bottomrule" in texto
     linha_b2 = next(linha for linha in texto.splitlines() if linha.startswith("b-2 & 2"))
-    # Formatação n/a, lint 1,00, nomenclatura 0,50, composta 0,75 de dois componentes, sinal f.
-    assert linha_b2.split(" & ")[2:] == ["n/a", "1,00", "0,50", "0,75", "2", "f \\\\"]
+    # Formatação n/a, lint (4,5 - 1,3) / (4,5 - 1,25) = 0,98, nomenclatura 0,50, composta 0,74
+    # de dois componentes, sinal f.
+    assert linha_b2.split(" & ")[2:] == ["n/a", "0,98", "0,50", "0,74", "2", "f \\\\"]
 
 
 def test_csv_guarda_os_numeros_sem_arredondar(pastas):
-    with (pastas / "csv" / "automaticas-antigravity.csv").open(encoding="utf-8") as arquivo:
+    with (pastas / "csv" / "automaticas-claude-code.csv").open(encoding="utf-8") as arquivo:
         linhas = {(linha["Tarefa"], linha["Condição"]): linha for linha in csv.DictReader(arquivo)}
     assert linhas[("a-1", "2")]["Execuções"] == "4"
     assert linhas[("a-1", "2")]["Sinal"] == "e"
@@ -59,7 +60,7 @@ def test_tabela_humana_tem_os_dois_valores_e_a_diferenca(pastas):
 
 def test_tabela_de_testes_mostra_p_bruto_e_corrigido(pastas):
     texto = (pastas / "tex" / "testes.tex").read_text(encoding="utf-8")
-    assert "0,0078" in texto and "0,0312" in texto and "grande" in texto
+    assert "0,0078" in texto and "0,0156" in texto and "grande" in texto
 
 
 def test_kappa_indefinido_aparece_escrito():
@@ -87,8 +88,8 @@ def test_figura_e_pdf_e_se_repete(pastas, tmp_path):
 def test_tabela_de_tentativas_invalidas_tem_um_motivo_por_coluna(pastas):
     with (pastas / "csv" / "tentativas-invalidas.csv").open(encoding="utf-8") as arquivo:
         linhas = {(linha["Agente"], linha["Condição"]): linha for linha in csv.DictReader(arquivo)}
-    assert len(linhas) == 6
-    linha = linhas[("Antigravity CLI", "1")]
+    assert len(linhas) == 3
+    linha = linhas[("Claude Code", "1")]
     assert list(linha)[2:] == [*tabelas.NOMES_DOS_MOTIVOS.values(), "Inválidas", "Válidas", "Taxa"]
     assert (linha["Tempo esgotado"], linha["Sem código Python"], linha["Inválidas"], linha["Válidas"]) == (
         "1",

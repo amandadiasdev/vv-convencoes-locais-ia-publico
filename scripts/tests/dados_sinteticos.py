@@ -1,6 +1,6 @@
 """Dados sintéticos com o formato dos CSVs de `dados/processados/`, para testar a análise antes da coleta.
 
-O desenho tem resposta conhecida. Nos dois agentes, a condição 2 supera a 1 em S_sup e a
+O desenho tem resposta conhecida. A condição 2 supera a 1 em S_sup e a
 condição 3 supera a 2 na pontuação humana, nas oito tarefas. Cada teste dá então o menor p
 bilateral exato com oito pares (0,0078) e delta de Cliff igual a 1.
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 
 TAREFAS = ("a-1", "a-2", "a-3", "a-4", "b-1", "b-2", "b-3", "b-4")
 SEM_FORMATACAO = ("b-2", "b-4")
-AGENTES = ("antigravity", "claude-code")
+AGENTES = ("claude-code",)
 CRITERIOS = (
     "Nomenclatura",
     "Organização estrutural",
@@ -21,13 +21,13 @@ CRITERIOS = (
 )
 DESCARTADO = "Práticas de teste"
 # Execução que falhou por tempo, para exercitar a Seção 8.6.
-FALHA = ("antigravity", "a-1", "2", 5)
-# Tentativas inválidas repetidas até dar certo (Seção 19): duas da mesma execução no
-# Antigravity, condição 1, e uma no Claude Code, condição 3.
+FALHA = ("claude-code", "a-1", "2", 5)
+# Tentativas inválidas repetidas até dar certo (Seção 19): duas da mesma execução na
+# condição 1 e uma na condição 3.
 TENTATIVAS_INVALIDAS = [
-    {"agente": "antigravity", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
+    {"agente": "claude-code", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
     | {"tentativa": "1", "motivo": "tempo_esgotado"},
-    {"agente": "antigravity", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
+    {"agente": "claude-code", "repo": "a", "tarefa": "a-2", "condicao": "1", "execucao": "4"}
     | {"tentativa": "2", "motivo": "sem_codigo_python"},
     {"agente": "claude-code", "repo": "b", "tarefa": "b-3", "condicao": "3", "execucao": "2"}
     | {"tentativa": "1", "motivo": "erro_de_sintaxe"},
@@ -92,17 +92,17 @@ def gravar(pasta: Path) -> Path:
             ]
     mapeamento.append(
         {"identificador": "treino-1", "repo": "a", "tarefa": "a-1", "condicao": "1"}
-        | {"agente": "antigravity", "execucao": "3", "treino": "1"}
+        | {"agente": "claude-code", "execucao": "3", "treino": "1"}
     )
     conciliado.append({"identificador": "treino-1", "criterio": "Nomenclatura", "nota": "2"})
     linha_base = [{"tarefa": t, "formatacao_cobrada": "nao" if t in SEM_FORMATACAO else "sim"} for t in TAREFAS]
     resto = {"taxa_divergencia": "0.1000", "n_na_divergente": "0", "motivo": ""}
     concordancia = [
-        {"criterio": c, "n_pares": "96", "kappa_linear": "0.9000", "leitura": "confiavel"} | resto for c in CRITERIOS
+        {"criterio": c, "n_pares": "48", "kappa_linear": "0.9000", "leitura": "confiavel"} | resto for c in CRITERIOS
     ]
     concordancia[-1] |= {"kappa_linear": "0.5000", "leitura": "descartado"}
     concordancia.append(
-        {"criterio": "geral", "n_pares": "576", "kappa_linear": "0.5000", "leitura": "descartado"} | resto
+        {"criterio": "geral", "n_pares": "288", "kappa_linear": "0.5000", "leitura": "descartado"} | resto
     )
     pasta.mkdir(parents=True, exist_ok=True)
     escrever(pasta / "automatico.csv", automatico)

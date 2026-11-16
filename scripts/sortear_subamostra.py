@@ -27,6 +27,9 @@ from pathlib import Path
 SEMENTE = 202602  # escolhida em 14/11/2026 (protocolo, seção 17)
 REPOS = {"a": ["a-1", "a-2", "a-3", "a-4"], "b": ["b-1", "b-2", "b-3", "b-4"]}
 CONDICOES = ["1", "2", "3"]
+# O sorteio de 14/11/2026 previa dois agentes. A lista fica igual, porque outra lista
+# mudaria a ordem dos números aleatórios e a semente não repetiria o sorteio registrado.
+# A coleta usou só as linhas do `claude-code` (protocolo, Seção 25).
 AGENTES = ["antigravity", "claude-code"]
 EXECUCOES = [1, 2, 3, 4, 5]
 COLUNAS_SUBAMOSTRA = [

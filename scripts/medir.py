@@ -143,7 +143,7 @@ def medir_regras(pastas: list[Path], args: argparse.Namespace, relato: dict[str,
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brutos", type=Path, default=RAIZ / "dados" / "brutos")
-    parser.add_argument("--agente", choices=("claude-code", "antigravity"), help="sem ela, os dois agentes")
+    parser.add_argument("--agente", choices=("claude-code",), help="sem ela, todos os agentes")
     parser.add_argument("--automatico", type=Path, default=RAIZ / "dados" / "processados" / "automatico.csv")
     parser.add_argument("--funcional", type=Path, default=RAIZ / "dados" / "processados" / "funcional.csv")
     parser.add_argument("--origem-a", type=Path, default=rodar_bloco.ORIGENS["a"], help="clone do filesystem_spec")

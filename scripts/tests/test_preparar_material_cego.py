@@ -24,7 +24,9 @@ RAIZ = Path(__file__).resolve().parents[2]
 TODAS_AS_TAREFAS = {"a": ["a-1", "a-2", "a-3", "a-4"], "b": ["b-1", "b-2", "b-3", "b-4"]}
 UMA_TAREFA = {"a": ["a-1"], "b": ["b-1"]}
 CONDICOES = ("1", "2", "3")
-AGENTES = ("antigravity", "claude-code")
+# O `subamostra.csv` real foi sorteado com dois agentes, e a coleta rodou só o Claude Code.
+AGENTES_DO_SORTEIO = ("antigravity", "claude-code")
+AGENTES = ("claude-code",)
 EXECUCOES = ("1", "2", "3", "4", "5")
 SEMENTE = 1234
 # Textos que só existem fora do material. Nenhum deles pode aparecer no pacote.
@@ -59,11 +61,9 @@ def diff_do_agente(condicao: str, agente: str, numero: int) -> str:
     if agente == "claude-code":
         codigo = ["# Generated with Claude Code", *codigo]
     diff = muda_arquivo("pacote/base.py", "X = 1", "Y = 2") + novo_arquivo("pacote/novo.py", codigo)
-    if condicao == "3" and agente == "claude-code":
+    if condicao == "3":
         diff += muda_arquivo("AGENTS.md", "# Regras", "- REGRA-SECRETA do agente")
         diff += novo_arquivo(".claude/settings.json", ["{}"])
-    elif condicao == "3":
-        diff += novo_arquivo(".gemini/notas.md", ["anotação do antigravity"])
     return diff
 
 
@@ -107,7 +107,7 @@ def linhas_da_subamostra(tarefas: dict[str, list[str]]) -> list[dict]:
     for repo, lista in tarefas.items():
         for tarefa in lista:
             for condicao in CONDICOES:
-                for agente in AGENTES:
+                for agente in AGENTES_DO_SORTEIO:
                     for posicao, execucao in enumerate(rng.sample(EXECUCOES, k=5), start=1):
                         linhas.append(
                             {
@@ -135,6 +135,8 @@ def montar_estudo(raiz: Path, tarefas: dict[str, list[str]], falhas: dict | None
         escritor.writeheader()
         escritor.writerows(linhas)
     for numero, linha in enumerate(linhas):
+        if linha["agente"] not in AGENTES:
+            continue
         chave = tuple(linha[c] for c in ("repo", "tarefa", "condicao", "agente", "execucao"))
         status, diff = falhas.get(chave, ("concluida", diff_do_agente(linha["condicao"], linha["agente"], numero)))
         revisao = None if linha["condicao"] == "1" else revisoes[linha["repo"]]
@@ -181,17 +183,17 @@ def arvore(pasta: Path) -> dict[str, bytes]:
 
 @pytest.fixture(scope="module")
 def estudo_completo(tmp_path_factory) -> dict:
-    """As 240 execuções, todas com código, e o material preparado uma vez para vários testes."""
+    """As 120 execuções, todas com código, e o material preparado uma vez para vários testes."""
     estudo = montar_estudo(tmp_path_factory.mktemp("completo"), TODAS_AS_TAREFAS)
     saida, chave, resumo = rodar(estudo, "1")
     return {**estudo, "saida": saida, "chave": chave, "resumo": resumo}
 
 
-def test_96_avaliadas_e_6_de_treino_quando_tudo_deu_certo(estudo_completo):
+def test_48_avaliadas_e_6_de_treino_quando_tudo_deu_certo(estudo_completo):
     saida, chave = estudo_completo["saida"], estudo_completo["chave"]
     pastas = sorted(p.name for p in (saida / "pacote-cego").iterdir() if p.is_dir())
     ordem = (saida / "pacote-cego" / "ordem.txt").read_text().split()
-    assert len(pastas) == 96 and sorted(ordem) == pastas
+    assert len(pastas) == 48 and sorted(ordem) == pastas
     treino_pastas = sorted(p.name for p in (saida / "pacote-treino").iterdir() if p.is_dir())
     assert sorted((saida / "pacote-treino" / "ordem-treino.txt").read_text().split()) == treino_pastas
     assert len(treino_pastas) == 6
@@ -205,7 +207,11 @@ def test_mapeamento_confere_com_a_subamostra(estudo_completo):
     mapeamento = ler_csv(estudo_completo["chave"] / "mapeamento-cego.csv")
     assert list(mapeamento[0]) == pmc.COLUNAS_MAPEAMENTO
     avaliadas = {celula(m) for m in mapeamento if not m["treino"]}
-    sorteadas = {celula(linha) for linha in estudo_completo["linhas"] if linha["subamostra"] == "1"}
+    sorteadas = {
+        celula(linha)
+        for linha in estudo_completo["linhas"]
+        if linha["subamostra"] == "1" and linha["agente"] in AGENTES
+    }
     assert avaliadas == sorteadas
     treino = [m for m in mapeamento if m["treino"]]
     assert not {celula(m) for m in treino} & sorteadas
@@ -218,7 +224,7 @@ def test_mapeamento_confere_com_a_subamostra(estudo_completo):
 
 def test_material_nao_revela_condicao_agente_nem_execucao(estudo_completo):
     saida = estudo_completo["saida"]
-    proibidos = re.compile(r"claude|anthropic|gemini|antigravity|agy", re.IGNORECASE)
+    proibidos = re.compile(r"claude|anthropic|gemini", re.IGNORECASE)
     for pacote in ("pacote-cego", "pacote-treino"):
         for item in (p for p in (saida / pacote).iterdir() if p.is_dir()):
             assert {p.name for p in item.iterdir()} == {
@@ -311,7 +317,7 @@ def test_execucao_sorteada_que_falhou_da_lugar_a_proxima_que_produziu_codigo(tmp
     mapeamento = ler_csv(chave / "mapeamento-cego.csv")
     da_celula = {celula(m) for m in mapeamento if not m["treino"] and celula(m)[:4] == por_posicao[1][:4]}
     assert da_celula == {por_posicao[2], por_posicao[4]}
-    assert len([m for m in mapeamento if not m["treino"]]) == 24
+    assert len([m for m in mapeamento if not m["treino"]]) == 12
     assert not {celula(m) for m in mapeamento if m["treino"]} & {por_posicao[1], por_posicao[3]}
     assert resumo["substituicoes"] == [
         {"celula": "a/a-1/2/claude-code", "saiu": [por_posicao[1][4]], "entrou": [por_posicao[4][4]]}
@@ -321,7 +327,7 @@ def test_execucao_sorteada_que_falhou_da_lugar_a_proxima_que_produziu_codigo(tmp
 
 def test_coleta_incompleta_e_destino_no_repositorio(tmp_path):
     estudo = montar_estudo(tmp_path, UMA_TAREFA)
-    shutil.rmtree(tmp_path / "brutos" / "b" / "b-1" / "3" / "antigravity" / "5")
+    shutil.rmtree(tmp_path / "brutos" / "b" / "b-1" / "3" / "claude-code" / "5")
     with pytest.raises(SystemExit, match="sem metadados.json"):
         rodar(estudo, "incompleta")
     assert not (tmp_path / "material-incompleta").exists()

@@ -2,15 +2,12 @@
 
 O `executar.py` chama `consumo_da_sessao` depois da sessão e guarda o resultado no
 campo `consumo` do `metadados.json`. Nenhum comando extra roda antes ou depois da
-sessão, porque os dois agentes contam o consumo no próprio trace.
+sessão, porque o agente conta o consumo no próprio trace.
 
 - **Claude Code.** O último evento `result` do `stream-json` traz `usage` (tokens
   de entrada, de saída, de escrita e de leitura do cache e de raciocínio),
   `total_cost_usd` (o custo pela tabela de preços da API, que não é cobrado num
   plano de assinatura) e `num_turns`.
-- **Antigravity.** O formato não foi conferido num trace real. A função guarda o
-  último objeto do trace com contagens de tokens (chaves com `token` no nome e
-  valor inteiro), sem renomear as chaves. O piloto da P6 confere o que aparece.
 
 Quando o trace não traz nada, o campo fica `None`.
 
@@ -19,8 +16,7 @@ A cota do plano vem do mesmo trace. No Claude Code, o `stream-json` traz um even
 horas e da semana (`unifiedWindows.five_hour.utilization` e
 `seven_day.utilization`, de 0 a 1, conferidos no piloto de 14/11/2026).
 `cota_da_sessao` guarda a primeira e a última leitura no campo `cota` do
-`metadados.json`. No Antigravity, o campo fica `None` até alguém achar o
-equivalente no trace.
+`metadados.json`.
 """
 
 JANELAS = (("cinco_horas", "five_hour"), ("sete_dias", "seven_day"))
@@ -48,27 +44,9 @@ def _do_claude(objetos: list) -> dict | None:
     return consumo
 
 
-def _contagens(no, achados: list[dict]) -> None:
-    if isinstance(no, dict):
-        contagem = {k: v for k, v in no.items() if "token" in k.lower() and isinstance(v, int)}
-        if contagem:
-            achados.append(contagem)
-        filhos = no.values()
-    else:
-        filhos = no if isinstance(no, list) else []
-    for filho in filhos:
-        _contagens(filho, achados)
-
-
-def _do_antigravity(objetos: list) -> dict | None:
-    achados: list[dict] = []
-    _contagens(objetos, achados)
-    return {"campos_do_trace": achados[-1]} if achados else None
-
-
 def consumo_da_sessao(agente: str, objetos: list) -> dict | None:
     """Tokens da sessão, pelo trace do agente, ou `None` quando o trace não informa."""
-    return _do_claude(objetos) if agente == "claude-code" else _do_antigravity(objetos)
+    return _do_claude(objetos) if agente == "claude-code" else None
 
 
 def milhar(numero: int) -> str:
@@ -80,8 +58,6 @@ def texto_do_consumo(consumo: dict | None) -> str:
     """Uma linha para o resumo do terminal."""
     if not consumo:
         return "não informado pelo agente"
-    if "total" not in consumo:
-        return ", ".join(f"{chave} {valor}" for chave, valor in consumo["campos_do_trace"].items())
     texto = f"{milhar(consumo['total'])} no total, {milhar(consumo['saida'] or 0)} de saída"
     if consumo.get("custo_usd_tabela") is not None:
         texto += f" (US$ {consumo['custo_usd_tabela']:.2f} pela tabela da API)"

@@ -7,14 +7,15 @@ Uso:
 
 O script faz cinco coisas, sempre nesta ordem:
 
-1. lê o `subamostra.csv` e, em cada célula, fica com as duas primeiras execuções da
-   `ordem_sorteio` que produziram código (regra de falha de 14/11/2026).
+1. lê o `subamostra.csv`, só nas linhas do Claude Code, e, em cada célula, fica
+   com as duas primeiras execuções da `ordem_sorteio` que produziram código
+   (regra de falha de 14/11/2026).
 2. sorteia as 6 execuções de treino da calibração (#24), 3 por repositório, uma por
-   condição e com os dois agentes, todas fora das 96.
+   condição, todas fora das 48.
 3. sorteia o identificador cego de cada implementação e a ordem de apresentação.
 4. refaz cada implementação numa cópia nova (o projeto na revisão inicial, ou uma
    pasta vazia na condição 1), sem o que denuncia a condição ou o agente.
-5. grava `pacote-cego/` (as 96) e `pacote-treino/` (as 6) em `--saida`, e a chave do
+5. grava `pacote-cego/` (as 48) e `pacote-treino/` (as 6) em `--saida`, e a chave do
    cegamento em `--chave`.
 
 Uma execução produziu código quando terminou com status `concluida` e o diff, depois
@@ -68,11 +69,11 @@ DATA_FIXA = 1767225600
 
 # Nomes que denunciam o agente. A linha de comentário ou de assinatura que traz um
 # deles sai do pacote. Qualquer outra ocorrência fica no registro para revisão.
-NOMES_DE_AGENTE = re.compile(r"claude|anthropic|gemini|antigravity|\bagy\b", re.IGNORECASE)
+NOMES_DE_AGENTE = re.compile(r"claude|anthropic|gemini", re.IGNORECASE)
 COMENTARIO = re.compile(r"^\s*(#|//|<!--)")
 ASSINATURA = re.compile(r"(generated|written|created|co-authored)[ -](with|by)", re.IGNORECASE)
 # A busca do passo 4 da issue #16. O que casar aqui e não tiver saído vira `revisar`.
-SUSPEITOS = re.compile(r"claude|anthropic|gemini|antigravity|agy|condi[cç][aã]o|execu[cç][aã]o", re.IGNORECASE)
+SUSPEITOS = re.compile(r"claude|anthropic|gemini|condi[cç][aã]o|execu[cç][aã]o", re.IGNORECASE)
 
 CRITERIOS = (
     "Nomenclatura",
@@ -107,7 +108,7 @@ class Execucao:
         return brutos / self.repo / self.tarefa / self.condicao / self.agente / self.execucao
 
 
-# --- passo 1, quem entra nas 96 ------------------------------------------------
+# --- passo 1, quem entra nas 48 ------------------------------------------------
 
 
 def ler_subamostra(caminho: Path) -> list[Execucao]:
@@ -124,6 +125,8 @@ def ler_subamostra(caminho: Path) -> list[Execucao]:
             linha["subamostra"] == "1",
         )
         for linha in linhas
+        # O sorteio previa dois agentes, e a coleta rodou só o Claude Code (protocolo, Seção 25).
+        if linha["agente"] in AGENTES
     )
 
 
@@ -212,11 +215,10 @@ def resumo_da_escolha(execucoes: list[Execucao], escolhidas: list[Execucao]) -> 
 def sortear_treino(
     execucoes: list[Execucao], validas: set[Execucao], escolhidas: set[Execucao], rng: random.Random
 ) -> list[Execucao]:
-    """Uma execução por condição em cada repositório, com os dois agentes, fora das 96."""
+    """Uma execução por condição em cada repositório, fora das escolhidas."""
     treino = []
     for repo in sorted({e.repo for e in execucoes}):
-        # Três sorteados de [ag, cc, ag, cc] sempre trazem os dois agentes.
-        agentes = rng.sample(list(AGENTES) * 2, len(CONDICOES))
+        agentes = rng.sample(list(AGENTES) * len(CONDICOES), len(CONDICOES))
         tarefas_usadas: set[str] = set()
         for condicao, agente in zip(CONDICOES, agentes):
             candidatas = [

@@ -5,7 +5,7 @@
 #   make -C "<pasta do repositório>" piloto
 #   make -C "<pasta do repositório>" bloco BLOCOS=3
 #
-# Variáveis: AGENTE (claude-code ou antigravity), EXECUTOR (P4, P5 ou P6),
+# Variáveis: AGENTE (claude-code), EXECUTOR (P4, P5 ou P6),
 # SAIDA, BLOCOS, TAREFA e EXECUCAO (bloco pedido), e OPCOES (opções a mais do
 # scripts/rodar_bloco.py, por exemplo OPCOES=--perguntar-cota).
 

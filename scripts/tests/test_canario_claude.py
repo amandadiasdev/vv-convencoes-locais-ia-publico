@@ -103,9 +103,7 @@ def test_os_tres_testes_passam_com_a_linha_da_coleta(ambiente: dict) -> None:
         canario.PEDIDO_DE_WEB,
     ]
     for chamada, pedido in zip(feitas, (canario.PEDIDO_CURTO, canario.PEDIDO_CURTO, canario.PEDIDO_DE_WEB)):
-        esperado = ex.montar_comando(
-            "claude-code", pedido, "claude-sonnet-5-5", canario.LIMITE_PADRAO_MIN, ex.BLOQUEIO_DE_WEB["claude-code"], []
-        )
+        esperado = ex.montar_comando("claude-code", pedido, "claude-sonnet-5-5", ex.BLOQUEIO_DE_WEB["claude-code"], [])
         assert chamada["argv"] == esperado[1:]
         assert "--dangerously-skip-permissions" in chamada["argv"]
         assert chamada["env"]["DISABLE_AUTOUPDATER"] == "1"

@@ -50,7 +50,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 REPOSITORIOS = RAIZ.parent / "repositorios-experimento"
 AGENTS_MD = RAIZ / "protocolo" / "agents-md"
 ORIGENS = {"a": REPOSITORIOS / "filesystem_spec", "b": REPOSITORIOS / "novelWriter"}
-MODELOS = {"claude-code": "claude-sonnet-5-5", "antigravity": "gemini-3.8-flash-medium"}
+MODELOS = {"claude-code": "claude-sonnet-5-5"}
 # Acima disso, o lote não começa outro bloco: o próximo poderia esbarrar no limite do plano no meio.
 COTA_MAXIMA = 0.85
 JANELA_DA_COTA = timedelta(hours=5)

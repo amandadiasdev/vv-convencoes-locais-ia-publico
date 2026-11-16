@@ -137,13 +137,11 @@ def rodar_teste(nome: str, pedido: str, trabalho: Path, args: argparse.Namespace
     """Prepara a pasta, confere a configuração, roda a sessão e lê o trace."""
     teste = trabalho / nome
     copia = preparar_pasta(teste, com_agents_md=nome == "b")
-    ambiente = ex.ambiente_da_sessao("claude-code", teste, args.config_claude, None)
+    ambiente = ex.ambiente_da_sessao("claude-code", teste, args.config_claude)
     configuracao = ex.conferir_configuracao_global("claude-code", ambiente)
     if any(linha.startswith("PROBLEMA") for linha in configuracao):
         raise ErroDoCanario(f"teste {nome}: há regra global ou memória na pasta de configuração: {configuracao}")
-    comando = ex.montar_comando(
-        "claude-code", pedido, args.modelo, args.limite_min, ex.BLOQUEIO_DE_WEB["claude-code"], []
-    )
+    comando = ex.montar_comando("claude-code", pedido, args.modelo, ex.BLOQUEIO_DE_WEB["claude-code"], [])
     versao = ex.versao_da_cli(ex.COMANDO_DE_VERSAO["claude-code"], ambiente)
     log = teste / "saida-agente.log"
     inicio = ex.agora()

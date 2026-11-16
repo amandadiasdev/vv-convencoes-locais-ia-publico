@@ -38,15 +38,7 @@ def test_claude_code_le_o_ultimo_evento_result() -> None:
 
 def test_trace_sem_consumo_fica_none() -> None:
     assert consumo.consumo_da_sessao("claude-code", [{"type": "system"}]) is None
-    assert consumo.consumo_da_sessao("antigravity", [{"step": 1}]) is None
     assert consumo.texto_do_consumo(None) == "não informado pelo agente"
-
-
-def test_antigravity_guarda_a_ultima_contagem_do_trace() -> None:
-    objetos = [{"usageMetadata": {"totalTokenCount": 10}}, {"x": {"usageMetadata": {"totalTokenCount": 30}}}]
-    lido = consumo.consumo_da_sessao("antigravity", objetos)
-    assert lido == {"campos_do_trace": {"totalTokenCount": 30}}
-    assert consumo.texto_do_consumo(lido) == "totalTokenCount 30"
 
 
 def evento_de_cota(cinco: float, sete: float) -> dict:

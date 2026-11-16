@@ -96,8 +96,7 @@ def _visitar(no, textos: list[str]) -> None:
 def textos_das_ferramentas(comandos: list[str], objetos: list) -> list[str]:
     """Os comandos do agente e todo texto dos argumentos das chamadas de ferramenta.
 
-    No Claude Code, os argumentos ficam em `input` dos eventos `tool_use`. No
-    Antigravity, em `tool_info.parameters` dos eventos `step_update`. A saída das
+    No Claude Code, os argumentos ficam em `input` dos eventos `tool_use`. A saída das
     ferramentas fica de fora, porque um `ls /tmp` listaria entradas de outros
     programas.
     """

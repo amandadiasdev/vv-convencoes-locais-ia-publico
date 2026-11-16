@@ -30,7 +30,7 @@ Tabelas, uma por agente quando são por célula:
   condições 1 e 2 (Seção 13.1).
 - `humano-<agente>`, as duas pontuações humanas da célula, a diferença absoluta e
   a média (Seções 10 e 13.2).
-- `testes`, os quatro testes com valor p bruto e corrigido lado a lado e o delta
+- `testes`, os dois testes com valor p bruto e corrigido lado a lado e o delta
   de Cliff.
 - `concordancia`, o kappa por critério, a leitura da Seção 16 e a taxa de
   divergências.
@@ -59,7 +59,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 SINAIS = {"formatacao_nao_cobrada": "f", "execucoes_faltantes": "e", "avaliacoes_faltantes": "a"}
-NOMES_DOS_AGENTES = {"antigravity": "Antigravity CLI", "claude-code": "Claude Code"}
+NOMES_DOS_AGENTES = {"claude-code": "Claude Code"}
 # Paleta categórica validada para daltonismo. O marcador de cada condição repete a cor.
 ESTILO_DA_CONDICAO = {"1": ("#2a78d6", "o"), "2": ("#eb6834", "s"), "3": ("#1baf7a", "^")}
 CASAS_DECIMAIS = {"p bruto": 4, "p Holm": 4}
@@ -236,8 +236,10 @@ def desenhar_painel(eixo, celulas: dict[tuple[str, str], list[float]], titulo: s
 def figura_dispersao(automatico: list[dict], caminho: Path) -> None:
     """Uma coluna por célula, um ponto por execução e um traço na mediana, um painel por agente."""
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    figura, eixos = plt.subplots(len(analise.AGENTES), 1, figsize=(7, 5.5), sharey=True, layout="constrained")
-    for eixo, agente in zip(eixos, analise.AGENTES, strict=True):
+    figura, eixos = plt.subplots(
+        len(analise.AGENTES), 1, figsize=(7, 5.5), sharey=True, squeeze=False, layout="constrained"
+    )
+    for eixo, agente in zip(eixos[:, 0], analise.AGENTES, strict=True):
         desenhar_painel(eixo, densidades_por_celula(automatico, agente), NOMES_DOS_AGENTES[agente])
     marcas = [
         plt.Line2D([], [], color=cor, marker=marcador, linestyle="", label=f"condição {condicao}")

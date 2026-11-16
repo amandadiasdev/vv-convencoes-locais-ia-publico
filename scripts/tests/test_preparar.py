@@ -30,7 +30,6 @@ def test_sem_credencial_e_problema(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     ]
     (tmp_path / ".credentials.json").write_text("{}")
     assert preparar.conferir_agente("claude-code", tmp_path) == []
-    assert preparar.conferir_agente("antigravity", None) == []
 
 
 def test_ambiente_existente_nao_e_recriado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
