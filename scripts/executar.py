@@ -6,7 +6,7 @@ Uso:
         [--agents-md ARQUIVO] [--modelo ID] [--base DIR] [--saida DIR] \\
         [--limite-min 30] [--comando "..."] [--agente-falso] [--sem-cor] [--mostrar-metadados]
 
-Uma execução é uma rodada de um agente numa tarefa, numa condição. As 240 passam
+Uma execução é uma rodada de um agente numa tarefa, numa condição. As 120 passam
 pelo mesmo procedimento, sempre nesta ordem:
 
 1. confere que nenhuma pasta acima da cópia tem arquivo de instrução;

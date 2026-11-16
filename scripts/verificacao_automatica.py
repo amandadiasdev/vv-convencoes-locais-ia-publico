@@ -185,7 +185,7 @@ def regua_da_tarefa(linha_base: Path, tarefa: str) -> tuple[str, bool]:
     O CSV é a fonte da seção 12.3: cada tarefa é medida com a versão que o projeto
     cobrava na sua revisão inicial, e b-2 e b-4 não cobravam o formatador. Ler daqui,
     e não de opções digitadas a cada execução, evita medir uma tarefa com a régua
-    de outra nas 240 execuções.
+    de outra nas 120 execuções.
     """
     if not linha_base.is_file():
         raise ValueError(f"a linha de base não existe: {linha_base}")

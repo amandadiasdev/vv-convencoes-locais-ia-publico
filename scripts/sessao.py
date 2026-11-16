@@ -2,7 +2,7 @@
 
 O `executar.py` chama `rodar_sessao` no passo 6. Este módulo cuida de três coisas:
 
-1. O limite de tempo, cobrado aqui para os dois agentes.
+1. O limite de tempo, cobrado aqui em toda sessão.
 2. O fim da sessão, que encerra o grupo inteiro, inclusive processos que o agente
    deixou em segundo plano.
 3. A interrupção (Ctrl+C, `kill` ou terminal fechado), que encerra o grupo e sai
@@ -34,7 +34,7 @@ def rodar_sessao(
 ) -> tuple[int, str]:
     """Roda a sessão de dentro da cópia e guarda tudo que ela escreve em `log`.
 
-    O limite de tempo é o mesmo para os dois agentes (protocolo, seção 4.6). Mesmo
+    O limite de tempo é o mesmo em toda sessão (protocolo, seção 4.6). Mesmo
     quando a ferramenta tem limite próprio, ele é cobrado aqui também, para que o
     corte não dependa de como cada CLI o implementa. A sessão roda em grupo de
     processos próprio. No fim, cortada ou não, o grupo inteiro é encerrado, de modo
