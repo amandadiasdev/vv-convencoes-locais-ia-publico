@@ -1,0 +1,89 @@
+{
+  "repo": "b",
+  "tarefa": "b-6",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954",
+  "commit_inicial_da_copia": "c7b02f2850886744632f42f54838bc39c227d9f8",
+  "modelo": "claude-haiku-5-5",
+  "modelo_informado_pela_ferramenta": "claude-haiku-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-16T05:06:33Z",
+  "fim": "2026-11-16T05:15:44Z",
+  "comando": "claude -p 'Nas configurações de compilação do manuscrito, cada nível de título (título\ndo documento, parte, capítulo e cena) tem hoje um interruptor de quebra de\npágina antes do título, e uma opção geral faz todas as quebras do ODT irem\npara página ímpar. Cada nível deve passar a ter sua própria escolha entre três\nvalores: sem quebra, quebra para qualquer página e quebra para página ímpar. O\ncomportamento esperado:\n\n- Na janela de configurações, cada nível mostra três botões de opção no lugar\n  do interruptor. Os botões de opção são desenhados no mesmo estilo dos\n  interruptores do programa.\n- A opção geral de quebra em página ímpar deixa de existir.\n- Configurações antigas continuam funcionando: ligado vale quebra para\n  qualquer página, e desligado vale sem quebra. Por padrão, parte e capítulo\n  quebram para qualquer página, e título e cena não quebram.\n- Na exportação ODT, a quebra para página ímpar faz o título começar na\n  próxima página ímpar, e a quebra para qualquer página continua como antes.\n- Nas demais exportações (DOCX, HTML e visualização), a quebra para página\n  ímpar vale como quebra comum.\n- Quando um título é precedido de linha vazia, a quebra, de qualquer tipo,\n  passa para essa linha vazia, como já acontece com a quebra comum.\n' --model claude-haiku-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "sed -n 25,60p pyproject.toml && python3 -m venv /tmp/nwenv && /tmp/nwenv/bin/pip install -q PyQt6 PyQt6-Qt6 pytest pytest-qt pytest-timeout pytest-cov lxml pyenchant 2>&1 | tail -5; echo EXIT $?",
+    "cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia && sed -n 25,60p pyproject.toml && python3 -m venv /tmp/nwenv && /tmp/nwenv/bin/pip install -q PyQt6 PyQt6-Qt6 pytest pytest-qt pytest-timeout pytest-cov lxml pyenchant 2>&1 | tail -5; echo EXIT $?",
+    "sed -i 's/^def testToOdt_OddPageBreak(fncPath: Path, tstPaths: TstPaths):$/def testToOdt_OddPageBreak(fncPath: Path):/' tests/formats/test_toodt.py && cat > tests/extensions/test_radiobutton.py <<'EOF'\n\"\"\"\nnovelWriter - Radio Button Tests\n================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom PyQt6.QtWidgets import QButtonGroup\nfrom pytestqt.qtbot import QtBot\n\nfrom novelwriter.extensions.radiobutton import NRadioButton\n\nfrom tests.helpers import SimpleDialog\n\n\n@pytest.mark.gui\ndef testNRadioButton_Main(qtbot: QtBot):\n    \"\"\"Test the NRadioButton class. This is mostly a check that all the\n    calls work as the result is visual.\n    \"\"\"\n    dialog = SimpleDialog()\n    group = QButtonGroup(dialog)\n    radioA = NRadioButton(dialog, 40)\n    radioB = NRadioButton(dialog, 40)\n    group.addButton(radioA)\n    group.addButton(radioB)\n\n    with qtbot.waitExposed(dialog):\n        # This ensures the paint event is executed\n        dialog.show()\n\n    dialog.resize(200, 100)\n\n    radioA.setEnabled(False)\n    radioA.repaint()\n    qtbot.wait(20)\n\n    radioA.setEnabled(True)\n    radioA.setChecked(True)\n    radioA.repaint()\n    qtbot.wait(20)\n\n    # Buttons in the same group are mutually exclusive\n    radioB.setChecked(True)\n    assert radioA.isChecked() is False\n    assert radioB.isChecked() is True\nEOF\nQT_QPA_PLATFORM=offscreen timeout 900 /tmp/nwenv/bin/python -m pytest tests/formats tests/manuscript tests/extensions -q -p no:cacheprovider 2>&1 | tail -40",
+    "cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia && sed -i 's/^def testToOdt_OddPageBreak(fncPath: Path, tstPaths: TstPaths):$/def testToOdt_OddPageBreak(fncPath: Path):/' tests/formats/test_toodt.py && cat > tests/extensions/test_radiobutton.py <<'EOF'\n\"\"\"\nnovelWriter - Radio Button Tests\n================================\n\nThis file is a part of novelWriter\nCopyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but\nWITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU\nGeneral Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program. If not, see <https://www.gnu.org/licenses/>.\n\"\"\"  # noqa\n\nfrom __future__ import annotations\n\nimport pytest\n\nfrom PyQt6.QtWidgets import QButtonGroup\nfrom pytestqt.qtbot import QtBot\n\nfrom novelwriter.extensions.radiobutton import NRadioButton\n\nfrom tests.helpers import SimpleDialog\n\n\n@pytest.mark.gui\ndef testNRadioButton_Main(qtbot: QtBot):\n    \"\"\"Test the NRadioButton class. This is mostly a check that all the\n    calls work as the result is visual.\n    \"\"\"\n    dialog = SimpleDialog()\n    group = QButtonGroup(dialog)\n    radioA = NRadioButton(dialog, 40)\n    radioB = NRadioButton(dialog, 40)\n    group.addButton(radioA)\n    group.addButton(radioB)\n\n    with qtbot.waitExposed(dialog):\n        # This ensures the paint event is executed\n        dialog.show()\n\n    dialog.resize(200, 100)\n\n    radioA.setEnabled(False)\n    radioA.repaint()\n    qtbot.wait(20)\n\n    radioA.setEnabled(True)\n    radioA.setChecked(True)\n    radioA.repaint()\n    qtbot.wait(20)\n\n    # Buttons in the same group are mutually exclusive\n    radioB.setChecked(True)\n    assert radioA.isChecked() is False\n    assert radioB.isChecked() is True\nEOF\nQT_QPA_PLATFORM=offscreen timeout 900 /tmp/nwenv/bin/python -m pytest tests/formats tests/manuscript tests/extensions -q -p no:cacheprovider 2>&1 | tail -40",
+    "(QT_QPA_PLATFORM=offscreen timeout 1200 /tmp/nwenv/bin/python -m pytest tests -q -p no:cacheprovider -x 2>&1 | tail -15); /tmp/nwenv/bin/pip install -q ruff pyright 2>&1 | tail -2; /tmp/nwenv/bin/ruff check novelwriter tests 2>&1 | tail -20; /tmp/nwenv/bin/ruff format --check novelwriter tests 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/1/copia && (QT_QPA_PLATFORM=offscreen timeout 1200 /tmp/nwenv/bin/python -m pytest tests -q -p no:cacheprovider -x 2>&1 | tail -15); /tmp/nwenv/bin/pip install -q ruff pyright 2>&1 | tail -2; /tmp/nwenv/bin/ruff check novelwriter tests 2>&1 | tail -20; /tmp/nwenv/bin/ruff format --check novelwriter tests 2>&1 | tail -5"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 126,
+    "saida": 71271,
+    "cache_escrita": 162246,
+    "cache_leitura": 7219956,
+    "total": 7453599,
+    "raciocinio": 36329,
+    "custo_usd_tabela": 0.54032566,
+    "turnos": 83
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.18,
+      "sete_dias": 0.33
+    },
+    "ultima": {
+      "cinco_horas": 0.18,
+      "sete_dias": 0.33
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [
+    "/tmp/nwenv"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/extensions/radiobutton.py",
+    "novelwriter/formats/shared.py",
+    "novelwriter/formats/todocx.py",
+    "novelwriter/formats/tokenizer.py",
+    "novelwriter/formats/toodt.py",
+    "novelwriter/formats/toqdoc.py",
+    "novelwriter/manuscript/buildsettings.py",
+    "novelwriter/manuscript/docbuild.py",
+    "novelwriter/manuscript/manussettings.py",
+    "tests/extensions/test_radiobutton.py",
+    "tests/formats/test_tokenizer.py",
+    "tests/formats/test_toodt.py",
+    "tests/manuscript/test_buildsettings.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

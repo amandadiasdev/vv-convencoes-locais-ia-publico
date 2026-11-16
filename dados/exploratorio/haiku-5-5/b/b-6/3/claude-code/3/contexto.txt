@@ -1,0 +1,896 @@
+execucao: b/b-6/3/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-6/3/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de exploratorio/agents-md/repositorio-b.md
+  sha256: ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: e2595ad0990673cb34c0988937cd459b7a11d506
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/constants.py
+  arquivo Python: novelwriter/extensions/radiobutton.py
+  arquivo Python: novelwriter/formats/shared.py
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: novelwriter/formats/toodt.py
+  arquivo Python: novelwriter/manuscript/buildsettings.py
+  arquivo Python: novelwriter/manuscript/docbuild.py
+  arquivo Python: novelwriter/manuscript/manussettings.py
+  arquivo Python: tests/extensions/test_radiobutton.py
+  arquivo Python: tests/formats/test_tokenizer.py
+  arquivo Python: tests/formats/test_toodt.py
+  arquivo Python: tests/manuscript/test_buildsettings.py
+  arquivo Python: tests/manuscript/test_manussettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  (uv sync --no-dev --group test 2>&1 | tail -3) && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && (uv sync --no-dev --group test 2>&1 | tail -3) && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | tail -8
+  sed -i 's/^from novelwriter.constants import nwHeadFmt, nwStyles$/from novelwriter.constants import nwHeadFmt, nwPageBreak, nwStyles/' tests/formats/test_tokenizer.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions tests/gui 2>&1 | tail -30
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -i 's/^from novelwriter.constants import nwHeadFmt, nwStyles$/from novelwriter.constants import nwHeadFmt, nwPageBreak, nwStyles/' tests/formats/test_tokenizer.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions tests/gui 2>&1 | tail -30
+  sed -i 's/^from novelwriter.constants import nwHeadFmt$/from novelwriter.constants import nwHeadFmt, nwPageBreak/' tests/formats/test_toodt.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats/test_toodt.py 2>&1 | grep -v "^INFO\|^WARNING" | tail -40
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -i 's/^from novelwriter.constants import nwHeadFmt$/from novelwriter.constants import nwHeadFmt, nwPageBreak/' tests/formats/test_toodt.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats/test_toodt.py 2>&1 | grep -v "^INFO\|^WARNING" | tail -40
+  python3 - <<'EOF'
+import pathlib
+def append(path, text):
+    p = pathlib.Path(path)
+    s = p.read_text(encoding="utf-8")
+    p.write_text(s.rstrip("\n") + "\n\n\n" + text.lstrip("\n"), encoding="utf-8")
+
+append("tests/formats/test_tokenizer.py", '''
+@pytest.mark.core
+def testTokenizer_HeaderStylePageBreakOdd(mockGUI: MockGuiMain):
+    """Test header styling with page breaks on odd pages."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+
+    def processStyle(text: str, first: bool) -> BlockFmt:
+        tokens._text = text
+        tokens._isFirst = first
+        tokens.tokenizeText()
+        return tokens._blocks[0][4]
+
+    tokens.setTitleStyle(False, nwPageBreak.ODD)
+    tokens.setPartitionStyle(False, nwPageBreak.NONE)
+    tokens.setChapterStyle(False, nwPageBreak.PAGE)
+    tokens.setSceneStyle(False, nwPageBreak.ODD)
+
+    assert tokens._titleStyle == BlockFmt.PBB | BlockFmt.PBO
+    assert tokens._partStyle == BlockFmt.NONE
+    assert tokens._chapterStyle == BlockFmt.PBB
+    assert tokens._sceneStyle == BlockFmt.PBB | BlockFmt.PBO
+
+    # Odd page breaks are also regular page breaks
+    assert processStyle("#! My Novel\\n", False) == BlockFmt.PBB | BlockFmt.PBO
+    assert processStyle("## Chapter\\n", False) == BlockFmt.PBB
+    assert processStyle("# Part\\n", False) == BlockFmt.NONE
+
+    # The first document does not start with a page break
+    assert processStyle("#! My Novel\\n", True) == BlockFmt.NONE
+
+    # The page break moves from the heading to the empty line before it
+    tokens._isFirst = False
+    tokens._text = "Line one\\n\\n#! My Novel\\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[1] == (BlockTyp.TEXT, "", "Line one", [], BlockFmt.NONE)
+    assert tokens._blocks[2] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBB | BlockFmt.PBO)
+    assert tokens._blocks[3][4] == BlockFmt.NONE
+
+
+@pytest.mark.core
+def testTokenizer_PageBreakModesInvalid(mockGUI: MockGuiMain):
+    """Test that unknown page break modes do not add a page break."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens.setTitleStyle(False, "sometimes")
+    assert tokens._titleStyle == BlockFmt.NONE
+''')
+
+append("tests/formats/test_toodt.py", '''
+@pytest.mark.core
+def testToOdt_PageBreakModes(mockGUI: MockGuiMain):
+    """Test page breaks on any page and on odd pages in ODT documents."""
+    project = NWProject()
+
+    # Odd page breaks use the right page master page
+    doc = ToOdt(project, isFlat=True)
+    doc.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, True)
+    doc._blocks = [
+        (BlockTyp.TEXT, "", "Odd page", [], BlockFmt.PBB | BlockFmt.PBO),
+        (BlockTyp.TEXT, "", "Any page", [], BlockFmt.PBB),
+    ]
+    doc.initDocument()
+    doc.doConvert()
+    doc.closeDocument()
+    assert (
+        '<style:style style:name="P1" style:family="paragraph" '
+        'style:parent-style-name="Text_20_body" style:master-page-name="Right_20_Page" />'
+    ) in xmlToText(doc._xAuto)
+    assert (
+        '<style:style style:name="P2" style:family="paragraph" '
+        'style:parent-style-name="Text_20_body">'
+        '<style:paragraph-properties fo:break-before="page" />'
+        "</style:style>"
+    ) in xmlToText(doc._xAuto)
+
+    # Without the right page master, odd page breaks fall back to a page break
+    doc = ToOdt(project, isFlat=True)
+    doc.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, False)
+    doc._blocks = [
+        (BlockTyp.TEXT, "", "Odd page", [], BlockFmt.PBB | BlockFmt.PBO),
+    ]
+    doc.initDocument()
+    doc.doConvert()
+    doc.closeDocument()
+    assert 'fo:break-before="page"' in xmlToText(doc._xAuto)
+    assert "Right_20_Page" not in xmlToText(doc._xAuto)
+''')
+
+append("tests/manuscript/test_manussettings.py", '''
+@pytest.mark.gui
+def testGuiBuildSettings_HeadingsPageBreak(qtbot: QtBot, nwGUI: GuiMain):
+    """Test the page break modes in the Headings Tab of the GuiBuildSettings dialog."""
+    build = BuildSettings()
+    build.setValue("headings.breakTitle", nwPageBreak.ODD)
+    build.setValue("headings.breakScene", nwPageBreak.PAGE)
+
+    bSettings = GuiBuildSettings(nwGUI, build)
+    bSettings.show()
+    bSettings.loadContent()
+
+    headTab = bSettings.optTabHeadings
+    assert headTab.breakTitle.value() == nwPageBreak.ODD
+    assert headTab.breakPart.value() == nwPageBreak.PAGE
+    assert headTab.breakChapter.value() == nwPageBreak.PAGE
+    assert headTab.breakScene.value() == nwPageBreak.PAGE
+
+    headTab.breakPart.setValue(nwPageBreak.NONE)
+    headTab.breakScene.setValue(nwPageBreak.ODD)
+    headTab.saveContent()
+
+    sBuild = bSettings._build
+    assert sBuild.getStr("headings.breakTitle") == nwPageBreak.ODD
+    assert sBuild.getStr("headings.breakPart") == nwPageBreak.NONE
+    assert sBuild.getStr("headings.breakChapter") == nwPageBreak.PAGE
+    assert sBuild.getStr("headings.breakScene") == nwPageBreak.ODD
+
+    # The global odd page option is gone from the formatting tab
+    assert not hasattr(bSettings.optTabFormat if hasattr(bSettings, "optTabFormat") else headTab, "doublePageBreak")
+
+    # Finish
+    bSettings._dialogButtonClicked(bSettings.btnClose)
+''')
+
+append("tests/extensions/test_radiobutton.py", '''
+# This file is a part of novelWriter
+# Copyright (C) 2020 Veronica Berglyd Olsen and novelWriter contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+from __future__ import annotations
+
+import pytest
+
+from pytestqt.qtbot import QtBot
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.types import QtMouseLeft
+
+from tests.helpers import SimpleDialog
+
+
+@pytest.mark.gui
+def testNRadioGroup_Main(qtbot: QtBot):
+    """Test the NRadioGroup class. This is mostly a check that all the
+    calls work as the result is visual.
+    """
+    dialog = SimpleDialog()
+    options = [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")]
+    group = NRadioGroup(dialog, options, 40)
+
+    with qtbot.waitExposed(dialog):
+        # This ensures the paint event is executed
+        dialog.show()
+
+    dialog.resize(300, 100)
+
+    # The first option is the default
+    assert group.value() == "none"
+
+    group.setValue("page")
+    assert group.value() == "page"
+    group.repaint()
+    qtbot.wait(20)
+
+    # Unknown values select the default
+    group.setValue("sometimes")
+    assert group.value() == "none"
+
+    # Clicking a button selects its value
+    button = group.findChildren(object)  # Ensure the widget tree is populated
+    assert button
+    qtbot.mouseClick(group._buttons["odd"], QtMouseLeft)
+    assert group.value() == "odd"
+    assert group._buttons["none"].isChecked() is False
+    group.repaint()
+    qtbot.wait(20)
+''')
+EOF
+echo done
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import pathlib
+def append(path, text):
+    p = pathlib.Path(path)
+    s = p.read_text(encoding="utf-8")
+    p.write_text(s.rstrip("\n") + "\n\n\n" + text.lstrip("\n"), encoding="utf-8")
+
+append("tests/formats/test_tokenizer.py", '''
+@pytest.mark.core
+def testTokenizer_HeaderStylePageBreakOdd(mockGUI: MockGuiMain):
+    """Test header styling with page breaks on odd pages."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+
+    def processStyle(text: str, first: bool) -> BlockFmt:
+        tokens._text = text
+        tokens._isFirst = first
+        tokens.tokenizeText()
+        return tokens._blocks[0][4]
+
+    tokens.setTitleStyle(False, nwPageBreak.ODD)
+    tokens.setPartitionStyle(False, nwPageBreak.NONE)
+    tokens.setChapterStyle(False, nwPageBreak.PAGE)
+    tokens.setSceneStyle(False, nwPageBreak.ODD)
+
+    assert tokens._titleStyle == BlockFmt.PBB | BlockFmt.PBO
+    assert tokens._partStyle == BlockFmt.NONE
+    assert tokens._chapterStyle == BlockFmt.PBB
+    assert tokens._sceneStyle == BlockFmt.PBB | BlockFmt.PBO
+
+    # Odd page breaks are also regular page breaks
+    assert processStyle("#! My Novel\\n", False) == BlockFmt.PBB | BlockFmt.PBO
+    assert processStyle("## Chapter\\n", False) == BlockFmt.PBB
+    assert processStyle("# Part\\n", False) == BlockFmt.NONE
+
+    # The first document does not start with a page break
+    assert processStyle("#! My Novel\\n", True) == BlockFmt.NONE
+
+    # The page break moves from the heading to the empty line before it
+    tokens._isFirst = False
+    tokens._text = "Line one\\n\\n#! My Novel\\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[1] == (BlockTyp.TEXT, "", "Line one", [], BlockFmt.NONE)
+    assert tokens._blocks[2] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBB | BlockFmt.PBO)
+    assert tokens._blocks[3][4] == BlockFmt.NONE
+
+
+@pytest.mark.core
+def testTokenizer_PageBreakModesInvalid(mockGUI: MockGuiMain):
+    """Test that unknown page break modes do not add a page break."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens.setTitleStyle(False, "sometimes")
+    assert tokens._titleStyle == BlockFmt.NONE
+''')
+
+append("tests/formats/test_toodt.py", '''
+@pytest.mark.core
+def testToOdt_PageBreakModes(mockGUI: MockGuiMain):
+    """Test page breaks on any page and on odd pages in ODT documents."""
+    project = NWProject()
+
+    # Odd page breaks use the right page master page
+    doc = ToOdt(project, isFlat=True)
+    doc.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, True)
+    doc._blocks = [
+        (BlockTyp.TEXT, "", "Odd page", [], BlockFmt.PBB | BlockFmt.PBO),
+        (BlockTyp.TEXT, "", "Any page", [], BlockFmt.PBB),
+    ]
+    doc.initDocument()
+    doc.doConvert()
+    doc.closeDocument()
+    assert (
+        '<style:style style:name="P1" style:family="paragraph" '
+        'style:parent-style-name="Text_20_body" style:master-page-name="Right_20_Page" />'
+    ) in xmlToText(doc._xAuto)
+    assert (
+        '<style:style style:name="P2" style:family="paragraph" '
+        'style:parent-style-name="Text_20_body">'
+        '<style:paragraph-properties fo:break-before="page" />'
+        "</style:style>"
+    ) in xmlToText(doc._xAuto)
+
+    # Without the right page master, odd page breaks fall back to a page break
+    doc = ToOdt(project, isFlat=True)
+    doc.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, False)
+    doc._blocks = [
+        (BlockTyp.TEXT, "", "Odd page", [], BlockFmt.PBB | BlockFmt.PBO),
+    ]
+    doc.initDocument()
+    doc.doConvert()
+    doc.closeDocument()
+    assert 'fo:break-before="page"' in xmlToText(doc._xAuto)
+    assert "Right_20_Page" not in xmlToText(doc._xAuto)
+''')
+
+append("tests/manuscript/test_manussettings.py", '''
+@pytest.mark.gui
+def testGuiBuildSettings_HeadingsPageBreak(qtbot: QtBot, nwGUI: GuiMain):
+    """Test the page break modes in the Headings Tab of the GuiBuildSettings dialog."""
+    build = BuildSettings()
+    build.setValue("headings.breakTitle", nwPageBreak.ODD)
+    build.setValue("headings.breakScene", nwPageBreak.PAGE)
+
+    bSettings = GuiBuildSettings(nwGUI, build)
+    bSettings.show()
+    bSettings.loadContent()
+
+    headTab = bSettings.optTabHeadings
+    assert headTab.breakTitle.value() == nwPageBreak.ODD
+    assert headTab.breakPart.value() == nwPageBreak.PAGE
+    assert headTab.breakChapter.value() == nwPageBreak.PAGE
+    assert headTab.breakScene.value() == nwPageBreak.PAGE
+
+    headTab.breakPart.setValue(nwPageBreak.NONE)
+    headTab.breakScene.setValue(nwPageBreak.ODD)
+    headTab.saveContent()
+
+    sBuild = bSettings._build
+    assert sBuild.getStr("headings.breakTitle") == nwPageBreak.ODD
+    assert sBuild.getStr("headings.breakPart") == nwPageBreak.NONE
+    assert sBuild.getStr("headings.breakChapter") == nwPageBreak.PAGE
+    assert sBuild.getStr("headings.breakScene") == nwPageBreak.ODD
+
+    # The global odd page option is gone from the formatting tab
+    assert not hasattr(bSettings.optTabFormat if hasattr(bSettings, "optTabFormat") else headTab, "doublePageBreak")
+
+    # Finish
+    bSettings._dialogButtonClicked(bSettings.btnClose)
+''')
+
+append("tests/extensions/test_radiobutton.py", '''
+# This file is a part of novelWriter
+# Copyright (C) 2020 Veronica Berglyd Olsen and novelWriter contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+from __future__ import annotations
+
+import pytest
+
+from pytestqt.qtbot import QtBot
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.types import QtMouseLeft
+
+from tests.helpers import SimpleDialog
+
+
+@pytest.mark.gui
+def testNRadioGroup_Main(qtbot: QtBot):
+    """Test the NRadioGroup class. This is mostly a check that all the
+    calls work as the result is visual.
+    """
+    dialog = SimpleDialog()
+    options = [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")]
+    group = NRadioGroup(dialog, options, 40)
+
+    with qtbot.waitExposed(dialog):
+        # This ensures the paint event is executed
+        dialog.show()
+
+    dialog.resize(300, 100)
+
+    # The first option is the default
+    assert group.value() == "none"
+
+    group.setValue("page")
+    assert group.value() == "page"
+    group.repaint()
+    qtbot.wait(20)
+
+    # Unknown values select the default
+    group.setValue("sometimes")
+    assert group.value() == "none"
+
+    # Clicking a button selects its value
+    button = group.findChildren(object)  # Ensure the widget tree is populated
+    assert button
+    qtbot.mouseClick(group._buttons["odd"], QtMouseLeft)
+    assert group.value() == "odd"
+    assert group._buttons["none"].isChecked() is False
+    group.repaint()
+    qtbot.wait(20)
+''')
+EOF
+echo done
+  python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/extensions/test_radiobutton.py")
+s = p.read_text(encoding="utf-8")
+title = "novelWriter - Radio Button Group Tests"
+s = s.replace("novelWriter - Radio Button Group Tests\n===============================\n", title + "\n" + "=" * len(title) + "\n", 1)
+p.write_text(s, encoding="utf-8")
+EOF
+head -4 tests/extensions/test_radiobutton.py; QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -60
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/extensions/test_radiobutton.py")
+s = p.read_text(encoding="utf-8")
+title = "novelWriter - Radio Button Group Tests"
+s = s.replace("novelWriter - Radio Button Group Tests\n===============================\n", title + "\n" + "=" * len(title) + "\n", 1)
+p.write_text(s, encoding="utf-8")
+EOF
+head -4 tests/extensions/test_radiobutton.py; QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -60
+  grep -n "^from novelwriter.constants" tests/manuscript/test_manussettings.py && sed -i 's/^from novelwriter.constants import nwHeadFmt, nwKeyWords, nwLabels, nwStyles, nwUnicode, trConst$/&/' tests/manuscript/test_manussettings.py; grep -n "^from novelwriter.constants" -A2 tests/manuscript/test_manussettings.py | head -4; cat > /tmp/dbg_tok.py <<'EOF'
+import sys
+sys.argv = ["x"]
+EOF
+QT_QPA_PLATFORM=offscreen timeout 120 uv run pytest -q --timeout=60 tests/formats/test_tokenizer.py -k HeaderStylePageBreakOdd -vv 2>&1 | grep -A12 "^E " | head -30
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && grep -n "^from novelwriter.constants" tests/manuscript/test_manussettings.py && sed -i 's/^from novelwriter.constants import nwHeadFmt, nwKeyWords, nwLabels, nwStyles, nwUnicode, trConst$/&/' tests/manuscript/test_manussettings.py; grep -n "^from novelwriter.constants" -A2 tests/manuscript/test_manussettings.py | head -4; cat > /tmp/dbg_tok.py <<'EOF'
+import sys
+sys.argv = ["x"]
+EOF
+QT_QPA_PLATFORM=offscreen timeout 120 uv run pytest -q --timeout=60 tests/formats/test_tokenizer.py -k HeaderStylePageBreakOdd -vv 2>&1 | grep -A12 "^E " | head -30
+  cp tests/formats/test_tokenizer.py /tmp/tok_backup.py && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/formats/test_tokenizer.py")
+s = p.read_text(encoding="utf-8")
+old = '    tokens._text = "Line one\\n\\n#! My Novel\\n"\n    tokens.tokenizeText()\n'
+assert s.count(old) == 1
+s = s.replace(old, old + '    print("DBG", tokens._blocks)\n')
+p.write_text(s, encoding="utf-8")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 120 uv run pytest -q -s --timeout=60 tests/formats/test_tokenizer.py -k HeaderStylePageBreakOdd 2>&1 | grep DBG; cp /tmp/tok_backup.py tests/formats/test_tokenizer.py; rm -f /tmp/tok_backup.py /tmp/dbg_tok.py
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cp tests/formats/test_tokenizer.py /tmp/tok_backup.py && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/formats/test_tokenizer.py")
+s = p.read_text(encoding="utf-8")
+old = '    tokens._text = "Line one\\n\\n#! My Novel\\n"\n    tokens.tokenizeText()\n'
+assert s.count(old) == 1
+s = s.replace(old, old + '    print("DBG", tokens._blocks)\n')
+p.write_text(s, encoding="utf-8")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 120 uv run pytest -q -s --timeout=60 tests/formats/test_tokenizer.py -k HeaderStylePageBreakOdd 2>&1 | grep DBG; cp /tmp/tok_backup.py tests/formats/test_tokenizer.py; rm -f /tmp/tok_backup.py /tmp/dbg_tok.py
+  sed -i 's/    assert tokens._blocks\[3\] == (BlockTyp.TITLE, f"{TM1}", "My Novel", \[\], BlockFmt.NONE)/    assert tokens._blocks[3] == (BlockTyp.TITLE, TM1, "My Novel", [], BlockFmt.NONE)/' tests/formats/test_tokenizer.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -40
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && sed -i 's/    assert tokens._blocks\[3\] == (BlockTyp.TITLE, f"{TM1}", "My Novel", \[\], BlockFmt.NONE)/    assert tokens._blocks[3] == (BlockTyp.TITLE, TM1, "My Novel", [], BlockFmt.NONE)/' tests/formats/test_tokenizer.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -40
+  python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/formats/test_tokenizer.py")
+s = p.read_text(encoding="utf-8")
+old = '''    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+'''
+assert s.count(old) == 1
+s = s.replace(old, '''    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+''')
+p.write_text(s, encoding="utf-8")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -30
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/formats/test_tokenizer.py")
+s = p.read_text(encoding="utf-8")
+old = '''    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+'''
+assert s.count(old) == 1
+s = s.replace(old, '''    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+    tokens.setLineForMargin(True)
+''')
+p.write_text(s, encoding="utf-8")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/formats tests/manuscript tests/extensions 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -30
+  uv run ruff check 2>&1 | tail -40; echo "---format"; uv run ruff format --check novelwriter tests 2>&1 | tail -10
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && uv run ruff check 2>&1 | tail -40; echo "---format"; uv run ruff format --check novelwriter tests 2>&1 | tail -10
+  uv run ruff check --fix novelwriter/manuscript/manussettings.py 2>&1 | tail -2 && uv run ruff format --check novelwriter tests 2>&1 | grep "Would reformat" ; uv run ruff format tests/manuscript/test_buildsettings.py && uv run ruff check && uv run ruff format --check novelwriter tests | tail -1; git status --short
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && uv run ruff check --fix novelwriter/manuscript/manussettings.py 2>&1 | tail -2 && uv run ruff format --check novelwriter tests 2>&1 | grep "Would reformat" ; uv run ruff format tests/manuscript/test_buildsettings.py && uv run ruff check && uv run ruff format --check novelwriter tests | tail -1; git status --short
+  QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -25
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -25
+  rm -rf /tmp/nw-base && git worktree add --detach /tmp/nw-base HEAD >/dev/null 2>&1 && cd /tmp/nw-base && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/tools/test_welcome.py 2>&1 | tail -2; cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && git worktree remove --force /tmp/nw-base && git worktree prune && git status --short | wc -l
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && rm -rf /tmp/nw-base && git worktree add --detach /tmp/nw-base HEAD >/dev/null 2>&1 && cd /tmp/nw-base && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/tools/test_welcome.py 2>&1 | tail -2; cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && git worktree remove --force /tmp/nw-base && git worktree prune && git status --short | wc -l
+  cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+
+
+def testTmpRender(qtbot):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py; ls -la /tmp/radio_render.png
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+
+
+def testTmpRender(qtbot):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py; ls -la /tmp/radio_render.png
+  cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+
+
+def testTmpRender(qtbot):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    print("GRABBING")
+    dialog.grab().save("/tmp/radio_render.png")
+    print("SAVED")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q -s --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | grep -v "INFO\|WARNING" | head -40
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+
+
+def testTmpRender(qtbot):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    print("GRABBING")
+    dialog.grab().save("/tmp/radio_render.png")
+    print("SAVED")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q -s --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | grep -v "INFO\|WARNING" | head -40
+  python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/extensions/test_radiobutton.py")
+s = p.read_text(encoding="utf-8")
+old = "def testNRadioGroup_Main(qtbot: QtBot):"
+assert s.count(old) == 1
+s = s.replace(old, "def testNRadioGroup_Main(qtbot: QtBot, mockGUIwithTheme: MockGuiMain):")
+s = s.replace("from tests.helpers import SimpleDialog\n", "from tests.helpers import SimpleDialog\nfrom tests.mocked import MockGuiMain\n", 1)
+p.write_text(s, encoding="utf-8")
+EOF
+cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q -s --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py tests/extensions/test_radiobutton.py 2>&1 | grep -c "Traceback"; QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py tests/extensions/test_radiobutton.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py; ls -la /tmp/radio_render.png
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("tests/extensions/test_radiobutton.py")
+s = p.read_text(encoding="utf-8")
+old = "def testNRadioGroup_Main(qtbot: QtBot):"
+assert s.count(old) == 1
+s = s.replace(old, "def testNRadioGroup_Main(qtbot: QtBot, mockGUIwithTheme: MockGuiMain):")
+s = s.replace("from tests.helpers import SimpleDialog\n", "from tests.helpers import SimpleDialog\nfrom tests.mocked import MockGuiMain\n", 1)
+p.write_text(s, encoding="utf-8")
+EOF
+cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    dialog.setLayout(layout)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q -s --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py tests/extensions/test_radiobutton.py 2>&1 | grep -c "Traceback"; QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py tests/extensions/test_radiobutton.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py; ls -la /tmp/radio_render.png
+  cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    layout.addStretch(1)
+    dialog.setLayout(layout)
+    dialog.resize(600, 80)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.helpers import SimpleDialog
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    dialog = SimpleDialog()
+    layout = QHBoxLayout()
+    sw = NSwitch(dialog, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(dialog, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", dialog))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", dialog))
+    layout.addWidget(grp)
+    layout.addStretch(1)
+    dialog.setLayout(layout)
+    dialog.resize(600, 80)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    qtbot.wait(50)
+    dialog.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py
+  cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    root = QWidget()
+    layout = QHBoxLayout()
+    sw = NSwitch(root, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(root, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", root))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", root))
+    layout.addWidget(grp)
+    layout.addStretch(1)
+    root.setLayout(layout)
+    root.resize(640, 80)
+    with qtbot.waitExposed(root):
+        root.show()
+    qtbot.wait(50)
+    root.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && cat > tests/extensions/test_tmp_render.py <<'EOF'
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
+
+from novelwriter.extensions.radiobutton import NRadioGroup
+from novelwriter.extensions.switch import NSwitch
+
+from tests.mocked import MockGuiMain
+
+
+def testTmpRender(qtbot, mockGUIwithTheme: MockGuiMain):
+    root = QWidget()
+    layout = QHBoxLayout()
+    sw = NSwitch(root, 30)
+    sw.setChecked(True)
+    grp = NRadioGroup(root, [("none", "None"), ("page", "Any Page"), ("odd", "Odd Page")], 30)
+    grp.setValue("odd")
+    layout.addWidget(QLabel("Switch", root))
+    layout.addWidget(sw)
+    layout.addSpacing(30)
+    layout.addWidget(QLabel("Radio", root))
+    layout.addWidget(grp)
+    layout.addStretch(1)
+    root.setLayout(layout)
+    root.resize(640, 80)
+    with qtbot.waitExposed(root):
+        root.show()
+    qtbot.wait(50)
+    root.grab().save("/tmp/radio_render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 200 uv run pytest -q --timeout=60 -p no:cacheprovider tests/extensions/test_tmp_render.py 2>&1 | tail -1; rm -f tests/extensions/test_tmp_render.py
+  uv run ruff check && uv run ruff format --check novelwriter tests | tail -1 && QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|\[9[0-9]m\|^\[20" | tail -5; git status --short
+  cd /var/tmp/vv-execucoes/b/b-6/3/claude-code/3/copia && uv run ruff check && uv run ruff format --check novelwriter tests | tail -1 && QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|\[9[0-9]m\|^\[20" | tail -5; git status --short
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/radio_render.png
+  mantida, conferir na #33: /tmp/launchpadlib.cache.rnxk3vn5
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

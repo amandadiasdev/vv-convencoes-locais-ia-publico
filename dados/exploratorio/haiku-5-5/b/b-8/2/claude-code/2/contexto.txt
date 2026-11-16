@@ -1,0 +1,676 @@
+execucao: b/b-8/2/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-8/2/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 7c5deeacdd985e6db15f7f2246bbb88a2a5f3901, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 74cf90c27f30c4465d4f895c47ff5168d966871b
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_outline.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  (python -c "import PyQt6, sys; print('pyqt ok', sys.version)" 2>&1; which pytest ruff mypy uv 2>&1; ls -a | head -40; bash -c 'ls tests | head -50'; grep -n "fail_under\|cov\|mypy\|ruff" pyproject.toml | head -30) 
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && (python -c "import PyQt6, sys; print('pyqt ok', sys.version)" 2>&1; which pytest ruff mypy uv 2>&1; ls -a | head -40; bash -c 'ls tests | head -50'; grep -n "fail_under\|cov\|mypy\|ruff" pyproject.toml | head -30) 
+  (which python3; python3 --version; python3 -c "import PyQt6.QtCore as q; print('pyqt', q.PYQT_VERSION_STR)" 2>&1 | tail -1); ls /home/usuario/.local/bin | head; timeout 170 uv run --frozen --group test pytest --version 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && (which python3; python3 --version; python3 -c "import PyQt6.QtCore as q; print('pyqt', q.PYQT_VERSION_STR)" 2>&1 | tail -1); ls /home/usuario/.local/bin | head; timeout 170 uv run --frozen --group test pytest --version 2>&1 | tail -3
+  QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -15
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -15
+  bash -c 'grep -rn "C_SYNOPSIS\|showSynopsis" novelwriter tests docs | grep -v "\.po:" ' ; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -40
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && bash -c 'grep -rn "C_SYNOPSIS\|showSynopsis" novelwriter tests docs | grep -v "\.po:" ' ; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -40
+  cat >> tests/story/test_outline.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentColumns(monkeypatch, nwGUI, prjLipsum):
+    """Test the comment columns in the settings page and in the view."""
+    assert nwGUI.openProject(prjLipsum)
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+    settings = OutlineViewSettings()
+    view = GuiStoryOutlineView(nwGUI, settings)
+    tree = view.outlineContent
+    model = tree._model
+
+    # The default column shows the synopsis
+    view.refresh(None)
+    assert model.columnCount(root) == 7
+    assert model.headerData(OutlineModel.C_COMMENTS, horizontal, QtDisplayRole) == "Comments"
+
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    assert dialog.columnList.count() == 1
+    assert [dialog.commentList.item(r).text() for r in range(dialog.commentList.count())] == ["Synopsis"]
+    assert not dialog.btnDeleteColumn.isEnabled()  # The last column is kept
+    options = [dialog.commentOptions.itemData(r) for r in range(dialog.commentOptions.count())]
+    assert "summary" not in options  # Used comments are not offered again
+    assert "note.Purpose" in options
+
+    # Add a column with a simplified name, which is selected
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("  Plot   Notes ", True))
+    dialog._addColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Plot Notes"]
+    assert dialog.columnList.currentRow() == 1
+    assert dialog.commentList.count() == 0
+    assert dialog.btnDeleteColumn.isEnabled()
+
+    # Cancelled or empty names change nothing
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Ignored", False))
+    dialog._addColumn()
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("   ", True))
+    dialog._addColumn()
+    assert len(settings.commentColumns) == 2
+
+    # Add a comment to the selected column, which is then not offered again
+    dialog.commentOptions.setCurrentIndex(dialog.commentOptions.findData("note.Purpose"))
+    dialog._addComment()
+    assert settings.commentColumns[1].comments == ("note.Purpose",)
+    assert dialog.commentOptions.findData("note.Purpose") < 0
+
+    # A full column offers no more comments
+    full = ("note.Purpose", "story.A", "story.B", "story.C", "story.D")
+    dialog._setColumns([settings.commentColumns[0], settings.commentColumns[1]._replace(comments=full)], 1)
+    assert dialog.commentList.count() == 5
+    assert not dialog.btnAddComment.isEnabled()
+    assert not dialog.commentOptions.isEnabled()
+
+    # Remove a comment, which frees a place in the column
+    dialog.commentList.setCurrentRow(0)
+    assert dialog.btnRemoveComment.isEnabled()
+    dialog._removeComment()
+    assert settings.commentColumns[1].comments == ("story.A", "story.B", "story.C", "story.D")
+    assert dialog.btnAddComment.isEnabled()
+    dialog._removeComment()  # Nothing is selected, so nothing changes
+    assert len(settings.commentColumns[1].comments) == 4
+
+    # Rename the selected column, but not when cancelled
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Renamed", True))
+    dialog.columnList.setCurrentRow(1)
+    dialog._renameColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Renamed"]
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Other", False))
+    dialog._renameColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Renamed"]
+
+    # Delete the selected column, but the last one is kept
+    dialog.columnList.setCurrentRow(0)
+    dialog._deleteColumn()
+    assert [c.name for c in settings.commentColumns] == ["Renamed"]
+    assert not dialog.btnDeleteColumn.isEnabled()
+    dialog._deleteColumn()
+    assert len(settings.commentColumns) == 1
+
+    # The view shows the columns after the fixed columns, with their names
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Plot", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Other", ()),
+    ])
+    view.refresh(None, force=True)
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENTS, horizontal, QtDisplayRole) == "Plot"
+    assert model.headerData(OutlineModel.C_COMMENTS + 1, horizontal, QtDisplayRole) == "Other"
+    assert not view.grab().isNull()
+
+    # Widths are saved by column ID, and loaded when the columns change
+    header = tree.header()
+    assert header is not None
+    header.resizeSection(OutlineModel.C_COMMENTS, 222)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.abc123"] == 222
+    assert settings.getState("columns")["comment.def456"] == 160
+
+    settings.setState("columns", {"comment.abc123": 200, "comment.gone": 100})
+    view.refresh(None)  # No layout change, so the widths are kept
+    assert header.sectionSize(OutlineModel.C_COMMENTS) == 222
+    settings.setCommentColumns([CommentColumn("abc123", "Plot", ("summary",))])
+    view.refresh(None, force=True)
+    assert header.sectionSize(OutlineModel.C_COMMENTS) == 200
+
+    # Discard the changes of the dialog without asking
+    monkeypatch.setattr(SHARED, "question", lambda *args, **kwargs: False)
+    dialog.close()
+EOF
+QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -80
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat >> tests/story/test_outline.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentColumns(monkeypatch, nwGUI, prjLipsum):
+    """Test the comment columns in the settings page and in the view."""
+    assert nwGUI.openProject(prjLipsum)
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+    settings = OutlineViewSettings()
+    view = GuiStoryOutlineView(nwGUI, settings)
+    tree = view.outlineContent
+    model = tree._model
+
+    # The default column shows the synopsis
+    view.refresh(None)
+    assert model.columnCount(root) == 7
+    assert model.headerData(OutlineModel.C_COMMENTS, horizontal, QtDisplayRole) == "Comments"
+
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    assert dialog.columnList.count() == 1
+    assert [dialog.commentList.item(r).text() for r in range(dialog.commentList.count())] == ["Synopsis"]
+    assert not dialog.btnDeleteColumn.isEnabled()  # The last column is kept
+    options = [dialog.commentOptions.itemData(r) for r in range(dialog.commentOptions.count())]
+    assert "summary" not in options  # Used comments are not offered again
+    assert "note.Purpose" in options
+
+    # Add a column with a simplified name, which is selected
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("  Plot   Notes ", True))
+    dialog._addColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Plot Notes"]
+    assert dialog.columnList.currentRow() == 1
+    assert dialog.commentList.count() == 0
+    assert dialog.btnDeleteColumn.isEnabled()
+
+    # Cancelled or empty names change nothing
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Ignored", False))
+    dialog._addColumn()
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("   ", True))
+    dialog._addColumn()
+    assert len(settings.commentColumns) == 2
+
+    # Add a comment to the selected column, which is then not offered again
+    dialog.commentOptions.setCurrentIndex(dialog.commentOptions.findData("note.Purpose"))
+    dialog._addComment()
+    assert settings.commentColumns[1].comments == ("note.Purpose",)
+    assert dialog.commentOptions.findData("note.Purpose") < 0
+
+    # A full column offers no more comments
+    full = ("note.Purpose", "story.A", "story.B", "story.C", "story.D")
+    dialog._setColumns([settings.commentColumns[0], settings.commentColumns[1]._replace(comments=full)], 1)
+    assert dialog.commentList.count() == 5
+    assert not dialog.btnAddComment.isEnabled()
+    assert not dialog.commentOptions.isEnabled()
+
+    # Remove a comment, which frees a place in the column
+    dialog.commentList.setCurrentRow(0)
+    assert dialog.btnRemoveComment.isEnabled()
+    dialog._removeComment()
+    assert settings.commentColumns[1].comments == ("story.A", "story.B", "story.C", "story.D")
+    assert dialog.btnAddComment.isEnabled()
+    dialog._removeComment()  # Nothing is selected, so nothing changes
+    assert len(settings.commentColumns[1].comments) == 4
+
+    # Rename the selected column, but not when cancelled
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Renamed", True))
+    dialog.columnList.setCurrentRow(1)
+    dialog._renameColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Renamed"]
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Other", False))
+    dialog._renameColumn()
+    assert [c.name for c in settings.commentColumns] == ["Comments", "Renamed"]
+
+    # Delete the selected column, but the last one is kept
+    dialog.columnList.setCurrentRow(0)
+    dialog._deleteColumn()
+    assert [c.name for c in settings.commentColumns] == ["Renamed"]
+    assert not dialog.btnDeleteColumn.isEnabled()
+    dialog._deleteColumn()
+    assert len(settings.commentColumns) == 1
+
+    # The view shows the columns after the fixed columns, with their names
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Plot", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Other", ()),
+    ])
+    view.refresh(None, force=True)
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENTS, horizontal, QtDisplayRole) == "Plot"
+    assert model.headerData(OutlineModel.C_COMMENTS + 1, horizontal, QtDisplayRole) == "Other"
+    assert not view.grab().isNull()
+
+    # Widths are saved by column ID, and loaded when the columns change
+    header = tree.header()
+    assert header is not None
+    header.resizeSection(OutlineModel.C_COMMENTS, 222)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.abc123"] == 222
+    assert settings.getState("columns")["comment.def456"] == 160
+
+    settings.setState("columns", {"comment.abc123": 200, "comment.gone": 100})
+    view.refresh(None)  # No layout change, so the widths are kept
+    assert header.sectionSize(OutlineModel.C_COMMENTS) == 222
+    settings.setCommentColumns([CommentColumn("abc123", "Plot", ("summary",))])
+    view.refresh(None, force=True)
+    assert header.sectionSize(OutlineModel.C_COMMENTS) == 200
+
+    # Discard the changes of the dialog without asking
+    monkeypatch.setattr(SHARED, "question", lambda *args, **kwargs: False)
+    dialog.close()
+EOF
+QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | tail -80
+  QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | grep -B5 -A25 "^E  \|Error\|FAILED" | head -150; echo; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | grep -B5 -A25 "^E  \|Error\|FAILED" | head -150; echo; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -2
+  QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | grep -B3 -A20 "^E  " | head -80; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG" | grep -B3 -A20 "^E  " | head -80; QT_QPA_PLATFORM=offscreen timeout 500 uv run --frozen --group test pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -2
+  timeout 170 uv run --frozen --group lint ruff check novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -40; timeout 170 uv run --frozen --group lint ruff format --check novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -10
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 170 uv run --frozen --group lint ruff check novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -40; timeout 170 uv run --frozen --group lint ruff format --check novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -10
+  timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -20
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -20
+  timeout 170 uv run --frozen --group lint ruff format novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -3; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -5; git diff --stat
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 170 uv run --frozen --group lint ruff format novelwriter/story novelwriter/models tests/story tests/models 2>&1 | tail -3; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -5; git diff --stat
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider --cov=novelwriter --cov-report=term-missing:skip-covered 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|^ERROR " | tail -60
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider --cov=novelwriter --cov-report=term-missing:skip-covered 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|^ERROR " | tail -60
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|^ERROR " | tail -30
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider 2>&1 | grep -v "^INFO\|^WARNING\|^DEBUG\|^ERROR " | tail -30
+  QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main -q -p no:cacheprovider 2>&1 | grep -E "^E |Failed|assert|Error" | head -20
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main -q -p no:cacheprovider 2>&1 | grep -E "^E |Failed|assert|Error" | head -20
+  git worktree add --detach /var/tmp/nw-baseline HEAD >/dev/null 2>&1 && cd /var/tmp/nw-baseline && QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main -q -p no:cacheprovider 2>&1 | tail -3; cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree remove --force /var/tmp/nw-baseline && git worktree list
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree add --detach /var/tmp/nw-baseline HEAD >/dev/null 2>&1 && cd /var/tmp/nw-baseline && QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main -q -p no:cacheprovider 2>&1 | tail -3; cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree remove --force /var/tmp/nw-baseline && git worktree list
+  QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py -q -p no:cacheprovider 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py -q -p no:cacheprovider 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | tail -3
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|Failed: " | head -20
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|Failed: " | head -20
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider -k "OSThemeChangeAndClose" 2>&1 | grep -B2 -A12 "Failed: CAL" | head -40; grep -n "def testGuiMain_OSThemeChangeAndClose" -A30 tests/test_guimain.py | head -45
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider -k "OSThemeChangeAndClose" 2>&1 | grep -B2 -A12 "Failed: CAL" | head -40; grep -n "def testGuiMain_OSThemeChangeAndClose" -A30 tests/test_guimain.py | head -45
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run.log 2>&1; grep -n "OSThemeChangeAndClose" /var/tmp/nw-full-run.log | head -5; grep -n "Failed: CAL" -B25 /var/tmp/nw-full-run.log | grep -v "INFO\|WARNING\|DEBUG" | head -60
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run.log 2>&1; grep -n "OSThemeChangeAndClose" /var/tmp/nw-full-run.log | head -5; grep -n "Failed: CAL" -B25 /var/tmp/nw-full-run.log | grep -v "INFO\|WARNING\|DEBUG" | head -60
+  git worktree add --detach /var/tmp/nw-baseline HEAD >/dev/null 2>&1 && cd /var/tmp/nw-baseline && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-base-run.log 2>&1; tail -3 /var/tmp/nw-base-run.log | cut -c1-200; grep "^FAILED" /var/tmp/nw-base-run.log | cut -c1-200; cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree remove --force /var/tmp/nw-baseline && git worktree prune && git worktree list
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree add --detach /var/tmp/nw-baseline HEAD >/dev/null 2>&1 && cd /var/tmp/nw-baseline && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-base-run.log 2>&1; tail -3 /var/tmp/nw-base-run.log | cut -c1-200; grep "^FAILED" /var/tmp/nw-base-run.log | cut -c1-200; cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && git worktree remove --force /var/tmp/nw-baseline && git worktree prune && git worktree list
+  for sel in "tests/story/test_outline.py::testStoryOutline_CommentColumns" "tests/story/test_outline.py" "tests/story" "tests/models/test_outlinemodel.py"; do echo "== $sel"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest $sel tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && for sel in "tests/story/test_outline.py::testStoryOutline_CommentColumns" "tests/story/test_outline.py" "tests/story" "tests/models/test_outlinemodel.py"; do echo "== $sel"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest $sel tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done
+  cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeDialogClose(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeDialogOpen(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    assert dialog.columnList.count() == 1
+
+
+@pytest.mark.gui
+def testProbeViewOnly(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    view = GuiStoryOutlineView(nwGUI, OutlineViewSettings())
+    view.refresh(None)
+EOF
+for t in testProbeDialogClose testProbeDialogOpen testProbeViewOnly; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeDialogClose(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeDialogOpen(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    assert dialog.columnList.count() == 1
+
+
+@pytest.mark.gui
+def testProbeViewOnly(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    view = GuiStoryOutlineView(nwGUI, OutlineViewSettings())
+    view.refresh(None)
+EOF
+for t in testProbeDialogClose testProbeDialogOpen testProbeViewOnly; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short
+  cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeNoWindowState(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(GuiOutlineViewSettings, "_saveWindowState", lambda self: None)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeNoSoftDelete(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(GuiOutlineViewSettings, "softDelete", lambda self: None)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeHideOnly(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    dialog.hide()
+EOF
+for t in testProbeNoWindowState testProbeNoSoftDelete testProbeHideOnly; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep probe
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeNoWindowState(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(GuiOutlineViewSettings, "_saveWindowState", lambda self: None)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeNoSoftDelete(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(GuiOutlineViewSettings, "softDelete", lambda self: None)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.close()
+
+
+@pytest.mark.gui
+def testProbeHideOnly(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    dialog.hide()
+EOF
+for t in testProbeNoWindowState testProbeNoSoftDelete testProbeHideOnly; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep probe
+  cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeCloseEvent(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.closeEvent(QCloseEvent())
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::testProbeCloseEvent" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep probe; echo cleaned
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeCloseEvent(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(SHARED, "question", lambda *a, **k: False)
+    dialog.closeEvent(QCloseEvent())
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::testProbeCloseEvent" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep probe; echo cleaned
+  cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeNoApply(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "_applyChanges", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+
+
+@pytest.mark.gui
+def testProbeNoAsk(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "_askToSave", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+
+
+@pytest.mark.gui
+def testProbeNoSaveSettings(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "saveSettings", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+EOF
+for t in testProbeNoApply testProbeNoAsk testProbeNoSaveSettings; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep -c probe
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_probe_tmp.py <<'EOF'
+import pytest
+
+from PyQt6.QtGui import QCloseEvent
+
+from novelwriter import SHARED
+from novelwriter.story.outline import GuiOutlineViewSettings
+from novelwriter.story.storysettings import OutlineViewSettings
+
+
+@pytest.mark.gui
+def testProbeNoApply(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "_applyChanges", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+
+
+@pytest.mark.gui
+def testProbeNoAsk(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "_askToSave", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+
+
+@pytest.mark.gui
+def testProbeNoSaveSettings(monkeypatch, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    dialog = GuiOutlineViewSettings(nwGUI, OutlineViewSettings())
+    monkeypatch.setattr(GuiOutlineViewSettings, "saveSettings", lambda self: None)
+    dialog.closeEvent(QCloseEvent())
+EOF
+for t in testProbeNoApply testProbeNoAsk testProbeNoSaveSettings; do echo "== $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest "tests/story/test_zz_probe_tmp.py::$t" tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; done; rm -f tests/story/test_zz_probe_tmp.py; git status --short | grep -c probe
+  QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_outline.py tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run2.log 2>&1; grep -E "^FAILED|passed|failed" /var/tmp/nw-full-run2.log | tail -4 | cut -c1-160
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_outline.py tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | cut -c1-160; QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run2.log 2>&1; grep -E "^FAILED|passed|failed" /var/tmp/nw-full-run2.log | tail -4 | cut -c1-160
+  QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider >/dev/null 2>&1; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider >/dev/null 2>&1; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -8
+  QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|^E  " | head -10; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -6; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|^E  " | head -10; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -6; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -3
+  QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|^E  " | head -10; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -6; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed|^E  " | head -10; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py,novelwriter/story/storysettings.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -6; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -2
+  cat > tests/story/test_zz_render_tmp.py <<'EOF'
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+from novelwriter.story.outline import GuiStoryOutlineView
+from novelwriter.story.storysettings import CommentColumn, OutlineViewSettings
+
+
+@pytest.mark.gui
+def testRenderCommentColumns(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Synopsis and purpose", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Empty", ()),
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1100, 520)
+    view.show()
+    qtbot.waitExposed(view)
+    view.refresh(None)
+    view.outlineContent.header().resizeSection(6, 260)
+    qtbot.wait(50)
+    view.grab().save("/var/tmp/nw-outline-render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_zz_render_tmp.py -q -p no:cacheprovider 2>&1 | grep -E "passed|failed|Error" | head -3; rm -f tests/story/test_zz_render_tmp.py; ls -la /var/tmp/nw-outline-render.png; git status --short | grep -c zz_
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_render_tmp.py <<'EOF'
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+from novelwriter.story.outline import GuiStoryOutlineView
+from novelwriter.story.storysettings import CommentColumn, OutlineViewSettings
+
+
+@pytest.mark.gui
+def testRenderCommentColumns(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Synopsis and purpose", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Empty", ()),
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1100, 520)
+    view.show()
+    qtbot.waitExposed(view)
+    view.refresh(None)
+    view.outlineContent.header().resizeSection(6, 260)
+    qtbot.wait(50)
+    view.grab().save("/var/tmp/nw-outline-render.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_zz_render_tmp.py -q -p no:cacheprovider 2>&1 | grep -E "passed|failed|Error" | head -3; rm -f tests/story/test_zz_render_tmp.py; ls -la /var/tmp/nw-outline-render.png; git status --short | grep -c zz_
+  cat > tests/story/test_zz_render_tmp.py <<'EOF'
+import pytest
+
+from novelwriter.story.outline import GuiStoryOutlineView
+from novelwriter.story.storysettings import CommentColumn, OutlineViewSettings
+
+
+@pytest.mark.gui
+def testRenderCommentColumns(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Synopsis and purpose", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Empty", ()),
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1100, 520)
+    view.show()
+    qtbot.waitExposed(view)
+    view.refresh(None)
+    view.outlineContent.header().resizeSection(6, 260)
+    qtbot.wait(50)
+    view.grab().save("/var/tmp/nw-outline-render2.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_zz_render_tmp.py -q -p no:cacheprovider 2>&1 | grep -E "passed|failed" | head -2; rm -f tests/story/test_zz_render_tmp.py; git status --short | grep -c zz_; QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | head -5; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py" 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && cat > tests/story/test_zz_render_tmp.py <<'EOF'
+import pytest
+
+from novelwriter.story.outline import GuiStoryOutlineView
+from novelwriter.story.storysettings import CommentColumn, OutlineViewSettings
+
+
+@pytest.mark.gui
+def testRenderCommentColumns(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        CommentColumn("abc123", "Synopsis and purpose", ("summary", "note.Purpose")),
+        CommentColumn("def456", "Empty", ()),
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.resize(1100, 520)
+    view.show()
+    qtbot.waitExposed(view)
+    view.refresh(None)
+    view.outlineContent.header().resizeSection(6, 260)
+    qtbot.wait(50)
+    view.grab().save("/var/tmp/nw-outline-render2.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run --frozen --group test pytest tests/story/test_zz_render_tmp.py -q -p no:cacheprovider 2>&1 | grep -E "passed|failed" | head -2; rm -f tests/story/test_zz_render_tmp.py; git status --short | grep -c zz_; QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test coverage run --source=novelwriter -m pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | head -5; uv run --frozen --group test coverage report -m --include="novelwriter/story/outline.py" 2>&1 | tail -3
+  timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -30
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -30
+  timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -4; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story tests/models >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -2; QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | head -5
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -4; timeout 170 uv run --frozen --group lint ruff format novelwriter/story tests/story tests/models >/dev/null 2>&1; timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -2; QT_QPA_PLATFORM=offscreen timeout 400 uv run --frozen --group test pytest tests/story tests/models tests/core/test_indexdata.py -q -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | head -5
+  timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | head -3
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | head -3
+  timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -3; timeout 170 uv run --frozen --group lint ruff format --check novelwriter tests 2>&1 | tail -2; timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -1
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && timeout 170 uv run --frozen --group lint ruff check --output-format concise novelwriter tests 2>&1 | tail -3; timeout 170 uv run --frozen --group lint ruff format --check novelwriter tests 2>&1 | tail -2; timeout 500 uv run --frozen --group lint pyright novelwriter/story/outline.py novelwriter/story/storysettings.py novelwriter/models/outlinemodel.py 2>&1 | tail -1
+  QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run3.log 2>&1; grep -E "^FAILED|passed|failed" /var/tmp/nw-full-run3.log | tail -4 | cut -c1-180
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 590 uv run --frozen --group test pytest tests -q -p no:cacheprovider > /var/tmp/nw-full-run3.log 2>&1; grep -E "^FAILED|passed|failed" /var/tmp/nw-full-run3.log | tail -4 | cut -c1-180
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  mantida, conferir na #33: /tmp/.com.google.Chrome.v9RLvT
+  mantida, conferir na #33: /tmp/com.google.Chrome.chrome_chrome_url_fetcher_.B6Cvkj
+  mantida, conferir na #33: /tmp/com.google.Chrome.chrome_chrome_url_fetcher_.ZKFOvz
+  mantida, conferir na #33: /tmp/com.google.Chrome.chrome_chrome_url_fetcher_.f8ly7D
+  mantida, conferir na #33: /tmp/com.google.Chrome.chrome_chrome_url_fetcher_.lAGURi
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  /home/usuario/vv-config/claude/projects/-var-tmp-vv-execucoes-b-b-8-2-claude-code-2-copia
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

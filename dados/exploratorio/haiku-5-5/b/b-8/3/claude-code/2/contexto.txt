@@ -1,0 +1,1617 @@
+execucao: b/b-8/3/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-8/3/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 7c5deeacdd985e6db15f7f2246bbb88a2a5f3901, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de exploratorio/agents-md/repositorio-b.md
+  sha256: ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: 744a20e55d60daa19e863349b27824a53ca8afa2
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_outline.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  sed -n 30,80p tests/story/test_outline.py; echo ----; sed -n 160,300p tests/story/test_outline.py; echo ----; sed -n 40,70p tests/story/test_storysettings.py; echo ----; grep -n "Synopsis\|synopsis" tests/story/test_storyview.py tests/models/test_outlinemodel.py docs -r | head -30; echo ----; which uv; ls .venv 2>/dev/null | head -2
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && sed -n 30,80p tests/story/test_outline.py; echo ----; sed -n 160,300p tests/story/test_outline.py; echo ----; sed -n 40,70p tests/story/test_storysettings.py; echo ----; grep -n "Synopsis\|synopsis" tests/story/test_storyview.py tests/models/test_outlinemodel.py docs -r | head -30; echo ----; which uv; ls .venv 2>/dev/null | head -2
+  (uv sync --no-dev --group test > /tmp/uvsync.log 2>&1; echo "EXIT $?" >> /tmp/uvsync.log) ; tail -5 /tmp/uvsync.log; grep -n "def simplified" -A3 novelwriter/common.py; grep -n "U_LSEP\|LINE_SEP\|2028" novelwriter/constants.py | head -3; grep -n "^LINE_FLAGS\|^WRAP_FLAGS\|^ROW_PAD\|^MIN_LINES\|^MAX_LINES\|^ROW_EDGE" -A1 novelwriter/story/outline.py
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && (uv sync --no-dev --group test > /tmp/uvsync.log 2>&1; echo "EXIT $?" >> /tmp/uvsync.log) ; tail -5 /tmp/uvsync.log; grep -n "def simplified" -A3 novelwriter/common.py; grep -n "U_LSEP\|LINE_SEP\|2028" novelwriter/constants.py | head -3; grep -n "^LINE_FLAGS\|^WRAP_FLAGS\|^ROW_PAD\|^MIN_LINES\|^MAX_LINES\|^ROW_EDGE" -A1 novelwriter/story/outline.py
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | tail -15
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | tail -15
+  python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+
+def rep(old, new, count=1):
+    global s
+    assert s.count(old) == count, (s.count(old), old[:80])
+    s = s.replace(old, new)
+
+rep('''        # Comments
+        # ========
+
+        title = settings.getLabel("outline.grpComments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showSynopsis = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showSynopsis"), self.showSynopsis)
+''', '''        # Comments
+        # ========
+
+        title = settings.getLabel("outline.grpComments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.commentColumns = GuiCommentColumnsEditor(self)
+        self.form.addRow(self.tr("Comment columns"), self.commentColumns, stretch=(1, 2))
+''')
+
+rep('''        # Comments
+        self.showSynopsis.setChecked(settings.getBool("outline.showSynopsis"))
+''', '''        # Comments
+        self.commentColumns.setColumns(settings.getCommentColumns())
+''')
+
+rep('''        # Comments
+        settings.setValue("outline.showSynopsis", self.showSynopsis.isChecked())
+''', '''        # Comments
+        settings.setCommentColumns(self.commentColumns.getColumns())
+''')
+
+rep('''class GuiStoryOutlineTree(NTreeView):
+''', '''class GuiCommentColumnsEditor(QWidget):
+    """GUI: Comment Columns Editor.
+
+    Edits the comment columns of an outline view. Columns can be added,
+    renamed and deleted, and each column takes up to a set number of
+    comments, which can be added and removed. A comment already used in
+    a column is not offered in the other columns.
+    """
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+
+        self._columns: list[dict[str, Any]] = []
+        self._options = self._commentOptions()
+
+        self.columnList = QListWidget(self)
+        self.columnList.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.addColumnBtn = QPushButton(self.tr("Add Column"), self)
+        self.delColumnBtn = QPushButton(self.tr("Delete Column"), self)
+
+        self.columnName = QLineEdit(self)
+        self.itemLabel = QLabel(self)
+        self.itemList = QListWidget(self)
+        self.itemList.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.delItemBtn = QPushButton(self.tr("Remove Comment"), self)
+        self.itemSelect = QComboBox(self)
+        self.addItemBtn = QPushButton(self.tr("Add Comment"), self)
+
+        colBtns = QVBoxLayout()
+        colBtns.addWidget(self.addColumnBtn)
+        colBtns.addWidget(self.delColumnBtn)
+        colBtns.addStretch(1)
+
+        itemBtns = QVBoxLayout()
+        itemBtns.addWidget(self.delItemBtn)
+        itemBtns.addStretch(1)
+
+        addBox = QHBoxLayout()
+        addBox.addWidget(self.itemSelect, 1)
+        addBox.addWidget(self.addItemBtn)
+
+        nameBox = QHBoxLayout()
+        nameBox.addWidget(QLabel(self.tr("Column name"), self))
+        nameBox.addWidget(self.columnName, 1)
+
+        colBox = QHBoxLayout()
+        colBox.addWidget(self.columnList, 1)
+        colBox.addLayout(colBtns)
+
+        itemBox = QHBoxLayout()
+        itemBox.addWidget(self.itemList, 1)
+        itemBox.addLayout(itemBtns)
+
+        outerBox = QVBoxLayout()
+        outerBox.setContentsMargins(0, 0, 0, 0)
+        outerBox.addLayout(colBox, 1)
+        outerBox.addLayout(nameBox)
+        outerBox.addWidget(self.itemLabel)
+        outerBox.addLayout(itemBox, 1)
+        outerBox.addLayout(addBox)
+        self.setLayout(outerBox)
+
+        self.columnList.currentRowChanged.connect(self._columnChanged)
+        self.itemList.currentRowChanged.connect(self._itemChanged)
+        self.addColumnBtn.clicked.connect(self._addColumn)
+        self.delColumnBtn.clicked.connect(self._deleteColumn)
+        self.columnName.editingFinished.connect(self._renameColumn)
+        self.addItemBtn.clicked.connect(self._addComment)
+        self.delItemBtn.clicked.connect(self._removeComment)
+
+    ##
+    #  Methods
+    ##
+
+    def setColumns(self, columns: list[dict[str, Any]]) -> None:
+        """Set the comment columns to edit."""
+        self._columns = [{**column, "items": list(column["items"])} for column in columns]
+        self._refreshColumns(0)
+
+    def getColumns(self) -> list[dict[str, Any]]:
+        """Return a copy of the comment columns being edited."""
+        return [{**column, "items": list(column["items"])} for column in self._columns]
+
+    ##
+    #  Internal Functions
+    ##
+
+    @staticmethod
+    def _commentOptions() -> list[tuple[str, str]]:
+        """Return the comment items that can be added to a column, with
+        their labels. Keys are only offered once, regardless of case.
+        """
+        index = SHARED.project.index
+        items = [SYNOPSIS_ITEM]
+        items += [f"story.{key}" for key in sorted(index.getStoryKeys(), key=str.lower)]
+        items += [f"note.{key}" for key in sorted(index.getNoteKeys(), key=str.lower)]
+        seen: set[str] = set()
+        options: list[tuple[str, str]] = []
+        for item in items:
+            if isCommentItem(item) and item.lower() not in seen:
+                seen.add(item.lower())
+                options.append((item, commentLabel(item)))
+        return options
+
+    def _currentColumn(self) -> dict[str, Any] | None:
+        """Return the selected column, if any."""
+        row = self.columnList.currentRow()
+        return self._columns[row] if 0 <= row < len(self._columns) else None
+
+    def _refreshColumns(self, row: int) -> None:
+        """Repopulate the column list and select a row."""
+        self.columnList.blockSignals(True)
+        self.columnList.clear()
+        for column in self._columns:
+            self.columnList.addItem(QListWidgetItem(column["name"]))
+        self.columnList.setCurrentRow(row if 0 <= row < len(self._columns) else -1)
+        self.columnList.blockSignals(False)
+        self._showColumn()
+
+    def _showColumn(self) -> None:
+        """Show the content of the selected column."""
+        column = self._currentColumn()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+
+    def _refreshItems(self, row: int) -> None:
+        """Repopulate the comment list of the selected column, and the
+        comments that can still be added to it.
+        """
+        column = self._currentColumn()
+        items = column["items"] if column else []
+        self.itemList.blockSignals(True)
+        self.itemList.clear()
+        for item in items:
+            self.itemList.addItem(QListWidgetItem(commentLabel(item)))
+        self.itemList.setCurrentRow(row if 0 <= row < len(items) else -1)
+        self.itemList.blockSignals(False)
+
+        used = {item.lower() for col in self._columns for item in col["items"]}
+        self.itemSelect.clear()
+        for item, label in self._options:
+            if item.lower() not in used:
+                self.itemSelect.addItem(label, item)
+
+        full = len(items) >= COMMENT_LIMIT
+        self.itemLabel.setText(self.tr("Comments in column ({0} of {1})").format(len(items), COMMENT_LIMIT))
+        self.addItemBtn.setEnabled(column is not None and not full and self.itemSelect.count() > 0)
+        self.delItemBtn.setEnabled(column is not None and self.itemList.currentRow() >= 0)
+
+    ##
+    #  Private Slots
+    ##
+
+    @pyqtSlot(int)
+    def _columnChanged(self, row: int) -> None:
+        """Show the column that was selected."""
+        self._showColumn()
+
+    @pyqtSlot(int)
+    def _itemChanged(self, row: int) -> None:
+        """Update the state of the remove button."""
+        self.delItemBtn.setEnabled(row >= 0)
+
+    @pyqtSlot()
+    def _addColumn(self) -> None:
+        """Add a new comment column and select it."""
+        used = {column["id"] for column in self._columns}
+        name = self.tr("Comments {0}").format(len(self._columns) + 1)
+        self._columns.append({"id": newColumnID(used), "name": name, "items": []})
+        self._refreshColumns(len(self._columns) - 1)
+        self.columnName.setFocus()
+        self.columnName.selectAll()
+
+    @pyqtSlot()
+    def _deleteColumn(self) -> None:
+        """Delete the selected column. The last column is kept."""
+        row = self.columnList.currentRow()
+        if 0 <= row < len(self._columns) and len(self._columns) > 1:
+            self._columns.pop(row)
+            self._refreshColumns(min(row, len(self._columns) - 1))
+
+    @pyqtSlot()
+    def _renameColumn(self) -> None:
+        """Rename the selected column. An empty name is not accepted."""
+        column = self._currentColumn()
+        if column is None:
+            return
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            self.columnList.currentItem().setText(name)
+        self.columnName.setText(column["name"])
+
+    @pyqtSlot()
+    def _addComment(self) -> None:
+        """Add the selected comment to the selected column."""
+        column = self._currentColumn()
+        item = self.itemSelect.currentData()
+        if column is not None and isinstance(item, str) and len(column["items"]) < COMMENT_LIMIT:
+            column["items"].append(item)
+            self._refreshItems(len(column["items"]) - 1)
+
+    @pyqtSlot()
+    def _removeComment(self) -> None:
+        """Remove the selected comment from the selected column."""
+        column = self._currentColumn()
+        row = self.itemList.currentRow()
+        if column is not None and 0 <= row < len(column["items"]):
+            column["items"].pop(row)
+            self._refreshItems(min(row, len(column["items"]) - 1))
+
+
+class GuiStoryOutlineTree(NTreeView):
+''')
+
+rep('''from PyQt6.QtCore import QModelIndex, QPoint, QPointF, QRect, QSize, Qt
+''', '''from PyQt6.QtCore import QModelIndex, QPoint, QPointF, QRect, QSize, Qt, pyqtSlot
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+
+def rep(old, new, count=1):
+    global s
+    assert s.count(old) == count, (s.count(old), old[:80])
+    s = s.replace(old, new)
+
+rep('''        # Comments
+        # ========
+
+        title = settings.getLabel("outline.grpComments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showSynopsis = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showSynopsis"), self.showSynopsis)
+''', '''        # Comments
+        # ========
+
+        title = settings.getLabel("outline.grpComments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.commentColumns = GuiCommentColumnsEditor(self)
+        self.form.addRow(self.tr("Comment columns"), self.commentColumns, stretch=(1, 2))
+''')
+
+rep('''        # Comments
+        self.showSynopsis.setChecked(settings.getBool("outline.showSynopsis"))
+''', '''        # Comments
+        self.commentColumns.setColumns(settings.getCommentColumns())
+''')
+
+rep('''        # Comments
+        settings.setValue("outline.showSynopsis", self.showSynopsis.isChecked())
+''', '''        # Comments
+        settings.setCommentColumns(self.commentColumns.getColumns())
+''')
+
+rep('''class GuiStoryOutlineTree(NTreeView):
+''', '''class GuiCommentColumnsEditor(QWidget):
+    """GUI: Comment Columns Editor.
+
+    Edits the comment columns of an outline view. Columns can be added,
+    renamed and deleted, and each column takes up to a set number of
+    comments, which can be added and removed. A comment already used in
+    a column is not offered in the other columns.
+    """
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+
+        self._columns: list[dict[str, Any]] = []
+        self._options = self._commentOptions()
+
+        self.columnList = QListWidget(self)
+        self.columnList.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.addColumnBtn = QPushButton(self.tr("Add Column"), self)
+        self.delColumnBtn = QPushButton(self.tr("Delete Column"), self)
+
+        self.columnName = QLineEdit(self)
+        self.itemLabel = QLabel(self)
+        self.itemList = QListWidget(self)
+        self.itemList.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.delItemBtn = QPushButton(self.tr("Remove Comment"), self)
+        self.itemSelect = QComboBox(self)
+        self.addItemBtn = QPushButton(self.tr("Add Comment"), self)
+
+        colBtns = QVBoxLayout()
+        colBtns.addWidget(self.addColumnBtn)
+        colBtns.addWidget(self.delColumnBtn)
+        colBtns.addStretch(1)
+
+        itemBtns = QVBoxLayout()
+        itemBtns.addWidget(self.delItemBtn)
+        itemBtns.addStretch(1)
+
+        addBox = QHBoxLayout()
+        addBox.addWidget(self.itemSelect, 1)
+        addBox.addWidget(self.addItemBtn)
+
+        nameBox = QHBoxLayout()
+        nameBox.addWidget(QLabel(self.tr("Column name"), self))
+        nameBox.addWidget(self.columnName, 1)
+
+        colBox = QHBoxLayout()
+        colBox.addWidget(self.columnList, 1)
+        colBox.addLayout(colBtns)
+
+        itemBox = QHBoxLayout()
+        itemBox.addWidget(self.itemList, 1)
+        itemBox.addLayout(itemBtns)
+
+        outerBox = QVBoxLayout()
+        outerBox.setContentsMargins(0, 0, 0, 0)
+        outerBox.addLayout(colBox, 1)
+        outerBox.addLayout(nameBox)
+        outerBox.addWidget(self.itemLabel)
+        outerBox.addLayout(itemBox, 1)
+        outerBox.addLayout(addBox)
+        self.setLayout(outerBox)
+
+        self.columnList.currentRowChanged.connect(self._columnChanged)
+        self.itemList.currentRowChanged.connect(self._itemChanged)
+        self.addColumnBtn.clicked.connect(self._addColumn)
+        self.delColumnBtn.clicked.connect(self._deleteColumn)
+        self.columnName.editingFinished.connect(self._renameColumn)
+        self.addItemBtn.clicked.connect(self._addComment)
+        self.delItemBtn.clicked.connect(self._removeComment)
+
+    ##
+    #  Methods
+    ##
+
+    def setColumns(self, columns: list[dict[str, Any]]) -> None:
+        """Set the comment columns to edit."""
+        self._columns = [{**column, "items": list(column["items"])} for column in columns]
+        self._refreshColumns(0)
+
+    def getColumns(self) -> list[dict[str, Any]]:
+        """Return a copy of the comment columns being edited."""
+        return [{**column, "items": list(column["items"])} for column in self._columns]
+
+    ##
+    #  Internal Functions
+    ##
+
+    @staticmethod
+    def _commentOptions() -> list[tuple[str, str]]:
+        """Return the comment items that can be added to a column, with
+        their labels. Keys are only offered once, regardless of case.
+        """
+        index = SHARED.project.index
+        items = [SYNOPSIS_ITEM]
+        items += [f"story.{key}" for key in sorted(index.getStoryKeys(), key=str.lower)]
+        items += [f"note.{key}" for key in sorted(index.getNoteKeys(), key=str.lower)]
+        seen: set[str] = set()
+        options: list[tuple[str, str]] = []
+        for item in items:
+            if isCommentItem(item) and item.lower() not in seen:
+                seen.add(item.lower())
+                options.append((item, commentLabel(item)))
+        return options
+
+    def _currentColumn(self) -> dict[str, Any] | None:
+        """Return the selected column, if any."""
+        row = self.columnList.currentRow()
+        return self._columns[row] if 0 <= row < len(self._columns) else None
+
+    def _refreshColumns(self, row: int) -> None:
+        """Repopulate the column list and select a row."""
+        self.columnList.blockSignals(True)
+        self.columnList.clear()
+        for column in self._columns:
+            self.columnList.addItem(QListWidgetItem(column["name"]))
+        self.columnList.setCurrentRow(row if 0 <= row < len(self._columns) else -1)
+        self.columnList.blockSignals(False)
+        self._showColumn()
+
+    def _showColumn(self) -> None:
+        """Show the content of the selected column."""
+        column = self._currentColumn()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+
+    def _refreshItems(self, row: int) -> None:
+        """Repopulate the comment list of the selected column, and the
+        comments that can still be added to it.
+        """
+        column = self._currentColumn()
+        items = column["items"] if column else []
+        self.itemList.blockSignals(True)
+        self.itemList.clear()
+        for item in items:
+            self.itemList.addItem(QListWidgetItem(commentLabel(item)))
+        self.itemList.setCurrentRow(row if 0 <= row < len(items) else -1)
+        self.itemList.blockSignals(False)
+
+        used = {item.lower() for col in self._columns for item in col["items"]}
+        self.itemSelect.clear()
+        for item, label in self._options:
+            if item.lower() not in used:
+                self.itemSelect.addItem(label, item)
+
+        full = len(items) >= COMMENT_LIMIT
+        self.itemLabel.setText(self.tr("Comments in column ({0} of {1})").format(len(items), COMMENT_LIMIT))
+        self.addItemBtn.setEnabled(column is not None and not full and self.itemSelect.count() > 0)
+        self.delItemBtn.setEnabled(column is not None and self.itemList.currentRow() >= 0)
+
+    ##
+    #  Private Slots
+    ##
+
+    @pyqtSlot(int)
+    def _columnChanged(self, row: int) -> None:
+        """Show the column that was selected."""
+        self._showColumn()
+
+    @pyqtSlot(int)
+    def _itemChanged(self, row: int) -> None:
+        """Update the state of the remove button."""
+        self.delItemBtn.setEnabled(row >= 0)
+
+    @pyqtSlot()
+    def _addColumn(self) -> None:
+        """Add a new comment column and select it."""
+        used = {column["id"] for column in self._columns}
+        name = self.tr("Comments {0}").format(len(self._columns) + 1)
+        self._columns.append({"id": newColumnID(used), "name": name, "items": []})
+        self._refreshColumns(len(self._columns) - 1)
+        self.columnName.setFocus()
+        self.columnName.selectAll()
+
+    @pyqtSlot()
+    def _deleteColumn(self) -> None:
+        """Delete the selected column. The last column is kept."""
+        row = self.columnList.currentRow()
+        if 0 <= row < len(self._columns) and len(self._columns) > 1:
+            self._columns.pop(row)
+            self._refreshColumns(min(row, len(self._columns) - 1))
+
+    @pyqtSlot()
+    def _renameColumn(self) -> None:
+        """Rename the selected column. An empty name is not accepted."""
+        column = self._currentColumn()
+        if column is None:
+            return
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            self.columnList.currentItem().setText(name)
+        self.columnName.setText(column["name"])
+
+    @pyqtSlot()
+    def _addComment(self) -> None:
+        """Add the selected comment to the selected column."""
+        column = self._currentColumn()
+        item = self.itemSelect.currentData()
+        if column is not None and isinstance(item, str) and len(column["items"]) < COMMENT_LIMIT:
+            column["items"].append(item)
+            self._refreshItems(len(column["items"]) - 1)
+
+    @pyqtSlot()
+    def _removeComment(self) -> None:
+        """Remove the selected comment from the selected column."""
+        column = self._currentColumn()
+        row = self.itemList.currentRow()
+        if column is not None and 0 <= row < len(column["items"]):
+            column["items"].pop(row)
+            self._refreshItems(min(row, len(column["items"]) - 1))
+
+
+class GuiStoryOutlineTree(NTreeView):
+''')
+
+rep('''from PyQt6.QtCore import QModelIndex, QPoint, QPointF, QRect, QSize, Qt
+''', '''from PyQt6.QtCore import QModelIndex, QPoint, QPointF, QRect, QSize, Qt, pyqtSlot
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -40
+  python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:70]
+    s = s.replace(old, new)
+rep('''        self._columns: list[dict[str, Any]] = []
+        self._options = self._commentOptions()
+''', '''        self._columns: list[dict[str, Any]] = []
+        self._shownRow = -1
+        self._options = self._commentOptions()
+''')
+rep('''        column = self._currentColumn()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+''', '''        column = self._currentColumn()
+        self._shownRow = self.columnList.currentRow()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+''')
+rep('''        """Rename the selected column. An empty name is not accepted."""
+        column = self._currentColumn()
+        if column is None:
+            return
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            self.columnList.currentItem().setText(name)
+        self.columnName.setText(column["name"])
+''', '''        """Rename the column shown in the name field. An empty name is
+        not accepted. The shown column is used, as the selection may
+        already have moved to another column when the field is left.
+        """
+        if not 0 <= self._shownRow < len(self._columns):
+            return
+        column = self._columns[self._shownRow]
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            if item := self.columnList.item(self._shownRow):
+                item.setText(name)
+        self.columnName.setText(column["name"])
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+uv run ruff check novelwriter && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | tail -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:70]
+    s = s.replace(old, new)
+rep('''        self._columns: list[dict[str, Any]] = []
+        self._options = self._commentOptions()
+''', '''        self._columns: list[dict[str, Any]] = []
+        self._shownRow = -1
+        self._options = self._commentOptions()
+''')
+rep('''        column = self._currentColumn()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+''', '''        column = self._currentColumn()
+        self._shownRow = self.columnList.currentRow()
+        self.columnName.setEnabled(column is not None)
+        self.delColumnBtn.setEnabled(column is not None and len(self._columns) > 1)
+        self.columnName.setText(column["name"] if column else "")
+        self._refreshItems(0)
+''')
+rep('''        """Rename the selected column. An empty name is not accepted."""
+        column = self._currentColumn()
+        if column is None:
+            return
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            self.columnList.currentItem().setText(name)
+        self.columnName.setText(column["name"])
+''', '''        """Rename the column shown in the name field. An empty name is
+        not accepted. The shown column is used, as the selection may
+        already have moved to another column when the field is left.
+        """
+        if not 0 <= self._shownRow < len(self._columns):
+            return
+        column = self._columns[self._shownRow]
+        if name := simplified(self.columnName.text()):
+            column["name"] = name
+            if item := self.columnList.item(self._shownRow):
+                item.setText(name)
+        self.columnName.setText(column["name"])
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+uv run ruff check novelwriter && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | tail -40
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py::testStoryOutline_Settings tests/story/test_storysettings.py::testStoryViewSettings_Values tests/models/test_outlinemodel.py::testOutlineModel_Interface -q --timeout=60 -p no:logging 2>&1 | grep -B12 "^E " | head -120
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py::testStoryOutline_Settings tests/story/test_storysettings.py::testStoryViewSettings_Values tests/models/test_outlinemodel.py::testOutlineModel_Interface -q --timeout=60 -p no:logging 2>&1 | grep -B12 "^E " | head -120
+  python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, (s.count(old), old[:70])
+    s = s.replace(old, new)
+
+rep('''    "outline.showSynopsis",
+''', '')
+rep('''    assert [tree.isColumnHidden(c) for c in range(7)] == [False, True, True, True, True, True, True]
+''', '''    # The default comment column stays visible, as it is set by the comment columns
+    assert [tree.isColumnHidden(c) for c in range(8)] == [False, True, True, True, True, True, False, False]
+''')
+
+rep('''    # Move and resize columns, and hide one
+    header.moveSection(header.visualIndex(OutlineModel.C_SYNOPSIS), 1)
+    header.resizeSection(OutlineModel.C_TITLE, 300)
+    header.resizeSection(OutlineModel.C_SYNOPSIS, 250)
+''', '''    # Move and resize columns, and hide one
+    header.moveSection(header.visualIndex(OutlineModel.C_COMMENT), 1)
+    header.resizeSection(OutlineModel.C_TITLE, 300)
+    header.resizeSection(OutlineModel.C_COMMENT, 250)
+''')
+rep('''    assert view.settings.getState("columns") == {
+        "title": 300,
+        "synopsis": 250,
+''', '''    assert view.settings.getState("columns") == {
+        "title": 300,
+        "comment.default": 250,
+''')
+rep('''    assert [header.logicalIndex(i) for i in range(7)] == [
+        OutlineModel.C_TITLE,
+        OutlineModel.C_SYNOPSIS,
+''', '''    assert [header.logicalIndex(i) for i in range(7)] == [
+        OutlineModel.C_TITLE,
+        OutlineModel.C_COMMENT,
+''')
+rep('''    assert header.sectionSize(OutlineModel.C_TITLE) == 300
+    assert header.sectionSize(OutlineModel.C_SYNOPSIS) == 250
+''', '''    assert header.sectionSize(OutlineModel.C_TITLE) == 300
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 250
+''')
+rep('''    # A hidden column without a previous width gets the default width
+    settings = OutlineViewSettings()
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.setColumnHidden(OutlineModel.C_CUSTOM, True)
+    tree.saveColumnState()
+    assert settings.getState("columns")["custom"] == 160
+
+    # The stretched last column keeps its previous width
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"synopsis": 300})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.saveColumnState()
+    assert settings.getState("columns")["synopsis"] == 300
+''', '''    # A hidden column without a previous width gets the default width
+    settings = OutlineViewSettings()
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.refresh(None)
+    tree.setColumnHidden(OutlineModel.C_CUSTOM, True)
+    tree.saveColumnState()
+    assert settings.getState("columns")["custom"] == 160
+
+    # The stretched last column keeps its previous width
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"comment.default": 300})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.refresh(None)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.default"] == 300
+
+    # Nothing is saved for an outline that has not been built
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"plot": 200})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.saveColumnState()
+    assert settings.getState("columns") == {"plot": 200}
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 -p no:logging 2>&1 | grep -E "^E  |passed|failed|FAILED" | head -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, (s.count(old), old[:70])
+    s = s.replace(old, new)
+
+rep('''    "outline.showSynopsis",
+''', '')
+rep('''    assert [tree.isColumnHidden(c) for c in range(7)] == [False, True, True, True, True, True, True]
+''', '''    # The default comment column stays visible, as it is set by the comment columns
+    assert [tree.isColumnHidden(c) for c in range(8)] == [False, True, True, True, True, True, False, False]
+''')
+
+rep('''    # Move and resize columns, and hide one
+    header.moveSection(header.visualIndex(OutlineModel.C_SYNOPSIS), 1)
+    header.resizeSection(OutlineModel.C_TITLE, 300)
+    header.resizeSection(OutlineModel.C_SYNOPSIS, 250)
+''', '''    # Move and resize columns, and hide one
+    header.moveSection(header.visualIndex(OutlineModel.C_COMMENT), 1)
+    header.resizeSection(OutlineModel.C_TITLE, 300)
+    header.resizeSection(OutlineModel.C_COMMENT, 250)
+''')
+rep('''    assert view.settings.getState("columns") == {
+        "title": 300,
+        "synopsis": 250,
+''', '''    assert view.settings.getState("columns") == {
+        "title": 300,
+        "comment.default": 250,
+''')
+rep('''    assert [header.logicalIndex(i) for i in range(7)] == [
+        OutlineModel.C_TITLE,
+        OutlineModel.C_SYNOPSIS,
+''', '''    assert [header.logicalIndex(i) for i in range(7)] == [
+        OutlineModel.C_TITLE,
+        OutlineModel.C_COMMENT,
+''')
+rep('''    assert header.sectionSize(OutlineModel.C_TITLE) == 300
+    assert header.sectionSize(OutlineModel.C_SYNOPSIS) == 250
+''', '''    assert header.sectionSize(OutlineModel.C_TITLE) == 300
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 250
+''')
+rep('''    # A hidden column without a previous width gets the default width
+    settings = OutlineViewSettings()
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.setColumnHidden(OutlineModel.C_CUSTOM, True)
+    tree.saveColumnState()
+    assert settings.getState("columns")["custom"] == 160
+
+    # The stretched last column keeps its previous width
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"synopsis": 300})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.saveColumnState()
+    assert settings.getState("columns")["synopsis"] == 300
+''', '''    # A hidden column without a previous width gets the default width
+    settings = OutlineViewSettings()
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.refresh(None)
+    tree.setColumnHidden(OutlineModel.C_CUSTOM, True)
+    tree.saveColumnState()
+    assert settings.getState("columns")["custom"] == 160
+
+    # The stretched last column keeps its previous width
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"comment.default": 300})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.refresh(None)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.default"] == 300
+
+    # Nothing is saved for an outline that has not been built
+    settings = OutlineViewSettings()
+    settings.setState("columns", {"plot": 200})
+    tree = GuiStoryOutlineView(nwGUI, settings).outlineContent
+    tree.saveColumnState()
+    assert settings.getState("columns") == {"plot": 200}
+''')
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 -p no:logging 2>&1 | grep -E "^E  |passed|failed|FAILED" | head -40
+  grep -n "columnCount(root) == 7\|columnCount(root) == 6" tests/models/test_outlinemodel.py && sed -i 's/    assert model.columnCount(root) == 7$/    assert model.columnCount(root) == 6/' tests/models/test_outlinemodel.py && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | grep -E "^E  |passed|failed|FAILED" | head -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && grep -n "columnCount(root) == 7\|columnCount(root) == 6" tests/models/test_outlinemodel.py && sed -i 's/    assert model.columnCount(root) == 7$/    assert model.columnCount(root) == 6/' tests/models/test_outlinemodel.py && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/core/test_storage.py -q --timeout=60 2>&1 | grep -E "^E  |passed|failed|FAILED" | head -40
+  python3 - <<'PYEOF'
+# ---------- storysettings tests
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''from novelwriter.story.storysettings import OutlineViewSettings, StoryViewCollection, StoryViewSettings
+''', '''from novelwriter.story.storysettings import (
+    OutlineViewSettings,
+    StoryViewCollection,
+    StoryViewSettings,
+    isCommentItem,
+    newColumnID,
+)
+''', 1)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.core
+def testStoryViewSettings_CommentColumns():
+    """Test the comment columns of an outline view."""
+    view = OutlineViewSettings()
+
+    # The default column with the synopsis is used when none are set
+    default = [{"id": "default", "name": "Comments", "items": ["summary"]}]
+    assert view.getCommentColumns() == default
+    assert view.changed is False
+
+    # Only valid comment items are accepted, each only once, up to the limit
+    view.setCommentColumns([
+        {"id": "a1b2c3d4", "name": " Notes  here ", "items": [
+            "summary", "story.Nome", "STORY.x", "note.Nota", "Summary", "note.", "story.Two Words",
+        ]},
+        {"id": "a1b2c3d4", "name": "Repeated", "items": []},
+        {"id": "bad id", "name": "Invalid ID", "items": []},
+        {"id": "e5f6a7b8", "name": "   ", "items": []},
+        {"id": "c9d0e1f2", "name": "Extra", "items": [
+            "story.nome", "note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco", "note.Seis",
+        ]},
+        "not a column",
+        None,
+    ])
+    assert view.changed is True
+    assert view.getCommentColumns() == [
+        {"id": "a1b2c3d4", "name": "Notes here", "items": ["summary", "story.Nome", "note.Nota"]},
+        {"id": "c9d0e1f2", "name": "Extra", "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"]},
+    ]
+
+    # Copies are returned, so changing them does not change the view
+    columns = view.getCommentColumns()
+    columns[0]["items"].append("note.Changed")
+    assert view.getCommentColumns()[0]["items"] == ["summary", "story.Nome", "note.Nota"]
+
+    # The columns are saved with the view, and read back when loaded
+    data = view.pack()
+    assert data["settings"]["outline.commentColumns"] == view.getCommentColumns()
+    loaded = StoryViewSettings.fromDict(data)
+    assert isinstance(loaded, OutlineViewSettings)
+    assert loaded.getCommentColumns() == view.getCommentColumns()
+    assert loaded.changed is False
+    assert view.copy().getCommentColumns() == view.getCommentColumns()
+
+    # Invalid stored data falls back to the default column
+    view.setCommentColumns("invalid")
+    assert view.getCommentColumns() == default
+    loaded = StoryViewSettings.fromDict({"kind": "outline", "settings": {"outline.commentColumns": [{}]}})
+    assert loaded is not None
+    assert loaded.getCommentColumns() == default
+
+    # The old synopsis switch is no longer used
+    loaded = StoryViewSettings.fromDict({"kind": "outline", "settings": {"outline.showSynopsis": False}})
+    assert loaded is not None
+    assert loaded.getCommentColumns() == default
+    assert "outline.showSynopsis" not in loaded.pack()["settings"]
+
+
+@pytest.mark.core
+def testStoryViewSettings_CommentItems():
+    """Test the helpers for comment items and column identifiers."""
+    assert isCommentItem("summary")
+    assert isCommentItem("story.Nome")
+    assert isCommentItem("note.a")
+    assert not isCommentItem("story.")
+    assert not isCommentItem("story.Two Words")
+    assert not isCommentItem("char.Nome")
+    assert not isCommentItem("Summary.x")
+    assert not isCommentItem(None)
+
+    used = {"a1b2c3d4"}
+    columnID = newColumnID(used)
+    assert columnID not in used
+    assert len(columnID) == 8
+'''
+open(p, "w", encoding="utf-8").write(s)
+
+# ---------- outline model tests
+p = "tests/models/test_outlinemodel.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''from novelwriter.constants import nwKeyWords
+from novelwriter.models.outlinemodel import BLANK_STYLE, NODE_FLAGS, OutlineModel, OutlineNode
+''', '''from novelwriter.constants import nwKeyWords
+from novelwriter.core.index import IndexCache, TagsIndex
+from novelwriter.core.indexdata import IndexHeading
+from novelwriter.models.outlinemodel import BLANK_STYLE, NODE_FLAGS, CommentColumn, OutlineModel, OutlineNode
+''', 1)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.core
+def testOutlineModel_CommentColumns(nwGUI, prjLipsum):
+    """Test the comment columns of the outline model."""
+    assert nwGUI.openProject(prjLipsum)
+    index = SHARED.project.index
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+
+    # Comment columns follow the fixed columns
+    model = OutlineModel()
+    columns = [
+        CommentColumn("Notes", (("summary", "Synopsis"), ("story.nome", "Story Structure (Nome)"))),
+        CommentColumn("Empty", ()),
+    ]
+    model.buildOutline(index, None, {2}, columns=columns)
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENT, horizontal, QtDisplayRole) == "Notes"
+    assert model.headerData(OutlineModel.C_COMMENT + 1, horizontal, QtDisplayRole) == "Empty"
+    assert model.headerData(OutlineModel.C_COMMENT + 2, horizontal, QtDisplayRole) is None
+
+    model.buildOutline(index, None, {2})
+    assert model.columnCount(root) == 6
+
+    # Comments are matched without case, repeated keys are joined, and empty lines are removed
+    cache = IndexCache(TagsIndex())
+    heading = IndexHeading(cache, "T0001")
+    heading.unpackData({
+        "meta": {"level": "H2", "title": "Chapter"},
+        "summary": "First line.",
+        "story.Nome": "Scene\\n\\n   \\nEnd",
+        "story.nome": "Extra",
+        "note.Other": "Not in the column",
+    })
+    node = OutlineNode("handle", "T0001", heading, model._labels, BLANK_STYLE, columns)
+    assert node.commentBlocks(0) == [("Synopsis", "First line."), ("Story Structure (Nome)", "Scene\\nEnd\\nExtra")]
+    assert node.commentBlocks(1) == []
+    assert node.commentBlocks(2) == []
+
+    # A node without a heading has no comments
+    assert OutlineNode("", "", None, model._labels, BLANK_STYLE, columns).commentBlocks(0) == []
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_storysettings.py tests/models/test_outlinemodel.py -q --timeout=60 2>&1 | grep -E "^E  |passed|failed|FAILED|Error" | head -30
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+# ---------- storysettings tests
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''from novelwriter.story.storysettings import OutlineViewSettings, StoryViewCollection, StoryViewSettings
+''', '''from novelwriter.story.storysettings import (
+    OutlineViewSettings,
+    StoryViewCollection,
+    StoryViewSettings,
+    isCommentItem,
+    newColumnID,
+)
+''', 1)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.core
+def testStoryViewSettings_CommentColumns():
+    """Test the comment columns of an outline view."""
+    view = OutlineViewSettings()
+
+    # The default column with the synopsis is used when none are set
+    default = [{"id": "default", "name": "Comments", "items": ["summary"]}]
+    assert view.getCommentColumns() == default
+    assert view.changed is False
+
+    # Only valid comment items are accepted, each only once, up to the limit
+    view.setCommentColumns([
+        {"id": "a1b2c3d4", "name": " Notes  here ", "items": [
+            "summary", "story.Nome", "STORY.x", "note.Nota", "Summary", "note.", "story.Two Words",
+        ]},
+        {"id": "a1b2c3d4", "name": "Repeated", "items": []},
+        {"id": "bad id", "name": "Invalid ID", "items": []},
+        {"id": "e5f6a7b8", "name": "   ", "items": []},
+        {"id": "c9d0e1f2", "name": "Extra", "items": [
+            "story.nome", "note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco", "note.Seis",
+        ]},
+        "not a column",
+        None,
+    ])
+    assert view.changed is True
+    assert view.getCommentColumns() == [
+        {"id": "a1b2c3d4", "name": "Notes here", "items": ["summary", "story.Nome", "note.Nota"]},
+        {"id": "c9d0e1f2", "name": "Extra", "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"]},
+    ]
+
+    # Copies are returned, so changing them does not change the view
+    columns = view.getCommentColumns()
+    columns[0]["items"].append("note.Changed")
+    assert view.getCommentColumns()[0]["items"] == ["summary", "story.Nome", "note.Nota"]
+
+    # The columns are saved with the view, and read back when loaded
+    data = view.pack()
+    assert data["settings"]["outline.commentColumns"] == view.getCommentColumns()
+    loaded = StoryViewSettings.fromDict(data)
+    assert isinstance(loaded, OutlineViewSettings)
+    assert loaded.getCommentColumns() == view.getCommentColumns()
+    assert loaded.changed is False
+    assert view.copy().getCommentColumns() == view.getCommentColumns()
+
+    # Invalid stored data falls back to the default column
+    view.setCommentColumns("invalid")
+    assert view.getCommentColumns() == default
+    loaded = StoryViewSettings.fromDict({"kind": "outline", "settings": {"outline.commentColumns": [{}]}})
+    assert loaded is not None
+    assert loaded.getCommentColumns() == default
+
+    # The old synopsis switch is no longer used
+    loaded = StoryViewSettings.fromDict({"kind": "outline", "settings": {"outline.showSynopsis": False}})
+    assert loaded is not None
+    assert loaded.getCommentColumns() == default
+    assert "outline.showSynopsis" not in loaded.pack()["settings"]
+
+
+@pytest.mark.core
+def testStoryViewSettings_CommentItems():
+    """Test the helpers for comment items and column identifiers."""
+    assert isCommentItem("summary")
+    assert isCommentItem("story.Nome")
+    assert isCommentItem("note.a")
+    assert not isCommentItem("story.")
+    assert not isCommentItem("story.Two Words")
+    assert not isCommentItem("char.Nome")
+    assert not isCommentItem("Summary.x")
+    assert not isCommentItem(None)
+
+    used = {"a1b2c3d4"}
+    columnID = newColumnID(used)
+    assert columnID not in used
+    assert len(columnID) == 8
+'''
+open(p, "w", encoding="utf-8").write(s)
+
+# ---------- outline model tests
+p = "tests/models/test_outlinemodel.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''from novelwriter.constants import nwKeyWords
+from novelwriter.models.outlinemodel import BLANK_STYLE, NODE_FLAGS, OutlineModel, OutlineNode
+''', '''from novelwriter.constants import nwKeyWords
+from novelwriter.core.index import IndexCache, TagsIndex
+from novelwriter.core.indexdata import IndexHeading
+from novelwriter.models.outlinemodel import BLANK_STYLE, NODE_FLAGS, CommentColumn, OutlineModel, OutlineNode
+''', 1)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.core
+def testOutlineModel_CommentColumns(nwGUI, prjLipsum):
+    """Test the comment columns of the outline model."""
+    assert nwGUI.openProject(prjLipsum)
+    index = SHARED.project.index
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+
+    # Comment columns follow the fixed columns
+    model = OutlineModel()
+    columns = [
+        CommentColumn("Notes", (("summary", "Synopsis"), ("story.nome", "Story Structure (Nome)"))),
+        CommentColumn("Empty", ()),
+    ]
+    model.buildOutline(index, None, {2}, columns=columns)
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENT, horizontal, QtDisplayRole) == "Notes"
+    assert model.headerData(OutlineModel.C_COMMENT + 1, horizontal, QtDisplayRole) == "Empty"
+    assert model.headerData(OutlineModel.C_COMMENT + 2, horizontal, QtDisplayRole) is None
+
+    model.buildOutline(index, None, {2})
+    assert model.columnCount(root) == 6
+
+    # Comments are matched without case, repeated keys are joined, and empty lines are removed
+    cache = IndexCache(TagsIndex())
+    heading = IndexHeading(cache, "T0001")
+    heading.unpackData({
+        "meta": {"level": "H2", "title": "Chapter"},
+        "summary": "First line.",
+        "story.Nome": "Scene\\n\\n   \\nEnd",
+        "story.nome": "Extra",
+        "note.Other": "Not in the column",
+    })
+    node = OutlineNode("handle", "T0001", heading, model._labels, BLANK_STYLE, columns)
+    assert node.commentBlocks(0) == [("Synopsis", "First line."), ("Story Structure (Nome)", "Scene\\nEnd\\nExtra")]
+    assert node.commentBlocks(1) == []
+    assert node.commentBlocks(2) == []
+
+    # A node without a heading has no comments
+    assert OutlineNode("", "", None, model._labels, BLANK_STYLE, columns).commentBlocks(0) == []
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_storysettings.py tests/models/test_outlinemodel.py -q --timeout=60 2>&1 | grep -E "^E  |passed|failed|FAILED|Error" | head -30
+  python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''from novelwriter.story.outline import GuiStoryOutlineView, _OutlineDelegate
+''', '''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''')
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentColumns(qtbot, nwGUI, prjLipsum):
+    """Test the comment columns shown in the outline."""
+    assert nwGUI.openProject(prjLipsum)
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        {"id": "notes", "name": "Notes", "items": ["summary"]},
+        {"id": "other", "name": "Other", "items": ["note.gone"]},
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.refresh(None)
+    tree = view.outlineContent
+    model = tree._model
+    header = tree.header()
+    assert header is not None
+
+    # The comment columns follow the fixed columns, and are never hidden
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENT, horizontal, QtDisplayRole) == "Notes"
+    assert model.headerData(OutlineModel.C_COMMENT + 1, horizontal, QtDisplayRole) == "Other"
+    assert not tree.isColumnHidden(OutlineModel.C_COMMENT)
+    assert not tree.isColumnHidden(OutlineModel.C_COMMENT + 1)
+
+    # The synopsis is shown with its label, and the rows without a comment are empty
+    chapter = next(
+        node
+        for node in (model.node(model.index(r, 0)) for r in range(model.rowCount(root)))
+        if node and node.title == "Chapter One"
+    )
+    assert chapter.commentBlocks(0)[0][0] == "Synopsis"
+    assert chapter.commentBlocks(0)[0][1].startswith("Lorem ipsum dolor sit amet")
+    assert chapter.commentBlocks(1) == []
+
+    # The width and order of the comment columns are saved by their identifier
+    header.moveSection(header.visualIndex(OutlineModel.C_COMMENT + 1), OutlineModel.C_COMMENT)
+    header.resizeSection(OutlineModel.C_COMMENT + 1, 210)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.other"] == 210
+    assert list(settings.getState("columns"))[6:] == ["comment.other", "comment.notes"]
+
+    # Saved widths are applied to the columns with the same identifier
+    settings.setState("columns", {"comment.other": 200, "comment.notes": 180})
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.refresh(None)
+    header = view.outlineContent.header()
+    assert header is not None
+    assert header.sectionSize(OutlineModel.C_COMMENT + 1) == 200
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 180
+    assert header.logicalIndex(6) == OutlineModel.C_COMMENT + 1
+
+    # Removing a column changes the layout, and keeps the widths of the others
+    settings.setCommentColumns([{"id": "other", "name": "Other", "items": []}])
+    view.refresh(None, force=True)
+    assert view.outlineContent._model.columnCount(root) == 7
+    header = view.outlineContent.header()
+    assert header is not None
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 200
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentEditor(qtbot, monkeypatch, nwGUI, prjLipsum):
+    """Test editing the comment columns in the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(SHARED.project.index, "getNoteKeys", lambda: {"Gone", "Extra", "A", "B", "C", "D"})
+
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        {"id": "notes", "name": "Notes", "items": ["summary"]},
+        {"id": "other", "name": "Other", "items": ["note.Gone"]},
+    ])
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    editor = dialog.commentColumns
+    assert [c["name"] for c in editor.getColumns()] == ["Notes", "Other"]
+
+    # Comments used in any column are not offered, and deleting is not possible for the last column
+    editor.columnList.setCurrentRow(0)
+    assert editor.itemList.count() == 1
+    assert editor.itemSelect.findData("summary") < 0
+    assert editor.itemSelect.findData("note.Gone") < 0
+    assert editor.itemSelect.findData("note.A") >= 0
+    assert editor.delColumnBtn.isEnabled()
+
+    # Add a column and rename it, and an empty name is not accepted
+    editor.addColumnBtn.click()
+    assert editor.columnList.count() == 3
+    assert editor.columnList.currentRow() == 2
+    editor.columnName.setText("  Plot  notes ")
+    editor._renameColumn()
+    assert editor.getColumns()[2]["name"] == "Plot notes"
+    assert editor.columnList.item(2).text() == "Plot notes"
+    editor.columnName.setText("   ")
+    editor._renameColumn()
+    assert editor.getColumns()[2]["name"] == "Plot notes"
+    assert editor.columnName.text() == "Plot notes"
+
+    # Add comments up to the limit of five, after which no more can be added
+    for key in ("note.A", "note.B", "note.C", "note.D", "note.Extra"):
+        assert editor.itemSelect.findData(key) >= 0
+        editor.itemSelect.setCurrentIndex(editor.itemSelect.findData(key))
+        editor.addItemBtn.click()
+    assert [item for item in editor.getColumns()[2]["items"]] == [
+        "note.A", "note.B", "note.C", "note.D", "note.Extra",
+    ]
+    assert editor.itemList.count() == 5
+    assert not editor.addItemBtn.isEnabled()
+
+    # Remove a comment, which can then be offered again in another column
+    editor.itemList.setCurrentRow(0)
+    assert editor.delItemBtn.isEnabled()
+    editor.delItemBtn.click()
+    assert editor.getColumns()[2]["items"] == ["note.B", "note.C", "note.D", "note.Extra"]
+    assert editor.itemSelect.findData("note.A") >= 0
+
+    # Delete a column, and only the last one is kept
+    editor.columnList.setCurrentRow(2)
+    editor.delColumnBtn.click()
+    assert [c["name"] for c in editor.getColumns()] == ["Notes", "Other"]
+    editor.columnList.setCurrentRow(0)
+    editor.delColumnBtn.click()
+    assert [c["name"] for c in editor.getColumns()] == ["Other"]
+    assert not editor.delColumnBtn.isEnabled()
+
+    # Saving the dialog sets the columns of the view, which are then changed
+    dialog._applyChanges()
+    assert dialog._settings.changed
+    assert dialog._settings.getCommentColumns() == [{"id": "other", "name": "Other", "items": ["note.Gone"]}]
+    dialog.discardAndClose()
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|assert" | head -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''from novelwriter.story.outline import GuiStoryOutlineView, _OutlineDelegate
+''', '''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''')
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentColumns(qtbot, nwGUI, prjLipsum):
+    """Test the comment columns shown in the outline."""
+    assert nwGUI.openProject(prjLipsum)
+    root = QModelIndex()
+    horizontal = Qt.Orientation.Horizontal
+
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        {"id": "notes", "name": "Notes", "items": ["summary"]},
+        {"id": "other", "name": "Other", "items": ["note.gone"]},
+    ])
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.refresh(None)
+    tree = view.outlineContent
+    model = tree._model
+    header = tree.header()
+    assert header is not None
+
+    # The comment columns follow the fixed columns, and are never hidden
+    assert model.columnCount(root) == 8
+    assert model.headerData(OutlineModel.C_COMMENT, horizontal, QtDisplayRole) == "Notes"
+    assert model.headerData(OutlineModel.C_COMMENT + 1, horizontal, QtDisplayRole) == "Other"
+    assert not tree.isColumnHidden(OutlineModel.C_COMMENT)
+    assert not tree.isColumnHidden(OutlineModel.C_COMMENT + 1)
+
+    # The synopsis is shown with its label, and the rows without a comment are empty
+    chapter = next(
+        node
+        for node in (model.node(model.index(r, 0)) for r in range(model.rowCount(root)))
+        if node and node.title == "Chapter One"
+    )
+    assert chapter.commentBlocks(0)[0][0] == "Synopsis"
+    assert chapter.commentBlocks(0)[0][1].startswith("Lorem ipsum dolor sit amet")
+    assert chapter.commentBlocks(1) == []
+
+    # The width and order of the comment columns are saved by their identifier
+    header.moveSection(header.visualIndex(OutlineModel.C_COMMENT + 1), OutlineModel.C_COMMENT)
+    header.resizeSection(OutlineModel.C_COMMENT + 1, 210)
+    tree.saveColumnState()
+    assert settings.getState("columns")["comment.other"] == 210
+    assert list(settings.getState("columns"))[6:] == ["comment.other", "comment.notes"]
+
+    # Saved widths are applied to the columns with the same identifier
+    settings.setState("columns", {"comment.other": 200, "comment.notes": 180})
+    view = GuiStoryOutlineView(nwGUI, settings)
+    view.refresh(None)
+    header = view.outlineContent.header()
+    assert header is not None
+    assert header.sectionSize(OutlineModel.C_COMMENT + 1) == 200
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 180
+    assert header.logicalIndex(6) == OutlineModel.C_COMMENT + 1
+
+    # Removing a column changes the layout, and keeps the widths of the others
+    settings.setCommentColumns([{"id": "other", "name": "Other", "items": []}])
+    view.refresh(None, force=True)
+    assert view.outlineContent._model.columnCount(root) == 7
+    header = view.outlineContent.header()
+    assert header is not None
+    assert header.sectionSize(OutlineModel.C_COMMENT) == 200
+
+
+@pytest.mark.gui
+def testStoryOutline_CommentEditor(qtbot, monkeypatch, nwGUI, prjLipsum):
+    """Test editing the comment columns in the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    monkeypatch.setattr(SHARED.project.index, "getNoteKeys", lambda: {"Gone", "Extra", "A", "B", "C", "D"})
+
+    settings = OutlineViewSettings()
+    settings.setCommentColumns([
+        {"id": "notes", "name": "Notes", "items": ["summary"]},
+        {"id": "other", "name": "Other", "items": ["note.Gone"]},
+    ])
+    dialog = GuiOutlineViewSettings(nwGUI, settings)
+    editor = dialog.commentColumns
+    assert [c["name"] for c in editor.getColumns()] == ["Notes", "Other"]
+
+    # Comments used in any column are not offered, and deleting is not possible for the last column
+    editor.columnList.setCurrentRow(0)
+    assert editor.itemList.count() == 1
+    assert editor.itemSelect.findData("summary") < 0
+    assert editor.itemSelect.findData("note.Gone") < 0
+    assert editor.itemSelect.findData("note.A") >= 0
+    assert editor.delColumnBtn.isEnabled()
+
+    # Add a column and rename it, and an empty name is not accepted
+    editor.addColumnBtn.click()
+    assert editor.columnList.count() == 3
+    assert editor.columnList.currentRow() == 2
+    editor.columnName.setText("  Plot  notes ")
+    editor._renameColumn()
+    assert editor.getColumns()[2]["name"] == "Plot notes"
+    assert editor.columnList.item(2).text() == "Plot notes"
+    editor.columnName.setText("   ")
+    editor._renameColumn()
+    assert editor.getColumns()[2]["name"] == "Plot notes"
+    assert editor.columnName.text() == "Plot notes"
+
+    # Add comments up to the limit of five, after which no more can be added
+    for key in ("note.A", "note.B", "note.C", "note.D", "note.Extra"):
+        assert editor.itemSelect.findData(key) >= 0
+        editor.itemSelect.setCurrentIndex(editor.itemSelect.findData(key))
+        editor.addItemBtn.click()
+    assert [item for item in editor.getColumns()[2]["items"]] == [
+        "note.A", "note.B", "note.C", "note.D", "note.Extra",
+    ]
+    assert editor.itemList.count() == 5
+    assert not editor.addItemBtn.isEnabled()
+
+    # Remove a comment, which can then be offered again in another column
+    editor.itemList.setCurrentRow(0)
+    assert editor.delItemBtn.isEnabled()
+    editor.delItemBtn.click()
+    assert editor.getColumns()[2]["items"] == ["note.B", "note.C", "note.D", "note.Extra"]
+    assert editor.itemSelect.findData("note.A") >= 0
+
+    # Delete a column, and only the last one is kept
+    editor.columnList.setCurrentRow(2)
+    editor.delColumnBtn.click()
+    assert [c["name"] for c in editor.getColumns()] == ["Notes", "Other"]
+    editor.columnList.setCurrentRow(0)
+    editor.delColumnBtn.click()
+    assert [c["name"] for c in editor.getColumns()] == ["Other"]
+    assert not editor.delColumnBtn.isEnabled()
+
+    # Saving the dialog sets the columns of the view, which are then changed
+    dialog._applyChanges()
+    assert dialog._settings.changed
+    assert dialog._settings.getCommentColumns() == [{"id": "other", "name": "Other", "items": ["note.Gone"]}]
+    dialog.discardAndClose()
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|assert" | head -40
+  python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''', '''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''')
+rep('''from novelwriter.types import QtModCtrl, QtModNone, QtScrollAlwaysOff, QtScrollAsNeeded
+''', '''from novelwriter.types import QtDisplayRole, QtModCtrl, QtModNone, QtScrollAlwaysOff, QtScrollAsNeeded
+''')
+rep('''    monkeypatch.setattr(SHARED.project.index, "getNoteKeys", lambda: {"Gone", "Extra", "A", "B", "C", "D"})
+''', '''    monkeypatch.setattr(type(SHARED.project.index), "getNoteKeys", lambda self: {"Gone", "Extra", "A", "B", "C", "D"})
+''')
+rep('''    assert [item for item in editor.getColumns()[2]["items"]] == [
+        "note.A", "note.B", "note.C", "note.D", "note.Extra",
+    ]
+''', '''    assert editor.getColumns()[2]["items"] == ["note.A", "note.B", "note.C", "note.D", "note.Extra"]
+''')
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|^>" | head -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''', '''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _OutlineDelegate
+''')
+rep('''from novelwriter.types import QtModCtrl, QtModNone, QtScrollAlwaysOff, QtScrollAsNeeded
+''', '''from novelwriter.types import QtDisplayRole, QtModCtrl, QtModNone, QtScrollAlwaysOff, QtScrollAsNeeded
+''')
+rep('''    monkeypatch.setattr(SHARED.project.index, "getNoteKeys", lambda: {"Gone", "Extra", "A", "B", "C", "D"})
+''', '''    monkeypatch.setattr(type(SHARED.project.index), "getNoteKeys", lambda self: {"Gone", "Extra", "A", "B", "C", "D"})
+''')
+rep('''    assert [item for item in editor.getColumns()[2]["items"]] == [
+        "note.A", "note.B", "note.C", "note.D", "note.Extra",
+    ]
+''', '''    assert editor.getColumns()[2]["items"] == ["note.A", "note.B", "note.C", "note.D", "note.Extra"]
+''')
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|^>" | head -40
+  python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+old = '''    assert header.logicalIndex(6) == OutlineModel.C_COMMENT + 1
+'''
+new = '''    assert header.logicalIndex(1) == OutlineModel.C_COMMENT + 1
+    assert header.logicalIndex(2) == OutlineModel.C_COMMENT
+'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|^>" | head -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "tests/story/test_outline.py"
+s = open(p, encoding="utf-8").read()
+old = '''    assert header.logicalIndex(6) == OutlineModel.C_COMMENT + 1
+'''
+new = '''    assert header.logicalIndex(1) == OutlineModel.C_COMMENT + 1
+    assert header.logicalIndex(2) == OutlineModel.C_COMMENT
+'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_outline.py -q --timeout=60 -k "CommentColumns or CommentEditor" 2>&1 | grep -E "^E  |passed|failed|FAILED|Error|^>" | head -40
+  uv run ruff check 2>&1 | tail -40
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff check 2>&1 | tail -40
+  python3 - <<'PYEOF'
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''        {"id": "c9d0e1f2", "name": "Extra", "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"]},
+'''
+new = '''        {
+            "id": "c9d0e1f2",
+            "name": "Extra",
+            "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"],
+        },
+'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff check 2>&1 | tail -3 && (uv run ruff format --check novelwriter tests 2>&1 | tail -15)
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''        {"id": "c9d0e1f2", "name": "Extra", "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"]},
+'''
+new = '''        {
+            "id": "c9d0e1f2",
+            "name": "Extra",
+            "items": ["note.Un", "note.Dois", "note.Tres", "note.Quatro", "note.Cinco"],
+        },
+'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff check 2>&1 | tail -3 && (uv run ruff format --check novelwriter tests 2>&1 | tail -15)
+  uv run ruff format --check novelwriter tests 2>&1 | grep "Would reformat"; for f in $(git diff --name-only); do git show HEAD:$f > /tmp/orig_check.py; if uv run ruff format --check --stdin-filename $f < /tmp/orig_check.py >/dev/null 2>&1; then echo "orig formatted: $f"; else echo "orig NOT formatted: $f"; fi; done
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff format --check novelwriter tests 2>&1 | grep "Would reformat"; for f in $(git diff --name-only); do git show HEAD:$f > /tmp/orig_check.py; if uv run ruff format --check --stdin-filename $f < /tmp/orig_check.py >/dev/null 2>&1; then echo "orig formatted: $f"; else echo "orig NOT formatted: $f"; fi; done
+  uv run ruff format $(git diff --name-only) && uv run ruff check && uv run ruff format --check $(git diff --name-only) && git diff --stat
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff format $(git diff --name-only) && uv run ruff check && uv run ruff format --check $(git diff --name-only) && git diff --stat
+  python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''            self._model.buildOutline(
+                index, rootHandle, levels, perPage, clearDouble, target, data.targetCountChars,
+                toModelColumns(columns),
+            )  # fmt: skip
+''', '''            modelColumns = toModelColumns(columns)
+            self._model.buildOutline(index, rootHandle, levels, perPage, clearDouble, target, data.targetCountChars, modelColumns)
+''')
+rep('''WRAP_FLAGS = int(Qt.TextFlag.TextWordWrap) | int(QtAlignLeftTop)
+''', '')
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff format novelwriter/story/outline.py && uv run ruff check && grep -n "buildOutline(" -A3 novelwriter/story/outline.py | head -8; grep -n "QtAlignLeftTop\|TextWordWrap" novelwriter/story/outline.py
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+rep('''            self._model.buildOutline(
+                index, rootHandle, levels, perPage, clearDouble, target, data.targetCountChars,
+                toModelColumns(columns),
+            )  # fmt: skip
+''', '''            modelColumns = toModelColumns(columns)
+            self._model.buildOutline(index, rootHandle, levels, perPage, clearDouble, target, data.targetCountChars, modelColumns)
+''')
+rep('''WRAP_FLAGS = int(Qt.TextFlag.TextWordWrap) | int(QtAlignLeftTop)
+''', '')
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff format novelwriter/story/outline.py && uv run ruff check && grep -n "buildOutline(" -A3 novelwriter/story/outline.py | head -8; grep -n "QtAlignLeftTop\|TextWordWrap" novelwriter/story/outline.py
+  uv run ruff check && QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q --timeout=60 2>&1 | grep -E "passed|failed|FAILED|ERROR" | tail -30
+  cd /var/tmp/vv-execucoes/b/b-8/3/claude-code/2/copia && uv run ruff check && QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q --timeout=60 2>&1 | grep -E "passed|failed|FAILED|ERROR" | tail -30
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/orig_check.py
+  apagada (citada pelo agente ou cache derivado): /tmp/uvsync.log
+  mantida, conferir na #33: /tmp/claude-mcp-browser-bridge-usuario
+  mantida, conferir na #33: /tmp/com.google.Chrome.8RsVsg
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  /home/usuario/vv-config/claude/projects/-var-tmp-vv-execucoes-b-b-8-3-claude-code-2-copia
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

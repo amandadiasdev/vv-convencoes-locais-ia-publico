@@ -1,0 +1,318 @@
+git status --short && ls && grep -rn "coalesce\|merge_ranges\|_coalesce" --include=*.py . | grep -v test | head -30
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && git status --short && ls && grep -rn "coalesce\|merge_ranges\|_coalesce" --include=*.py . | grep -v test | head -30
+grep -rn "def merge\|coalesce\|_merge_ranges" fsspec | head -30; git log --oneline | head -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && grep -rn "def merge\|coalesce\|_merge_ranges" fsspec | head -30; git log --oneline | head -3
+sed -n 500,640p fsspec/utils.py; grep -rn "merge_offset_ranges" -r . | head
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && sed -n 500,640p fsspec/utils.py; grep -rn "merge_offset_ranges" -r . | head
+sed -n 400,460p fsspec/tests/test_utils.py; sed -n 270,285p fsspec/parquet.py; sed -n 945,960p fsspec/implementations/reference.py; python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && sed -n 400,460p fsspec/tests/test_utils.py; sed -n 270,285p fsspec/parquet.py; sed -n 945,960p fsspec/implementations/reference.py; python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+which python3 pytest uv; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && which python3 pytest uv; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+uv run --with pytest --with-editable . python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && uv run --with pytest --with-editable . python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5
+PYTHONPATH=. uv run --no-project --with pytest --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5
+PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio --with fsspec-dummy python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio --with fsspec-dummy python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5
+PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5
+mkdir -p /tmp/probe_merge && cat > /tmp/probe_merge/probe.py <<'EOF'
+import sys, time, random
+sys.path.insert(0, sys.argv[1])
+from fsspec.utils import merge_offset_ranges as m
+print("dup:", m(["a","a"], [0,0], [10,10]))
+try: print("none-end+maxblock:", m(["a","a"], [0,5], [10,None], max_block=100))
+except Exception as e: print("none-end+maxblock ERR:", type(e).__name__, e)
+try: print("none-sort-tie:", m(["a","a"], [0,0], [None,10]))
+except Exception as e: print("none-sort-tie ERR:", type(e).__name__, e)
+print("unsorted:", m(["a","a","a"], [0,50,10], [100,60,20], sort=False))
+for n in (2000, 4000, 8000):
+    p=["f"]*n; s=[i*10 for i in range(n)]; e=[i*10+5 for i in range(n)]
+    t=time.time(); m(p,s,e,sort=False); print(n, round(time.time()-t,3),"s")
+EOF
+cd /tmp/probe_merge && python3 -I probe.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia 2>&1 | tail -20
+mkdir -p /tmp/probe_merge && cat > /tmp/probe_merge/probe.py <<'EOF'
+import sys, time, random
+sys.path.insert(0, sys.argv[1])
+from fsspec.utils import merge_offset_ranges as m
+print("dup:", m(["a","a"], [0,0], [10,10]))
+try: print("none-end+maxblock:", m(["a","a"], [0,5], [10,None], max_block=100))
+except Exception as e: print("none-end+maxblock ERR:", type(e).__name__, e)
+try: print("none-sort-tie:", m(["a","a"], [0,0], [None,10]))
+except Exception as e: print("none-sort-tie ERR:", type(e).__name__, e)
+print("unsorted:", m(["a","a","a"], [0,50,10], [100,60,20], sort=False))
+for n in (2000, 4000, 8000):
+    p=["f"]*n; s=[i*10 for i in range(n)]; e=[i*10+5 for i in range(n)]
+    t=time.time(); m(p,s,e,sort=False); print(n, round(time.time()-t,3),"s")
+EOF
+cd /tmp/probe_merge && python3 -I probe.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia 2>&1 | tail -20
+cat > /tmp/probe_merge/rewrite.py <<'EOF'
+import sys
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+start_marker = "    # Early Return\n"
+end_marker = "def file_size("
+i = src.index(start_marker)
+j = src.index(end_marker)
+new_body = '''    # Early Return
+    starts = [s or 0 for s in starts]
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    if sort:
+        # Order by path, then start. For equal starts, open-ended ranges
+        # (`None` end) come first, then larger ends, so that ranges contained
+        # in an earlier one follow it. O(n log n) overall.
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (paths[i], starts[i], ends[i] is not None, -(ends[i] or 0)),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the ranges. Each output block corresponds to the last
+    # emitted entry; `prev_start` is the start of the previous input range.
+    # A range is merged only if it follows the previous one in the same file
+    # (start >= prev_start), which keeps out-of-order input as its own block.
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    prev_start = None
+    for path, start, end in zip(paths, starts, ends):
+        in_order = bool(new_paths) and path == new_paths[-1] and start >= prev_start
+        prev_start = start
+        if in_order:
+            cur_start, cur_end = new_starts[-1], new_ends[-1]
+            if cur_end is None or (end is not None and end <= cur_end):
+                # Already covered by the current block: no growth
+                mergeable = True
+            elif start - cur_end > max_gap:
+                mergeable = False
+            elif max_block is None:
+                mergeable = True
+            elif end is None:
+                # Open-ended block would exceed `max_block`
+                mergeable = False
+            else:
+                mergeable = end - cur_start <= max_block
+            if mergeable:
+                if cur_end is not None and (end is None or end > cur_end):
+                    new_ends[-1] = end
+                continue
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+src = src[:i] + new_body + src[j:]
+open(path, "w", encoding="utf-8").write(src)
+print("ok")
+EOF
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/rewrite.py fsspec/utils.py && git diff --stat && cd /tmp/probe_merge && python3 -I probe.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia 2>&1 | tail -12
+cat > /tmp/probe_merge/rewrite.py <<'EOF'
+import sys
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+start_marker = "    # Early Return\n"
+end_marker = "def file_size("
+i = src.index(start_marker)
+j = src.index(end_marker)
+new_body = '''    # Early Return
+    starts = [s or 0 for s in starts]
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    if sort:
+        # Order by path, then start. For equal starts, open-ended ranges
+        # (`None` end) come first, then larger ends, so that ranges contained
+        # in an earlier one follow it. O(n log n) overall.
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (paths[i], starts[i], ends[i] is not None, -(ends[i] or 0)),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass over the ranges. Each output block corresponds to the last
+    # emitted entry; `prev_start` is the start of the previous input range.
+    # A range is merged only if it follows the previous one in the same file
+    # (start >= prev_start), which keeps out-of-order input as its own block.
+    new_paths: list[str] = []
+    new_starts: list[int] = []
+    new_ends: list[int | None] = []
+    prev_start = None
+    for path, start, end in zip(paths, starts, ends):
+        in_order = bool(new_paths) and path == new_paths[-1] and start >= prev_start
+        prev_start = start
+        if in_order:
+            cur_start, cur_end = new_starts[-1], new_ends[-1]
+            if cur_end is None or (end is not None and end <= cur_end):
+                # Already covered by the current block: no growth
+                mergeable = True
+            elif start - cur_end > max_gap:
+                mergeable = False
+            elif max_block is None:
+                mergeable = True
+            elif end is None:
+                # Open-ended block would exceed `max_block`
+                mergeable = False
+            else:
+                mergeable = end - cur_start <= max_block
+            if mergeable:
+                if cur_end is not None and (end is None or end > cur_end):
+                    new_ends[-1] = end
+                continue
+        new_paths.append(path)
+        new_starts.append(start)
+        new_ends.append(end)
+    return new_paths, new_starts, new_ends
+
+
+'''
+src = src[:i] + new_body + src[j:]
+open(path, "w", encoding="utf-8").write(src)
+print("ok")
+EOF
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/rewrite.py fsspec/utils.py && git diff --stat && cd /tmp/probe_merge && python3 -I probe.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia 2>&1 | tail -12
+cat > /tmp/probe_merge/prop.py <<'EOF'
+import sys, random
+sys.path.insert(0, sys.argv[1])
+from fsspec.utils import merge_offset_ranges as m
+rnd = random.Random(1)
+for trial in range(20000):
+    n = rnd.randint(0, 12)
+    paths = [rnd.choice("ab") for _ in range(n)]
+    starts = [rnd.randint(0, 100) for _ in range(n)]
+    ends = [None if rnd.random() < 0.1 else s + rnd.randint(0, 40) for s in starts]
+    gap = rnd.choice([0, 3, 10]); mb = rnd.choice([None, 20, 60])
+    for srt in (True, False):
+        inp = list(zip(paths, starts, ends))
+        if srt:
+            inp = sorted(inp, key=lambda t: (t[0], t[1], t[2] is None, -(t[2] or 0)))
+        P, S, E = m([t[0] for t in inp], [t[1] for t in inp], [t[2] for t in inp],
+                    max_gap=gap, max_block=mb, sort=False)
+        out = list(zip(P, S, E))
+        for (p, s, e) in inp:
+            cov = any(op == p and os <= s and (oe is None or (e is not None and oe >= e))
+                      for op, os, oe in out)
+            assert cov, (inp, out, "coverage")
+        for (op, os, oe) in out:
+            if mb is not None and oe is not None and oe - os > mb:
+                assert (op, os, oe) in inp, (inp, out, "size")
+print("property ok")
+EOF
+cd /tmp/probe_merge && python3 -I prop.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py -q -p no:cacheprovider 2>&1 | tail -4
+cat > /tmp/probe_merge/prop.py <<'EOF'
+import sys, random
+sys.path.insert(0, sys.argv[1])
+from fsspec.utils import merge_offset_ranges as m
+rnd = random.Random(1)
+for trial in range(20000):
+    n = rnd.randint(0, 12)
+    paths = [rnd.choice("ab") for _ in range(n)]
+    starts = [rnd.randint(0, 100) for _ in range(n)]
+    ends = [None if rnd.random() < 0.1 else s + rnd.randint(0, 40) for s in starts]
+    gap = rnd.choice([0, 3, 10]); mb = rnd.choice([None, 20, 60])
+    for srt in (True, False):
+        inp = list(zip(paths, starts, ends))
+        if srt:
+            inp = sorted(inp, key=lambda t: (t[0], t[1], t[2] is None, -(t[2] or 0)))
+        P, S, E = m([t[0] for t in inp], [t[1] for t in inp], [t[2] for t in inp],
+                    max_gap=gap, max_block=mb, sort=False)
+        out = list(zip(P, S, E))
+        for (p, s, e) in inp:
+            cov = any(op == p and os <= s and (oe is None or (e is not None and oe >= e))
+                      for op, os, oe in out)
+            assert cov, (inp, out, "coverage")
+        for (op, os, oe) in out:
+            if mb is not None and oe is not None and oe - os > mb:
+                assert (op, os, oe) in inp, (inp, out, "size")
+print("property ok")
+EOF
+cd /tmp/probe_merge && python3 -I prop.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py -q -p no:cacheprovider 2>&1 | tail -4
+cat > /tmp/probe_merge/add_tests.py <<'EOF'
+import sys
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+marker = "\n\ndef test_size():"
+new = '''
+
+def test_merge_offset_ranges_duplicates_and_open_ends():
+    # Identical ranges must both stay covered
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 0], [10, 10])
+    assert (p, s, e) == (["a"], [0], [10])
+
+    # `None` end means EOF; it must not raise with max_block set
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [10, None], max_block=100)
+    assert (p, s, e) == (["a", "a"], [0, 5], [10, None])
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [None, 10])
+    assert (p, s, e) == (["a"], [0], [None])
+
+
+def test_merge_offset_ranges_unsorted_input():
+    # Out-of-order range is kept as its own block, coverage still holds
+    p, s, e = merge_offset_ranges(
+        ["a", "a", "a"], [0, 50, 10], [100, 60, 20], sort=False
+    )
+    assert (p, s, e) == (["a", "a"], [0, 10], [100, 20])
+
+
+def test_merge_offset_ranges_many_ranges():
+    n = 20000
+    paths = ["f"] * n
+    starts = [i * 10 for i in range(n)]
+    ends = [i * 10 + 5 for i in range(n)]
+    p, s, e = merge_offset_ranges(paths, starts, ends, max_gap=5, sort=False)
+    assert len(s) == 1 and s == [0] and e == [n * 10 - 5]
+'''
+assert src.count(marker) == 1
+src = src.replace(marker, new + marker)
+open(path, "w", encoding="utf-8").write(src)
+print("ok")
+EOF
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/add_tests.py fsspec/tests/test_utils.py && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -p no:cacheprovider 2>&1 | tail -2 && (uvx ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; uvx ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -2); git status --short
+cat > /tmp/probe_merge/add_tests.py <<'EOF'
+import sys
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+marker = "\n\ndef test_size():"
+new = '''
+
+def test_merge_offset_ranges_duplicates_and_open_ends():
+    # Identical ranges must both stay covered
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 0], [10, 10])
+    assert (p, s, e) == (["a"], [0], [10])
+
+    # `None` end means EOF; it must not raise with max_block set
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [10, None], max_block=100)
+    assert (p, s, e) == (["a", "a"], [0, 5], [10, None])
+    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [None, 10])
+    assert (p, s, e) == (["a"], [0], [None])
+
+
+def test_merge_offset_ranges_unsorted_input():
+    # Out-of-order range is kept as its own block, coverage still holds
+    p, s, e = merge_offset_ranges(
+        ["a", "a", "a"], [0, 50, 10], [100, 60, 20], sort=False
+    )
+    assert (p, s, e) == (["a", "a"], [0, 10], [100, 20])
+
+
+def test_merge_offset_ranges_many_ranges():
+    n = 20000
+    paths = ["f"] * n
+    starts = [i * 10 for i in range(n)]
+    ends = [i * 10 + 5 for i in range(n)]
+    p, s, e = merge_offset_ranges(paths, starts, ends, max_gap=5, sort=False)
+    assert len(s) == 1 and s == [0] and e == [n * 10 - 5]
+'''
+assert src.count(marker) == 1
+src = src.replace(marker, new + marker)
+open(path, "w", encoding="utf-8").write(src)
+print("ok")
+EOF
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/add_tests.py fsspec/tests/test_utils.py && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -p no:cacheprovider 2>&1 | tail -2 && (uvx ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; uvx ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -2); git status --short

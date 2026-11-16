@@ -1,0 +1,210 @@
+git status --short && git log --oneline | head -5 && find . -type f -not -path './.git/*' | head -200 && cat README* 2>/dev/null | head -80
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && git status --short && git log --oneline | head -5 && find . -type f -not -path './.git/*' | head -200 && cat README* 2>/dev/null | head -80
+cat fsspec/registry.py && cat fsspec/implementations/__init__.py && sed -n 1,80p fsspec/__init__.py && grep -n "ia\b\|internet\|archive" fsspec/registry.py fsspec/core.py | head; grep -rn "gist\|'github'" fsspec/registry.py fsspec/implementations/__init__.py pyproject.toml setup.cfg | head -20
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && cat fsspec/registry.py && cat fsspec/implementations/__init__.py && sed -n 1,80p fsspec/__init__.py && grep -n "ia\b\|internet\|archive" fsspec/registry.py fsspec/core.py | head; grep -rn "gist\|'github'" fsspec/registry.py fsspec/implementations/__init__.py pyproject.toml setup.cfg | head -20
+cat fsspec/implementations/gist.py && grep -rn "gist" --include=* -I . | grep -v "^./.git/" | grep -v "implementations/gist.py\|tests/test_gist" | head -30 && grep -n "requests\|extras\|optional\|\[project" pyproject.toml setup.cfg | head -40 && python3 -c "import requests, sys; print(requests.__version__, sys.version)"; ls /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia/.venv 2>/dev/null; which python pytest
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && cat fsspec/implementations/gist.py && grep -rn "gist" --include=* -I . | grep -v "^./.git/" | grep -v "implementations/gist.py\|tests/test_gist" | head -30 && grep -n "requests\|extras\|optional\|\[project" pyproject.toml setup.cfg | head -40 && python3 -c "import requests, sys; print(requests.__version__, sys.version)"; ls /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia/.venv 2>/dev/null; which python pytest
+grep -rn "gist" . -I --exclude-dir=.git | grep -v "implementations/gist.py\|tests/test_gist" | head -30; sed -n 20,60p pyproject.toml; sed -n 80,100p pyproject.toml; grep -n "def _strip_protocol\|def unstrip_protocol" -A12 fsspec/spec.py | head -60
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && grep -rn "gist" . -I --exclude-dir=.git | grep -v "implementations/gist.py\|tests/test_gist" | head -30; sed -n 20,60p pyproject.toml; sed -n 80,100p pyproject.toml; grep -n "def _strip_protocol\|def unstrip_protocol" -A12 fsspec/spec.py | head -60
+grep -n "class AbstractBufferedFile" -A3 fsspec/spec.py; grep -n "def _fetch_range\|def cat_file\|def _cat_file\|def _open" fsspec/spec.py; grep -rn "known_implementations\|available_protocols" fsspec/tests docs/source | head; grep -n "gist\|github\|automodule\|implementations" docs/source/api.rst | head -30; sed -n 1,30p docs/source/changelog.rst; python3 -m pytest --version 2>&1 | head -2; python3 -c "import aiohttp, fsspec" 2>&1 | tail -1
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && grep -n "class AbstractBufferedFile" -A3 fsspec/spec.py; grep -n "def _fetch_range\|def cat_file\|def _cat_file\|def _open" fsspec/spec.py; grep -rn "known_implementations\|available_protocols" fsspec/tests docs/source | head; grep -n "gist\|github\|automodule\|implementations" docs/source/api.rst | head -30; sed -n 1,30p docs/source/changelog.rst; python3 -m pytest --version 2>&1 | head -2; python3 -c "import aiohttp, fsspec" 2>&1 | tail -1
+sed -n 1940,1975p fsspec/spec.py; sed -n 2185,2200p fsspec/spec.py; sed -n 1,40p fsspec/implementations/tests/test_gist.py; ls /usr/bin | grep -i "^python3" ; pip --version 2>&1 | head -1
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && sed -n 1940,1975p fsspec/spec.py; sed -n 2185,2200p fsspec/spec.py; sed -n 1,40p fsspec/implementations/tests/test_gist.py; ls /usr/bin | grep -i "^python3" ; pip --version 2>&1 | head -1
+python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e . pytest requests pytest-mock 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -c "import fsspec, requests; print(fsspec.__version__, requests.__version__)"
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e . pytest requests pytest-mock 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -c "import fsspec, requests; print(fsspec.__version__, requests.__version__)"
+grep -n "def __init__(self, \*args" fsspec/spec.py; grep -n "def stringify_path" fsspec/utils.py; sed -n 845,875p fsspec/spec.py | grep -n "_cat_file\|def \|start" ; grep -n "def invalidate_cache" fsspec/spec.py; grep -n "def open" -A12 fsspec/spec.py | grep "block_size\|cache_type\|kwargs" | head -5; sed -n 136,142p docs/source/api.rst; grep -n "implementations.gist.GistFileSystem" -A4 docs/source/api.rst | tail -6
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && grep -n "def __init__(self, \*args" fsspec/spec.py; grep -n "def stringify_path" fsspec/utils.py; sed -n 845,875p fsspec/spec.py | grep -n "_cat_file\|def \|start" ; grep -n "def invalidate_cache" fsspec/spec.py; grep -n "def open" -A12 fsspec/spec.py | grep "block_size\|cache_type\|kwargs" | head -5; sed -n 136,142p docs/source/api.rst; grep -n "implementations.gist.GistFileSystem" -A4 docs/source/api.rst | tail -6
+python3 - <<'EOF'
+import re
+p='pyproject.toml'
+s=open(p,encoding='utf-8').read()
+old='http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]\n'
+assert s.count(old)==1
+s=s.replace(old, old+'ia = ["requests"]\n')
+open(p,'w',encoding='utf-8').write(s)
+p='docs/source/api.rst'
+s=open(p,encoding='utf-8').read()
+old='.. autoclass:: fsspec.implementations.gist.GistFileSystem\n   :members: __init__\n\n'
+assert s.count(old)==1
+s=s.replace(old, old.replace('gist.GistFileSystem','gist.GistFileSystem')+'.. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n\n')
+old2='   implementations.http.HTTPFileSystem\n'
+assert s.count(old2)==1
+s=s.replace(old2, old2+'   implementations.ia.InternetArchiveFileSystem\n')
+open(p,'w',encoding='utf-8').write(s)
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && python3 - <<'EOF'
+import re
+p='pyproject.toml'
+s=open(p,encoding='utf-8').read()
+old='http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]\n'
+assert s.count(old)==1
+s=s.replace(old, old+'ia = ["requests"]\n')
+open(p,'w',encoding='utf-8').write(s)
+p='docs/source/api.rst'
+s=open(p,encoding='utf-8').read()
+old='.. autoclass:: fsspec.implementations.gist.GistFileSystem\n   :members: __init__\n\n'
+assert s.count(old)==1
+s=s.replace(old, old.replace('gist.GistFileSystem','gist.GistFileSystem')+'.. autoclass:: fsspec.implementations.ia.InternetArchiveFileSystem\n   :members: __init__\n\n')
+old2='   implementations.http.HTTPFileSystem\n'
+assert s.count(old2)==1
+s=s.replace(old2, old2+'   implementations.ia.InternetArchiveFileSystem\n')
+open(p,'w',encoding='utf-8').write(s)
+EOF
+git diff --stat
+python3 - <<'EOF'
+p='docs/source/changelog.rst'
+s=open(p,encoding='utf-8').read()
+old='Enhancements\n\n- Allow instance-local memory stores'
+assert s.count(old)==1
+s=s.replace(old,'Enhancements\n\n- Add read-only ``ia`` protocol for files of Internet Archive items\n  (archive.org), with Range reads and IA-S3 credentials\n\n- Allow instance-local memory stores',1)
+open(p,'w',encoding='utf-8').write(s)
+EOF
+git diff --stat
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && python3 - <<'EOF'
+p='docs/source/changelog.rst'
+s=open(p,encoding='utf-8').read()
+old='Enhancements\n\n- Allow instance-local memory stores'
+assert s.count(old)==1
+s=s.replace(old,'Enhancements\n\n- Add read-only ``ia`` protocol for files of Internet Archive items\n  (archive.org), with Range reads and IA-S3 credentials\n\n- Allow instance-local memory stores',1)
+open(p,'w',encoding='utf-8').write(s)
+EOF
+git diff --stat
+/tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py -q -p no:cacheprovider 2>&1 | tail -60
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py -q -p no:cacheprovider 2>&1 | tail -60
+python3 - <<'EOF'
+p='fsspec/implementations/tests/test_ia.py'
+s=open(p,encoding='utf-8').read()
+old='''        return item not in self.restricted or (
+            headers.get("Authorization") == self.key_header
+        )'''
+new='''        return item not in self.restricted or (
+            self.key_header is not None
+            and headers.get("Authorization") == self.key_header
+        )'''
+assert s.count(old)==1; s=s.replace(old,new)
+old='''def test_authorization_only_sent_to_archive_hosts(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(FileNotFoundError):
+        fs.info("https://example.com/download/pub/hello.txt")
+    for call in archive.calls:
+        assert "Authorization" not in call["headers"]'''
+new='''def test_urls_outside_archive_are_rejected_before_any_request(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(ValueError):
+        fs.info("https://example.com/download/pub/hello.txt")
+    with pytest.raises(ValueError):
+        fs.cat_file("https://example.com/download/pub/hello.txt", start=0, end=2)
+    assert archive.calls == []
+
+
+def test_request_helper_never_sends_keys_to_other_hosts(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(FileNotFoundError):
+        fs._request("GET", "https://example.com/x", "x")
+    assert "Authorization" not in archive.calls[0]["headers"]'''
+assert s.count(old)==1; s=s.replace(old,new)
+open(p,'w',encoding='utf-8').write(s)
+EOF
+/tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py -q -p no:cacheprovider 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && python3 - <<'EOF'
+p='fsspec/implementations/tests/test_ia.py'
+s=open(p,encoding='utf-8').read()
+old='''        return item not in self.restricted or (
+            headers.get("Authorization") == self.key_header
+        )'''
+new='''        return item not in self.restricted or (
+            self.key_header is not None
+            and headers.get("Authorization") == self.key_header
+        )'''
+assert s.count(old)==1; s=s.replace(old,new)
+old='''def test_authorization_only_sent_to_archive_hosts(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(FileNotFoundError):
+        fs.info("https://example.com/download/pub/hello.txt")
+    for call in archive.calls:
+        assert "Authorization" not in call["headers"]'''
+new='''def test_urls_outside_archive_are_rejected_before_any_request(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(ValueError):
+        fs.info("https://example.com/download/pub/hello.txt")
+    with pytest.raises(ValueError):
+        fs.cat_file("https://example.com/download/pub/hello.txt", start=0, end=2)
+    assert archive.calls == []
+
+
+def test_request_helper_never_sends_keys_to_other_hosts(archive):
+    fs = make_fs(access_key="AK", secret_key="SK")
+    with pytest.raises(FileNotFoundError):
+        fs._request("GET", "https://example.com/x", "x")
+    assert "Authorization" not in archive.calls[0]["headers"]'''
+assert s.count(old)==1; s=s.replace(old,new)
+open(p,'w',encoding='utf-8').write(s)
+EOF
+/tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py -q -p no:cacheprovider 2>&1 | tail -30
+/tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py -q -p no:cacheprovider -rs 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest fsspec/tests fsspec/implementations/tests/test_local.py fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider -x 2>&1 | tail -5; /tmp/fsspec-venv/bin/pip install -q ruff 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py -q -p no:cacheprovider -rs 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest fsspec/tests fsspec/implementations/tests/test_local.py fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider -x 2>&1 | tail -5; /tmp/fsspec-venv/bin/pip install -q ruff 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py
+python3 - <<'EOF'
+p='fsspec/implementations/ia.py'
+s=open(p,encoding='utf-8').read()
+old='''        if path.startswith(_PREFIX):
+            path = path[len(_PREFIX) :]
+'''
+assert s.count(old)==1; s=s.replace(old,'''        path = path.removeprefix(_PREFIX)
+''')
+open(p,'w',encoding='utf-8').write(s)
+p='fsspec/implementations/tests/test_ia.py'
+s=open(p,encoding='utf-8').read()
+old='''import pytest
+
+import fsspec
+
+requests = pytest.importorskip("requests")
+
+from fsspec.implementations.ia import InternetArchiveFileSystem, _ArchiveSession
+'''
+assert s.count(old)==1
+s=s.replace(old,'''import pytest
+import requests
+
+import fsspec
+from fsspec.implementations.ia import InternetArchiveFileSystem, _ArchiveSession
+''')
+open(p,'w',encoding='utf-8').write(s)
+EOF
+grep -n "requires-python" pyproject.toml; /tmp/fsspec-venv/bin/pip install -q numpy pytest-asyncio 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsspec-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests -q -p no:cacheprovider 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && python3 - <<'EOF'
+p='fsspec/implementations/ia.py'
+s=open(p,encoding='utf-8').read()
+old='''        if path.startswith(_PREFIX):
+            path = path[len(_PREFIX) :]
+'''
+assert s.count(old)==1; s=s.replace(old,'''        path = path.removeprefix(_PREFIX)
+''')
+open(p,'w',encoding='utf-8').write(s)
+p='fsspec/implementations/tests/test_ia.py'
+s=open(p,encoding='utf-8').read()
+old='''import pytest
+
+import fsspec
+
+requests = pytest.importorskip("requests")
+
+from fsspec.implementations.ia import InternetArchiveFileSystem, _ArchiveSession
+'''
+assert s.count(old)==1
+s=s.replace(old,'''import pytest
+import requests
+
+import fsspec
+from fsspec.implementations.ia import InternetArchiveFileSystem, _ArchiveSession
+''')
+open(p,'w',encoding='utf-8').write(s)
+EOF
+grep -n "requires-python" pyproject.toml; /tmp/fsspec-venv/bin/pip install -q numpy pytest-asyncio 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsspec-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests -q -p no:cacheprovider 2>&1 | tail -15
+/tmp/fsspec-venv/bin/pip install -q aiohttp 2>&1 | tail -1; timeout 500 /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests fsspec/implementations/tests/test_http.py fsspec/implementations/tests/test_local.py fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && /tmp/fsspec-venv/bin/pip install -q aiohttp 2>&1 | tail -1; timeout 500 /tmp/fsspec-venv/bin/python -m pytest fsspec/implementations/tests/test_ia.py fsspec/tests fsspec/implementations/tests/test_http.py fsspec/implementations/tests/test_local.py fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider 2>&1 | tail -15
+git status --short && git status --short --ignored | head -10
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && git status --short && git status --short --ignored | head -10
+rm -rf .ruff_cache fsspec/_version.py && git status --short
+cd /var/tmp/vv-execucoes/a/a-5/2/claude-code/2/copia && rm -rf .ruff_cache fsspec/_version.py && git status --short

@@ -1,0 +1,394 @@
+execucao: b/b-7/3/claude-code/1
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-7/3/claude-code/1
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão d41f3c6d76bf4bfd225604e96e33d367b16ead56, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de exploratorio/agents-md/repositorio-b.md
+  sha256: ecfa3d8d5cea91fc84c08fe37f4a1f78ed45372e4e9d807226e4bb3f995859eb
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: afd4f062c38e04c269ee17acec1691f3af31b251
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/story/test_storysettings.py
+  arquivo Python: tests/story/test_storyview.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  sed -n 1,140p tests/story/test_storyview.py | sed -n 20,140p; echo ----; grep -n "def test_" tests/story/test_storyview.py tests/story/test_storysettings.py; echo ----; grep -rln "Show sections\|showSections\|Mostrar seções\|outline" docs i18n 2>/dev/null | head -20; echo ----; grep -n "msgid \"Locations\"\|msgid \"Characters\"\|msgid \"Timeline\"\|msgid \"Plot\"\|msgid \"Custom\"\|msgid \"Mentions\"\|msgid \"References\"\|msgid \"Entities\"\|msgid \"Objects\"" -A1 i18n/translations/pt_BR.ts | head -60; which uv
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && sed -n 1,140p tests/story/test_storyview.py | sed -n 20,140p; echo ----; grep -n "def test_" tests/story/test_storyview.py tests/story/test_storysettings.py; echo ----; grep -rln "Show sections\|showSections\|Mostrar seções\|outline" docs i18n 2>/dev/null | head -20; echo ----; grep -n "msgid \"Locations\"\|msgid \"Characters\"\|msgid \"Timeline\"\|msgid \"Plot\"\|msgid \"Custom\"\|msgid \"Mentions\"\|msgid \"References\"\|msgid \"Entities\"\|msgid \"Objects\"" -A1 i18n/translations/pt_BR.ts | head -60; which uv
+  (uv sync --no-dev --group test > /tmp/uvsync.log 2>&1; echo EXIT=$? >> /tmp/uvsync.log) ; tail -3 /tmp/uvsync.log; grep -n "def prjLipsum\|def nwGUI\|def mockGUI\|def fncPath\|def projPath" -A12 tests/conftest.py | head -90
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && (uv sync --no-dev --group test > /tmp/uvsync.log 2>&1; echo EXIT=$? >> /tmp/uvsync.log) ; tail -3 /tmp/uvsync.log; grep -n "def prjLipsum\|def nwGUI\|def mockGUI\|def fncPath\|def projPath" -A12 tests/conftest.py | head -90
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story 2>&1 | tail -8; uv run ruff check 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story 2>&1 | tail -8; uv run ruff check 2>&1 | tail -3
+  python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, (s.count(old), old[:90])
+    s = s.replace(old, new)
+
+start = s.index("            case GuiStoryOutlineTree.C_CHARS:\n")
+end = s.index("            case GuiStoryOutlineTree.C_SYNOPSIS:\n")
+s = s[:start] + '''            case GuiStoryOutlineTree.C_CHARS:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # Line 1: Point of View and Focus
+                self._paintInline(
+                    painter,
+                    x,
+                    y,
+                    maxX,
+                    hLine,
+                    [node.reference(nwKeyWords.POV_KEY), node.reference(nwKeyWords.FOCUS_KEY)],
+                )
+
+                # Line 2: Characters
+                label, value = node.reference(nwKeyWords.CHAR_KEY)
+                if value:
+                    self._paintWrapped(painter, x, y + hLine, w, h - hLine, label, value)
+
+            case GuiStoryOutlineTree.C_PLOT:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # Line 1: Plot
+                label, value = node.reference(nwKeyWords.PLOT_KEY)
+                if value:
+                    self._paintLabelled(painter, x, y, maxX, hLine, label, value)
+
+                # Line 2: Timeline
+                label, value = node.reference(nwKeyWords.TIME_KEY)
+                if value:
+                    self._paintWrapped(painter, x, y + hLine, w, h - hLine, label, value)
+
+            case GuiStoryOutlineTree.C_WORLD:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # One line for each enabled world reference type
+                for i, keyword in enumerate(self._worldKeywords()):
+                    label, value = node.reference(keyword)
+                    self._paintLabelled(painter, x, y + i * hLine, maxX, hLine, label, value)
+
+            case GuiStoryOutlineTree.C_CUSTOM:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.CUSTOM_KEY)[1])
+
+            case GuiStoryOutlineTree.C_MENTIONS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.MENTION_KEY)[1])
+
+''' + s[end:]
+
+s = s.rstrip("\n") + '''
+
+    def _paintInline(self, painter: QPainter, x: int, y: int, maxX: int, h: int, refs: list[tuple[str, str]]) -> None:
+        """Paint a list of labelled values on one line, separated by
+        bullets. Values without content are skipped.
+        """
+        xPos = x
+        for label, value in refs:
+            if not value:
+                continue
+            if xPos > x:
+                painter.setFont(SHARED.theme.guiFont)
+                sep = f"  {nwUnicode.U_BULL}  "
+                painter.drawText(QRect(xPos, y, maxX - xPos, h), LINE_FLAGS, sep)
+                xPos += self._fm.horizontalAdvance(sep)
+            xPos = self._paintLabelled(painter, xPos, y, maxX, h, label, value)
+
+    def _paintWrapped(self, painter: QPainter, x: int, y: int, w: int, h: int, label: str, value: str) -> None:
+        """Paint a bold label at the top of the given area, followed by
+        a value wrapped within the area beside the label.
+        """
+        hLine = self._fm.height()
+        text = f"{label}: "
+        painter.setFont(SHARED.theme.guiFontB)
+        painter.drawText(QRect(x, y, w, hLine), TOP_FLAGS, text)
+        labelW = self._fmB.horizontalAdvance(text)
+        painter.setFont(SHARED.theme.guiFont)
+        painter.drawText(QRect(x + labelW, y, w - labelW, h), WRAP_FLAGS, value)
+
+    def _worldKeywords(self) -> list[str]:
+        """Return the enabled world reference keywords, in display order."""
+        return [keyword for keyword, setting in WORLD_SETTINGS if self._settings.getBool(setting)]
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+uv run ruff check novelwriter && uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+
+def rep(old, new):
+    global s
+    assert s.count(old) == 1, (s.count(old), old[:90])
+    s = s.replace(old, new)
+
+start = s.index("            case GuiStoryOutlineTree.C_CHARS:\n")
+end = s.index("            case GuiStoryOutlineTree.C_SYNOPSIS:\n")
+s = s[:start] + '''            case GuiStoryOutlineTree.C_CHARS:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # Line 1: Point of View and Focus
+                self._paintInline(
+                    painter,
+                    x,
+                    y,
+                    maxX,
+                    hLine,
+                    [node.reference(nwKeyWords.POV_KEY), node.reference(nwKeyWords.FOCUS_KEY)],
+                )
+
+                # Line 2: Characters
+                label, value = node.reference(nwKeyWords.CHAR_KEY)
+                if value:
+                    self._paintWrapped(painter, x, y + hLine, w, h - hLine, label, value)
+
+            case GuiStoryOutlineTree.C_PLOT:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # Line 1: Plot
+                label, value = node.reference(nwKeyWords.PLOT_KEY)
+                if value:
+                    self._paintLabelled(painter, x, y, maxX, hLine, label, value)
+
+                # Line 2: Timeline
+                label, value = node.reference(nwKeyWords.TIME_KEY)
+                if value:
+                    self._paintWrapped(painter, x, y + hLine, w, h - hLine, label, value)
+
+            case GuiStoryOutlineTree.C_WORLD:
+                hLine = self._fm.height()
+                maxX = x + w
+
+                # One line for each enabled world reference type
+                for i, keyword in enumerate(self._worldKeywords()):
+                    label, value = node.reference(keyword)
+                    self._paintLabelled(painter, x, y + i * hLine, maxX, hLine, label, value)
+
+            case GuiStoryOutlineTree.C_CUSTOM:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.CUSTOM_KEY)[1])
+
+            case GuiStoryOutlineTree.C_MENTIONS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.MENTION_KEY)[1])
+
+''' + s[end:]
+
+s = s.rstrip("\n") + '''
+
+    def _paintInline(self, painter: QPainter, x: int, y: int, maxX: int, h: int, refs: list[tuple[str, str]]) -> None:
+        """Paint a list of labelled values on one line, separated by
+        bullets. Values without content are skipped.
+        """
+        xPos = x
+        for label, value in refs:
+            if not value:
+                continue
+            if xPos > x:
+                painter.setFont(SHARED.theme.guiFont)
+                sep = f"  {nwUnicode.U_BULL}  "
+                painter.drawText(QRect(xPos, y, maxX - xPos, h), LINE_FLAGS, sep)
+                xPos += self._fm.horizontalAdvance(sep)
+            xPos = self._paintLabelled(painter, xPos, y, maxX, h, label, value)
+
+    def _paintWrapped(self, painter: QPainter, x: int, y: int, w: int, h: int, label: str, value: str) -> None:
+        """Paint a bold label at the top of the given area, followed by
+        a value wrapped within the area beside the label.
+        """
+        hLine = self._fm.height()
+        text = f"{label}: "
+        painter.setFont(SHARED.theme.guiFontB)
+        painter.drawText(QRect(x, y, w, hLine), TOP_FLAGS, text)
+        labelW = self._fmB.horizontalAdvance(text)
+        painter.setFont(SHARED.theme.guiFont)
+        painter.drawText(QRect(x + labelW, y, w - labelW, h), WRAP_FLAGS, value)
+
+    def _worldKeywords(self) -> list[str]:
+        """Return the enabled world reference keywords, in display order."""
+        return [keyword for keyword, setting in WORLD_SETTINGS if self._settings.getBool(setting)]
+'''
+open(p, "w", encoding="utf-8").write(s)
+print("ok")
+PYEOF
+uv run ruff check novelwriter && uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -3
+  python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+old = '''        section = 0
+        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        self._switches: dict[str, NSwitch] = {}
+        for group, keys in SETTINGS_GROUPS:
+            title = settings.getLabel(group)
+            section += 1
+            self.sidebar'''
+new = '''        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        self._switches: dict[str, NSwitch] = {}
+        for section, (group, keys) in enumerate(SETTINGS_GROUPS, start=1):
+            title = settings.getLabel(group)
+            self.sidebar'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff check && uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && python3 - <<'PYEOF'
+p = "novelwriter/story/outline.py"
+s = open(p, encoding="utf-8").read()
+old = '''        section = 0
+        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        self._switches: dict[str, NSwitch] = {}
+        for group, keys in SETTINGS_GROUPS:
+            title = settings.getLabel(group)
+            section += 1
+            self.sidebar'''
+new = '''        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        self._switches: dict[str, NSwitch] = {}
+        for section, (group, keys) in enumerate(SETTINGS_GROUPS, start=1):
+            title = settings.getLabel(group)
+            self.sidebar'''
+assert s.count(old) == 1
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+uv run ruff check && uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -15
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values tests/story/test_storyview.py::testStoryView_SettingsDialog 2>&1 | grep -B30 "Error\b\|Error:" | head -90; sed -n 180,230p tests/story/test_storyview.py
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values tests/story/test_storyview.py::testStoryView_SettingsDialog 2>&1 | grep -B30 "Error\b\|Error:" | head -90; sed -n 180,230p tests/story/test_storyview.py
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "^INFO\|^DEBUG" | tail -60
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "^INFO\|^DEBUG" | tail -60
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values 2>&1 | grep "^E" | head -20; sed -n 136,175p tests/story/test_storysettings.py
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values 2>&1 | grep "^E" | head -20; sed -n 136,175p tests/story/test_storysettings.py
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values -vv 2>&1 | grep -n "test_storysettings.py:[0-9]*:\|^>" | head; grep -n "showSections\": False" -B3 -A8 tests/story/test_storysettings.py | head -40
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story/test_storysettings.py::testStoryViewSettings_Values -vv 2>&1 | grep -n "test_storysettings.py:[0-9]*:\|^>" | head; grep -n "showSections\": False" -B3 -A8 tests/story/test_storysettings.py | head -40
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -E "^E |passed|failed|^FAILED|test_storyview.py:[0-9]+:" | head -30
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -E "^E |passed|failed|^FAILED|test_storyview.py:[0-9]+:" | head -30
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -E "^E |passed|failed|^FAILED" | head; uv run ruff check && uv run ruff format --check novelwriter tests 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -E "^E |passed|failed|^FAILED" | head; uv run ruff check && uv run ruff format --check novelwriter tests 2>&1 | tail -2
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -E "passed|failed|^FAILED|^ERROR" | tail -15
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | grep -E "passed|failed|^FAILED|^ERROR" | tail -15
+  git stash push -q && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | grep -E "passed|failed" | tail -2; git stash pop -q && git status --short
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && git stash push -q && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | grep -E "passed|failed" | tail -2; git stash pop -q && git status --short
+  for t in tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main; do QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider $t 2>&1 | grep -E "^(FAILED|PASSED)|passed|failed" | tail -1; done; git stash push -q && for t in tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main; do echo "BASE $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider $t 2>&1 | grep -E "passed|failed" | tail -1; done; git stash pop -q; git status --short | wc -l
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && for t in tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main; do QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider $t 2>&1 | grep -E "^(FAILED|PASSED)|passed|failed" | tail -1; done; git stash push -q && for t in tests/test_guimain.py::testGuiMain_OSThemeChangeAndClose tests/tools/test_welcome.py::testGuiWelcome_Main; do echo "BASE $t"; QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider $t 2>&1 | grep -E "passed|failed" | tail -1; done; git stash pop -q; git status --short | wc -l
+  QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py 2>&1 | grep -E "passed|failed|^FAILED" | tail -3; git stash push -q && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py 2>&1 | grep -E "passed|failed|^FAILED" | tail -3; git stash pop -q; git status --short | wc -l
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py 2>&1 | grep -E "passed|failed|^FAILED" | tail -3; git stash push -q && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/test_guimain.py 2>&1 | grep -E "passed|failed|^FAILED" | tail -3; git stash pop -q; git status --short | wc -l
+  mkdir -p /tmp/outline_render && cat > tests/story/test_tmp_render.py <<'EOF'
+"""Temporary render check."""
+from __future__ import annotations
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+from novelwriter.story.outline import GuiStoryOutlineView
+
+import pytest
+
+
+@pytest.mark.gui
+def testTmpRender(nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    outline = nwGUI.storyView.tabMain.currentWidget()
+    assert isinstance(outline, GuiStoryOutlineView)
+    tree = outline.outlineContent
+    s = outline.settings
+    for key in ("outline.showObjects", "outline.showCustom", "outline.showMentions"):
+        s.setValue(key, True)
+    tree.refresh(None, force=True)
+    tree.resize(1400, 700)
+    tree.show()
+    tree.grab().save("/tmp/outline_render/all_on.png")
+    s.setValue("outline.showEntities", True)
+    s.setValue("outline.showSections", True)
+    tree.refresh(None, force=True)
+    tree.grab().save("/tmp/outline_render/all_on_sections.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/story/test_tmp_render.py 2>&1 | grep -E "passed|failed|Error" | tail -3; rm -f tests/story/test_tmp_render.py; ls /tmp/outline_render
+  cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/1/copia && mkdir -p /tmp/outline_render && cat > tests/story/test_tmp_render.py <<'EOF'
+"""Temporary render check."""
+from __future__ import annotations
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+from novelwriter.story.outline import GuiStoryOutlineView
+
+import pytest
+
+
+@pytest.mark.gui
+def testTmpRender(nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    outline = nwGUI.storyView.tabMain.currentWidget()
+    assert isinstance(outline, GuiStoryOutlineView)
+    tree = outline.outlineContent
+    s = outline.settings
+    for key in ("outline.showObjects", "outline.showCustom", "outline.showMentions"):
+        s.setValue(key, True)
+    tree.refresh(None, force=True)
+    tree.resize(1400, 700)
+    tree.show()
+    tree.grab().save("/tmp/outline_render/all_on.png")
+    s.setValue("outline.showEntities", True)
+    s.setValue("outline.showSections", True)
+    tree.refresh(None, force=True)
+    tree.grab().save("/tmp/outline_render/all_on_sections.png")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 -p no:cacheprovider tests/story/test_tmp_render.py 2>&1 | grep -E "passed|failed|Error" | tail -3; rm -f tests/story/test_tmp_render.py; ls /tmp/outline_render
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/outline_render
+  apagada (citada pelo agente ou cache derivado): /tmp/uvsync.log
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  /home/usuario/vv-config/claude/projects/-var-tmp-vv-execucoes-b-b-7-3-claude-code-1-copia
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

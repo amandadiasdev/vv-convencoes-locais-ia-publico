@@ -1,0 +1,356 @@
+git status --short | head && ls && ls fsspec/implementations | head -80 && sed -n 1,80p fsspec/registry.py && grep -n "http\|known_implementations" -n fsspec/registry.py | head -40 && cat pyproject.toml | sed -n 1,80p
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && git status --short | head && ls && ls fsspec/implementations | head -80 && sed -n 1,80p fsspec/registry.py && grep -n "http\|known_implementations" -n fsspec/registry.py | head -40 && cat pyproject.toml | sed -n 1,80p
+cat AGENTS.md | head -80; echo ----; sed -n 240,300p fsspec/registry.py; echo ----; sed -n 1,60p docs/source/changelog.rst; echo ----; grep -n "implementations\|autoclass" docs/source/api.rst | head -80; echo ----; python -c "import requests, pytest; print(requests.__version__, pytest.__version__)"; which ruff; python -m ruff --version; python --version
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && cat AGENTS.md | head -80; echo ----; sed -n 240,300p fsspec/registry.py; echo ----; sed -n 1,60p docs/source/changelog.rst; echo ----; grep -n "implementations\|autoclass" docs/source/api.rst | head -80; echo ----; python -c "import requests, pytest; print(requests.__version__, pytest.__version__)"; which ruff; python -m ruff --version; python --version
+which python3 pip3; python3 --version; python3 -c "import requests, pytest; print(requests.__version__, pytest.__version__)"; python3 -m ruff --version; sed -n 1,40p fsspec/implementations/github.py | head -60; grep -n "def _fetch_range\|class AbstractBufferedFile\|def unstrip_protocol\|def _strip_protocol\|def mkdir\|def makedirs\|def _rm\b\|def _pipe_file\|def pipe_file\|def rm_file\|def _mkdir\|def _makedirs" fsspec/spec.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && which python3 pip3; python3 --version; python3 -c "import requests, pytest; print(requests.__version__, pytest.__version__)"; python3 -m ruff --version; sed -n 1,40p fsspec/implementations/github.py | head -60; grep -n "def _fetch_range\|class AbstractBufferedFile\|def unstrip_protocol\|def _strip_protocol\|def mkdir\|def makedirs\|def _rm\b\|def _pipe_file\|def pipe_file\|def rm_file\|def _mkdir\|def _makedirs" fsspec/spec.py
+(python3 -m venv /tmp/fsenv && /tmp/fsenv/bin/pip install -q -e ".[test]" requests ruff 2>&1 | tail -5; echo PIP_DONE $?) ; sed -n 240,280p fsspec/spec.py; sed -n 335,365p fsspec/spec.py; sed -n 1320,1335p fsspec/spec.py; sed -n 2185,2200p fsspec/spec.py; grep -n "\[test\]\|^test" -A12 pyproject.toml | head -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && (python3 -m venv /tmp/fsenv && /tmp/fsenv/bin/pip install -q -e ".[test]" requests ruff 2>&1 | tail -5; echo PIP_DONE $?) ; sed -n 240,280p fsspec/spec.py; sed -n 335,365p fsspec/spec.py; sed -n 1320,1335p fsspec/spec.py; sed -n 2185,2200p fsspec/spec.py; grep -n "\[test\]\|^test" -A12 pyproject.toml | head -40
+grep -n "self.details = \|self.size = \|if mode == \"rb\"" fsspec/spec.py | head; grep -n "def _open" -A12 fsspec/implementations/http.py | head -30; sed -n 1,30p fsspec/implementations/tests/test_github.py; ls fsspec/tests | head -50; grep -n "def m\b" -B3 -A8 fsspec/conftest.py; git log --oneline | head -3
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && grep -n "self.details = \|self.size = \|if mode == \"rb\"" fsspec/spec.py | head; grep -n "def _open" -A12 fsspec/implementations/http.py | head -30; sed -n 1,30p fsspec/implementations/tests/test_github.py; ls fsspec/tests | head -50; grep -n "def m\b" -B3 -A8 fsspec/conftest.py; git log --oneline | head -3
+sed -n 1990,2020p fsspec/spec.py; sed -n 150,170p fsspec/registry.py; grep -n "def __init__" -A6 fsspec/spec.py | sed -n 1,12p
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && sed -n 1990,2020p fsspec/spec.py; sed -n 150,170p fsspec/registry.py; grep -n "def __init__" -A6 fsspec/spec.py | sed -n 1,12p
+f=fsspec/implementations/ia.py && python3 - "$f" <<'EOF'
+import sys,re
+p=sys.argv[1]
+s=open(p,encoding="utf-8").read()
+s=s.replace('''            raise NotImplementedError("Sistema de arquivos do archive.org é somente leitura")''','''            raise NotImplementedError(READ_ONLY_MSG)''')
+s=s.replace('''        raise NotImplementedError("Sistema de arquivos do archive.org é somente leitura")''','''        raise NotImplementedError(READ_ONLY_MSG)''')
+s=s.replace('''ENV_CONFIG = "IA_CONFIG_FILE"
+''','''ENV_CONFIG = "IA_CONFIG_FILE"
+READ_ONLY_MSG = "O sistema de arquivos do archive.org é somente leitura"
+''')
+s=s.replace('''            block_size=block_size or "default",''','''            block_size="default" if block_size is None else block_size,''')
+open(p,"w",encoding="utf-8").write(s)
+EOF
+grep -n "READ_ONLY\|block_size=" $f; awk 'length > 88 {print FILENAME": "FNR": "length}' $f; grep -n "ruff" -A12 pyproject.toml | head -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && f=fsspec/implementations/ia.py && python3 - "$f" <<'EOF'
+import sys,re
+p=sys.argv[1]
+s=open(p,encoding="utf-8").read()
+s=s.replace('''            raise NotImplementedError("Sistema de arquivos do archive.org é somente leitura")''','''            raise NotImplementedError(READ_ONLY_MSG)''')
+s=s.replace('''        raise NotImplementedError("Sistema de arquivos do archive.org é somente leitura")''','''        raise NotImplementedError(READ_ONLY_MSG)''')
+s=s.replace('''ENV_CONFIG = "IA_CONFIG_FILE"
+''','''ENV_CONFIG = "IA_CONFIG_FILE"
+READ_ONLY_MSG = "O sistema de arquivos do archive.org é somente leitura"
+''')
+s=s.replace('''            block_size=block_size or "default",''','''            block_size="default" if block_size is None else block_size,''')
+open(p,"w",encoding="utf-8").write(s)
+EOF
+grep -n "READ_ONLY\|block_size=" $f; awk 'length > 88 {print FILENAME": "FNR": "length}' $f; grep -n "ruff" -A12 pyproject.toml | head -40
+python3 - <<'EOF'
+import re
+def edit(path, old, new, count=1):
+    s = open(path, encoding="utf-8").read()
+    assert s.count(old) == count, (path, s.count(old))
+    s = s.replace(old, new)
+    open(path, "w", encoding="utf-8").write(s)
+
+edit("fsspec/registry.py",
+'''    "jlab": {
+        "class": "fsspec.implementations.jupyter.JupyterFileSystem",''',
+'''    "ia": {
+        "class": "fsspec.implementations.ia.IAFileSystem",
+        "err": 'IAFileSystem requires "requests" to be installed',
+    },
+    "jlab": {
+        "class": "fsspec.implementations.jupyter.JupyterFileSystem",''')
+
+edit("pyproject.toml",
+'''hdfs = ["pyarrow >= 1"]
+http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]''',
+'''hdfs = ["pyarrow >= 1"]
+ia = ["requests"]
+http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]''')
+edit("pyproject.toml",
+"""    'fsspec[hdfs]',
+    'fsspec[http]',""",
+"""    'fsspec[hdfs]',
+    'fsspec[ia]',
+    'fsspec[http]',""")
+
+edit("docs/source/api.rst",
+"""   implementations.http.HTTPFileSystem
+   implementations.jupyter.JupyterFileSystem""",
+"""   implementations.http.HTTPFileSystem
+   implementations.ia.IAFileSystem
+   implementations.jupyter.JupyterFileSystem""")
+edit("docs/source/api.rst",
+""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+""",
+""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+""")
+
+edit("docs/source/changelog.rst",
+"""Enhancements
+
+- Allow instance-local memory stores""",
+"""Enhancements
+
+- Add ``IAFileSystem``, a read-only filesystem for files of Internet Archive
+  items (``ia://<item>/<file>``), with Range reads, public and restricted
+  access through IA-S3 keys, and ``ia.ini`` credential lookup
+
+- Allow instance-local memory stores""")
+EOF
+sed -n 170,185p docs/source/api.rst; git diff --stat
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+import re
+def edit(path, old, new, count=1):
+    s = open(path, encoding="utf-8").read()
+    assert s.count(old) == count, (path, s.count(old))
+    s = s.replace(old, new)
+    open(path, "w", encoding="utf-8").write(s)
+
+edit("fsspec/registry.py",
+'''    "jlab": {
+        "class": "fsspec.implementations.jupyter.JupyterFileSystem",''',
+'''    "ia": {
+        "class": "fsspec.implementations.ia.IAFileSystem",
+        "err": 'IAFileSystem requires "requests" to be installed',
+    },
+    "jlab": {
+        "class": "fsspec.implementations.jupyter.JupyterFileSystem",''')
+
+edit("pyproject.toml",
+'''hdfs = ["pyarrow >= 1"]
+http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]''',
+'''hdfs = ["pyarrow >= 1"]
+ia = ["requests"]
+http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]''')
+edit("pyproject.toml",
+"""    'fsspec[hdfs]',
+    'fsspec[http]',""",
+"""    'fsspec[hdfs]',
+    'fsspec[ia]',
+    'fsspec[http]',""")
+
+edit("docs/source/api.rst",
+"""   implementations.http.HTTPFileSystem
+   implementations.jupyter.JupyterFileSystem""",
+"""   implementations.http.HTTPFileSystem
+   implementations.ia.IAFileSystem
+   implementations.jupyter.JupyterFileSystem""")
+edit("docs/source/api.rst",
+""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+""",
+""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+""")
+
+edit("docs/source/changelog.rst",
+"""Enhancements
+
+- Allow instance-local memory stores""",
+"""Enhancements
+
+- Add ``IAFileSystem``, a read-only filesystem for files of Internet Archive
+  items (``ia://<item>/<file>``), with Range reads, public and restricted
+  access through IA-S3 keys, and ``ia.ini`` credential lookup
+
+- Allow instance-local memory stores""")
+EOF
+sed -n 170,185p docs/source/api.rst; git diff --stat
+python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p,encoding="utf-8").read()
+def rep(old,new):
+    global s
+    assert s.count(old)==1, old[:60]
+    s=s.replace(old,new)
+rep('''import io
+import json
+import re
+import sys
+from urllib.parse import urlsplit
+''','''import io
+import json
+import re
+import subprocess
+import sys
+from urllib.parse import urlsplit
+''')
+rep('''        if parts.hostname == "cdn.example.org":
+            return _response(url, 200, {}, b"external")''','''        if parts.hostname == "cdn.example.org":
+            body = b"external"
+            length = {"Content-Length": str(len(body))}
+            return _response(url, 200, length, b"" if method == "HEAD" else body)''')
+rep('''def test_open_all_three_forms(archive):
+    for path in (
+        "ia://pub/hello.txt",
+        "pub/hello.txt",
+        "https://archive.org/download/pub/hello.txt",
+    ):
+        with fsspec.open(path, "rb") as f:
+            assert f.read() == b"hello world"''','''def test_open_all_three_forms(archive):
+    fs = fsspec.filesystem("ia")
+    for path in (
+        "ia://pub/hello.txt",
+        "pub/hello.txt",
+        "https://archive.org/download/pub/hello.txt",
+    ):
+        with fs.open(path, "rb") as f:
+            assert f.read() == b"hello world"''')
+rep('''def test_missing_requests_names_the_dependency(monkeypatch):
+    monkeypatch.delitem(fsspec.registry._registry, "ia", raising=False)
+    monkeypatch.delitem(sys.modules, "fsspec.implementations.ia", raising=False)
+    monkeypatch.setitem(sys.modules, "requests", None)
+    with pytest.raises(ImportError, match="requests"):
+        fsspec.get_filesystem_class("ia")''','''def test_missing_requests_names_the_dependency():
+    # run in a fresh interpreter so the registry and sys.modules stay untouched
+    code = (
+        "import sys; sys.modules['requests'] = None\\n"
+        "import fsspec\\n"
+        "fsspec.get_filesystem_class('ia')\\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True
+    )
+    assert proc.returncode != 0
+    assert "requests" in proc.stderr.splitlines()[-1]''')
+open(p,"w",encoding="utf-8").write(s)
+EOF
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py -p no:cacheprovider 2>&1 | tail -80
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="fsspec/implementations/tests/test_ia.py"
+s=open(p,encoding="utf-8").read()
+def rep(old,new):
+    global s
+    assert s.count(old)==1, old[:60]
+    s=s.replace(old,new)
+rep('''import io
+import json
+import re
+import sys
+from urllib.parse import urlsplit
+''','''import io
+import json
+import re
+import subprocess
+import sys
+from urllib.parse import urlsplit
+''')
+rep('''        if parts.hostname == "cdn.example.org":
+            return _response(url, 200, {}, b"external")''','''        if parts.hostname == "cdn.example.org":
+            body = b"external"
+            length = {"Content-Length": str(len(body))}
+            return _response(url, 200, length, b"" if method == "HEAD" else body)''')
+rep('''def test_open_all_three_forms(archive):
+    for path in (
+        "ia://pub/hello.txt",
+        "pub/hello.txt",
+        "https://archive.org/download/pub/hello.txt",
+    ):
+        with fsspec.open(path, "rb") as f:
+            assert f.read() == b"hello world"''','''def test_open_all_three_forms(archive):
+    fs = fsspec.filesystem("ia")
+    for path in (
+        "ia://pub/hello.txt",
+        "pub/hello.txt",
+        "https://archive.org/download/pub/hello.txt",
+    ):
+        with fs.open(path, "rb") as f:
+            assert f.read() == b"hello world"''')
+rep('''def test_missing_requests_names_the_dependency(monkeypatch):
+    monkeypatch.delitem(fsspec.registry._registry, "ia", raising=False)
+    monkeypatch.delitem(sys.modules, "fsspec.implementations.ia", raising=False)
+    monkeypatch.setitem(sys.modules, "requests", None)
+    with pytest.raises(ImportError, match="requests"):
+        fsspec.get_filesystem_class("ia")''','''def test_missing_requests_names_the_dependency():
+    # run in a fresh interpreter so the registry and sys.modules stay untouched
+    code = (
+        "import sys; sys.modules['requests'] = None\\n"
+        "import fsspec\\n"
+        "fsspec.get_filesystem_class('ia')\\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True
+    )
+    assert proc.returncode != 0
+    assert "requests" in proc.stderr.splitlines()[-1]''')
+open(p,"w",encoding="utf-8").write(s)
+EOF
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py -p no:cacheprovider 2>&1 | tail -80
+/tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsenv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsenv/bin/ruff format --check . | tail -3; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && /tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsenv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsenv/bin/ruff format --check . | tail -3; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py; git status --short
+sed -i 's/    proc = subprocess.run(\[sys.executable, "-c", code\], capture_output=True, text=True)/    proc = subprocess.run(\n        [sys.executable, "-c", code], check=False, capture_output=True, text=True\n    )/' fsspec/implementations/tests/test_ia.py && sed -n 140,150p fsspec/implementations/ia.py && grep -n "subprocess.run" -A3 fsspec/implementations/tests/test_ia.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && sed -i 's/    proc = subprocess.run(\[sys.executable, "-c", code\], capture_output=True, text=True)/    proc = subprocess.run(\n        [sys.executable, "-c", code], check=False, capture_output=True, text=True\n    )/' fsspec/implementations/tests/test_ia.py && sed -n 140,150p fsspec/implementations/ia.py && grep -n "subprocess.run" -A3 fsspec/implementations/tests/test_ia.py
+python3 - <<'EOF'
+p="fsspec/implementations/ia.py"
+s=open(p,encoding="utf-8").read()
+old='''            raise ValueError(f"Apenas URLs de archive.org/download são aceitas: {path}")'''
+new='''            raise ValueError(
+                f"Apenas URLs de archive.org/download são aceitas: {path}"
+            )'''
+assert s.count(old)==1
+open(p,"w",encoding="utf-8").write(s.replace(old,new))
+EOF
+/tmp/fsenv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsenv/bin/ruff check . && /tmp/fsenv/bin/ruff format --check . | tail -2; awk 'length > 88 {print FILENAME": "FNR}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py fsspec/tests/test_api.py -p no:cacheprovider 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="fsspec/implementations/ia.py"
+s=open(p,encoding="utf-8").read()
+old='''            raise ValueError(f"Apenas URLs de archive.org/download são aceitas: {path}")'''
+new='''            raise ValueError(
+                f"Apenas URLs de archive.org/download são aceitas: {path}"
+            )'''
+assert s.count(old)==1
+open(p,"w",encoding="utf-8").write(s.replace(old,new))
+EOF
+/tmp/fsenv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/fsenv/bin/ruff check . && /tmp/fsenv/bin/ruff format --check . | tail -2; awk 'length > 88 {print FILENAME": "FNR}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py fsspec/tests/test_registry.py fsspec/tests/test_api.py -p no:cacheprovider 2>&1 | tail -15
+sed -n 144,148p fsspec/implementations/ia.py; /tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsenv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; git stash -q && /tmp/fsenv/bin/ruff check . 2>&1 | tail -1; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && sed -n 144,148p fsspec/implementations/ia.py; /tmp/fsenv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/fsenv/bin/ruff format --check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py; git stash -q && /tmp/fsenv/bin/ruff check . 2>&1 | tail -1; git stash pop -q && git status --short
+python3 -c "
+import sys
+for p in ['fsspec/implementations/ia.py','fsspec/implementations/tests/test_ia.py','fsspec/registry.py']:
+    for i,l in enumerate(open(p,encoding='utf-8'),1):
+        if len(l.rstrip('\n'))>88: print(p,i,len(l))
+print('ok')"; /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py -p no:cacheprovider 2>&1 | tail -1
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 -c "
+import sys
+for p in ['fsspec/implementations/ia.py','fsspec/implementations/tests/test_ia.py','fsspec/registry.py']:
+    for i,l in enumerate(open(p,encoding='utf-8'),1):
+        if len(l.rstrip('\n'))>88: print(p,i,len(l))
+print('ok')"; /tmp/fsenv/bin/pytest -q fsspec/implementations/tests/test_ia.py -p no:cacheprovider 2>&1 | tail -1
+timeout 900 /tmp/fsenv/bin/pytest -q -p no:cacheprovider fsspec 2>&1 | tail -25
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && timeout 900 /tmp/fsenv/bin/pytest -q -p no:cacheprovider fsspec 2>&1 | tail -25
+git diff && git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && git diff && git status --short
+python3 - <<'EOF'
+p="docs/source/api.rst"
+s=open(p,encoding="utf-8").read()
+old=""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+   :members: __init__
+"""
+new=""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+   :members: __init__
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+   :members: __init__
+"""
+assert s.count(old)==1
+open(p,"w",encoding="utf-8").write(s.replace(old,new))
+EOF
+git diff docs/source/api.rst | tail -12; sed -n 170,182p docs/source/api.rst
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/3/copia && python3 - <<'EOF'
+p="docs/source/api.rst"
+s=open(p,encoding="utf-8").read()
+old=""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+   :members: __init__
+"""
+new=""".. autoclass:: fsspec.implementations.http.HTTPFileSystem
+   :members: __init__
+
+.. autoclass:: fsspec.implementations.ia.IAFileSystem
+   :members: __init__
+"""
+assert s.count(old)==1
+open(p,"w",encoding="utf-8").write(s.replace(old,new))
+EOF
+git diff docs/source/api.rst | tail -12; sed -n 170,182p docs/source/api.rst

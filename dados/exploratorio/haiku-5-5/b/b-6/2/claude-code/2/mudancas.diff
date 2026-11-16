@@ -1,0 +1,1120 @@
+diff --git a/docs/source/user_interface/formatting.rst b/docs/source/user_interface/formatting.rst
+index 1e1530a..82b9f40 100644
+--- a/docs/source/user_interface/formatting.rst
++++ b/docs/source/user_interface/formatting.rst
+@@ -150,10 +150,12 @@ The layout options are presented in a grid showing the following heading styles:
+ - **Chapter** – Chapter headings
+ - **Scene** – Scene headings
+ 
+-For each of these, you can toggle:
++For each of these, you can set:
+ 
+ - **Centre** – Centre the heading text on the page
+-- **Page Break** – Insert a page break before the heading
++- **Page Break** – Insert a page break before the heading. This can be none, any page, or odd page.
++  An odd page break starts the heading on the next odd numbered page in ODT files. Other formats
++  treat it as a regular page break.
+ 
+ These settings apply to the formatted heading output and affect all document formats that support
+ page breaks and text alignment.
+diff --git a/novelwriter/extensions/radiobutton.py b/novelwriter/extensions/radiobutton.py
+new file mode 100644
+index 0000000..6c8b754
+--- /dev/null
++++ b/novelwriter/extensions/radiobutton.py
+@@ -0,0 +1,125 @@
++"""
++novelWriter - Custom Widget: Radio Button
++=========================================
++
++This file is a part of novelWriter
++Copyright (C) 2026 novelWriter contributors
++
++This program is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++This program is distributed in the hope that it will be useful, but
++WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with this program. If not, see <https://www.gnu.org/licenses/>.
++"""  # noqa
++
++from __future__ import annotations
++
++from PyQt6.QtCore import QRect, Qt  # type: ignore
++from PyQt6.QtGui import QEnterEvent, QPainter, QPaintEvent
++from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QWidget
++
++from novelwriter import SHARED
++from novelwriter.types import QtNoPen, QtPaintAntiAlias, QtSizeFixed
++
++
++class NRadio(QAbstractButton):
++    """Custom: Radio Button, drawn in the same style as the toggle switch."""
++
++    __slots__ = ("_textGap", "_xH")
++
++    def __init__(self, parent: QWidget, text: str, height: int = 0) -> None:
++        super().__init__(parent=parent)
++
++        self._xH = height or SHARED.theme.baseButtonHeight
++        self._textGap = self._xH // 3
++
++        self.setText(text)
++        self.setCheckable(True)
++        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
++        self.setSizePolicy(QtSizeFixed, QtSizeFixed)
++        self.setFixedHeight(self._xH)
++        textWidth = self.fontMetrics().horizontalAdvance(text)
++        self.setFixedWidth(self._xH + self._textGap + textWidth)
++
++    def paintEvent(self, event: QPaintEvent) -> None:
++        """Drawing the radio button and its label."""
++        palette = self.palette()
++        xH = self._xH
++        xD = xH - 1
++
++        painter = QPainter(self)
++        painter.setRenderHint(QtPaintAntiAlias, True)
++        painter.setOpacity(1.0 if self.isEnabled() else 0.5)
++
++        # The outer circle, using the switch colours for on and off
++        painter.setPen(palette.highlight().color() if self.hasFocus() else palette.mid().color())
++        painter.setBrush(SHARED.theme.accentCol if self.isChecked() else palette.alternateBase())
++        painter.drawEllipse(0, 0, xD, xD)
++
++        # The knob in the middle, only when checked
++        if self.isChecked():
++            xK = int(xH * 0.4)
++            xO = (xH - xK) // 2
++            painter.setPen(QtNoPen)
++            painter.setBrush(palette.highlightedText())
++            painter.drawEllipse(xO, xO, xK, xK)
++
++        # The label
++        painter.setPen(palette.windowText().color())
++        textRect = QRect(xH + self._textGap, 0, self.width() - xH - self._textGap, xH)
++        painter.drawText(textRect, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, self.text())
++
++        painter.end()
++
++    def enterEvent(self, event: QEnterEvent) -> None:
++        """Change the cursor when hovering the button."""
++        self.setCursor(Qt.CursorShape.PointingHandCursor)
++        super().enterEvent(event)
++
++
++class NRadioGroup(QWidget):
++    """Custom: A row of exclusive radio buttons identified by keys."""
++
++    def __init__(self, parent: QWidget, options: list[tuple[str, str]], height: int = 0) -> None:
++        super().__init__(parent=parent)
++
++        self._buttons: dict[str, NRadio] = {}
++        self._group = QButtonGroup(self)
++
++        layout = QHBoxLayout(self)
++        layout.setContentsMargins(0, 0, 0, 0)
++        layout.setSpacing(12)
++
++        for key, text in options:
++            button = NRadio(self, text, height=height)
++            self._group.addButton(button)
++            self._buttons[key] = button
++            layout.addWidget(button)
++
++        layout.addStretch(1)
++
++        if options:
++            self._buttons[options[0][0]].setChecked(True)
++
++    ##
++    #  Getters and Setters
++    ##
++
++    def value(self) -> str:
++        """Return the key of the checked button."""
++        for key, button in self._buttons.items():
++            if button.isChecked():
++                return key
++        return ""
++
++    def setValue(self, key: str) -> None:
++        """Check the button with the given key, if it exists."""
++        if (button := self._buttons.get(key)) is not None:
++            button.setChecked(True)
+diff --git a/novelwriter/formats/shared.py b/novelwriter/formats/shared.py
+index 07f5240..bf85d67 100644
+--- a/novelwriter/formats/shared.py
++++ b/novelwriter/formats/shared.py
+@@ -150,9 +150,30 @@ class BlockFmt(Flag):
+     IND_T = 0x0400  # Text indentation
+     LIST_S = 0x0800  # List start
+     LIST_E = 0x1000  # List end
++    PBO = 0x2000  # Page break before, to an odd page (always with PBB)
+ 
+     # Masks
+     ALIGNED = LEFT | RIGHT | CENTRE | JUSTIFY
++    BREAKS = PBB | PBO
++
++
++# Page break modes for headings, as set in the manuscript build
++BREAK_NONE = "none"
++BREAK_PAGE = "page"
++BREAK_ODD = "odd"
++
++
++def breakToFlag(mode: str) -> BlockFmt:
++    """Return the block format flags for a heading page break mode.
++
++    An odd page break also sets the generic page break flag, so that
++    exporters without odd page support still get a regular break.
++    """
++    if mode == BREAK_ODD:
++        return BlockFmt.PBB | BlockFmt.PBO
++    if mode == BREAK_PAGE:
++        return BlockFmt.PBB
++    return BlockFmt.NONE
+ 
+ 
+ # Types
+diff --git a/novelwriter/formats/todocx.py b/novelwriter/formats/todocx.py
+index 4594b6e..b2ee8b3 100644
+--- a/novelwriter/formats/todocx.py
++++ b/novelwriter/formats/todocx.py
+@@ -250,7 +250,6 @@ class ToDocX(Tokenizer):
+         right: float,
+         gutter: float,
+         doublePages: bool,
+-        doublePageBreak: bool,
+     ) -> None:
+         """Set the document page size and margins in millimetres."""
+         self._pageSize = QSize(_mmToSz(width), _mmToSz(height))
+diff --git a/novelwriter/formats/tokenizer.py b/novelwriter/formats/tokenizer.py
+index dc7ac27..9374005 100644
+--- a/novelwriter/formats/tokenizer.py
++++ b/novelwriter/formats/tokenizer.py
+@@ -34,7 +34,16 @@ from novelwriter import CONFIG
+ from novelwriter.common import checkInt, fontMatcher, numberToRoman
+ from novelwriter.constants import nwHeadFmt, nwKeyWords, nwLabels, nwShortcode, nwStats, nwStyles, nwUnicode, trConst
+ from novelwriter.enum import nwComment, nwItemLayout
+-from novelwriter.formats.shared import BlockFmt, BlockTyp, T_Block, T_Formats, T_Note, TextDocumentTheme, TextFmt
++from novelwriter.formats.shared import (
++    BlockFmt,
++    BlockTyp,
++    T_Block,
++    T_Formats,
++    T_Note,
++    TextDocumentTheme,
++    TextFmt,
++    breakToFlag,
++)
+ from novelwriter.text.formats import processComment
+ from novelwriter.text.patterns import REGEX_PATTERNS, DialogParser
+ 
+@@ -382,25 +391,25 @@ class Tokenizer(ABC):
+         self._fmtSection = hFormat.strip()
+         self._hideSection = hide
+ 
+-    def setTitleStyle(self, center: bool, pageBreak: bool) -> None:
++    def setTitleStyle(self, center: bool, pageBreak: str) -> None:
+         """Set the title heading style."""
+         self._titleStyle = BlockFmt.CENTRE if center else BlockFmt.NONE
+-        self._titleStyle |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
++        self._titleStyle |= breakToFlag(pageBreak)
+ 
+-    def setPartitionStyle(self, center: bool, pageBreak: bool) -> None:
++    def setPartitionStyle(self, center: bool, pageBreak: str) -> None:
+         """Set the partition heading style."""
+         self._partStyle = BlockFmt.CENTRE if center else BlockFmt.NONE
+-        self._partStyle |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
++        self._partStyle |= breakToFlag(pageBreak)
+ 
+-    def setChapterStyle(self, center: bool, pageBreak: bool) -> None:
++    def setChapterStyle(self, center: bool, pageBreak: str) -> None:
+         """Set the chapter heading style."""
+         self._chapterStyle = BlockFmt.CENTRE if center else BlockFmt.NONE
+-        self._chapterStyle |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
++        self._chapterStyle |= breakToFlag(pageBreak)
+ 
+-    def setSceneStyle(self, center: bool, pageBreak: bool) -> None:
++    def setSceneStyle(self, center: bool, pageBreak: str) -> None:
+         """Set the scene heading style."""
+         self._sceneStyle = BlockFmt.CENTRE if center else BlockFmt.NONE
+-        self._sceneStyle |= BlockFmt.PBB if pageBreak else BlockFmt.NONE
++        self._sceneStyle |= breakToFlag(pageBreak)
+ 
+     def setTextFont(self, font: QFont) -> None:
+         """Set the build font."""
+@@ -926,8 +935,8 @@ class Tokenizer(ABC):
+             # on the very first block, adding a blank first page.
+             for n, cBlock in enumerate(tBlocks):
+                 if cBlock[0] != BlockTyp.EMPTY:
+-                    if cBlock[4] & BlockFmt.PBB:
+-                        tBlocks[n] = (cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB)
++                    if cBlock[4] & BlockFmt.BREAKS:
++                        tBlocks[n] = (cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.BREAKS)
+                     break
+ 
+         # Always add an empty line at the end of the file
+@@ -1036,9 +1045,9 @@ class Tokenizer(ABC):
+                     self._noIndent = False
+ 
+             elif addEmptyLine and cBlock[0] in HEADING_BLOCKS:
+-                if cBlock[4] & BlockFmt.PBB:
+-                    sBlocks.append((BlockTyp.SKIP, "", "", [], BlockFmt.PBB))
+-                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.PBB))
++                if cBlock[4] & BlockFmt.BREAKS:
++                    sBlocks.append((BlockTyp.SKIP, "", "", [], cBlock[4] & BlockFmt.BREAKS))
++                    sBlocks.append((cBlock[0], cBlock[1], cBlock[2], cBlock[3], cBlock[4] & ~BlockFmt.BREAKS))
+                 else:
+                     sBlocks.append((BlockTyp.SKIP, "", "", [], BlockFmt.NONE))
+                     sBlocks.append(cBlock)
+diff --git a/novelwriter/formats/toodt.py b/novelwriter/formats/toodt.py
+index 3ccce3d..36f4929 100644
+--- a/novelwriter/formats/toodt.py
++++ b/novelwriter/formats/toodt.py
+@@ -156,7 +156,6 @@ class ToOdt(Tokenizer):
+         "_dMeta",
+         "_dSett",
+         "_dStyl",
+-        "_dblPageBreak",
+         "_dblPages",
+         "_errData",
+         "_fBlockIndent",
+@@ -179,6 +178,7 @@ class ToOdt(Tokenizer):
+         "_mHorLine",
+         "_mainPara",
+         "_nNote",
++        "_oddPages",
+         "_pageOffset",
+         "_textFont",
+         "_xAut2",
+@@ -249,7 +249,7 @@ class ToOdt(Tokenizer):
+         self._mDocRight = 20.0
+         self._mDocGutter = 0.0
+         self._dblPages = False
+-        self._dblPageBreak = False
++        self._oddPages = False
+ 
+         # Horizontal Line Margin
+         self._mHorLine = 42.5  # Text width divided by 4
+@@ -268,7 +268,6 @@ class ToOdt(Tokenizer):
+         right: float,
+         gutter: float,
+         doublePages: bool,
+-        doublePageBreak: bool,
+     ) -> None:
+         """Set the document page size and margins in millimetres."""
+         self._mDocWidth = width
+@@ -279,7 +278,6 @@ class ToOdt(Tokenizer):
+         self._mDocRight = right
+         self._mDocGutter = gutter
+         self._dblPages = doublePages
+-        self._dblPageBreak = doublePageBreak
+         self._mHorLine = (width - left - right - gutter) / 4.0
+ 
+     def setHeaderFormat(self, value: str, offset: int) -> None:
+@@ -295,6 +293,9 @@ class ToOdt(Tokenizer):
+         """Initialise a new open document XML tree."""
+         super().initDocument()
+ 
++        # The odd page styles belong to each new document tree
++        self._oddPages = False
++
+         # Initialise Variables
+         # ====================
+ 
+@@ -439,7 +440,8 @@ class ToOdt(Tokenizer):
+                 oStyle.setTextAlign("justify")
+ 
+             if tStyle & BlockFmt.PBB:
+-                if self._dblPageBreak:
++                if tStyle & BlockFmt.PBO:
++                    self._addOddPageStyles()
+                     oStyle.setMasterPageName(S_RIGHT)
+                 else:
+                     oStyle.setBreakBefore("page")
+@@ -804,8 +806,30 @@ class ToOdt(Tokenizer):
+     def _pageStyles(self) -> None:
+         """Set the page layout styles."""
+         self._addPageLayout("PM1", "mirrored" if self._dblPages else "all")
+-        if self._dblPageBreak:
+-            self._addPageLayout("PM2", "right")
++
++    def _addOddPageStyles(self) -> None:
++        """Add the right page layout and master page used for odd page breaks.
++
++        These are only added when the document actually has an odd page
++        break, as the block styles are not known when the document is
++        initialised.
++        """
++        if self._oddPages:
++            return
++        self._oddPages = True
++        self._addPageLayout("PM2", "right")
++
++        xPage = ET.SubElement(
++            self._xMast,
++            _mkTag("style", "master-page"),
++            attrib={
++                _mkTag("style", "name"): S_RIGHT,
++                _mkTag("style", "display-name"): "Right Page",
++                _mkTag("style", "page-layout-name"): "PM2",
++                _mkTag("style", "next-style-name"): "Standard",
++            },
++        )
++        self._writePageHeader(xPage)
+ 
+     def _addPageLayout(self, name: str, usage: str) -> None:
+         """Add a page layout style."""
+@@ -1173,20 +1197,6 @@ class ToOdt(Tokenizer):
+         xHead = ET.SubElement(xPage, _mkTag("style", "header-first"))
+         ET.SubElement(xHead, _mkTag("text", "p"), attrib={_mkTag("text", "style-name"): "Header"})
+ 
+-        # Right Page for Odd Page Breaks
+-        if self._dblPageBreak:
+-            xPage = ET.SubElement(
+-                self._xMast,
+-                _mkTag("style", "master-page"),
+-                attrib={
+-                    _mkTag("style", "name"): S_RIGHT,
+-                    _mkTag("style", "display-name"): "Right Page",
+-                    _mkTag("style", "page-layout-name"): "PM2",
+-                    _mkTag("style", "next-style-name"): "Standard",
+-                },
+-            )
+-            self._writePageHeader(xPage)
+-
+     def _writePageHeader(self, xPage: ET.Element) -> None:
+         """Write the standard page header to a master page."""
+         if self._headerFormat:
+diff --git a/novelwriter/formats/toqdoc.py b/novelwriter/formats/toqdoc.py
+index 17a12da..e2f49f2 100644
+--- a/novelwriter/formats/toqdoc.py
++++ b/novelwriter/formats/toqdoc.py
+@@ -192,7 +192,6 @@ class ToQTextDocument(Tokenizer):
+         right: float,
+         gutter: float,
+         doublePages: bool,
+-        doublePageBreak: bool,
+     ) -> None:
+         """Set the document page size and margins in millimetres."""
+         self._pageSize = QPageSize(QSizeF(width, height), QPageSize.Unit.Millimeter)
+diff --git a/novelwriter/manuscript/buildsettings.py b/novelwriter/manuscript/buildsettings.py
+index 7750db7..67b7f89 100644
+--- a/novelwriter/manuscript/buildsettings.py
++++ b/novelwriter/manuscript/buildsettings.py
+@@ -37,6 +37,7 @@ from novelwriter.constants import nwFiles, nwHeadFmt, nwStyles
+ from novelwriter.core.project import NWProject
+ from novelwriter.enum import nwBuildFmt
+ from novelwriter.error import logException
++from novelwriter.formats.shared import BREAK_NONE, BREAK_ODD, BREAK_PAGE
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterable
+@@ -70,10 +71,10 @@ SETTINGS_TEMPLATE: dict[str, tuple[type, T_BuildValue]] = {
+     "headings.centerPart":     (bool, True),
+     "headings.centerChapter":  (bool, False),
+     "headings.centerScene":    (bool, False),
+-    "headings.breakTitle":     (bool, False),
+-    "headings.breakPart":      (bool, True),
+-    "headings.breakChapter":   (bool, True),
+-    "headings.breakScene":     (bool, False),
++    "headings.breakTitle":     (str, BREAK_NONE),
++    "headings.breakPart":      (str, BREAK_PAGE),
++    "headings.breakChapter":   (str, BREAK_PAGE),
++    "headings.breakScene":     (str, BREAK_NONE),
+ 
+     "text.includeBodyText":    (bool, True),
+     "text.includeSynopsis":    (bool, False),
+@@ -128,7 +129,6 @@ SETTINGS_TEMPLATE: dict[str, tuple[type, T_BuildValue]] = {
+     "format.rightMargin":      (float, 2.0),
+     "format.gutterMargin":     (float, 0.0),
+     "format.doublePages":      (bool, False),
+-    "format.doublePageBreak":  (bool, False),
+ 
+     "doc.pageHeader":          (str, nwHeadFmt.DOC_AUTO),
+     "doc.pageCountOffset":     (int, 0),
+@@ -199,7 +199,6 @@ SETTINGS_LABELS = {
+     "format.pageMarginsIO":    QT_TRANSLATE_NOOP("Builds", "Inner and outer margins"),
+     "format.gutterMargin":     QT_TRANSLATE_NOOP("Builds", "Gutter margin"),
+     "format.doublePages":      QT_TRANSLATE_NOOP("Builds", "Double-sided pages"),
+-    "format.doublePageBreak":  QT_TRANSLATE_NOOP("Builds", "Page breaks on odd numbered pages"),
+ 
+     "doc":                     QT_TRANSLATE_NOOP("Builds", "Document Style"),
+     "doc.pageHeader":          QT_TRANSLATE_NOOP("Builds", "Page header"),
+@@ -219,6 +218,27 @@ RENAMED = {
+     "doc.boldHeadings": "format.boldHeadings",
+ }
+ 
++# Heading page break settings, which were boolean in older builds
++BREAK_KEYS = ("headings.breakTitle", "headings.breakPart", "headings.breakChapter", "headings.breakScene")
++
++
++def upgradeBreakSettings(settings: dict) -> dict:
++    """Convert the boolean heading page break switches of older builds.
++
++    Older builds had a general option to put all page breaks on odd
++    pages. If it was enabled, the breaks that were switched on are
++    kept as odd page breaks, so the output does not change.
++    """
++    oddPages = settings.get("format.doublePageBreak") is True
++    upgraded = dict(settings)
++    for key in BREAK_KEYS:
++        if isinstance(value := settings.get(key), bool):
++            if value:
++                upgraded[key] = BREAK_ODD if oddPages else BREAK_PAGE
++            else:
++                upgraded[key] = BREAK_NONE
++    return upgraded
++
+ 
+ class FilterMode(Enum):
+     """The decision reason for an item in a filtered project."""
+@@ -530,7 +550,7 @@ class BuildSettings:
+ 
+         self._settings = {k: v[1] for k, v in SETTINGS_TEMPLATE.items()}
+         if isinstance(settings, dict):
+-            for key, value in settings.items():
++            for key, value in upgradeBreakSettings(settings).items():
+                 if isinstance(key, str) and isinstance(value, T_BuildValue):
+                     self.setValue(RENAMED.get(key, key), value)
+ 
+diff --git a/novelwriter/manuscript/docbuild.py b/novelwriter/manuscript/docbuild.py
+index 3888813..663b39c 100644
+--- a/novelwriter/manuscript/docbuild.py
++++ b/novelwriter/manuscript/docbuild.py
+@@ -263,19 +263,19 @@ class DocumentBuilder:
+         )
+         bldObj.setTitleStyle(
+             self._build.getBool("headings.centerTitle"),
+-            self._build.getBool("headings.breakTitle"),
++            self._build.getStr("headings.breakTitle"),
+         )
+         bldObj.setPartitionStyle(
+             self._build.getBool("headings.centerPart"),
+-            self._build.getBool("headings.breakPart"),
++            self._build.getStr("headings.breakPart"),
+         )
+         bldObj.setChapterStyle(
+             self._build.getBool("headings.centerChapter"),
+-            self._build.getBool("headings.breakChapter"),
++            self._build.getStr("headings.breakChapter"),
+         )
+         bldObj.setSceneStyle(
+             self._build.getBool("headings.centerScene"),
+-            self._build.getBool("headings.breakScene"),
++            self._build.getStr("headings.breakScene"),
+         )
+ 
+         bldObj.setJustify(
+@@ -361,7 +361,6 @@ class DocumentBuilder:
+                 scale * self._build.getFloat("format.rightMargin"),
+                 scale * self._build.getFloat("format.gutterMargin"),
+                 self._build.getBool("format.doublePages"),
+-                self._build.getBool("format.doublePageBreak"),
+             )
+             bldObj.setLineForMargin(self._build.getBool("format.lineForMargin"))
+ 
+diff --git a/novelwriter/manuscript/manussettings.py b/novelwriter/manuscript/manussettings.py
+index 680b84b..e11d987 100644
+--- a/novelwriter/manuscript/manussettings.py
++++ b/novelwriter/manuscript/manussettings.py
+@@ -54,8 +54,10 @@ from novelwriter.enum import nwStandardButton, nwToolButton
+ from novelwriter.extensions.configlayout import NColorLabel, NFixedPage, NScrollableForm, NScrollablePage
+ from novelwriter.extensions.modified import NComboBox, NDoubleSpinBox, NIconButton, NSpinBox, NToolDialog
+ from novelwriter.extensions.pagedsidebar import NPagedSideBar
++from novelwriter.extensions.radiobutton import NRadioGroup
+ from novelwriter.extensions.switch import NSwitch
+ from novelwriter.extensions.switchbox import NSwitchBox
++from novelwriter.formats.shared import BREAK_NONE, BREAK_ODD, BREAK_PAGE
+ from novelwriter.manuscript.buildsettings import BuildSettings, FilterMode
+ from novelwriter.text.autoreplace import TextAutoReplace
+ from novelwriter.types import (
+@@ -781,6 +783,11 @@ class _HeadingsTab(NScrollablePage):
+         # =============
+         trCentre = self.tr("Centre")
+         trBreak = self.tr("Page Break")
++        breakOptions = [
++            (BREAK_NONE, self.tr("None")),
++            (BREAK_PAGE, self.tr("Any page")),
++            (BREAK_ODD, self.tr("Odd page")),
++        ]
+ 
+         self.layoutMatrix = QGridLayout()
+         self.layoutMatrix.setVerticalSpacing(12)
+@@ -794,48 +801,44 @@ class _HeadingsTab(NScrollablePage):
+         self.lblTitle = QLabel(trLabel, self)
+         self.centerTitle = NSwitch(self, height=iPx)
+         self.centerTitle.setAccessibleName(f"{trLabel}: {trCentre}")
+-        self.breakTitle = NSwitch(self, height=iPx)
+-        self.breakTitle.setAccessibleName(f"{trLabel}: {trBreak}")
++        self.breakTitle = NRadioGroup(self, breakOptions, height=iPx)
+ 
+         self.layoutMatrix.addWidget(self.lblTitle, 1, 0)
+         self.layoutMatrix.addWidget(self.centerTitle, 1, 1, QtAlignCenter)
+-        self.layoutMatrix.addWidget(self.breakTitle, 1, 2, QtAlignCenter)
++        self.layoutMatrix.addWidget(self.breakTitle, 1, 2)
+ 
+         # Partition Layout
+         trLabel = self._build.getLabel("headings.stylePart")
+         self.lblPart = QLabel(trLabel, self)
+         self.centerPart = NSwitch(self, height=iPx)
+         self.centerPart.setAccessibleName(f"{trLabel}: {trCentre}")
+-        self.breakPart = NSwitch(self, height=iPx)
+-        self.breakPart.setAccessibleName(f"{trLabel}: {trBreak}")
++        self.breakPart = NRadioGroup(self, breakOptions, height=iPx)
+ 
+         self.layoutMatrix.addWidget(self.lblPart, 2, 0)
+         self.layoutMatrix.addWidget(self.centerPart, 2, 1, QtAlignCenter)
+-        self.layoutMatrix.addWidget(self.breakPart, 2, 2, QtAlignCenter)
++        self.layoutMatrix.addWidget(self.breakPart, 2, 2)
+ 
+         # Chapter Layout
+         trLabel = self._build.getLabel("headings.styleChapter")
+         self.lblChapter = QLabel(trLabel, self)
+         self.centerChapter = NSwitch(self, height=iPx)
+         self.centerChapter.setAccessibleName(f"{trLabel}: {trCentre}")
+-        self.breakChapter = NSwitch(self, height=iPx)
+-        self.breakChapter.setAccessibleName(f"{trLabel}: {trBreak}")
++        self.breakChapter = NRadioGroup(self, breakOptions, height=iPx)
+ 
+         self.layoutMatrix.addWidget(self.lblChapter, 3, 0)
+         self.layoutMatrix.addWidget(self.centerChapter, 3, 1, QtAlignCenter)
+-        self.layoutMatrix.addWidget(self.breakChapter, 3, 2, QtAlignCenter)
++        self.layoutMatrix.addWidget(self.breakChapter, 3, 2)
+ 
+         # Scene Layout
+         trLabel = self._build.getLabel("headings.styleScene")
+         self.lblScene = QLabel(trLabel, self)
+         self.centerScene = NSwitch(self, height=iPx)
+         self.centerScene.setAccessibleName(f"{trLabel}: {trCentre}")
+-        self.breakScene = NSwitch(self, height=iPx)
+-        self.breakScene.setAccessibleName(f"{trLabel}: {trBreak}")
++        self.breakScene = NRadioGroup(self, breakOptions, height=iPx)
+ 
+         self.layoutMatrix.addWidget(self.lblScene, 4, 0)
+         self.layoutMatrix.addWidget(self.centerScene, 4, 1, QtAlignCenter)
+-        self.layoutMatrix.addWidget(self.breakScene, 4, 2, QtAlignCenter)
++        self.layoutMatrix.addWidget(self.breakScene, 4, 2)
+ 
+         self.layoutMatrix.setColumnStretch(3, 1)
+ 
+@@ -893,10 +896,10 @@ class _HeadingsTab(NScrollablePage):
+         self.centerChapter.setChecked(self._build.getBool("headings.centerChapter"))
+         self.centerScene.setChecked(self._build.getBool("headings.centerScene"))
+ 
+-        self.breakTitle.setChecked(self._build.getBool("headings.breakTitle"))
+-        self.breakPart.setChecked(self._build.getBool("headings.breakPart"))
+-        self.breakChapter.setChecked(self._build.getBool("headings.breakChapter"))
+-        self.breakScene.setChecked(self._build.getBool("headings.breakScene"))
++        self.breakTitle.setValue(self._build.getStr("headings.breakTitle"))
++        self.breakPart.setValue(self._build.getStr("headings.breakPart"))
++        self.breakChapter.setValue(self._build.getStr("headings.breakChapter"))
++        self.breakScene.setValue(self._build.getStr("headings.breakScene"))
+ 
+     def saveContent(self) -> None:
+         """Save choices back into build object."""
+@@ -912,10 +915,10 @@ class _HeadingsTab(NScrollablePage):
+         self._build.setValue("headings.centerChapter", self.centerChapter.isChecked())
+         self._build.setValue("headings.centerScene", self.centerScene.isChecked())
+ 
+-        self._build.setValue("headings.breakTitle", self.breakTitle.isChecked())
+-        self._build.setValue("headings.breakPart", self.breakPart.isChecked())
+-        self._build.setValue("headings.breakChapter", self.breakChapter.isChecked())
+-        self._build.setValue("headings.breakScene", self.breakScene.isChecked())
++        self._build.setValue("headings.breakTitle", self.breakTitle.value())
++        self._build.setValue("headings.breakPart", self.breakPart.value())
++        self._build.setValue("headings.breakChapter", self.breakChapter.value())
++        self._build.setValue("headings.breakScene", self.breakScene.value())
+ 
+     ##
+     #  Internal Functions
+@@ -1443,10 +1446,8 @@ class _FormattingTab(NScrollableForm):
+         # Pages
+         self.doublePages = NSwitch(self, height=iPx)
+         self.doublePages.clicked.connect(self._updateMirrorMarginsState)
+-        self.doublePageBreak = NSwitch(self, height=iPx)
+ 
+         self.addRow(self._build.getLabel("format.doublePages"), self.doublePages)
+-        self.addRow(self._build.getLabel("format.doublePageBreak"), self.doublePageBreak)
+ 
+         # Document Style
+         # ==============
+@@ -1644,7 +1645,6 @@ class _FormattingTab(NScrollableForm):
+         self.rightMargin.setValue(self._build.getFloat("format.rightMargin"))
+         self.gutterMargin.setValue(self._build.getFloat("format.gutterMargin"))
+         self.doublePages.setChecked(self._build.getBool("format.doublePages"))
+-        self.doublePageBreak.setChecked(self._build.getBool("format.doublePageBreak"))
+ 
+         self._updateMirrorMarginsState()
+ 
+@@ -1739,7 +1739,6 @@ class _FormattingTab(NScrollableForm):
+         self._build.setValue("format.rightMargin", self.rightMargin.value())
+         self._build.setValue("format.gutterMargin", self.gutterMargin.value())
+         self._build.setValue("format.doublePages", self.doublePages.isChecked())
+-        self._build.setValue("format.doublePageBreak", self.doublePageBreak.isChecked())
+ 
+         # Documents
+         metaLanguage = processLangCode(self.metaLanguage.text())
+diff --git a/tests/extensions/test_radiobutton.py b/tests/extensions/test_radiobutton.py
+new file mode 100644
+index 0000000..4a42849
+--- /dev/null
++++ b/tests/extensions/test_radiobutton.py
+@@ -0,0 +1,75 @@
++"""
++novelWriter - Radio Button Tests
++================================
++
++This file is a part of novelWriter
++Copyright (C) 2026 novelWriter contributors
++
++This program is free software: you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++This program is distributed in the hope that it will be useful, but
++WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with this program. If not, see <https://www.gnu.org/licenses/>.
++"""  # noqa
++
++from __future__ import annotations
++
++import pytest
++
++from PyQt6.QtCore import QPointF
++from PyQt6.QtGui import QEnterEvent
++from pytestqt.qtbot import QtBot
++
++from novelwriter.extensions.radiobutton import NRadioGroup
++
++from tests.helpers import SimpleDialog
++
++
++@pytest.mark.gui
++def testNRadioGroup_Main(qtbot: QtBot):
++    """Test the NRadioGroup class. This is mostly a check that all the
++    calls work as the result is visual.
++    """
++    dialog = SimpleDialog()
++    group = NRadioGroup(dialog, [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")], 40)
++
++    with qtbot.waitExposed(dialog):
++        # This ensures the paint event is executed
++        dialog.show()
++
++    dialog.resize(400, 100)
++
++    # The first option is checked by default
++    assert group.value() == "a"
++
++    # Selecting a key checks it and unchecks the others
++    group.setValue("c")
++    assert group.value() == "c"
++    assert group._buttons["a"].isChecked() is False
++    assert group._buttons["c"].isChecked() is True
++
++    # Unknown keys are ignored
++    group.setValue("missing")
++    assert group.value() == "c"
++
++    # Clicking a button selects it
++    group._buttons["b"].click()
++    assert group.value() == "b"
++    group.repaint()
++    qtbot.wait(20)
++
++    group.setEnabled(False)
++    group.repaint()
++    qtbot.wait(20)
++
++    group.setEnabled(True)
++    group._buttons["b"].enterEvent(QEnterEvent(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1)))
++    group._buttons["b"].repaint()
++    qtbot.wait(20)
+diff --git a/tests/formats/test_todocx.py b/tests/formats/test_todocx.py
+index 53e716b..6517b7f 100644
+--- a/tests/formats/test_todocx.py
++++ b/tests/formats/test_todocx.py
+@@ -866,7 +866,7 @@ def testToDocX_MinimalClose(mockGUI: MockGuiMain):
+     assert doc._files["settings.xml"].xml.find(_wTag("mirrorMargins")) is None
+ 
+     # Gutter and mirrored margins
+-    doc.setPageLayout(210.0, 297.0, 20.0, 20.0, 20.0, 20.0, 10.0, True, False)
++    doc.setPageLayout(210.0, 297.0, 20.0, 20.0, 20.0, 20.0, 10.0, True)
+     doc.closeDocument()
+     assert doc._files["settings.xml"].xml[0].tag == _wTag("mirrorMargins")
+ 
+diff --git a/tests/formats/test_tokenizer.py b/tests/formats/test_tokenizer.py
+index 23379b7..5c708b6 100644
+--- a/tests/formats/test_tokenizer.py
++++ b/tests/formats/test_tokenizer.py
+@@ -466,10 +466,10 @@ def testTokenizer_HeaderStyleNone(mockGUI: MockGuiMain):
+         tokens.tokenizeText()
+         return tokens._blocks[0][4]
+ 
+-    tokens.setTitleStyle(False, False)
+-    tokens.setPartitionStyle(False, False)
+-    tokens.setChapterStyle(False, False)
+-    tokens.setSceneStyle(False, False)
++    tokens.setTitleStyle(False, "none")
++    tokens.setPartitionStyle(False, "none")
++    tokens.setChapterStyle(False, "none")
++    tokens.setSceneStyle(False, "none")
+ 
+     assert tokens._titleStyle == BlockFmt.NONE
+     assert tokens._partStyle == BlockFmt.NONE
+@@ -527,10 +527,10 @@ def testTokenizer_HeaderStyleCenter(mockGUI: MockGuiMain):
+         tokens.tokenizeText()
+         return tokens._blocks[0][4]
+ 
+-    tokens.setTitleStyle(True, False)
+-    tokens.setPartitionStyle(True, False)
+-    tokens.setChapterStyle(True, False)
+-    tokens.setSceneStyle(True, False)
++    tokens.setTitleStyle(True, "none")
++    tokens.setPartitionStyle(True, "none")
++    tokens.setChapterStyle(True, "none")
++    tokens.setSceneStyle(True, "none")
+ 
+     assert tokens._titleStyle == BlockFmt.CENTRE
+     assert tokens._partStyle == BlockFmt.CENTRE
+@@ -588,10 +588,10 @@ def testTokenizer_HeaderStylePageBreak(mockGUI: MockGuiMain):
+         tokens.tokenizeText()
+         return tokens._blocks[0][4]
+ 
+-    tokens.setTitleStyle(False, True)
+-    tokens.setPartitionStyle(False, True)
+-    tokens.setChapterStyle(False, True)
+-    tokens.setSceneStyle(False, True)
++    tokens.setTitleStyle(False, "page")
++    tokens.setPartitionStyle(False, "page")
++    tokens.setChapterStyle(False, "page")
++    tokens.setSceneStyle(False, "page")
+ 
+     assert tokens._titleStyle == BlockFmt.PBB
+     assert tokens._partStyle == BlockFmt.PBB
+@@ -649,10 +649,10 @@ def testTokenizer_HeaderStylePageBreakCenter(mockGUI: MockGuiMain):
+         tokens.tokenizeText()
+         return tokens._blocks[0][4]
+ 
+-    tokens.setTitleStyle(True, True)
+-    tokens.setPartitionStyle(True, True)
+-    tokens.setChapterStyle(True, True)
+-    tokens.setSceneStyle(True, True)
++    tokens.setTitleStyle(True, "page")
++    tokens.setPartitionStyle(True, "page")
++    tokens.setChapterStyle(True, "page")
++    tokens.setSceneStyle(True, "page")
+ 
+     assert tokens._titleStyle == BlockFmt.CENTRE | BlockFmt.PBB
+     assert tokens._partStyle == BlockFmt.CENTRE | BlockFmt.PBB
+@@ -713,10 +713,10 @@ def testTokenizer_HeaderStyleSeparation(mockGUI: MockGuiMain):
+     tokens._isNovel = True
+ 
+     # Title Styles
+-    tokens.setTitleStyle(True, True)
+-    tokens.setPartitionStyle(False, False)
+-    tokens.setChapterStyle(False, False)
+-    tokens.setSceneStyle(False, False)
++    tokens.setTitleStyle(True, "page")
++    tokens.setPartitionStyle(False, "none")
++    tokens.setChapterStyle(False, "none")
++    tokens.setSceneStyle(False, "none")
+ 
+     assert tokens._titleStyle == BlockFmt.CENTRE | BlockFmt.PBB
+     assert tokens._partStyle == BlockFmt.NONE
+@@ -731,10 +731,10 @@ def testTokenizer_HeaderStyleSeparation(mockGUI: MockGuiMain):
+     assert processStyle("##! Prologue\n", False) == BlockFmt.NONE
+ 
+     # Partition Styles
+-    tokens.setTitleStyle(False, False)
+-    tokens.setPartitionStyle(True, True)
+-    tokens.setChapterStyle(False, False)
+-    tokens.setSceneStyle(False, False)
++    tokens.setTitleStyle(False, "none")
++    tokens.setPartitionStyle(True, "page")
++    tokens.setChapterStyle(False, "none")
++    tokens.setSceneStyle(False, "none")
+ 
+     assert tokens._titleStyle == BlockFmt.NONE
+     assert tokens._partStyle == BlockFmt.CENTRE | BlockFmt.PBB
+@@ -749,10 +749,10 @@ def testTokenizer_HeaderStyleSeparation(mockGUI: MockGuiMain):
+     assert processStyle("##! Prologue\n", False) == BlockFmt.NONE
+ 
+     # Chapter Styles
+-    tokens.setTitleStyle(False, False)
+-    tokens.setPartitionStyle(False, False)
+-    tokens.setChapterStyle(True, True)
+-    tokens.setSceneStyle(False, False)
++    tokens.setTitleStyle(False, "none")
++    tokens.setPartitionStyle(False, "none")
++    tokens.setChapterStyle(True, "page")
++    tokens.setSceneStyle(False, "none")
+ 
+     assert tokens._titleStyle == BlockFmt.NONE
+     assert tokens._partStyle == BlockFmt.NONE
+@@ -767,10 +767,10 @@ def testTokenizer_HeaderStyleSeparation(mockGUI: MockGuiMain):
+     assert processStyle("##! Prologue\n", False) == BlockFmt.CENTRE | BlockFmt.PBB
+ 
+     # Scene Styles
+-    tokens.setTitleStyle(False, False)
+-    tokens.setPartitionStyle(False, False)
+-    tokens.setChapterStyle(False, False)
+-    tokens.setSceneStyle(True, True)
++    tokens.setTitleStyle(False, "none")
++    tokens.setPartitionStyle(False, "none")
++    tokens.setChapterStyle(False, "none")
++    tokens.setSceneStyle(True, "page")
+ 
+     assert tokens._titleStyle == BlockFmt.NONE
+     assert tokens._partStyle == BlockFmt.NONE
+@@ -1863,7 +1863,7 @@ def testTokenizer_LineForMargin(mockGUI: MockGuiMain):
+     tokens._handle = TMH
+     tokens._isNovel = True
+     tokens.setLineForMargin(True)
+-    tokens.setChapterStyle(False, True)
++    tokens.setChapterStyle(False, "page")
+ 
+     # Between paragraphs
+     tokens._text = "Line one\n\nLine two"
+@@ -3471,3 +3471,46 @@ def testTokenizer_FirstPageAllEmpty(mockGUI: MockGuiMain):
+     tokens.tokenizeText()
+     assert tokens._blocks == []
+     assert tokens._isFirst is False
++
++
++@pytest.mark.core
++def testTokenizer_HeaderStyleOddPageBreak(mockGUI: MockGuiMain):
++    """Test header styling with odd page breaks."""
++    project = NWProject()
++    tokens = BareTokenizer(project)
++    tokens._isNovel = True  # Chapter styles only apply to novel documents
++
++    tokens.setTitleStyle(False, "odd")
++    tokens.setPartitionStyle(False, "none")
++    tokens.setChapterStyle(False, "page")
++    tokens.setSceneStyle(False, "odd")
++
++    assert tokens._titleStyle == BlockFmt.PBB | BlockFmt.PBO
++    assert tokens._partStyle == BlockFmt.NONE
++    assert tokens._chapterStyle == BlockFmt.PBB
++    assert tokens._sceneStyle == BlockFmt.PBB | BlockFmt.PBO
++
++    def processStyle(text: str, first: bool) -> BlockFmt:
++        tokens._text = text
++        tokens._isFirst = first
++        tokens.tokenizeText()
++        return tokens._blocks[0][4]
++
++    assert processStyle("#! My Novel\n", False) == BlockFmt.PBB | BlockFmt.PBO
++    assert processStyle("# Part\n", False) == BlockFmt.NONE
++    assert processStyle("## Chapter\n", False) == BlockFmt.PBB
++    assert processStyle("### Scene\n", False) == BlockFmt.PBB | BlockFmt.PBO
++
++    # The first block of a file never starts with a page break
++    assert processStyle("#! My Novel\n", True) == BlockFmt.NONE
++
++    # An odd page break moves to the empty line before the heading
++    tokens.setLineForMargin(True)
++    tokens._text = "Some text.\n\n### Scene\n"
++    tokens._isFirst = False
++    tokens.tokenizeText()
++    blocks = tokens._blocks
++    sceneIdx = next(n for n, b in enumerate(blocks) if b[0] == BlockTyp.HEAD2)
++    assert blocks[sceneIdx - 1][0] == BlockTyp.SKIP
++    assert blocks[sceneIdx - 1][4] == BlockFmt.PBB | BlockFmt.PBO
++    assert blocks[sceneIdx][4] & BlockFmt.BREAKS == BlockFmt.NONE
+diff --git a/tests/formats/test_toodt.py b/tests/formats/test_toodt.py
+index 139e02a..b035d90 100644
+--- a/tests/formats/test_toodt.py
++++ b/tests/formats/test_toodt.py
+@@ -832,7 +832,7 @@ def testToOdt_ConvertParagraphs(mockGUI: MockGuiMain):
+ 
+     odt = ToOdt(project, isFlat=True)
+     odt.setLanguage(None, True)
+-    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, False)
++    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False)
+     odt._text = "English text\n\nمتن\n\n1234\n\n"
+     odt.tokenizeText()
+     odt.initDocument()
+@@ -931,7 +931,7 @@ def testToOdt_SaveFlat(mockGUI: MockGuiMain, fncPath: Path, tstPaths: TstPaths,
+     odt.setHeaderFormat(nwHeadFmt.DOC_AUTO, 1)
+     assert odt._headerFormat == nwHeadFmt.DOC_AUTO
+ 
+-    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False, False)
++    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False)
+     assert odt._mDocWidth == 148.0
+     assert odt._mDocHeight == 210.0
+     assert odt._mDocTop == 20.0
+@@ -941,7 +941,6 @@ def testToOdt_SaveFlat(mockGUI: MockGuiMain, fncPath: Path, tstPaths: TstPaths,
+     assert odt._mDocGutter == 11.0
+     assert odt._mHorLine == 26.25
+     assert odt._dblPages is False
+-    assert odt._dblPageBreak is False
+ 
+     odt._text = (
+         "#! My Novel\n\n"
+@@ -987,7 +986,10 @@ def testToOdt_SaveFlatWithEmptyLines(mockGUI: MockGuiMain, fncPath: Path, tstPat
+     odt.setJustify(True, False)
+     assert odt._headerFormat == nwHeadFmt.DOC_AUTO
+ 
+-    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True, True)
++    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True)
++    odt.setTitleStyle(True, "odd")
++    odt.setPartitionStyle(True, "odd")
++    odt.setChapterStyle(False, "odd")
+     assert odt._mDocWidth == 148.0
+     assert odt._mDocHeight == 210.0
+     assert odt._mDocTop == 20.0
+@@ -997,7 +999,6 @@ def testToOdt_SaveFlatWithEmptyLines(mockGUI: MockGuiMain, fncPath: Path, tstPat
+     assert odt._mDocGutter == 11.0
+     assert odt._mHorLine == 26.25
+     assert odt._dblPages is True
+-    assert odt._dblPageBreak is True
+ 
+     odt._text = (
+         "#! My Novel\n\n"
+@@ -1735,3 +1736,38 @@ def testToOdt_MkTag():
+     assert _mkTag("office", "text") == "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}text"
+     assert _mkTag("style", "text") == "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}text"
+     assert _mkTag("blabla", "text") == "text"
++
++
++def _attrValues(root: ET.Element, localName: str) -> list[str]:
++    """Collect all attribute values with the given local attribute name."""
++    return [v for el in root.iter() for k, v in el.attrib.items() if k.endswith("}" + localName)]
++
++
++@pytest.mark.core
++def testToOdt_OddPageBreak(mockGUI: MockGuiMain):
++    """Test that the right page master is only added when it is used."""
++    project = NWProject()
++
++    def convert(oddChapter: bool) -> ToOdt:
++        odt = ToOdt(project, isFlat=True)
++        odt._isNovel = True
++        odt.setHeaderFormat(nwHeadFmt.DOC_AUTO, 1)
++        odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False)
++        odt.setChapterStyle(False, "odd" if oddChapter else "page")
++        odt._text = "#! My Novel\n\n## Chapter One\n\nText one.\n\n## Chapter Two\n\nText two.\n\n"
++        odt.tokenizeText()
++        odt.initDocument()
++        odt.doConvert()
++        odt.closeDocument()
++        return odt
++
++    plain = convert(False)
++    assert plain._oddPages is False
++    assert "right" not in _attrValues(plain._dFlat, "page-usage")
++    assert "Right_20_Page" not in _attrValues(plain._dFlat, "name")
++
++    odd = convert(True)
++    assert odd._oddPages is True
++    assert "right" in _attrValues(odd._dFlat, "page-usage")
++    assert "Right_20_Page" in _attrValues(odd._dFlat, "name")
++    assert "Right_20_Page" in _attrValues(odd._dFlat, "master-page-name")
+diff --git a/tests/manuscript/test_buildsettings.py b/tests/manuscript/test_buildsettings.py
+index 74fe495..8fcdc2d 100644
+--- a/tests/manuscript/test_buildsettings.py
++++ b/tests/manuscript/test_buildsettings.py
+@@ -562,3 +562,47 @@ def testBuildSettings_Duplicate(monkeypatch: pytest.MonkeyPatch, mockGUI: MockGu
+     assert dataOne["format"] == dataTwo["format"]
+     assert dataOne["settings"] == dataTwo["settings"]
+     assert dataOne["content"] == dataTwo["content"]
++
++
++@pytest.mark.core
++def testBuildSettings_HeadingBreaks():
++    """Test the heading page break modes and upgrade of older builds."""
++    build = BuildSettings()
++    assert build.getStr("headings.breakTitle") == "none"
++    assert build.getStr("headings.breakPart") == "page"
++    assert build.getStr("headings.breakChapter") == "page"
++    assert build.getStr("headings.breakScene") == "none"
++
++    # Boolean values from older builds are converted to modes
++    build.unpack({
++        "settings": {
++            "headings.breakTitle": True,
++            "headings.breakPart": False,
++            "headings.breakChapter": True,
++            "headings.breakScene": False,
++        }
++    })
++    assert build.getStr("headings.breakTitle") == "page"
++    assert build.getStr("headings.breakPart") == "none"
++    assert build.getStr("headings.breakChapter") == "page"
++    assert build.getStr("headings.breakScene") == "none"
++
++    # The old general odd page option keeps the enabled breaks on odd pages
++    build.unpack({
++        "settings": {
++            "headings.breakTitle": True,
++            "headings.breakChapter": True,
++            "format.doublePageBreak": True,
++        }
++    })
++    assert build.getStr("headings.breakTitle") == "odd"
++    assert build.getStr("headings.breakChapter") == "odd"
++    assert build.getStr("headings.breakPart") == "page"
++    assert "format.doublePageBreak" not in build.pack()["settings"]
++
++    # Modes survive a pack and unpack cycle
++    build.setValue("headings.breakScene", "odd")
++    another = BuildSettings()
++    another.unpack(build.pack())
++    assert another.getStr("headings.breakScene") == "odd"
++    assert another.getStr("headings.breakTitle") == "odd"
+diff --git a/tests/manuscript/test_manussettings.py b/tests/manuscript/test_manussettings.py
+index f3316b5..05a2bcf 100644
+--- a/tests/manuscript/test_manussettings.py
++++ b/tests/manuscript/test_manussettings.py
+@@ -1120,3 +1120,35 @@ def testGuiBuildSettings_MemoryLeakRegression(qtbot: QtBot, nwGUI: GuiMain, proj
+         return dialog
+ 
+     checkDialogFreedOnClose(qtbot, factory)
++
++
++@pytest.mark.gui
++def testGuiBuildSettings_HeadingBreaks(qtbot: QtBot, nwGUI: GuiMain):
++    """Test the page break options of the Headings Tab."""
++    build = BuildSettings()
++    build.setValue("headings.breakTitle", "odd")
++    build.setValue("headings.breakScene", "page")
++
++    bSettings = GuiBuildSettings(nwGUI, build)
++    bSettings.show()
++    bSettings.loadContent()
++
++    headTab = bSettings.optTabHeadings
++    assert headTab.breakTitle.value() == "odd"
++    assert headTab.breakPart.value() == "page"
++    assert headTab.breakChapter.value() == "page"
++    assert headTab.breakScene.value() == "page"
++
++    headTab.breakScene.setValue("odd")
++    headTab.breakPart.setValue("none")
++    headTab.saveContent()
++
++    sBuild = bSettings._build
++    assert sBuild.getStr("headings.breakTitle") == "odd"
++    assert sBuild.getStr("headings.breakPart") == "none"
++    assert sBuild.getStr("headings.breakChapter") == "page"
++    assert sBuild.getStr("headings.breakScene") == "odd"
++    assert "format.doublePageBreak" not in sBuild.pack()["settings"]
++
++    # Finish
++    bSettings._dialogButtonClicked(bSettings.btnClose)

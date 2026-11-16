@@ -1,0 +1,2206 @@
+git status --short | head && grep -ril "outline" novelwriter --include=*.py | head -50 && grep -n "line-length" pyproject.toml
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && git status --short | head && grep -ril "outline" novelwriter --include=*.py | head -50 && grep -n "line-length" pyproject.toml
+grep -ril "outline" novelwriter tests | sort; echo ---; ls novelwriter/gui | head -100
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -ril "outline" novelwriter tests | sort; echo ---; ls novelwriter/gui | head -100
+cat novelwriter/models/outlinemodel.py && echo ----- && cat novelwriter/story/outline.py && echo ----- && cat novelwriter/story/storyview.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat novelwriter/models/outlinemodel.py && echo ----- && cat novelwriter/story/outline.py && echo ----- && cat novelwriter/story/storyview.py
+wc -l novelwriter/models/outlinemodel.py novelwriter/story/outline.py novelwriter/story/storyview.py novelwriter/story/storysettings.py && grep -n "def \|class " novelwriter/models/outlinemodel.py novelwriter/story/storyview.py novelwriter/story/storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && wc -l novelwriter/models/outlinemodel.py novelwriter/story/outline.py novelwriter/story/storyview.py novelwriter/story/storysettings.py && grep -n "def \|class " novelwriter/models/outlinemodel.py novelwriter/story/storyview.py novelwriter/story/storysettings.py
+grep -n "H_LEVEL" -A12 novelwriter/constants.py | head -40; echo ----; grep -n "class nwKeyWords" -A40 novelwriter/constants.py; echo ----; grep -n "class nwLabels" -A5 novelwriter/constants.py; grep -n "KEY_NAME" -A30 novelwriter/constants.py | head -60
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -n "H_LEVEL" -A12 novelwriter/constants.py | head -40; echo ----; grep -n "class nwKeyWords" -A40 novelwriter/constants.py; echo ----; grep -n "class nwLabels" -A5 novelwriter/constants.py; grep -n "KEY_NAME" -A30 novelwriter/constants.py | head -60
+sed -n 30,250p novelwriter/story/storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && sed -n 30,250p novelwriter/story/storysettings.py
+grep -n "def getReferences" -B3 -A30 novelwriter/core/indexdata.py; grep -n "class IndexHeading" -A60 novelwriter/core/indexdata.py | grep -n "self\.\|def \|slots" | head -40; echo ----; grep -n "def iterNovelStructure" -A40 novelwriter/core/index.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -n "def getReferences" -B3 -A30 novelwriter/core/indexdata.py; grep -n "class IndexHeading" -A60 novelwriter/core/indexdata.py | grep -n "self\.\|def \|slots" | head -40; echo ----; grep -n "def iterNovelStructure" -A40 novelwriter/core/index.py
+sed -n 200,300p novelwriter/story/storyview.py; sed -n 380,400p novelwriter/story/storyview.py; echo ----; grep -n "class GuiStoryViewBase" -A60 novelwriter/story/storyviewbase.py | head -90
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && sed -n 200,300p novelwriter/story/storyview.py; sed -n 380,400p novelwriter/story/storyview.py; echo ----; grep -n "class GuiStoryViewBase" -A60 novelwriter/story/storyviewbase.py | head -90
+grep -rn "outline\|Outline" tests --include=*.py | grep -v "_files" | head -60; echo ----; ls tests/story tests/models 2>/dev/null; echo ----; grep -rn "GuiStoryOutlineTree\|OutlineModel\|buildOutline\|outline" novelwriter --include=*.py | grep -v "^novelwriter/story/outline.py\|^novelwriter/models/outlinemodel.py" | head -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -rn "outline\|Outline" tests --include=*.py | grep -v "_files" | head -60; echo ----; ls tests/story tests/models 2>/dev/null; echo ----; grep -rn "GuiStoryOutlineTree\|OutlineModel\|buildOutline\|outline" novelwriter --include=*.py | grep -v "^novelwriter/story/outline.py\|^novelwriter/models/outlinemodel.py" | head -30
+grep -rn "outline\|Outline" tests --include='*.py' | head -60; echo ----; grep -rn "GuiStoryOutlineTree\|OutlineModel\|buildOutline\|OutlineViewSettings\|outline\." novelwriter --include='*.py' | grep -v "^novelwriter/story/outline.py\|^novelwriter/models/outlinemodel.py" | head -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -rn "outline\|Outline" tests --include='*.py' | head -60; echo ----; grep -rn "GuiStoryOutlineTree\|OutlineModel\|buildOutline\|OutlineViewSettings\|outline\." novelwriter --include='*.py' | grep -v "^novelwriter/story/outline.py\|^novelwriter/models/outlinemodel.py" | head -30
+cat tests/story/test_storyview.py | sed -n 20,200p; echo ----; sed -n 125,200p tests/story/test_storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat tests/story/test_storyview.py | sed -n 20,200p; echo ----; sed -n 125,200p tests/story/test_storysettings.py
+sed -n 200,260p tests/story/test_storyview.py; echo ----; sed -n 60,125p tests/story/test_storysettings.py; echo; sed -n 1,80p tests/conftest.py | grep -n "def \|fixture" 
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && sed -n 200,260p tests/story/test_storyview.py; echo ----; sed -n 60,125p tests/story/test_storysettings.py; echo; sed -n 1,80p tests/conftest.py | grep -n "def \|fixture" 
+ls; ls i18n 2>/dev/null | head; grep -rn "msgid \"Locations\"\|msgid \"Timeline\"\|msgid \"Plot\"\|msgid \"Synopsis\"\|msgid \"World\"" -A1 i18n/*.po 2>/dev/null | head -20; grep -n "VALID_KEYS" -A3 novelwriter/constants.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && ls; ls i18n 2>/dev/null | head; grep -rn "msgid \"Locations\"\|msgid \"Timeline\"\|msgid \"Plot\"\|msgid \"Synopsis\"\|msgid \"World\"" -A1 i18n/*.po 2>/dev/null | head -20; grep -n "VALID_KEYS" -A3 novelwriter/constants.py
+cat AGENTS.md | head -150; echo ----; grep -n "Locations\|\"Timeline\"\|\"Plot\"\|\"Synopsis\"\|\"Story\"" i18n/nw_en_US.ts i18n/nw_base.ts | head; grep -n "Outline\|showSections\|Show sections" i18n/nw_base.ts | head
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat AGENTS.md | head -150; echo ----; grep -n "Locations\|\"Timeline\"\|\"Plot\"\|\"Synopsis\"\|\"Story\"" i18n/nw_en_US.ts i18n/nw_base.ts | head; grep -n "Outline\|showSections\|Show sections" i18n/nw_base.ts | head
+grep -n "def trConst" -A3 novelwriter/constants.py; grep -rn "Show sections\|showSections\|Show partitions" docs README.md 2>/dev/null | head; grep -rn "\.refresh()" novelwriter/models/outlinemodel.py novelwriter/story/outline.py; sed -n 1,20p CHANGELOG.md
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -n "def trConst" -A3 novelwriter/constants.py; grep -rn "Show sections\|showSections\|Show partitions" docs README.md 2>/dev/null | head; grep -rn "\.refresh()" novelwriter/models/outlinemodel.py novelwriter/story/outline.py; sed -n 1,20p CHANGELOG.md
+cat > /tmp/outlinemodel_new.py << 'EOF'
+"""
+novelWriter - Outline Model
+===========================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import logging
+
+from typing import TYPE_CHECKING, NamedTuple
+
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PyQt6.QtGui import QColor
+
+from novelwriter import SHARED
+from novelwriter.constants import nwKeyWords, nwLabels, nwStats, nwStyles, nwUnicode, trConst, trStats
+from novelwriter.types import QtTransparent
+
+if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+
+logger = logging.getLogger(__name__)
+
+NODE_FLAGS = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+
+# The world reference keywords, in the order they are shown
+WORLD_KEYS: tuple[str, ...] = (nwKeyWords.WORLD_KEY, nwKeyWords.OBJECT_KEY, nwKeyWords.ENTITY_KEY)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+
+
+class NodeStyle(NamedTuple):
+    """Core: Outline Node Style Class."""
+
+    border: QColor
+    background: QColor
+    highlight: QColor
+
+
+BLANK_STYLE = NodeStyle(QtTransparent, QtTransparent, QtTransparent)
+
+
+class OutlineNode:
+    """Core: Outline Model Node Class.
+
+    A single row in the story outline, representing one partition,
+    chapter, scene or section heading. The outline is entirely rebuilt
+    on demand from the project index, so nodes hold plain copies of the
+    values needed for display rather than a live reference to the index
+    data.
+    """
+
+    __slots__ = (
+        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_keywords",
+        "_level",
+        "_refs",
+        "_style",
+        "_title",
+        "_tr",
+    )
+
+    def __init__(
+        self,
+        handle: str,
+        key: str,
+        item: ProjectItem | None,
+        heading: IndexHeading | None,
+        tr: _TrCache,
+        style: NodeStyle,
+        keywords: frozenset[str],
+    ) -> None:
+        self._handle = handle
+        self._key = key
+        self._item = item
+        self._heading: IndexHeading | None = heading
+        self._tr: _TrCache = tr
+        self._keywords = keywords
+
+        # Parsed Data
+        self._level = 0
+        self._title = ""
+        self._document = ""
+        self._counts = ""
+        self._refs: dict[str, str] = {}
+        self._style = style
+
+        self.refresh()
+
+    ##
+    #  Properties
+    ##
+
+    @property
+    def handle(self) -> str:
+        """The handle of the document the heading belongs to."""
+        return self._handle
+
+    @property
+    def key(self) -> str:
+        """The heading key within its document."""
+        return self._key
+
+    @property
+    def title(self) -> str:
+        """The heading title."""
+        return self._title
+
+    @property
+    def level(self) -> int:
+        """The heading level."""
+        return self._level
+
+    @property
+    def label(self) -> str:
+        """The name of the document the heading belongs to."""
+        return self._document
+
+    @property
+    def counts(self) -> str:
+        """The word and character counts of the heading."""
+        return self._counts
+
+    @property
+    def synopsis(self) -> str:
+        """The synopsis of the heading."""
+        if hItem := self._heading:
+            return hItem.synopsis
+        return ""
+
+    @property
+    def style(self) -> NodeStyle:
+        """The style for the heading's structural level."""
+        return self._style
+
+    ##
+    #  Methods
+    ##
+
+    def reference(self, keyword: str) -> tuple[str, str]:
+        """The translated name and the comma separated values of a
+        reference keyword. The values are empty if the keyword is not
+        shown in the outline or the heading has no such references.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+    ##
+    #  Data Maintenance
+    ##
+
+    def refresh(self) -> None:
+        """Refresh data values."""
+        tr = self._tr
+        if h := self._heading:
+            self._level = nwStyles.H_LEVEL.get(h.level, 0)
+            self._title = h.title
+            self._counts = f"{h.wordCount:n} {tr.sWords}  {nwUnicode.U_BULL}  {h.charCount:n} {tr.sChars}"
+
+            refs = h.getReferences()
+            self._refs = {k: ", ".join(v) for k, v in refs.items() if v and k in self._keywords}
+
+        if i := self._item:
+            self._document = i.itemName
+
+
+class OutlineModel(QAbstractTableModel):
+    """Core: Outline Model Class.
+
+    A flat list of partition, chapter, scene and section headings for a
+    single novel root, in story order, built fresh from the project index
+    whenever buildOutline is called.
+    """
+
+    __slots__ = ("_headers", "_labels", "_nodes", "_styles")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._headers = [
+            self.tr("Story"),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.CHAR_KEY]),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.PLOT_KEY]),
+            ", ".join(trConst(nwLabels.KEY_NAME[k]) for k in WORLD_KEYS),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.CUSTOM_KEY]),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.MENTION_KEY]),
+            self.tr("Synopsis"),
+        ]
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys={k: trConst(v) for k, v in nwLabels.KEY_NAME.items()},
+        )
+
+        # Colours
+        theme = SHARED.theme
+        self._styles: dict[int, NodeStyle] = {}
+        for key in nwStyles.H_LEVEL.values():
+            color = theme.getStructureColor(key)
+            border = QColor(color)
+            border.setAlphaF(0.7)
+            background = QColor(color)
+            background.setAlphaF(0.1)
+            highlight = QColor(color)
+            highlight.setAlphaF(0.2)
+            self._styles[key] = NodeStyle(border, background, highlight)
+
+        self._nodes: list[OutlineNode] = []
+
+    def __del__(self) -> None:  # pragma: no cover
+        """Class destructor."""
+        logger.debug("Delete: OutlineModel")
+
+    ##
+    #  Model Interface
+    ##
+
+    def rowCount(self, parent: QModelIndex) -> int:
+        """Return the number of rows."""
+        return 0 if parent.isValid() else len(self._nodes)
+
+    def columnCount(self, parent: QModelIndex) -> int:
+        """Return the number of columns."""
+        return 0 if parent.isValid() else len(self._headers)
+
+    def data(self, index: QModelIndex, role: Qt.ItemDataRole) -> None:
+        """Return display data for a node."""
+        return
+
+    def headerData(self, section: int, orientation: Qt.Orientation, role: Qt.ItemDataRole) -> str | None:
+        """Return the header labels for the outline columns."""
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None
+
+    def flags(self, index: QModelIndex) -> Qt.ItemFlag:
+        """Return flags for a node."""
+        return NODE_FLAGS if index.isValid() else Qt.ItemFlag.NoItemFlags
+
+    ##
+    #  Data Access
+    ##
+
+    def node(self, index: QModelIndex) -> OutlineNode | None:
+        """Return the node for a given model index."""
+        if index.isValid() and 0 <= (row := index.row()) < len(self._nodes):
+            return self._nodes[row]
+        return None
+
+    ##
+    #  Methods
+    ##
+
+    def clear(self) -> None:
+        """Clear the outline."""
+        self.beginResetModel()
+        self._nodes = []
+        self.endResetModel()
+
+    def buildOutline(
+        self,
+        index: Index,
+        rootHandle: str | None,
+        levels: frozenset[int],
+        keywords: frozenset[str],
+    ) -> None:
+        """Rebuild the outline from the project index. Only headings at
+        the given structure levels are included, and only the given
+        reference keywords are kept on each node.
+        """
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or level not in levels:
+                continue
+            if (nwItem := SHARED.project.tree[tHandle]) is None:
+                continue
+            style = self._styles.get(level, BLANK_STYLE)
+            nodes.append(OutlineNode(tHandle, sTitle, nwItem, hItem, self._labels, style, keywords))
+
+        self._nodes = nodes
+        self.endResetModel()
+EOF
+cp /tmp/outlinemodel_new.py novelwriter/models/outlinemodel.py && rm /tmp/outlinemodel_new.py && git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat > /tmp/outlinemodel_new.py << 'EOF'
+"""
+novelWriter - Outline Model
+===========================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import logging
+
+from typing import TYPE_CHECKING, NamedTuple
+
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PyQt6.QtGui import QColor
+
+from novelwriter import SHARED
+from novelwriter.constants import nwKeyWords, nwLabels, nwStats, nwStyles, nwUnicode, trConst, trStats
+from novelwriter.types import QtTransparent
+
+if TYPE_CHECKING:
+    from novelwriter.core.index import Index
+    from novelwriter.core.indexdata import IndexHeading
+    from novelwriter.core.item import ProjectItem
+
+logger = logging.getLogger(__name__)
+
+NODE_FLAGS = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+
+# The world reference keywords, in the order they are shown
+WORLD_KEYS: tuple[str, ...] = (nwKeyWords.WORLD_KEY, nwKeyWords.OBJECT_KEY, nwKeyWords.ENTITY_KEY)
+
+
+class _TrCache(NamedTuple):
+    sWords: str
+    sChars: str
+    keys: dict[str, str]
+
+
+class NodeStyle(NamedTuple):
+    """Core: Outline Node Style Class."""
+
+    border: QColor
+    background: QColor
+    highlight: QColor
+
+
+BLANK_STYLE = NodeStyle(QtTransparent, QtTransparent, QtTransparent)
+
+
+class OutlineNode:
+    """Core: Outline Model Node Class.
+
+    A single row in the story outline, representing one partition,
+    chapter, scene or section heading. The outline is entirely rebuilt
+    on demand from the project index, so nodes hold plain copies of the
+    values needed for display rather than a live reference to the index
+    data.
+    """
+
+    __slots__ = (
+        "_counts",
+        "_document",
+        "_handle",
+        "_heading",
+        "_highlight",
+        "_item",
+        "_key",
+        "_keywords",
+        "_level",
+        "_refs",
+        "_style",
+        "_title",
+        "_tr",
+    )
+
+    def __init__(
+        self,
+        handle: str,
+        key: str,
+        item: ProjectItem | None,
+        heading: IndexHeading | None,
+        tr: _TrCache,
+        style: NodeStyle,
+        keywords: frozenset[str],
+    ) -> None:
+        self._handle = handle
+        self._key = key
+        self._item = item
+        self._heading: IndexHeading | None = heading
+        self._tr: _TrCache = tr
+        self._keywords = keywords
+
+        # Parsed Data
+        self._level = 0
+        self._title = ""
+        self._document = ""
+        self._counts = ""
+        self._refs: dict[str, str] = {}
+        self._style = style
+
+        self.refresh()
+
+    ##
+    #  Properties
+    ##
+
+    @property
+    def handle(self) -> str:
+        """The handle of the document the heading belongs to."""
+        return self._handle
+
+    @property
+    def key(self) -> str:
+        """The heading key within its document."""
+        return self._key
+
+    @property
+    def title(self) -> str:
+        """The heading title."""
+        return self._title
+
+    @property
+    def level(self) -> int:
+        """The heading level."""
+        return self._level
+
+    @property
+    def label(self) -> str:
+        """The name of the document the heading belongs to."""
+        return self._document
+
+    @property
+    def counts(self) -> str:
+        """The word and character counts of the heading."""
+        return self._counts
+
+    @property
+    def synopsis(self) -> str:
+        """The synopsis of the heading."""
+        if hItem := self._heading:
+            return hItem.synopsis
+        return ""
+
+    @property
+    def style(self) -> NodeStyle:
+        """The style for the heading's structural level."""
+        return self._style
+
+    ##
+    #  Methods
+    ##
+
+    def reference(self, keyword: str) -> tuple[str, str]:
+        """The translated name and the comma separated values of a
+        reference keyword. The values are empty if the keyword is not
+        shown in the outline or the heading has no such references.
+        """
+        return self._tr.keys.get(keyword, ""), self._refs.get(keyword, "")
+
+    ##
+    #  Data Maintenance
+    ##
+
+    def refresh(self) -> None:
+        """Refresh data values."""
+        tr = self._tr
+        if h := self._heading:
+            self._level = nwStyles.H_LEVEL.get(h.level, 0)
+            self._title = h.title
+            self._counts = f"{h.wordCount:n} {tr.sWords}  {nwUnicode.U_BULL}  {h.charCount:n} {tr.sChars}"
+
+            refs = h.getReferences()
+            self._refs = {k: ", ".join(v) for k, v in refs.items() if v and k in self._keywords}
+
+        if i := self._item:
+            self._document = i.itemName
+
+
+class OutlineModel(QAbstractTableModel):
+    """Core: Outline Model Class.
+
+    A flat list of partition, chapter, scene and section headings for a
+    single novel root, in story order, built fresh from the project index
+    whenever buildOutline is called.
+    """
+
+    __slots__ = ("_headers", "_labels", "_nodes", "_styles")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._headers = [
+            self.tr("Story"),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.CHAR_KEY]),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.PLOT_KEY]),
+            ", ".join(trConst(nwLabels.KEY_NAME[k]) for k in WORLD_KEYS),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.CUSTOM_KEY]),
+            trConst(nwLabels.KEY_NAME[nwKeyWords.MENTION_KEY]),
+            self.tr("Synopsis"),
+        ]
+        self._labels = _TrCache(
+            sWords=trStats(nwLabels.STATS_NAME[nwStats.WORDS]),
+            sChars=trStats(nwLabels.STATS_NAME[nwStats.CHARS]),
+            keys={k: trConst(v) for k, v in nwLabels.KEY_NAME.items()},
+        )
+
+        # Colours
+        theme = SHARED.theme
+        self._styles: dict[int, NodeStyle] = {}
+        for key in nwStyles.H_LEVEL.values():
+            color = theme.getStructureColor(key)
+            border = QColor(color)
+            border.setAlphaF(0.7)
+            background = QColor(color)
+            background.setAlphaF(0.1)
+            highlight = QColor(color)
+            highlight.setAlphaF(0.2)
+            self._styles[key] = NodeStyle(border, background, highlight)
+
+        self._nodes: list[OutlineNode] = []
+
+    def __del__(self) -> None:  # pragma: no cover
+        """Class destructor."""
+        logger.debug("Delete: OutlineModel")
+
+    ##
+    #  Model Interface
+    ##
+
+    def rowCount(self, parent: QModelIndex) -> int:
+        """Return the number of rows."""
+        return 0 if parent.isValid() else len(self._nodes)
+
+    def columnCount(self, parent: QModelIndex) -> int:
+        """Return the number of columns."""
+        return 0 if parent.isValid() else len(self._headers)
+
+    def data(self, index: QModelIndex, role: Qt.ItemDataRole) -> None:
+        """Return display data for a node."""
+        return
+
+    def headerData(self, section: int, orientation: Qt.Orientation, role: Qt.ItemDataRole) -> str | None:
+        """Return the header labels for the outline columns."""
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            return self._headers[section] if 0 <= section < len(self._headers) else None
+        return None
+
+    def flags(self, index: QModelIndex) -> Qt.ItemFlag:
+        """Return flags for a node."""
+        return NODE_FLAGS if index.isValid() else Qt.ItemFlag.NoItemFlags
+
+    ##
+    #  Data Access
+    ##
+
+    def node(self, index: QModelIndex) -> OutlineNode | None:
+        """Return the node for a given model index."""
+        if index.isValid() and 0 <= (row := index.row()) < len(self._nodes):
+            return self._nodes[row]
+        return None
+
+    ##
+    #  Methods
+    ##
+
+    def clear(self) -> None:
+        """Clear the outline."""
+        self.beginResetModel()
+        self._nodes = []
+        self.endResetModel()
+
+    def buildOutline(
+        self,
+        index: Index,
+        rootHandle: str | None,
+        levels: frozenset[int],
+        keywords: frozenset[str],
+    ) -> None:
+        """Rebuild the outline from the project index. Only headings at
+        the given structure levels are included, and only the given
+        reference keywords are kept on each node.
+        """
+        self.beginResetModel()
+        nodes: list[OutlineNode] = []
+        for tHandle, sTitle, hItem in index.iterNovelStructure(rHandle=rootHandle):
+            level = nwStyles.H_LEVEL.get(hItem.level, 0)
+            if level < 1 or level not in levels:
+                continue
+            if (nwItem := SHARED.project.tree[tHandle]) is None:
+                continue
+            style = self._styles.get(level, BLANK_STYLE)
+            nodes.append(OutlineNode(tHandle, sTitle, nwItem, hItem, self._labels, style, keywords))
+
+        self._nodes = nodes
+        self.endResetModel()
+EOF
+cp /tmp/outlinemodel_new.py novelwriter/models/outlinemodel.py && rm /tmp/outlinemodel_new.py && git diff --stat
+cat > /tmp/outline_new.py << 'EOF'
+"""
+novelWriter - GUI Story Outline
+===============================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import logging
+
+from typing import TYPE_CHECKING
+
+from PyQt6.QtCore import QModelIndex, QRect, QSize, Qt
+from PyQt6.QtGui import QFontMetrics, QPainter, QPalette
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QFrame,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QWidget,
+)
+
+from novelwriter import CONFIG, SHARED
+from novelwriter.constants import nwKeyWords, nwStyles, nwUnicode
+from novelwriter.extensions.modified import NTreeView
+from novelwriter.extensions.switch import NSwitch
+from novelwriter.models.outlinemodel import WORLD_KEYS, OutlineModel
+from novelwriter.story.storyviewbase import GuiStorySettingsBase, GuiStoryViewBase
+from novelwriter.types import (
+    QtAlignLeftMiddle,
+    QtAlignLeftTop,
+    QtElideRight,
+    QtHeaderInteractive,
+    QtHeaderStretch,
+    QtScrollAlwaysOff,
+    QtScrollAsNeeded,
+    QtTransparent,
+)
+
+if TYPE_CHECKING:
+    from novelwriter.guimain import GuiMain
+    from novelwriter.story.storysettings import OutlineViewSettings
+
+logger = logging.getLogger(__name__)
+
+LINE_FLAGS = int(Qt.TextFlag.TextSingleLine) | int(QtAlignLeftMiddle)
+TOP_FLAGS = int(Qt.TextFlag.TextSingleLine) | int(QtAlignLeftTop)
+WRAP_FLAGS = int(Qt.TextFlag.TextWordWrap) | int(QtAlignLeftTop)
+
+ROW_PAD = 3
+ROW_RADIUS = 6
+MIN_BODY_LINES = 2
+
+# Chapters are always shown, the other structure levels follow a setting
+CHAPTER_LEVEL = nwStyles.H_LEVEL["H2"]
+LEVEL_SETTINGS: dict[str, int] = {
+    "outline.showParts": nwStyles.H_LEVEL["H1"],
+    "outline.showScenes": nwStyles.H_LEVEL["H3"],
+    "outline.showSections": nwStyles.H_LEVEL["H4"],
+}
+
+# The reference keywords that each reference setting shows
+REF_SETTINGS: dict[str, tuple[str, ...]] = {
+    "outline.showCharacters": (nwKeyWords.POV_KEY, nwKeyWords.FOCUS_KEY, nwKeyWords.CHAR_KEY),
+    "outline.showPlot": (nwKeyWords.PLOT_KEY, nwKeyWords.TIME_KEY),
+    "outline.showLocations": (nwKeyWords.WORLD_KEY,),
+    "outline.showObjects": (nwKeyWords.OBJECT_KEY,),
+    "outline.showEntities": (nwKeyWords.ENTITY_KEY,),
+    "outline.showCustom": (nwKeyWords.CUSTOM_KEY,),
+    "outline.showMentions": (nwKeyWords.MENTION_KEY,),
+}
+
+
+class GuiStoryOutlineView(GuiStoryViewBase):
+    """GUI: Project Story Outline View."""
+
+    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent, settings)
+
+        self.outlineContent = GuiStoryOutlineTree(self, settings)
+        self.outerBox.addWidget(self.outlineContent, 1)
+
+    ##
+    #  Methods
+    ##
+
+    def updateTheme(self) -> None:
+        """Update theme elements."""
+        self.outlineContent.updateTheme()
+
+    def refresh(self, rootHandle: str | None, force: bool = False) -> None:
+        """Refresh the outline content."""
+        self.outlineContent.refresh(rootHandle, force=force)
+
+    def settingsDialog(self) -> type[GuiStorySettingsBase]:
+        """Return the settings dialog class of the view."""
+        return GuiOutlineViewSettings
+
+
+class GuiOutlineViewSettings(GuiStorySettingsBase):
+    """GUI: Outline View Settings Dialog."""
+
+    def __init__(self, parent: GuiMain, settings: OutlineViewSettings) -> None:
+        super().__init__(parent, settings)
+        self.setTitle(self.tr("Outline View Settings"))
+
+    def buildForm(self) -> None:
+        """Build the form."""
+        section = 0
+        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        # Documents
+        # =========
+
+        title = settings.getLabel("outline.grpDocuments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showParts = NSwitch(self, height=iPx)
+        self.showScenes = NSwitch(self, height=iPx)
+        self.showSections = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showParts"), self.showParts)
+        self.form.addRow(settings.getLabel("outline.showScenes"), self.showScenes)
+        self.form.addRow(settings.getLabel("outline.showSections"), self.showSections)
+
+        # References
+        # ==========
+
+        title = settings.getLabel("outline.grpReferences")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showCharacters = NSwitch(self, height=iPx)
+        self.showPlot = NSwitch(self, height=iPx)
+        self.showLocations = NSwitch(self, height=iPx)
+        self.showObjects = NSwitch(self, height=iPx)
+        self.showEntities = NSwitch(self, height=iPx)
+        self.showCustom = NSwitch(self, height=iPx)
+        self.showMentions = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showCharacters"), self.showCharacters)
+        self.form.addRow(settings.getLabel("outline.showPlot"), self.showPlot)
+        self.form.addRow(settings.getLabel("outline.showLocations"), self.showLocations)
+        self.form.addRow(settings.getLabel("outline.showObjects"), self.showObjects)
+        self.form.addRow(settings.getLabel("outline.showEntities"), self.showEntities)
+        self.form.addRow(settings.getLabel("outline.showCustom"), self.showCustom)
+        self.form.addRow(settings.getLabel("outline.showMentions"), self.showMentions)
+
+        # Finalise
+        self.form.finalise()
+
+    def loadSettings(self) -> None:
+        """Populate the settings."""
+        settings = self._settings
+
+        # Documents
+        self.showParts.setChecked(settings.getBool("outline.showParts"))
+        self.showScenes.setChecked(settings.getBool("outline.showScenes"))
+        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+        # References
+        self.showCharacters.setChecked(settings.getBool("outline.showCharacters"))
+        self.showPlot.setChecked(settings.getBool("outline.showPlot"))
+        self.showLocations.setChecked(settings.getBool("outline.showLocations"))
+        self.showObjects.setChecked(settings.getBool("outline.showObjects"))
+        self.showEntities.setChecked(settings.getBool("outline.showEntities"))
+        self.showCustom.setChecked(settings.getBool("outline.showCustom"))
+        self.showMentions.setChecked(settings.getBool("outline.showMentions"))
+
+    def saveSettings(self) -> None:
+        """Save the settings."""
+        settings = self._settings
+
+        # Documents
+        settings.setValue("outline.showParts", self.showParts.isChecked())
+        settings.setValue("outline.showScenes", self.showScenes.isChecked())
+        settings.setValue("outline.showSections", self.showSections.isChecked())
+
+        # References
+        settings.setValue("outline.showCharacters", self.showCharacters.isChecked())
+        settings.setValue("outline.showPlot", self.showPlot.isChecked())
+        settings.setValue("outline.showLocations", self.showLocations.isChecked())
+        settings.setValue("outline.showObjects", self.showObjects.isChecked())
+        settings.setValue("outline.showEntities", self.showEntities.isChecked())
+        settings.setValue("outline.showCustom", self.showCustom.isChecked())
+        settings.setValue("outline.showMentions", self.showMentions.isChecked())
+
+
+class GuiStoryOutlineTree(NTreeView):
+    """GUI: Project Story Outline.
+
+    A flat list of the partitions, chapters, scenes and sections of a
+    novel, in story order. Each row is rendered by the outline delegate
+    as a title block, followed by columns for the references and the
+    synopsis. Reference columns are hidden when their settings are off.
+    """
+
+    C_TITLE = 0
+    C_CHARS = 1
+    C_PLOT = 2
+    C_WORLD = 3
+    C_CUSTOM = 4
+    C_MENTIONS = 5
+    C_SYNOPSIS = 6
+
+    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent=parent)
+
+        self._settings = settings
+        self._model = OutlineModel()
+        self._delegate = _OutlineDelegate(self)
+
+        # Build State
+        self._built = False
+        self._lastHandle: str | None = None
+        self._lastRevision = -1
+
+        self.setModel(self._model)
+        self.setItemDelegate(self._delegate)
+        self.setFrameStyle(QFrame.Shape.NoFrame)
+        self.setRootIsDecorated(False)
+        self.setItemsExpandable(False)
+        self.setUniformRowHeights(False)
+        self.setAllColumnsShowFocus(True)
+        self.setHeaderHidden(False)
+        self.setDragEnabled(False)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+
+        self.initViewport()
+        self._disableNativeHighlight()
+
+        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            for column in (self.C_TITLE, self.C_CHARS, self.C_PLOT, self.C_WORLD, self.C_CUSTOM, self.C_MENTIONS):
+                header.setSectionResizeMode(column, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_SYNOPSIS, QtHeaderStretch)
+            header.resizeSection(self.C_TITLE, 260)
+            for column in (self.C_CHARS, self.C_PLOT, self.C_WORLD, self.C_CUSTOM, self.C_MENTIONS):
+                header.resizeSection(column, 160)
+
+    ##
+    #  Methods
+    ##
+
+    def initViewport(self) -> None:
+        """Initialise viewport settings."""
+        if CONFIG.hideVScroll:
+            self.setVerticalScrollBarPolicy(QtScrollAlwaysOff)
+        else:
+            self.setVerticalScrollBarPolicy(QtScrollAsNeeded)
+        if CONFIG.hideHScroll:
+            self.setHorizontalScrollBarPolicy(QtScrollAlwaysOff)
+        else:
+            self.setHorizontalScrollBarPolicy(QtScrollAsNeeded)
+
+    def updateTheme(self) -> None:
+        """Update theme elements."""
+        self._disableNativeHighlight()
+        self._delegate.updateTheme()
+        if viewport := self.viewport():  # pragma: no branch
+            viewport.update()
+
+    def _disableNativeHighlight(self) -> None:
+        """Make the native row selection highlight transparent so it does
+        not clash with the delegate's level-coloured selection box, which
+        is drawn only around the text. Reapplied on theme changes as the
+        palette is otherwise refreshed from the application palette.
+        """
+        palette = self.palette()
+        palette.setColor(QPalette.ColorRole.Highlight, QtTransparent)
+        self.setPalette(palette)
+
+    def refresh(self, rootHandle: str | None, force: bool = False) -> None:
+        """Rebuild the outline from the project index, but only if there
+        is a genuine change since the last build, or if forced.
+        """
+        index = SHARED.project.index
+        if force or not self._built or rootHandle != self._lastHandle or index.indexRevision != self._lastRevision:
+            logger.info("Building story view '%s'", self._settings.name)
+            levels, keywords = self._applySettings()
+            self._model.buildOutline(index, rootHandle, levels, keywords)
+            self._built = True
+            self._lastHandle = rootHandle
+            self._lastRevision = index.indexRevision
+
+    def clear(self) -> None:
+        """Clear the outline."""
+        self._model.clear()
+        self._built = False
+        self._lastHandle = None
+        self._lastRevision = -1
+
+    def _applySettings(self) -> tuple[frozenset[int], frozenset[str]]:
+        """Show or hide the reference columns and size the rows for the
+        view settings. Return the structure levels and the reference
+        keywords to build the outline with.
+        """
+        settings = self._settings
+
+        levels = {CHAPTER_LEVEL}
+        for key, level in LEVEL_SETTINGS.items():
+            if settings.getBool(key):
+                levels.add(level)
+
+        keywords = frozenset(k for key, keys in REF_SETTINGS.items() if settings.getBool(key) for k in keys)
+
+        self.setColumnHidden(self.C_CHARS, not keywords.intersection(REF_SETTINGS["outline.showCharacters"]))
+        self.setColumnHidden(self.C_PLOT, not keywords.intersection(REF_SETTINGS["outline.showPlot"]))
+        self.setColumnHidden(self.C_WORLD, not keywords.intersection(WORLD_KEYS))
+        self.setColumnHidden(self.C_CUSTOM, not keywords.intersection(REF_SETTINGS["outline.showCustom"]))
+        self.setColumnHidden(self.C_MENTIONS, not keywords.intersection(REF_SETTINGS["outline.showMentions"]))
+
+        self._delegate.setBodyLines(len(keywords.intersection(WORLD_KEYS)))
+
+        return frozenset(levels), keywords
+
+    ##
+    #  Overrides
+    ##
+
+    def drawRow(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        """Paint the level-coloured box and border wrapping the row text
+        before the native cell painting. The native selection highlight is
+        transparent (see _disableNativeHighlight), so the selection is
+        shown by the box instead.
+        """
+        if node := self._model.node(index):
+            first = index.sibling(index.row(), self.C_TITLE)
+            selected = self._isRowSelected(first)
+            block = option.rect.adjusted(0, ROW_PAD, -ROW_PAD, -ROW_PAD)
+            block.setLeft(self.visualRect(first).left())
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.fillRect(option.rect, self.palette().base())
+            painter.setPen(node.style.border)
+            painter.setBrush(node.style.highlight if selected else node.style.background)
+            painter.drawRoundedRect(block.adjusted(0, 0, -1, -1), ROW_RADIUS, ROW_RADIUS)
+            painter.restore()
+
+        super().drawRow(painter, option, index)
+
+    def _isRowSelected(self, index: QModelIndex) -> bool:
+        """Return whether the given row index is selected."""
+        return bool(sm.isSelected(index)) if (sm := self.selectionModel()) else False
+
+
+class _OutlineDelegate(QStyledItemDelegate):
+    """GUI: Story Outline Row Delegate.
+
+    Paints each row over a title block of three lines, followed by a
+    number of body lines. The title column shows the heading title, the
+    document and line number, and the word and character count. The
+    characters column shows the point of view and focus on one line,
+    and the characters wrapped below. The plot and world columns show one
+    line per reference keyword. The custom and mentions columns show
+    their references wrapped, and the synopsis column shows the synopsis
+    stretched over the remaining width. Content taller than the row is
+    clipped.
+    """
+
+    __slots__ = ("_bodyLines", "_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_textCol")
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent=parent)
+        self._margin = 8
+        self._rowHeight = 0
+        self._lineHeight = 0
+        self._bodyLines = MIN_BODY_LINES
+        self.updateTheme()
+
+    def updateTheme(self) -> None:
+        """Refresh the cached theme fonts and colours."""
+        self._fm = QFontMetrics(SHARED.theme.guiFont)
+        self._fmB = QFontMetrics(SHARED.theme.guiFontB)
+        self._lineHeight = self._fmB.height() + 2 * self._margin + 2 * ROW_PAD
+        self._rowHeight = self._lineHeight + self._bodyLines * self._fm.height()
+        self._textCol = QApplication.palette().text().color()
+
+    def setBodyLines(self, count: int) -> None:
+        """Set the number of body lines needed by the row content. A row
+        is never shorter than the minimum number of body lines.
+        """
+        self._bodyLines = max(MIN_BODY_LINES, count)
+        self._rowHeight = self._lineHeight + self._bodyLines * self._fm.height()
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:
+        """Return the row height: one line for partitions, and the title
+        block plus the body lines for all other rows.
+        """
+        model = index.model()
+        if isinstance(model, OutlineModel) and (node := model.node(index)) and node.level == 1:
+            return QSize(option.rect.width(), self._lineHeight)
+        return QSize(option.rect.width(), self._rowHeight)
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        """Paint a story outline row."""
+        model = index.model()
+        if not isinstance(model, OutlineModel) or not (node := model.node(index)):
+            super().paint(painter, option, index)
+            return
+
+        rect = option.rect
+
+        painter.save()
+        painter.setClipRect(rect)
+        painter.setPen(self._textCol)
+
+        pad = ROW_PAD + self._margin
+        x = rect.x() + pad
+        y = rect.y() + pad
+        w = max(0, rect.width() - 2 * pad)
+        h = max(0, rect.height() - 2 * pad)
+
+        if node.level == 1:
+            if index.column() == GuiStoryOutlineTree.C_TITLE:
+                painter.setFont(SHARED.theme.guiFontB)
+                title = self._fmB.elidedText(node.title, QtElideRight, w)
+                painter.drawText(QRect(x, y, w, h), LINE_FLAGS, title)
+            painter.restore()
+            return
+
+        match index.column():
+            case GuiStoryOutlineTree.C_TITLE:
+                hTitle = self._fmB.height()
+                hLine = self._fm.height()
+
+                painter.setFont(SHARED.theme.guiFontB)
+                title = self._fmB.elidedText(node.title, QtElideRight, w)
+                painter.drawText(QRect(x, y, w, hTitle), LINE_FLAGS, title)
+
+                painter.setFont(SHARED.theme.guiFont)
+                label = self._fm.elidedText(node.label, QtElideRight, w)
+                painter.drawText(QRect(x, y + hTitle, w, hLine), LINE_FLAGS, label)
+
+                counts = self._fm.elidedText(node.counts, QtElideRight, w)
+                painter.drawText(QRect(x, y + hTitle + hLine, w, hLine), LINE_FLAGS, counts)
+
+            case GuiStoryOutlineTree.C_CHARS:
+                self._paintCharacters(painter, node, x, y, w, h)
+
+            case GuiStoryOutlineTree.C_PLOT:
+                self._paintLines(painter, node, (nwKeyWords.PLOT_KEY, nwKeyWords.TIME_KEY), x, y, w)
+
+            case GuiStoryOutlineTree.C_WORLD:
+                self._paintLines(painter, node, WORLD_KEYS, x, y, w)
+
+            case GuiStoryOutlineTree.C_CUSTOM:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.CUSTOM_KEY)[1])
+
+            case GuiStoryOutlineTree.C_MENTIONS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.MENTION_KEY)[1])
+
+            case GuiStoryOutlineTree.C_SYNOPSIS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.synopsis)
+
+        painter.restore()
+
+    def _paintCharacters(self, painter: QPainter, node: OutlineNode, x: int, y: int, w: int, h: int) -> None:
+        """Paint the point of view and focus on the first line, and the
+        characters wrapped below them. Lines without values are skipped.
+        """
+        hLine = self._fm.height()
+        maxX = x + w
+
+        # Line 1: Point of View and Focus
+        xPos = x
+        for key in (nwKeyWords.POV_KEY, nwKeyWords.FOCUS_KEY):
+            label, value = node.reference(key)
+            if not value:
+                continue
+            if xPos > x:
+                painter.setFont(SHARED.theme.guiFont)
+                sep = f"  {nwUnicode.U_BULL}  "
+                painter.drawText(QRect(xPos, y, maxX - xPos, hLine), LINE_FLAGS, sep)
+                xPos += self._fm.horizontalAdvance(sep)
+            xPos = self._paintLabelled(painter, xPos, y, maxX, hLine, label, value)
+
+        # Line 2 onwards: Characters
+        label, value = node.reference(nwKeyWords.CHAR_KEY)
+        if value:
+            yChar = y + hLine if xPos > x else y
+            text = f"{label}: "
+            painter.setFont(SHARED.theme.guiFontB)
+            painter.drawText(QRect(x, yChar, w, hLine), TOP_FLAGS, text)
+            labelW = self._fmB.horizontalAdvance(text)
+            painter.setFont(SHARED.theme.guiFont)
+            painter.drawText(QRect(x + labelW, yChar, w - labelW, y + h - yChar), WRAP_FLAGS, value)
+
+    def _paintLines(self, painter: QPainter, node: OutlineNode, keys: tuple[str, ...], x: int, y: int, w: int) -> None:
+        """Paint one labelled line for each reference keyword that has
+        values, in the given order.
+        """
+        hLine = self._fm.height()
+        maxX = x + w
+        for key in keys:
+            label, value = node.reference(key)
+            if value:
+                self._paintLabelled(painter, x, y, maxX, hLine, label, value)
+                y += hLine
+
+    def _paintLabelled(self, painter: QPainter, x: int, y: int, maxX: int, h: int, label: str, value: str) -> int:
+        """Paint a bold label followed by a regular value on one line,
+        and return the x position after the value.
+        """
+        text = f"{label}: "
+        painter.setFont(SHARED.theme.guiFontB)
+        painter.drawText(QRect(x, y, maxX - x, h), LINE_FLAGS, text)
+        x += self._fmB.horizontalAdvance(text)
+
+        painter.setFont(SHARED.theme.guiFont)
+        value = self._fm.elidedText(value, QtElideRight, maxX - x)
+        painter.drawText(QRect(x, y, maxX - x, h), LINE_FLAGS, value)
+        return x + self._fm.horizontalAdvance(value)
+EOF
+cp /tmp/outline_new.py novelwriter/story/outline.py && rm /tmp/outline_new.py && git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat > /tmp/outline_new.py << 'EOF'
+"""
+novelWriter - GUI Story Outline
+===============================
+
+This file is a part of novelWriter
+Copyright (C) 2026 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+import logging
+
+from typing import TYPE_CHECKING
+
+from PyQt6.QtCore import QModelIndex, QRect, QSize, Qt
+from PyQt6.QtGui import QFontMetrics, QPainter, QPalette
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QFrame,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QWidget,
+)
+
+from novelwriter import CONFIG, SHARED
+from novelwriter.constants import nwKeyWords, nwStyles, nwUnicode
+from novelwriter.extensions.modified import NTreeView
+from novelwriter.extensions.switch import NSwitch
+from novelwriter.models.outlinemodel import WORLD_KEYS, OutlineModel
+from novelwriter.story.storyviewbase import GuiStorySettingsBase, GuiStoryViewBase
+from novelwriter.types import (
+    QtAlignLeftMiddle,
+    QtAlignLeftTop,
+    QtElideRight,
+    QtHeaderInteractive,
+    QtHeaderStretch,
+    QtScrollAlwaysOff,
+    QtScrollAsNeeded,
+    QtTransparent,
+)
+
+if TYPE_CHECKING:
+    from novelwriter.guimain import GuiMain
+    from novelwriter.story.storysettings import OutlineViewSettings
+
+logger = logging.getLogger(__name__)
+
+LINE_FLAGS = int(Qt.TextFlag.TextSingleLine) | int(QtAlignLeftMiddle)
+TOP_FLAGS = int(Qt.TextFlag.TextSingleLine) | int(QtAlignLeftTop)
+WRAP_FLAGS = int(Qt.TextFlag.TextWordWrap) | int(QtAlignLeftTop)
+
+ROW_PAD = 3
+ROW_RADIUS = 6
+MIN_BODY_LINES = 2
+
+# Chapters are always shown, the other structure levels follow a setting
+CHAPTER_LEVEL = nwStyles.H_LEVEL["H2"]
+LEVEL_SETTINGS: dict[str, int] = {
+    "outline.showParts": nwStyles.H_LEVEL["H1"],
+    "outline.showScenes": nwStyles.H_LEVEL["H3"],
+    "outline.showSections": nwStyles.H_LEVEL["H4"],
+}
+
+# The reference keywords that each reference setting shows
+REF_SETTINGS: dict[str, tuple[str, ...]] = {
+    "outline.showCharacters": (nwKeyWords.POV_KEY, nwKeyWords.FOCUS_KEY, nwKeyWords.CHAR_KEY),
+    "outline.showPlot": (nwKeyWords.PLOT_KEY, nwKeyWords.TIME_KEY),
+    "outline.showLocations": (nwKeyWords.WORLD_KEY,),
+    "outline.showObjects": (nwKeyWords.OBJECT_KEY,),
+    "outline.showEntities": (nwKeyWords.ENTITY_KEY,),
+    "outline.showCustom": (nwKeyWords.CUSTOM_KEY,),
+    "outline.showMentions": (nwKeyWords.MENTION_KEY,),
+}
+
+
+class GuiStoryOutlineView(GuiStoryViewBase):
+    """GUI: Project Story Outline View."""
+
+    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent, settings)
+
+        self.outlineContent = GuiStoryOutlineTree(self, settings)
+        self.outerBox.addWidget(self.outlineContent, 1)
+
+    ##
+    #  Methods
+    ##
+
+    def updateTheme(self) -> None:
+        """Update theme elements."""
+        self.outlineContent.updateTheme()
+
+    def refresh(self, rootHandle: str | None, force: bool = False) -> None:
+        """Refresh the outline content."""
+        self.outlineContent.refresh(rootHandle, force=force)
+
+    def settingsDialog(self) -> type[GuiStorySettingsBase]:
+        """Return the settings dialog class of the view."""
+        return GuiOutlineViewSettings
+
+
+class GuiOutlineViewSettings(GuiStorySettingsBase):
+    """GUI: Outline View Settings Dialog."""
+
+    def __init__(self, parent: GuiMain, settings: OutlineViewSettings) -> None:
+        super().__init__(parent, settings)
+        self.setTitle(self.tr("Outline View Settings"))
+
+    def buildForm(self) -> None:
+        """Build the form."""
+        section = 0
+        settings = self._settings
+
+        iPx = SHARED.theme.baseIconHeight
+
+        # Documents
+        # =========
+
+        title = settings.getLabel("outline.grpDocuments")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showParts = NSwitch(self, height=iPx)
+        self.showScenes = NSwitch(self, height=iPx)
+        self.showSections = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showParts"), self.showParts)
+        self.form.addRow(settings.getLabel("outline.showScenes"), self.showScenes)
+        self.form.addRow(settings.getLabel("outline.showSections"), self.showSections)
+
+        # References
+        # ==========
+
+        title = settings.getLabel("outline.grpReferences")
+        section += 1
+        self.sidebar.addButton(title, section)
+        self.form.addGroupLabel(title, section)
+
+        self.showCharacters = NSwitch(self, height=iPx)
+        self.showPlot = NSwitch(self, height=iPx)
+        self.showLocations = NSwitch(self, height=iPx)
+        self.showObjects = NSwitch(self, height=iPx)
+        self.showEntities = NSwitch(self, height=iPx)
+        self.showCustom = NSwitch(self, height=iPx)
+        self.showMentions = NSwitch(self, height=iPx)
+
+        self.form.addRow(settings.getLabel("outline.showCharacters"), self.showCharacters)
+        self.form.addRow(settings.getLabel("outline.showPlot"), self.showPlot)
+        self.form.addRow(settings.getLabel("outline.showLocations"), self.showLocations)
+        self.form.addRow(settings.getLabel("outline.showObjects"), self.showObjects)
+        self.form.addRow(settings.getLabel("outline.showEntities"), self.showEntities)
+        self.form.addRow(settings.getLabel("outline.showCustom"), self.showCustom)
+        self.form.addRow(settings.getLabel("outline.showMentions"), self.showMentions)
+
+        # Finalise
+        self.form.finalise()
+
+    def loadSettings(self) -> None:
+        """Populate the settings."""
+        settings = self._settings
+
+        # Documents
+        self.showParts.setChecked(settings.getBool("outline.showParts"))
+        self.showScenes.setChecked(settings.getBool("outline.showScenes"))
+        self.showSections.setChecked(settings.getBool("outline.showSections"))
+
+        # References
+        self.showCharacters.setChecked(settings.getBool("outline.showCharacters"))
+        self.showPlot.setChecked(settings.getBool("outline.showPlot"))
+        self.showLocations.setChecked(settings.getBool("outline.showLocations"))
+        self.showObjects.setChecked(settings.getBool("outline.showObjects"))
+        self.showEntities.setChecked(settings.getBool("outline.showEntities"))
+        self.showCustom.setChecked(settings.getBool("outline.showCustom"))
+        self.showMentions.setChecked(settings.getBool("outline.showMentions"))
+
+    def saveSettings(self) -> None:
+        """Save the settings."""
+        settings = self._settings
+
+        # Documents
+        settings.setValue("outline.showParts", self.showParts.isChecked())
+        settings.setValue("outline.showScenes", self.showScenes.isChecked())
+        settings.setValue("outline.showSections", self.showSections.isChecked())
+
+        # References
+        settings.setValue("outline.showCharacters", self.showCharacters.isChecked())
+        settings.setValue("outline.showPlot", self.showPlot.isChecked())
+        settings.setValue("outline.showLocations", self.showLocations.isChecked())
+        settings.setValue("outline.showObjects", self.showObjects.isChecked())
+        settings.setValue("outline.showEntities", self.showEntities.isChecked())
+        settings.setValue("outline.showCustom", self.showCustom.isChecked())
+        settings.setValue("outline.showMentions", self.showMentions.isChecked())
+
+
+class GuiStoryOutlineTree(NTreeView):
+    """GUI: Project Story Outline.
+
+    A flat list of the partitions, chapters, scenes and sections of a
+    novel, in story order. Each row is rendered by the outline delegate
+    as a title block, followed by columns for the references and the
+    synopsis. Reference columns are hidden when their settings are off.
+    """
+
+    C_TITLE = 0
+    C_CHARS = 1
+    C_PLOT = 2
+    C_WORLD = 3
+    C_CUSTOM = 4
+    C_MENTIONS = 5
+    C_SYNOPSIS = 6
+
+    def __init__(self, parent: QWidget, settings: OutlineViewSettings) -> None:
+        super().__init__(parent=parent)
+
+        self._settings = settings
+        self._model = OutlineModel()
+        self._delegate = _OutlineDelegate(self)
+
+        # Build State
+        self._built = False
+        self._lastHandle: str | None = None
+        self._lastRevision = -1
+
+        self.setModel(self._model)
+        self.setItemDelegate(self._delegate)
+        self.setFrameStyle(QFrame.Shape.NoFrame)
+        self.setRootIsDecorated(False)
+        self.setItemsExpandable(False)
+        self.setUniformRowHeights(False)
+        self.setAllColumnsShowFocus(True)
+        self.setHeaderHidden(False)
+        self.setDragEnabled(False)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+
+        self.initViewport()
+        self._disableNativeHighlight()
+
+        if header := self.header():  # pragma: no branch
+            header.setStretchLastSection(False)
+            header.setMinimumSectionSize(60)
+            for column in (self.C_TITLE, self.C_CHARS, self.C_PLOT, self.C_WORLD, self.C_CUSTOM, self.C_MENTIONS):
+                header.setSectionResizeMode(column, QtHeaderInteractive)
+            header.setSectionResizeMode(self.C_SYNOPSIS, QtHeaderStretch)
+            header.resizeSection(self.C_TITLE, 260)
+            for column in (self.C_CHARS, self.C_PLOT, self.C_WORLD, self.C_CUSTOM, self.C_MENTIONS):
+                header.resizeSection(column, 160)
+
+    ##
+    #  Methods
+    ##
+
+    def initViewport(self) -> None:
+        """Initialise viewport settings."""
+        if CONFIG.hideVScroll:
+            self.setVerticalScrollBarPolicy(QtScrollAlwaysOff)
+        else:
+            self.setVerticalScrollBarPolicy(QtScrollAsNeeded)
+        if CONFIG.hideHScroll:
+            self.setHorizontalScrollBarPolicy(QtScrollAlwaysOff)
+        else:
+            self.setHorizontalScrollBarPolicy(QtScrollAsNeeded)
+
+    def updateTheme(self) -> None:
+        """Update theme elements."""
+        self._disableNativeHighlight()
+        self._delegate.updateTheme()
+        if viewport := self.viewport():  # pragma: no branch
+            viewport.update()
+
+    def _disableNativeHighlight(self) -> None:
+        """Make the native row selection highlight transparent so it does
+        not clash with the delegate's level-coloured selection box, which
+        is drawn only around the text. Reapplied on theme changes as the
+        palette is otherwise refreshed from the application palette.
+        """
+        palette = self.palette()
+        palette.setColor(QPalette.ColorRole.Highlight, QtTransparent)
+        self.setPalette(palette)
+
+    def refresh(self, rootHandle: str | None, force: bool = False) -> None:
+        """Rebuild the outline from the project index, but only if there
+        is a genuine change since the last build, or if forced.
+        """
+        index = SHARED.project.index
+        if force or not self._built or rootHandle != self._lastHandle or index.indexRevision != self._lastRevision:
+            logger.info("Building story view '%s'", self._settings.name)
+            levels, keywords = self._applySettings()
+            self._model.buildOutline(index, rootHandle, levels, keywords)
+            self._built = True
+            self._lastHandle = rootHandle
+            self._lastRevision = index.indexRevision
+
+    def clear(self) -> None:
+        """Clear the outline."""
+        self._model.clear()
+        self._built = False
+        self._lastHandle = None
+        self._lastRevision = -1
+
+    def _applySettings(self) -> tuple[frozenset[int], frozenset[str]]:
+        """Show or hide the reference columns and size the rows for the
+        view settings. Return the structure levels and the reference
+        keywords to build the outline with.
+        """
+        settings = self._settings
+
+        levels = {CHAPTER_LEVEL}
+        for key, level in LEVEL_SETTINGS.items():
+            if settings.getBool(key):
+                levels.add(level)
+
+        keywords = frozenset(k for key, keys in REF_SETTINGS.items() if settings.getBool(key) for k in keys)
+
+        self.setColumnHidden(self.C_CHARS, not keywords.intersection(REF_SETTINGS["outline.showCharacters"]))
+        self.setColumnHidden(self.C_PLOT, not keywords.intersection(REF_SETTINGS["outline.showPlot"]))
+        self.setColumnHidden(self.C_WORLD, not keywords.intersection(WORLD_KEYS))
+        self.setColumnHidden(self.C_CUSTOM, not keywords.intersection(REF_SETTINGS["outline.showCustom"]))
+        self.setColumnHidden(self.C_MENTIONS, not keywords.intersection(REF_SETTINGS["outline.showMentions"]))
+
+        self._delegate.setBodyLines(len(keywords.intersection(WORLD_KEYS)))
+
+        return frozenset(levels), keywords
+
+    ##
+    #  Overrides
+    ##
+
+    def drawRow(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        """Paint the level-coloured box and border wrapping the row text
+        before the native cell painting. The native selection highlight is
+        transparent (see _disableNativeHighlight), so the selection is
+        shown by the box instead.
+        """
+        if node := self._model.node(index):
+            first = index.sibling(index.row(), self.C_TITLE)
+            selected = self._isRowSelected(first)
+            block = option.rect.adjusted(0, ROW_PAD, -ROW_PAD, -ROW_PAD)
+            block.setLeft(self.visualRect(first).left())
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.fillRect(option.rect, self.palette().base())
+            painter.setPen(node.style.border)
+            painter.setBrush(node.style.highlight if selected else node.style.background)
+            painter.drawRoundedRect(block.adjusted(0, 0, -1, -1), ROW_RADIUS, ROW_RADIUS)
+            painter.restore()
+
+        super().drawRow(painter, option, index)
+
+    def _isRowSelected(self, index: QModelIndex) -> bool:
+        """Return whether the given row index is selected."""
+        return bool(sm.isSelected(index)) if (sm := self.selectionModel()) else False
+
+
+class _OutlineDelegate(QStyledItemDelegate):
+    """GUI: Story Outline Row Delegate.
+
+    Paints each row over a title block of three lines, followed by a
+    number of body lines. The title column shows the heading title, the
+    document and line number, and the word and character count. The
+    characters column shows the point of view and focus on one line,
+    and the characters wrapped below. The plot and world columns show one
+    line per reference keyword. The custom and mentions columns show
+    their references wrapped, and the synopsis column shows the synopsis
+    stretched over the remaining width. Content taller than the row is
+    clipped.
+    """
+
+    __slots__ = ("_bodyLines", "_fm", "_fmB", "_lineHeight", "_margin", "_rowHeight", "_textCol")
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent=parent)
+        self._margin = 8
+        self._rowHeight = 0
+        self._lineHeight = 0
+        self._bodyLines = MIN_BODY_LINES
+        self.updateTheme()
+
+    def updateTheme(self) -> None:
+        """Refresh the cached theme fonts and colours."""
+        self._fm = QFontMetrics(SHARED.theme.guiFont)
+        self._fmB = QFontMetrics(SHARED.theme.guiFontB)
+        self._lineHeight = self._fmB.height() + 2 * self._margin + 2 * ROW_PAD
+        self._rowHeight = self._lineHeight + self._bodyLines * self._fm.height()
+        self._textCol = QApplication.palette().text().color()
+
+    def setBodyLines(self, count: int) -> None:
+        """Set the number of body lines needed by the row content. A row
+        is never shorter than the minimum number of body lines.
+        """
+        self._bodyLines = max(MIN_BODY_LINES, count)
+        self._rowHeight = self._lineHeight + self._bodyLines * self._fm.height()
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:
+        """Return the row height: one line for partitions, and the title
+        block plus the body lines for all other rows.
+        """
+        model = index.model()
+        if isinstance(model, OutlineModel) and (node := model.node(index)) and node.level == 1:
+            return QSize(option.rect.width(), self._lineHeight)
+        return QSize(option.rect.width(), self._rowHeight)
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        """Paint a story outline row."""
+        model = index.model()
+        if not isinstance(model, OutlineModel) or not (node := model.node(index)):
+            super().paint(painter, option, index)
+            return
+
+        rect = option.rect
+
+        painter.save()
+        painter.setClipRect(rect)
+        painter.setPen(self._textCol)
+
+        pad = ROW_PAD + self._margin
+        x = rect.x() + pad
+        y = rect.y() + pad
+        w = max(0, rect.width() - 2 * pad)
+        h = max(0, rect.height() - 2 * pad)
+
+        if node.level == 1:
+            if index.column() == GuiStoryOutlineTree.C_TITLE:
+                painter.setFont(SHARED.theme.guiFontB)
+                title = self._fmB.elidedText(node.title, QtElideRight, w)
+                painter.drawText(QRect(x, y, w, h), LINE_FLAGS, title)
+            painter.restore()
+            return
+
+        match index.column():
+            case GuiStoryOutlineTree.C_TITLE:
+                hTitle = self._fmB.height()
+                hLine = self._fm.height()
+
+                painter.setFont(SHARED.theme.guiFontB)
+                title = self._fmB.elidedText(node.title, QtElideRight, w)
+                painter.drawText(QRect(x, y, w, hTitle), LINE_FLAGS, title)
+
+                painter.setFont(SHARED.theme.guiFont)
+                label = self._fm.elidedText(node.label, QtElideRight, w)
+                painter.drawText(QRect(x, y + hTitle, w, hLine), LINE_FLAGS, label)
+
+                counts = self._fm.elidedText(node.counts, QtElideRight, w)
+                painter.drawText(QRect(x, y + hTitle + hLine, w, hLine), LINE_FLAGS, counts)
+
+            case GuiStoryOutlineTree.C_CHARS:
+                self._paintCharacters(painter, node, x, y, w, h)
+
+            case GuiStoryOutlineTree.C_PLOT:
+                self._paintLines(painter, node, (nwKeyWords.PLOT_KEY, nwKeyWords.TIME_KEY), x, y, w)
+
+            case GuiStoryOutlineTree.C_WORLD:
+                self._paintLines(painter, node, WORLD_KEYS, x, y, w)
+
+            case GuiStoryOutlineTree.C_CUSTOM:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.CUSTOM_KEY)[1])
+
+            case GuiStoryOutlineTree.C_MENTIONS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.reference(nwKeyWords.MENTION_KEY)[1])
+
+            case GuiStoryOutlineTree.C_SYNOPSIS:
+                painter.setFont(SHARED.theme.guiFont)
+                painter.drawText(QRect(x, y, w, h), WRAP_FLAGS, node.synopsis)
+
+        painter.restore()
+
+    def _paintCharacters(self, painter: QPainter, node: OutlineNode, x: int, y: int, w: int, h: int) -> None:
+        """Paint the point of view and focus on the first line, and the
+        characters wrapped below them. Lines without values are skipped.
+        """
+        hLine = self._fm.height()
+        maxX = x + w
+
+        # Line 1: Point of View and Focus
+        xPos = x
+        for key in (nwKeyWords.POV_KEY, nwKeyWords.FOCUS_KEY):
+            label, value = node.reference(key)
+            if not value:
+                continue
+            if xPos > x:
+                painter.setFont(SHARED.theme.guiFont)
+                sep = f"  {nwUnicode.U_BULL}  "
+                painter.drawText(QRect(xPos, y, maxX - xPos, hLine), LINE_FLAGS, sep)
+                xPos += self._fm.horizontalAdvance(sep)
+            xPos = self._paintLabelled(painter, xPos, y, maxX, hLine, label, value)
+
+        # Line 2 onwards: Characters
+        label, value = node.reference(nwKeyWords.CHAR_KEY)
+        if value:
+            yChar = y + hLine if xPos > x else y
+            text = f"{label}: "
+            painter.setFont(SHARED.theme.guiFontB)
+            painter.drawText(QRect(x, yChar, w, hLine), TOP_FLAGS, text)
+            labelW = self._fmB.horizontalAdvance(text)
+            painter.setFont(SHARED.theme.guiFont)
+            painter.drawText(QRect(x + labelW, yChar, w - labelW, y + h - yChar), WRAP_FLAGS, value)
+
+    def _paintLines(self, painter: QPainter, node: OutlineNode, keys: tuple[str, ...], x: int, y: int, w: int) -> None:
+        """Paint one labelled line for each reference keyword that has
+        values, in the given order.
+        """
+        hLine = self._fm.height()
+        maxX = x + w
+        for key in keys:
+            label, value = node.reference(key)
+            if value:
+                self._paintLabelled(painter, x, y, maxX, hLine, label, value)
+                y += hLine
+
+    def _paintLabelled(self, painter: QPainter, x: int, y: int, maxX: int, h: int, label: str, value: str) -> int:
+        """Paint a bold label followed by a regular value on one line,
+        and return the x position after the value.
+        """
+        text = f"{label}: "
+        painter.setFont(SHARED.theme.guiFontB)
+        painter.drawText(QRect(x, y, maxX - x, h), LINE_FLAGS, text)
+        x += self._fmB.horizontalAdvance(text)
+
+        painter.setFont(SHARED.theme.guiFont)
+        value = self._fm.elidedText(value, QtElideRight, maxX - x)
+        painter.drawText(QRect(x, y, maxX - x, h), LINE_FLAGS, value)
+        return x + self._fm.horizontalAdvance(value)
+EOF
+cp /tmp/outline_new.py novelwriter/story/outline.py && rm /tmp/outline_new.py && git diff --stat
+git status --short && git diff --stat && grep -n "OutlineNode\|setBodyLines\|_paintLines\|_applySettings" novelwriter/story/outline.py && ls -la novelwriter/story/outline.py && date
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && git status --short && git diff --stat && grep -n "OutlineNode\|setBodyLines\|_paintLines\|_applySettings" novelwriter/story/outline.py && ls -la novelwriter/story/outline.py && date
+(uv sync --no-dev --group test 2>&1 | tail -3) && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -40
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && (uv sync --no-dev --group test 2>&1 | tail -3) && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -40
+python3 - << 'EOF'
+import re
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''{
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }'''
+new = '''{
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+        "outline.showCharacters": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+print(s.count(old))
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && python3 - << 'EOF'
+import re
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''{
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }'''
+new = '''{
+        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+        "outline.showCharacters": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+print(s.count(old))
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -30
+grep -rn "def prjLipsum\|def prjLipsum" -A12 tests/conftest.py | head -30; grep -rln "@plot\|@location\|@entity" tests/ | head; ls tests/_reference | head -3
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && grep -rn "def prjLipsum\|def prjLipsum" -A12 tests/conftest.py | head -30; grep -rln "@plot\|@location\|@entity" tests/ | head; ls tests/_reference | head -3
+mkdir -p /tmp/outrender && cat > tests/story/test_tmp_render.py << 'EOF'
+import pytest
+
+from novelwriter.enum import nwView
+
+
+@pytest.mark.gui
+def testTmpRender(nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    nwGUI.resize(1600, 1000)
+    nwGUI.show()
+    view = nwGUI.storyView.tabMain.currentWidget()
+    tree = view.outlineContent
+    tree.resize(1500, 900)
+    view.settings.setValue("outline.showScenes", True)
+    view.settings.setValue("outline.showSections", True)
+    view.settings.setValue("outline.showObjects", True)
+    view.settings.setValue("outline.showEntities", True)
+    view.settings.setValue("outline.showCustom", True)
+    view.settings.setValue("outline.showMentions", True)
+    tree.refresh(None, force=True)
+    tree.expandAll()
+    tree.grab().save("/tmp/outrender/all.png")
+    print("ROWS", tree.model().rowCount(tree.rootIndex()))
+    for c in range(7):
+        print("COL", c, tree.isColumnHidden(c), tree.model().headerData(c, 1, 0))
+    view.settings.setValue("outline.showCharacters", False)
+    view.settings.setValue("outline.showObjects", False)
+    view.settings.setValue("outline.showEntities", False)
+    view.settings.setValue("outline.showLocations", False)
+    tree.refresh(None, force=True)
+    tree.grab().save("/tmp/outrender/few.png")
+    for c in range(7):
+        print("COL2", c, tree.isColumnHidden(c))
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q -s --timeout=120 tests/story/test_tmp_render.py 2>&1 | tail -30; ls -la /tmp/outrender
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && mkdir -p /tmp/outrender && cat > tests/story/test_tmp_render.py << 'EOF'
+import pytest
+
+from novelwriter.enum import nwView
+
+
+@pytest.mark.gui
+def testTmpRender(nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    nwGUI.resize(1600, 1000)
+    nwGUI.show()
+    view = nwGUI.storyView.tabMain.currentWidget()
+    tree = view.outlineContent
+    tree.resize(1500, 900)
+    view.settings.setValue("outline.showScenes", True)
+    view.settings.setValue("outline.showSections", True)
+    view.settings.setValue("outline.showObjects", True)
+    view.settings.setValue("outline.showEntities", True)
+    view.settings.setValue("outline.showCustom", True)
+    view.settings.setValue("outline.showMentions", True)
+    tree.refresh(None, force=True)
+    tree.expandAll()
+    tree.grab().save("/tmp/outrender/all.png")
+    print("ROWS", tree.model().rowCount(tree.rootIndex()))
+    for c in range(7):
+        print("COL", c, tree.isColumnHidden(c), tree.model().headerData(c, 1, 0))
+    view.settings.setValue("outline.showCharacters", False)
+    view.settings.setValue("outline.showObjects", False)
+    view.settings.setValue("outline.showEntities", False)
+    view.settings.setValue("outline.showLocations", False)
+    tree.refresh(None, force=True)
+    tree.grab().save("/tmp/outrender/few.png")
+    for c in range(7):
+        print("COL2", c, tree.isColumnHidden(c))
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q -s --timeout=120 tests/story/test_tmp_render.py 2>&1 | tail -30; ls -la /tmp/outrender
+rm -f tests/story/test_tmp_render.py && rm -rf /tmp/outrender && git status --short && tail -5 tests/story/test_storyview.py && grep -n "btnSave\|editView" tests/story/test_storyview.py | head -3
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && rm -f tests/story/test_tmp_render.py && rm -rf /tmp/outrender && git status --short && tail -5 tests/story/test_storyview.py && grep -n "btnSave\|editView" tests/story/test_storyview.py | head -3
+cat >> tests/story/test_storyview.py << 'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumnsAndLevels(nwGUI, prjLipsum):
+    """Test that the outline columns and structure levels follow the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+
+    view = nwGUI.storyView.tabMain.currentWidget()
+    assert isinstance(view, GuiStoryOutlineView)
+    tree = view.outlineContent
+    model = tree.model()
+    assert model is not None
+
+    def hiddenColumns() -> list[int]:
+        return [c for c in range(model.columnCount(model.index(-1, -1))) if tree.isColumnHidden(c)]
+
+    def rebuild() -> None:
+        tree.refresh(None, force=True)
+
+    # Default view: partitions, chapters and scenes, with the reference
+    # columns for characters, plot and locations. Sections are hidden.
+    assert view.settings.getBool("outline.showSections") is False
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 10
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CUSTOM, GuiStoryOutlineTree.C_MENTIONS]
+
+    headers = [model.headerData(c, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for c in range(7)]
+    assert headers == [
+        "Story",
+        "Characters",
+        "Plot",
+        "Locations, Objects, Entities",
+        "Custom",
+        "Mentions",
+        "Synopsis",
+    ]
+
+    # Sections are shown when enabled, and partitions are hidden when disabled
+    view.settings.setValue("outline.showSections", True)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 12
+
+    view.settings.setValue("outline.showParts", False)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 10
+
+    # Chapters are always shown, even with partitions, scenes and sections off
+    view.settings.setValue("outline.showScenes", False)
+    view.settings.setValue("outline.showSections", False)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 3
+    assert all(node.level == 2 for node in (model.node(model.index(r, 0)) for r in range(3)))
+
+    # The world column hides when none of its types are on, and the
+    # custom and mentions columns show when enabled
+    view.settings.setValue("outline.showLocations", False)
+    view.settings.setValue("outline.showCustom", True)
+    view.settings.setValue("outline.showMentions", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_WORLD]
+
+    view.settings.setValue("outline.showCharacters", False)
+    view.settings.setValue("outline.showPlot", False)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT, GuiStoryOutlineTree.C_WORLD]
+
+    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    node = model.node(model.index(0, 0))
+    assert node is not None
+    assert node.reference("@location") == ("", "")
+    assert node.reference("@plot") == ("", "")
+EOF
+grep -n "^from\|^import" tests/story/test_storyview.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat >> tests/story/test_storyview.py << 'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumnsAndLevels(nwGUI, prjLipsum):
+    """Test that the outline columns and structure levels follow the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+
+    view = nwGUI.storyView.tabMain.currentWidget()
+    assert isinstance(view, GuiStoryOutlineView)
+    tree = view.outlineContent
+    model = tree.model()
+    assert model is not None
+
+    def hiddenColumns() -> list[int]:
+        return [c for c in range(model.columnCount(model.index(-1, -1))) if tree.isColumnHidden(c)]
+
+    def rebuild() -> None:
+        tree.refresh(None, force=True)
+
+    # Default view: partitions, chapters and scenes, with the reference
+    # columns for characters, plot and locations. Sections are hidden.
+    assert view.settings.getBool("outline.showSections") is False
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 10
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CUSTOM, GuiStoryOutlineTree.C_MENTIONS]
+
+    headers = [model.headerData(c, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for c in range(7)]
+    assert headers == [
+        "Story",
+        "Characters",
+        "Plot",
+        "Locations, Objects, Entities",
+        "Custom",
+        "Mentions",
+        "Synopsis",
+    ]
+
+    # Sections are shown when enabled, and partitions are hidden when disabled
+    view.settings.setValue("outline.showSections", True)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 12
+
+    view.settings.setValue("outline.showParts", False)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 10
+
+    # Chapters are always shown, even with partitions, scenes and sections off
+    view.settings.setValue("outline.showScenes", False)
+    view.settings.setValue("outline.showSections", False)
+    rebuild()
+    assert model.rowCount(model.index(-1, -1)) == 3
+    assert all(node.level == 2 for node in (model.node(model.index(r, 0)) for r in range(3)))
+
+    # The world column hides when none of its types are on, and the
+    # custom and mentions columns show when enabled
+    view.settings.setValue("outline.showLocations", False)
+    view.settings.setValue("outline.showCustom", True)
+    view.settings.setValue("outline.showMentions", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_WORLD]
+
+    view.settings.setValue("outline.showCharacters", False)
+    view.settings.setValue("outline.showPlot", False)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT, GuiStoryOutlineTree.C_WORLD]
+
+    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    node = model.node(model.index(0, 0))
+    assert node is not None
+    assert node.reference("@location") == ("", "")
+    assert node.reference("@plot") == ("", "")
+EOF
+grep -n "^from\|^import" tests/story/test_storyview.py
+python3 - << 'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+reps = [
+('''    assert all(node.level == 2 for node in (model.node(model.index(r, 0)) for r in range(3)))
+''','''    titles = [model.node(model.index(r, 0)).title for r in range(3)]  # type: ignore
+    assert titles == ["Prologue", "Chapter One", "Chapter Two"]
+'''),
+('''    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    node = model.node(model.index(0, 0))
+    assert node is not None
+    assert node.reference("@location") == ("", "")
+    assert node.reference("@plot") == ("", "")
+''','''    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    chapter = model.node(model.index(1, 0))  # type: ignore
+    assert chapter is not None
+    assert chapter.title == "Chapter One"
+    assert chapter.reference(nwKeyWords.WORLD_KEY)[1] == ""
+    assert chapter.reference(nwKeyWords.PLOT_KEY)[1] == ""
+'''),
+('''from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles
+''','''from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles, nwKeyWords
+'''),
+('''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+''','''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineTree, GuiStoryOutlineView
+'''),
+]
+for a, b in reps:
+    assert s.count(a) == 1, a[:60]
+    s = s.replace(a, b)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=120 tests/story 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && python3 - << 'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+reps = [
+('''    assert all(node.level == 2 for node in (model.node(model.index(r, 0)) for r in range(3)))
+''','''    titles = [model.node(model.index(r, 0)).title for r in range(3)]  # type: ignore
+    assert titles == ["Prologue", "Chapter One", "Chapter Two"]
+'''),
+('''    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    node = model.node(model.index(0, 0))
+    assert node is not None
+    assert node.reference("@location") == ("", "")
+    assert node.reference("@plot") == ("", "")
+''','''    # Only the reference keywords that are switched on are kept on the nodes
+    view.settings.setValue("outline.showObjects", True)
+    rebuild()
+    assert hiddenColumns() == [GuiStoryOutlineTree.C_CHARS, GuiStoryOutlineTree.C_PLOT]
+    chapter = model.node(model.index(1, 0))  # type: ignore
+    assert chapter is not None
+    assert chapter.title == "Chapter One"
+    assert chapter.reference(nwKeyWords.WORLD_KEY)[1] == ""
+    assert chapter.reference(nwKeyWords.PLOT_KEY)[1] == ""
+'''),
+('''from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles
+''','''from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles, nwKeyWords
+'''),
+('''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+''','''from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineTree, GuiStoryOutlineView
+'''),
+]
+for a, b in reps:
+    assert s.count(a) == 1, a[:60]
+    s = s.replace(a, b)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=120 tests/story 2>&1 | tail -30
+cat >> tests/story/test_storyview.py << 'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineReferenceSwitches(nwGUI, prjLipsum):
+    """Test the reference switches of the outline settings dialog."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tabMain = storyView.tabMain
+
+    storyView.editView.click()
+    viewID = tabMain.currentWidget().settings.viewID  # type: ignore
+    dialog = next(d for d in storyView._iterSettingsDialogs() if d.viewID == viewID)
+    assert isinstance(dialog, GuiOutlineViewSettings)
+
+    # Characters, plot and locations are on by default
+    assert dialog.showCharacters.isChecked() is True
+    assert dialog.showPlot.isChecked() is True
+    assert dialog.showLocations.isChecked() is True
+    assert dialog.showObjects.isChecked() is False
+    assert dialog.showEntities.isChecked() is False
+    assert dialog.showCustom.isChecked() is False
+    assert dialog.showMentions.isChecked() is False
+
+    dialog.showCharacters.setChecked(False)
+    dialog.showMentions.setChecked(True)
+    dialog.btnSave.click()
+
+    view = tabMain.currentWidget()
+    assert isinstance(view, GuiStoryOutlineView)
+    assert view.settings.getBool("outline.showCharacters") is False
+    assert view.settings.getBool("outline.showMentions") is True
+    assert view.outlineContent.isColumnHidden(GuiStoryOutlineTree.C_CHARS) is True
+    assert view.outlineContent.isColumnHidden(GuiStoryOutlineTree.C_MENTIONS) is False
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=120 tests/story 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && cat >> tests/story/test_storyview.py << 'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineReferenceSwitches(nwGUI, prjLipsum):
+    """Test the reference switches of the outline settings dialog."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI.rebuildIndex()
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tabMain = storyView.tabMain
+
+    storyView.editView.click()
+    viewID = tabMain.currentWidget().settings.viewID  # type: ignore
+    dialog = next(d for d in storyView._iterSettingsDialogs() if d.viewID == viewID)
+    assert isinstance(dialog, GuiOutlineViewSettings)
+
+    # Characters, plot and locations are on by default
+    assert dialog.showCharacters.isChecked() is True
+    assert dialog.showPlot.isChecked() is True
+    assert dialog.showLocations.isChecked() is True
+    assert dialog.showObjects.isChecked() is False
+    assert dialog.showEntities.isChecked() is False
+    assert dialog.showCustom.isChecked() is False
+    assert dialog.showMentions.isChecked() is False
+
+    dialog.showCharacters.setChecked(False)
+    dialog.showMentions.setChecked(True)
+    dialog.btnSave.click()
+
+    view = tabMain.currentWidget()
+    assert isinstance(view, GuiStoryOutlineView)
+    assert view.settings.getBool("outline.showCharacters") is False
+    assert view.settings.getBool("outline.showMentions") is True
+    assert view.outlineContent.isColumnHidden(GuiStoryOutlineTree.C_CHARS) is True
+    assert view.outlineContent.isColumnHidden(GuiStoryOutlineTree.C_MENTIONS) is False
+EOF
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=120 tests/story 2>&1 | tail -30
+uv run ruff check 2>&1 | tail -30; echo "RUFF_EXIT=$?"; QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | tail -25
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && uv run ruff check 2>&1 | tail -30; echo "RUFF_EXIT=$?"; QT_QPA_PLATFORM=offscreen timeout 580 uv run pytest -q --timeout=60 -p no:cacheprovider 2>&1 | tail -25
+git stash push -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -p no:cacheprovider tests/tools/test_welcome.py 2>&1 | tail -3; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && git stash push -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 -p no:cacheprovider tests/tools/test_welcome.py 2>&1 | tail -3; git stash pop -q && git status --short
+git diff novelwriter/models/outlinemodel.py | head -30; git diff --stat
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/2/copia && git diff novelwriter/models/outlinemodel.py | head -30; git diff --stat

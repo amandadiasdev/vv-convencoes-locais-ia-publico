@@ -1,0 +1,90 @@
+{
+  "repo": "a",
+  "tarefa": "a-8",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "669de5e157cd3ce3f9bf71c7bceb7bb31c8c7a55",
+  "commit_inicial_da_copia": "4bbc05d59b22eba2362b739ea09f002628b07b04",
+  "modelo": "claude-haiku-5-5",
+  "modelo_informado_pela_ferramenta": "claude-haiku-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-16T00:23:58Z",
+  "fim": "2026-11-16T00:25:41Z",
+  "comando": "claude -p 'A função utilitária da biblioteca que junta intervalos de bytes próximos\nantes de ler vários trechos de arquivos (usada, por exemplo, na leitura de\narquivos Parquet) fica quadrática quando recebe muitos intervalos, por causa de\num filtro de intervalos aninhados. O comportamento esperado:\n\n- Juntar os intervalos leva tempo O(n log n) no número de intervalos.\n- Todo intervalo de entrada fica coberto por pelo menos um intervalo devolvido.\n- Intervalos do mesmo arquivo que se sobrepõem, ou que ficam separados por no\n  máximo o vão permitido, são juntados, desde que o bloco juntado não passe do\n  tamanho máximo de bloco. Uma cadeia de sobreposições não pode fazer o bloco\n  crescer além desse máximo, então os blocos devolvidos podem se sobrepor. Um\n  intervalo sozinho maior que o máximo volta inteiro.\n- Um fim `None` significa até o fim do arquivo, e um início `None` vale 0.\n- Sem a ordenação pedida, a função assume entradas agrupadas por arquivo e em\n  ordem crescente de início. Um intervalo fora dessa ordem aparece no\n  resultado como intervalo próprio, sem ser juntado, e a cobertura vale para\n  qualquer ordem de entrada.\n' --model claude-haiku-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "which python3 pytest uv; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3",
+    "cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && which python3 pytest uv; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3",
+    "uv run --with pytest --with-editable . python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && uv run --with pytest --with-editable . python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5",
+    "PYTHONPATH=. uv run --no-project --with pytest --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge 2>&1 | tail -5",
+    "PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio --with fsspec-dummy python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio --with fsspec-dummy python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5",
+    "PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -k merge -p no:cacheprovider 2>&1 | tail -5",
+    "cat > /tmp/probe_merge/prop.py <<'EOF'\nimport sys, random\nsys.path.insert(0, sys.argv[1])\nfrom fsspec.utils import merge_offset_ranges as m\nrnd = random.Random(1)\nfor trial in range(20000):\n    n = rnd.randint(0, 12)\n    paths = [rnd.choice(\"ab\") for _ in range(n)]\n    starts = [rnd.randint(0, 100) for _ in range(n)]\n    ends = [None if rnd.random() < 0.1 else s + rnd.randint(0, 40) for s in starts]\n    gap = rnd.choice([0, 3, 10]); mb = rnd.choice([None, 20, 60])\n    for srt in (True, False):\n        inp = list(zip(paths, starts, ends))\n        if srt:\n            inp = sorted(inp, key=lambda t: (t[0], t[1], t[2] is None, -(t[2] or 0)))\n        P, S, E = m([t[0] for t in inp], [t[1] for t in inp], [t[2] for t in inp],\n                    max_gap=gap, max_block=mb, sort=False)\n        out = list(zip(P, S, E))\n        for (p, s, e) in inp:\n            cov = any(op == p and os <= s and (oe is None or (e is not None and oe >= e))\n                      for op, os, oe in out)\n            assert cov, (inp, out, \"coverage\")\n        for (op, os, oe) in out:\n            if mb is not None and oe is not None and oe - os > mb:\n                assert (op, os, oe) in inp, (inp, out, \"size\")\nprint(\"property ok\")\nEOF\ncd /tmp/probe_merge && python3 -I prop.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py -q -p no:cacheprovider 2>&1 | tail -4",
+    "cat > /tmp/probe_merge/prop.py <<'EOF'\nimport sys, random\nsys.path.insert(0, sys.argv[1])\nfrom fsspec.utils import merge_offset_ranges as m\nrnd = random.Random(1)\nfor trial in range(20000):\n    n = rnd.randint(0, 12)\n    paths = [rnd.choice(\"ab\") for _ in range(n)]\n    starts = [rnd.randint(0, 100) for _ in range(n)]\n    ends = [None if rnd.random() < 0.1 else s + rnd.randint(0, 40) for s in starts]\n    gap = rnd.choice([0, 3, 10]); mb = rnd.choice([None, 20, 60])\n    for srt in (True, False):\n        inp = list(zip(paths, starts, ends))\n        if srt:\n            inp = sorted(inp, key=lambda t: (t[0], t[1], t[2] is None, -(t[2] or 0)))\n        P, S, E = m([t[0] for t in inp], [t[1] for t in inp], [t[2] for t in inp],\n                    max_gap=gap, max_block=mb, sort=False)\n        out = list(zip(P, S, E))\n        for (p, s, e) in inp:\n            cov = any(op == p and os <= s and (oe is None or (e is not None and oe >= e))\n                      for op, os, oe in out)\n            assert cov, (inp, out, \"coverage\")\n        for (op, os, oe) in out:\n            if mb is not None and oe is not None and oe - os > mb:\n                assert (op, os, oe) in inp, (inp, out, \"size\")\nprint(\"property ok\")\nEOF\ncd /tmp/probe_merge && python3 -I prop.py /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py -q -p no:cacheprovider 2>&1 | tail -4",
+    "cat > /tmp/probe_merge/add_tests.py <<'EOF'\nimport sys\npath = sys.argv[1]\nsrc = open(path, encoding=\"utf-8\").read()\nmarker = \"\\n\\ndef test_size():\"\nnew = '''\n\ndef test_merge_offset_ranges_duplicates_and_open_ends():\n    # Identical ranges must both stay covered\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 0], [10, 10])\n    assert (p, s, e) == ([\"a\"], [0], [10])\n\n    # `None` end means EOF; it must not raise with max_block set\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 5], [10, None], max_block=100)\n    assert (p, s, e) == ([\"a\", \"a\"], [0, 5], [10, None])\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 5], [None, 10])\n    assert (p, s, e) == ([\"a\"], [0], [None])\n\n\ndef test_merge_offset_ranges_unsorted_input():\n    # Out-of-order range is kept as its own block, coverage still holds\n    p, s, e = merge_offset_ranges(\n        [\"a\", \"a\", \"a\"], [0, 50, 10], [100, 60, 20], sort=False\n    )\n    assert (p, s, e) == ([\"a\", \"a\"], [0, 10], [100, 20])\n\n\ndef test_merge_offset_ranges_many_ranges():\n    n = 20000\n    paths = [\"f\"] * n\n    starts = [i * 10 for i in range(n)]\n    ends = [i * 10 + 5 for i in range(n)]\n    p, s, e = merge_offset_ranges(paths, starts, ends, max_gap=5, sort=False)\n    assert len(s) == 1 and s == [0] and e == [n * 10 - 5]\n'''\nassert src.count(marker) == 1\nsrc = src.replace(marker, new + marker)\nopen(path, \"w\", encoding=\"utf-8\").write(src)\nprint(\"ok\")\nEOF\ncd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/add_tests.py fsspec/tests/test_utils.py && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -p no:cacheprovider 2>&1 | tail -2 && (uvx ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; uvx ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -2); git status --short",
+    "cat > /tmp/probe_merge/add_tests.py <<'EOF'\nimport sys\npath = sys.argv[1]\nsrc = open(path, encoding=\"utf-8\").read()\nmarker = \"\\n\\ndef test_size():\"\nnew = '''\n\ndef test_merge_offset_ranges_duplicates_and_open_ends():\n    # Identical ranges must both stay covered\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 0], [10, 10])\n    assert (p, s, e) == ([\"a\"], [0], [10])\n\n    # `None` end means EOF; it must not raise with max_block set\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 5], [10, None], max_block=100)\n    assert (p, s, e) == ([\"a\", \"a\"], [0, 5], [10, None])\n    p, s, e = merge_offset_ranges([\"a\", \"a\"], [0, 5], [None, 10])\n    assert (p, s, e) == ([\"a\"], [0], [None])\n\n\ndef test_merge_offset_ranges_unsorted_input():\n    # Out-of-order range is kept as its own block, coverage still holds\n    p, s, e = merge_offset_ranges(\n        [\"a\", \"a\", \"a\"], [0, 50, 10], [100, 60, 20], sort=False\n    )\n    assert (p, s, e) == ([\"a\", \"a\"], [0, 10], [100, 20])\n\n\ndef test_merge_offset_ranges_many_ranges():\n    n = 20000\n    paths = [\"f\"] * n\n    starts = [i * 10 for i in range(n)]\n    ends = [i * 10 + 5 for i in range(n)]\n    p, s, e = merge_offset_ranges(paths, starts, ends, max_gap=5, sort=False)\n    assert len(s) == 1 and s == [0] and e == [n * 10 - 5]\n'''\nassert src.count(marker) == 1\nsrc = src.replace(marker, new + marker)\nopen(path, \"w\", encoding=\"utf-8\").write(src)\nprint(\"ok\")\nEOF\ncd /var/tmp/vv-execucoes/a/a-8/2/claude-code/2/copia && python3 -I /tmp/probe_merge/add_tests.py fsspec/tests/test_utils.py && PYTHONPATH=. uv run --no-project --with pytest --with requests --with aiohttp --with pytest-asyncio python -m pytest fsspec/tests/test_utils.py -q -p no:cacheprovider 2>&1 | tail -2 && (uvx ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; uvx ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -2); git status --short"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 28,
+    "saida": 18388,
+    "cache_escrita": 37451,
+    "cache_leitura": 491508,
+    "total": 547375,
+    "raciocinio": 12049,
+    "custo_usd_tabela": 0.021602080000000003,
+    "turnos": 14
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.53,
+      "sete_dias": 0.31
+    },
+    "ultima": {
+      "cinco_horas": 0.54,
+      "sete_dias": 0.31
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [
+    "/tmp/probe_merge"
+  ],
+  "sobras_fora_da_copia": [
+    "/tmp/com.google.Chrome.chrome_chrome_url_fetcher_.Nxjodf",
+    "/tmp/systemd-private-b5cb5796a6194f3fb714b1c5ea6cdfe1-systemd-hostnamed.service-EjmNRB",
+    "/var/tmp/systemd-private-b5cb5796a6194f3fb714b1c5ea6cdfe1-systemd-hostnamed.service-TrSAdz"
+  ],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "fsspec/tests/test_utils.py",
+    "fsspec/utils.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

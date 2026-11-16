@@ -1,0 +1,492 @@
+execucao: b/b-6/2/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-6/2/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-6/2/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 7b9eedf4d9d628bc6727c84c3c162493469772e1
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/extensions/radiobutton.py
+  arquivo Python: novelwriter/formats/shared.py
+  arquivo Python: novelwriter/formats/todocx.py
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: novelwriter/formats/toodt.py
+  arquivo Python: novelwriter/formats/toqdoc.py
+  arquivo Python: novelwriter/manuscript/buildsettings.py
+  arquivo Python: novelwriter/manuscript/docbuild.py
+  arquivo Python: novelwriter/manuscript/manussettings.py
+  arquivo Python: tests/extensions/test_radiobutton.py
+  arquivo Python: tests/formats/test_todocx.py
+  arquivo Python: tests/formats/test_tokenizer.py
+  arquivo Python: tests/formats/test_toodt.py
+  arquivo Python: tests/manuscript/test_buildsettings.py
+  arquivo Python: tests/manuscript/test_manussettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  which uv pip pytest 2>&1; python3 --version; grep -n "dependencies\|pytest\|PyQt6\|requires-python" pyproject.toml | head -20
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/3/copia && which uv pip pytest 2>&1; python3 --version; grep -n "dependencies\|pytest\|PyQt6\|requires-python" pyproject.toml | head -20
+  UV_PROJECT_ENVIRONMENT=/tmp/nw-venv timeout 580 uv sync --group test --no-install-project 2>&1 | tail -15
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/3/copia && UV_PROJECT_ENVIRONMENT=/tmp/nw-venv timeout 580 uv sync --group test --no-install-project 2>&1 | tail -15
+  python3 - <<'EOF'
+def append(p, text, pre=None):
+    s = open(p, encoding="utf-8").read()
+    if pre:
+        old, new = pre
+        assert s.count(old) == 1, (p, old)
+        s = s.replace(old, new)
+    s = s.rstrip("\n") + "\n\n" + text
+    open(p, "w", encoding="utf-8").write(s)
+
+append("tests/formats/test_tokenizer.py", '''
+@pytest.mark.core
+def testTokenizer_HeaderStyleOddPageBreak(mockGUI: MockGuiMain):
+    """Test header styling with page breaks to odd numbered pages."""
+    assert breakFormat("none") == BlockFmt.NONE
+    assert breakFormat("page") == BlockFmt.PBB
+    assert breakFormat("odd") == BlockFmt.PBB | BlockFmt.PBO
+    assert breakFormat("other") == BlockFmt.NONE
+
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens._handle = TMH
+
+    tokens.setTitleStyle(False, "page")
+    tokens.setPartitionStyle(False, "none")
+    tokens.setChapterStyle(False, "page")
+    tokens.setSceneStyle(False, "none")
+    assert tokens.hasOddPageBreak() is False
+
+    tokens.setChapterStyle(False, "odd")
+    assert tokens.hasOddPageBreak() is True
+    assert tokens._chapterStyle == BlockFmt.PBB | BlockFmt.PBO
+
+    # The odd page break is kept on the heading, not on the document start
+    tokens._isFirst = True
+    tokens._text = "## Chapter\\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.NONE
+
+    # With empty lines, the break moves to the empty line before the heading
+    tokens.setLineForMargin(True)
+    tokens._isFirst = False
+    tokens._text = "Line one\\n\\n## Chapter\\n\\nLine two\\n"
+    tokens.tokenizeText()
+    idx = next(i for i, b in enumerate(tokens._blocks) if b[2] == "Chapter")
+    assert tokens._blocks[idx - 1] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBB | BlockFmt.PBO)
+    assert tokens._blocks[idx][4] == BlockFmt.NONE
+''', pre=("from novelwriter.formats.tokenizer import COMMENT_STYLE, HeadingFormatter, Tokenizer\n",
+          "from novelwriter.formats.tokenizer import COMMENT_STYLE, HeadingFormatter, Tokenizer, breakFormat\n"))
+
+append("tests/formats/test_toodt.py", '''
+@pytest.mark.core
+def testToOdt_HeadingPageBreakModes(mockGUI: MockGuiMain):
+    """Test that odd and any page breaks use the right page layout in ODT."""
+
+    def buildOdt(mode: str) -> ToOdt:
+        odt = ToOdt(NWProject(), isFlat=True)
+        odt._isNovel = True
+        odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False)
+        odt.setChapterStyle(False, mode)
+        odt._text = "## Chapter One\\n\\nText\\n"
+        odt.tokenizeText()
+        odt.initDocument()
+        odt.doConvert()
+        odt.closeDocument()
+        return odt
+
+    # Odd page breaks need the right page master style
+    odd = buildOdt("odd")
+    assert odd._oddPageBreak is True
+    assert "Right_20_Page" in ET.tostring(odd._xAuto, encoding="unicode")
+    assert "Right_20_Page" in ET.tostring(odd._xMast, encoding="unicode")
+
+    # Any page breaks do not
+    anyPage = buildOdt("page")
+    assert anyPage._oddPageBreak is False
+    assert "Right_20_Page" not in ET.tostring(anyPage._xAuto, encoding="unicode")
+    assert "Right_20_Page" not in ET.tostring(anyPage._xMast, encoding="unicode")
+''')
+
+append("tests/manuscript/test_buildsettings.py", '''
+@pytest.mark.core
+def testBuildSettings_HeadingBreakModes():
+    """Test the heading page break modes and the conversion of older settings."""
+    build = BuildSettings()
+    assert build.getStr("headings.breakTitle") == "none"
+    assert build.getStr("headings.breakPart") == "page"
+    assert build.getStr("headings.breakChapter") == "page"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # Older boolean switches: on is any page, off is no break
+    legacy = {
+        "headings.breakTitle": True,
+        "headings.breakPart": False,
+        "headings.breakChapter": True,
+        "headings.breakScene": False,
+    }
+    build = BuildSettings.fromDict({"settings": legacy})
+    assert build.getStr("headings.breakTitle") == "page"
+    assert build.getStr("headings.breakPart") == "none"
+    assert build.getStr("headings.breakChapter") == "page"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # The older general odd page option made all heading breaks odd page breaks
+    build = BuildSettings.fromDict({"settings": {**legacy, "format.doublePageBreak": True}})
+    assert build.getStr("headings.breakTitle") == "odd"
+    assert build.getStr("headings.breakPart") == "none"
+    assert build.getStr("headings.breakChapter") == "odd"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # New values are kept as they are
+    build = BuildSettings.fromDict({"settings": {"headings.breakScene": "odd", "headings.breakPart": "page"}})
+    assert build.getStr("headings.breakScene") == "odd"
+    assert build.getStr("headings.breakPart") == "page"
+    assert build.getBool("format.doublePageBreak") is False
+''')
+
+open("tests/extensions/test_radiobutton.py", "w", encoding="utf-8").write('''"""
+novelWriter – Pytest for Custom Widget: Radio Button
+====================================================
+
+This file is a part of novelWriter
+Copyright (C) 2026 novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from PyQt6.QtWidgets import QButtonGroup
+from pytestqt.qtbot import QtBot
+
+from novelwriter.extensions.radiobutton import NRadioButton
+
+from tests.helpers import SimpleDialog
+
+
+@pytest.mark.gui
+def testNRadioButton_Main(qtbot: QtBot):
+    """Test the NRadioButton class. This is mostly a check that all the
+    calls work as the result is visual.
+    """
+    dialog = SimpleDialog()
+    radio = NRadioButton(dialog, 40)
+
+    with qtbot.waitExposed(dialog):
+        # This ensures the paint event is executed
+        dialog.show()
+
+    dialog.resize(200, 100)
+    assert radio.width() == 40
+    assert radio.height() == 40
+
+    radio.setEnabled(False)
+    radio.setChecked(False)
+    radio.repaint()
+    qtbot.wait(20)
+
+    radio.setChecked(True)
+    radio.repaint()
+    qtbot.wait(20)
+
+    radio.setEnabled(True)
+    radio.setFocus()
+    radio.repaint()
+    qtbot.wait(20)
+    assert radio.isChecked() is True
+
+
+@pytest.mark.gui
+def testNRadioButton_Exclusive(qtbot: QtBot):
+    """Test that radio buttons in a group are mutually exclusive."""
+    dialog = SimpleDialog()
+    group = QButtonGroup(dialog)
+    alpha = NRadioButton(dialog, 20)
+    beta = NRadioButton(dialog, 20)
+    group.addButton(alpha)
+    group.addButton(beta)
+
+    alpha.setChecked(True)
+    assert alpha.isChecked() is True
+    assert beta.isChecked() is False
+
+    beta.click()
+    assert alpha.isChecked() is False
+    assert beta.isChecked() is True
+''')
+print("ok")
+EOF
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/3/copia && python3 - <<'EOF'
+def append(p, text, pre=None):
+    s = open(p, encoding="utf-8").read()
+    if pre:
+        old, new = pre
+        assert s.count(old) == 1, (p, old)
+        s = s.replace(old, new)
+    s = s.rstrip("\n") + "\n\n" + text
+    open(p, "w", encoding="utf-8").write(s)
+
+append("tests/formats/test_tokenizer.py", '''
+@pytest.mark.core
+def testTokenizer_HeaderStyleOddPageBreak(mockGUI: MockGuiMain):
+    """Test header styling with page breaks to odd numbered pages."""
+    assert breakFormat("none") == BlockFmt.NONE
+    assert breakFormat("page") == BlockFmt.PBB
+    assert breakFormat("odd") == BlockFmt.PBB | BlockFmt.PBO
+    assert breakFormat("other") == BlockFmt.NONE
+
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._isNovel = True
+    tokens._handle = TMH
+
+    tokens.setTitleStyle(False, "page")
+    tokens.setPartitionStyle(False, "none")
+    tokens.setChapterStyle(False, "page")
+    tokens.setSceneStyle(False, "none")
+    assert tokens.hasOddPageBreak() is False
+
+    tokens.setChapterStyle(False, "odd")
+    assert tokens.hasOddPageBreak() is True
+    assert tokens._chapterStyle == BlockFmt.PBB | BlockFmt.PBO
+
+    # The odd page break is kept on the heading, not on the document start
+    tokens._isFirst = True
+    tokens._text = "## Chapter\\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[0][4] == BlockFmt.NONE
+
+    # With empty lines, the break moves to the empty line before the heading
+    tokens.setLineForMargin(True)
+    tokens._isFirst = False
+    tokens._text = "Line one\\n\\n## Chapter\\n\\nLine two\\n"
+    tokens.tokenizeText()
+    idx = next(i for i, b in enumerate(tokens._blocks) if b[2] == "Chapter")
+    assert tokens._blocks[idx - 1] == (BlockTyp.SKIP, "", "", [], BlockFmt.PBB | BlockFmt.PBO)
+    assert tokens._blocks[idx][4] == BlockFmt.NONE
+''', pre=("from novelwriter.formats.tokenizer import COMMENT_STYLE, HeadingFormatter, Tokenizer\n",
+          "from novelwriter.formats.tokenizer import COMMENT_STYLE, HeadingFormatter, Tokenizer, breakFormat\n"))
+
+append("tests/formats/test_toodt.py", '''
+@pytest.mark.core
+def testToOdt_HeadingPageBreakModes(mockGUI: MockGuiMain):
+    """Test that odd and any page breaks use the right page layout in ODT."""
+
+    def buildOdt(mode: str) -> ToOdt:
+        odt = ToOdt(NWProject(), isFlat=True)
+        odt._isNovel = True
+        odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, False)
+        odt.setChapterStyle(False, mode)
+        odt._text = "## Chapter One\\n\\nText\\n"
+        odt.tokenizeText()
+        odt.initDocument()
+        odt.doConvert()
+        odt.closeDocument()
+        return odt
+
+    # Odd page breaks need the right page master style
+    odd = buildOdt("odd")
+    assert odd._oddPageBreak is True
+    assert "Right_20_Page" in ET.tostring(odd._xAuto, encoding="unicode")
+    assert "Right_20_Page" in ET.tostring(odd._xMast, encoding="unicode")
+
+    # Any page breaks do not
+    anyPage = buildOdt("page")
+    assert anyPage._oddPageBreak is False
+    assert "Right_20_Page" not in ET.tostring(anyPage._xAuto, encoding="unicode")
+    assert "Right_20_Page" not in ET.tostring(anyPage._xMast, encoding="unicode")
+''')
+
+append("tests/manuscript/test_buildsettings.py", '''
+@pytest.mark.core
+def testBuildSettings_HeadingBreakModes():
+    """Test the heading page break modes and the conversion of older settings."""
+    build = BuildSettings()
+    assert build.getStr("headings.breakTitle") == "none"
+    assert build.getStr("headings.breakPart") == "page"
+    assert build.getStr("headings.breakChapter") == "page"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # Older boolean switches: on is any page, off is no break
+    legacy = {
+        "headings.breakTitle": True,
+        "headings.breakPart": False,
+        "headings.breakChapter": True,
+        "headings.breakScene": False,
+    }
+    build = BuildSettings.fromDict({"settings": legacy})
+    assert build.getStr("headings.breakTitle") == "page"
+    assert build.getStr("headings.breakPart") == "none"
+    assert build.getStr("headings.breakChapter") == "page"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # The older general odd page option made all heading breaks odd page breaks
+    build = BuildSettings.fromDict({"settings": {**legacy, "format.doublePageBreak": True}})
+    assert build.getStr("headings.breakTitle") == "odd"
+    assert build.getStr("headings.breakPart") == "none"
+    assert build.getStr("headings.breakChapter") == "odd"
+    assert build.getStr("headings.breakScene") == "none"
+
+    # New values are kept as they are
+    build = BuildSettings.fromDict({"settings": {"headings.breakScene": "odd", "headings.breakPart": "page"}})
+    assert build.getStr("headings.breakScene") == "odd"
+    assert build.getStr("headings.breakPart") == "page"
+    assert build.getBool("format.doublePageBreak") is False
+''')
+
+open("tests/extensions/test_radiobutton.py", "w", encoding="utf-8").write('''"""
+novelWriter – Pytest for Custom Widget: Radio Button
+====================================================
+
+This file is a part of novelWriter
+Copyright (C) 2026 novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from PyQt6.QtWidgets import QButtonGroup
+from pytestqt.qtbot import QtBot
+
+from novelwriter.extensions.radiobutton import NRadioButton
+
+from tests.helpers import SimpleDialog
+
+
+@pytest.mark.gui
+def testNRadioButton_Main(qtbot: QtBot):
+    """Test the NRadioButton class. This is mostly a check that all the
+    calls work as the result is visual.
+    """
+    dialog = SimpleDialog()
+    radio = NRadioButton(dialog, 40)
+
+    with qtbot.waitExposed(dialog):
+        # This ensures the paint event is executed
+        dialog.show()
+
+    dialog.resize(200, 100)
+    assert radio.width() == 40
+    assert radio.height() == 40
+
+    radio.setEnabled(False)
+    radio.setChecked(False)
+    radio.repaint()
+    qtbot.wait(20)
+
+    radio.setChecked(True)
+    radio.repaint()
+    qtbot.wait(20)
+
+    radio.setEnabled(True)
+    radio.setFocus()
+    radio.repaint()
+    qtbot.wait(20)
+    assert radio.isChecked() is True
+
+
+@pytest.mark.gui
+def testNRadioButton_Exclusive(qtbot: QtBot):
+    """Test that radio buttons in a group are mutually exclusive."""
+    dialog = SimpleDialog()
+    group = QButtonGroup(dialog)
+    alpha = NRadioButton(dialog, 20)
+    beta = NRadioButton(dialog, 20)
+    group.addButton(alpha)
+    group.addButton(beta)
+
+    alpha.setChecked(True)
+    assert alpha.isChecked() is True
+    assert beta.isChecked() is False
+
+    beta.click()
+    assert alpha.isChecked() is False
+    assert beta.isChecked() is True
+''')
+print("ok")
+EOF
+  grep -n '^"""' tests/extensions/test_switch.py | head -2; python3 - <<'EOF'
+p = "tests/extensions/test_radiobutton.py"
+s = open(p, encoding="utf-8").read()
+old = 'along with this program. If not, see <https://www.gnu.org/licenses/>.\n"""\n'
+assert s.count(old) == 1
+s = s.replace(old, 'along with this program. If not, see <https://www.gnu.org/licenses/>.\n"""  # noqa\n')
+open(p, "w", encoding="utf-8").write(s)
+EOF
+/tmp/nw-venv/bin/ruff check --output-format concise novelwriter tests 2>&1 | tail -2
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/3/copia && grep -n '^"""' tests/extensions/test_switch.py | head -2; python3 - <<'EOF'
+p = "tests/extensions/test_radiobutton.py"
+s = open(p, encoding="utf-8").read()
+old = 'along with this program. If not, see <https://www.gnu.org/licenses/>.\n"""\n'
+assert s.count(old) == 1
+s = s.replace(old, 'along with this program. If not, see <https://www.gnu.org/licenses/>.\n"""  # noqa\n')
+open(p, "w", encoding="utf-8").write(s)
+EOF
+/tmp/nw-venv/bin/ruff check --output-format concise novelwriter tests 2>&1 | tail -2
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/dbg_odt.py
+  apagada (citada pelo agente ou cache derivado): /tmp/fail_after.txt
+  apagada (citada pelo agente ou cache derivado): /tmp/full_after.txt
+  apagada (citada pelo agente ou cache derivado): /tmp/full_final.txt
+  apagada (citada pelo agente ou cache derivado): /tmp/nw-venv
+  apagada (citada pelo agente ou cache derivado): /tmp/nw_headings_tab.png
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,206 @@
+git status --short && ls && ls fsspec fsspec/implementations fsspec/implementations/tests | head -150 && grep -n "http" fsspec/registry.py | head -20 && sed -n 1,80p fsspec/registry.py | head -5 && cat fsspec/tests/conftest.py | head -60 && python -c "import sys;print(sys.version)"; pip list 2>/dev/null | grep -iE "aiohttp|requests|pytest|ruff|fsspec|internetarchive"
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && git status --short && ls && ls fsspec fsspec/implementations fsspec/implementations/tests | head -150 && grep -n "http" fsspec/registry.py | head -20 && sed -n 1,80p fsspec/registry.py | head -5 && cat fsspec/tests/conftest.py | head -60 && python -c "import sys;print(sys.version)"; pip list 2>/dev/null | grep -iE "aiohttp|requests|pytest|ruff|fsspec|internetarchive"
+grep -n "known_implementations" -A3 fsspec/registry.py | head; grep -n "\"http\"\|'http'\|github\|\"ftp\"" fsspec/registry.py fsspec/implementations/*.py | head -20; cat fsspec/implementations/github.py | head -80; sed -n 1,60p fsspec/implementations/http.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && grep -n "known_implementations" -A3 fsspec/registry.py | head; grep -n "\"http\"\|'http'\|github\|\"ftp\"" fsspec/registry.py fsspec/implementations/*.py | head -20; cat fsspec/implementations/github.py | head -80; sed -n 1,60p fsspec/implementations/http.py
+sed -n 100,175p fsspec/registry.py && grep -n "test\s*=\|test = \|requests\|aiohttp\|\[project.optional\|optional-dependencies" -A2 pyproject.toml | head -60 && grep -n "def __init__\|def _fetch_range\|def _strip_protocol\|def cat_file\|def _open\|def _cat_file\|def exists\|def isdir\|def mkdir\|def makedirs\|def rm_file\|def _rm\b" fsspec/spec.py && grep -rn "github\|\bhttp\b" docs/source/api.rst | head -20 && head -40 docs/source/changelog.rst && grep -n "ruff" -A12 pyproject.toml | head -40 && which python3 pip ruff pytest; python3 --version
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 100,175p fsspec/registry.py && grep -n "test\s*=\|test = \|requests\|aiohttp\|\[project.optional\|optional-dependencies" -A2 pyproject.toml | head -60 && grep -n "def __init__\|def _fetch_range\|def _strip_protocol\|def cat_file\|def _open\|def _cat_file\|def exists\|def isdir\|def mkdir\|def makedirs\|def rm_file\|def _rm\b" fsspec/spec.py && grep -rn "github\|\bhttp\b" docs/source/api.rst | head -20 && head -40 docs/source/changelog.rst && grep -n "ruff" -A12 pyproject.toml | head -40 && which python3 pip ruff pytest; python3 --version
+sed -n 1944,1990p fsspec/spec.py && sed -n 2191,2200p fsspec/spec.py && sed -n 845,870p fsspec/spec.py && sed -n 1323,1330p fsspec/spec.py && sed -n 339,345p fsspec/spec.py && sed -n 718,735p fsspec/spec.py && sed -n 110,130p docs/source/api.rst && sed -n 165,180p docs/source/api.rst && sed -n 1,40p fsspec/implementations/tests/test_github.py | head -30 && ls fsspec/implementations/tests/cassettes | head -3; cat docs/source/changelog.rst | grep -n "^Dev\|^[0-9]" | head -3
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 1944,1990p fsspec/spec.py && sed -n 2191,2200p fsspec/spec.py && sed -n 845,870p fsspec/spec.py && sed -n 1323,1330p fsspec/spec.py && sed -n 339,345p fsspec/spec.py && sed -n 718,735p fsspec/spec.py && sed -n 110,130p docs/source/api.rst && sed -n 165,180p docs/source/api.rst && sed -n 1,40p fsspec/implementations/tests/test_github.py | head -30 && ls fsspec/implementations/tests/cassettes | head -3; cat docs/source/changelog.rst | grep -n "^Dev\|^[0-9]" | head -3
+python3 -m venv /tmp/ia-venv && /tmp/ia-venv/bin/pip install -q -e ".[test]" ruff 2>&1 | tail -5; /tmp/ia-venv/bin/python -c "import fsspec, requests, pytest; print(fsspec.__file__, requests.__version__)"; /tmp/ia-venv/bin/ruff --version; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && python3 -m venv /tmp/ia-venv && /tmp/ia-venv/bin/pip install -q -e ".[test]" ruff 2>&1 | tail -5; /tmp/ia-venv/bin/python -c "import fsspec, requests, pytest; print(fsspec.__file__, requests.__version__)"; /tmp/ia-venv/bin/ruff --version; git status --short
+sed -n 1359,1375p fsspec/spec.py && sed -n 246,262p fsspec/spec.py && grep -n "def _get_kwargs\|def ls\b\|def info" fsspec/spec.py | head && sed -n 1,30p fsspec/implementations/gist.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 1359,1375p fsspec/spec.py && sed -n 246,262p fsspec/spec.py && grep -n "def _get_kwargs\|def ls\b\|def info" fsspec/spec.py | head && sed -n 1,30p fsspec/implementations/gist.py
+grep -n "def unstrip_protocol" -B2 -A12 fsspec/spec.py | head -30; grep -n "def stringify_path" fsspec/utils.py; grep -n "err\b\|\"err\"\|\[\"err\"\]\|ImportError" fsspec/registry.py | head; grep -n "def info" -A22 fsspec/spec.py | grep -n "strip" ; grep -n "    def ls" -A12 fsspec/spec.py | grep -n "NotImpl"; sed -n 339,356p fsspec/spec.py | tail -6
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && grep -n "def unstrip_protocol" -B2 -A12 fsspec/spec.py | head -30; grep -n "def stringify_path" fsspec/utils.py; grep -n "err\b\|\"err\"\|\[\"err\"\]\|ImportError" fsspec/registry.py | head; grep -n "def info" -A22 fsspec/spec.py | grep -n "strip" ; grep -n "    def ls" -A12 fsspec/spec.py | grep -n "NotImpl"; sed -n 339,356p fsspec/spec.py | tail -6
+/tmp/ia-venv/bin/python - <<'EOF'
+import re, pathlib
+p = pathlib.Path("fsspec/registry.py")
+s = p.read_text(encoding="utf-8")
+anchor = '    "jlab": {\n'
+assert s.count(anchor) == 1
+entry = (
+    '    "ia": {\n'
+    '        "class": "fsspec.implementations.ia.IAFileSystem",\n'
+    '        "err": \'IAFileSystem requires "requests" to be installed\',\n'
+    '    },\n'
+)
+p.write_text(s.replace(anchor, entry + anchor), encoding="utf-8")
+
+p = pathlib.Path("docs/source/api.rst")
+s = p.read_text(encoding="utf-8")
+a = "   implementations.http.HTTPFileSystem\n"
+assert s.count(a) == 1
+s = s.replace(a, a + "   implementations.ia.IAFileSystem\n")
+b = ".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n\n"
+assert s.count(b) == 1
+s = s.replace(b, b + ".. autoclass:: fsspec.implementations.ia.IAFileSystem\n   :members: __init__\n\n")
+p.write_text(s, encoding="utf-8")
+
+p = pathlib.Path("docs/source/changelog.rst")
+s = p.read_text(encoding="utf-8")
+a = "Enhancements\n\n"
+i = s.index(a)  # first occurrence is under Dev
+entry = (
+    "- Add ``IAFileSystem`` (protocol ``ia``), a read-only filesystem for files of\n"
+    "  Internet Archive items on archive.org, with Range reads and optional IA-S3\n"
+    "  credentials from arguments, environment variables or ``ia.ini``\n\n"
+)
+p.write_text(s[: i + len(a)] + entry + s[i + len(a) :], encoding="utf-8")
+EOF
+git diff --stat && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/registry.py && /tmp/ia-venv/bin/ruff format --check fsspec/implementations/ia.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/python - <<'EOF'
+import re, pathlib
+p = pathlib.Path("fsspec/registry.py")
+s = p.read_text(encoding="utf-8")
+anchor = '    "jlab": {\n'
+assert s.count(anchor) == 1
+entry = (
+    '    "ia": {\n'
+    '        "class": "fsspec.implementations.ia.IAFileSystem",\n'
+    '        "err": \'IAFileSystem requires "requests" to be installed\',\n'
+    '    },\n'
+)
+p.write_text(s.replace(anchor, entry + anchor), encoding="utf-8")
+
+p = pathlib.Path("docs/source/api.rst")
+s = p.read_text(encoding="utf-8")
+a = "   implementations.http.HTTPFileSystem\n"
+assert s.count(a) == 1
+s = s.replace(a, a + "   implementations.ia.IAFileSystem\n")
+b = ".. autoclass:: fsspec.implementations.http.HTTPFileSystem\n   :members: __init__\n\n"
+assert s.count(b) == 1
+s = s.replace(b, b + ".. autoclass:: fsspec.implementations.ia.IAFileSystem\n   :members: __init__\n\n")
+p.write_text(s, encoding="utf-8")
+
+p = pathlib.Path("docs/source/changelog.rst")
+s = p.read_text(encoding="utf-8")
+a = "Enhancements\n\n"
+i = s.index(a)  # first occurrence is under Dev
+entry = (
+    "- Add ``IAFileSystem`` (protocol ``ia``), a read-only filesystem for files of\n"
+    "  Internet Archive items on archive.org, with Range reads and optional IA-S3\n"
+    "  credentials from arguments, environment variables or ``ia.ini``\n\n"
+)
+p.write_text(s[: i + len(a)] + entry + s[i + len(a) :], encoding="utf-8")
+EOF
+git diff --stat && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/registry.py && /tmp/ia-venv/bin/ruff format --check fsspec/implementations/ia.py
+sed -n 30,60p fsspec/registry.py && grep -n "skip_instance_cache" fsspec/spec.py | head -3 && grep -n "missing\|ImportError" fsspec/tests/test_registry.py | head
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 30,60p fsspec/registry.py && grep -n "skip_instance_cache" fsspec/spec.py | head -3 && grep -n "missing\|ImportError" fsspec/tests/test_registry.py | head
+sed -n 60,100p fsspec/tests/test_registry.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 60,100p fsspec/tests/test_registry.py
+/tmp/ia-venv/bin/python - <<'EOF'
+import pathlib
+p = pathlib.Path("fsspec/implementations/tests/test_ia.py")
+s = p.read_text(encoding="utf-8")
+s = s.replace("def test_missing_config_file_or_section_is_not_an_error(isolated, monkeypatch):",
+              "def test_missing_config_file_or_section_is_not_an_error(isolated):")
+s = s.replace('''@pytest.mark.parametrize(
+    "location",
+    [
+        "IA_CONFIG_FILE",
+        "XDG",
+        "HOME_CONFIG",
+        "HOME_DOTIA",
+    ],
+)
+def test_config_search_order(isolated, monkeypatch, location):''', '''@pytest.mark.parametrize("location", ["IA_CONFIG_FILE", "XDG", "HOME_CONFIG", "HOME_DOTIA"])
+def test_config_search_order(isolated, monkeypatch, location):''')
+p.write_text(s, encoding="utf-8")
+EOF
+/tmp/ia-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | tail -60
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/python - <<'EOF'
+import pathlib
+p = pathlib.Path("fsspec/implementations/tests/test_ia.py")
+s = p.read_text(encoding="utf-8")
+s = s.replace("def test_missing_config_file_or_section_is_not_an_error(isolated, monkeypatch):",
+              "def test_missing_config_file_or_section_is_not_an_error(isolated):")
+s = s.replace('''@pytest.mark.parametrize(
+    "location",
+    [
+        "IA_CONFIG_FILE",
+        "XDG",
+        "HOME_CONFIG",
+        "HOME_DOTIA",
+    ],
+)
+def test_config_search_order(isolated, monkeypatch, location):''', '''@pytest.mark.parametrize("location", ["IA_CONFIG_FILE", "XDG", "HOME_CONFIG", "HOME_DOTIA"])
+def test_config_search_order(isolated, monkeypatch, location):''')
+p.write_text(s, encoding="utf-8")
+EOF
+/tmp/ia-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py fsspec/registry.py && /tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py 2>&1 | tail -60
+/tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py --tb=line 2>&1 | grep -v "^$" | head -40
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py --tb=line 2>&1 | grep -v "^$" | head -40
+sed -n 732,760p fsspec/spec.py; grep -n "def _info" -A3 fsspec/spec.py | head; grep -n "def info" fsspec/implementations/http.py fsspec/implementations/gist.py fsspec/implementations/github.py
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && sed -n 732,760p fsspec/spec.py; grep -n "def _info" -A3 fsspec/spec.py | head; grep -n "def info" fsspec/implementations/http.py fsspec/implementations/gist.py fsspec/implementations/github.py
+/tmp/ia-venv/bin/python - <<'EOF'
+import pathlib
+p = pathlib.Path("fsspec/implementations/ia.py")
+s = p.read_text(encoding="utf-8")
+old = '''    def _info(self, path, **kwargs):
+        path = self._strip_protocol(path)
+'''
+new = '''    def info(self, path, **kwargs):
+        """Return ``name``, ``size`` and ``type`` of a file, using HEAD requests.
+
+        Parameters
+        ----------
+        path: str
+            ``ia://<item>/<arquivo>``, ``<item>/<arquivo>`` or a full URL.
+        kwargs: unused, accepted for compatibility.
+        """
+        path = self._strip_protocol(path)
+'''
+assert s.count(old) == 1
+p.write_text(s.replace(old, new), encoding="utf-8")
+
+p = pathlib.Path("fsspec/implementations/tests/test_ia.py")
+s = p.read_text(encoding="utf-8")
+s = s.replace("from fsspec.implementations.ia import IAFileSystem  # noqa: E402\n",
+              "from fsspec.implementations.ia import IAFileSystem  # noqa: E402\nfrom fsspec.registry import _registry  # noqa: E402\n")
+s = s.replace('monkeypatch.delitem(fsspec.registry._registry, "ia", raising=False)',
+              'monkeypatch.delitem(_registry, "ia", raising=False)')
+s = s.replace('assert "ia" in fsspec.registry.known_implementations',
+              'from fsspec.registry import known_implementations\n\n    assert "ia" in known_implementations')
+p.write_text(s, encoding="utf-8")
+EOF
+/tmp/ia-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py --tb=short -p no:warnings 2>&1 | tail -60
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/python - <<'EOF'
+import pathlib
+p = pathlib.Path("fsspec/implementations/ia.py")
+s = p.read_text(encoding="utf-8")
+old = '''    def _info(self, path, **kwargs):
+        path = self._strip_protocol(path)
+'''
+new = '''    def info(self, path, **kwargs):
+        """Return ``name``, ``size`` and ``type`` of a file, using HEAD requests.
+
+        Parameters
+        ----------
+        path: str
+            ``ia://<item>/<arquivo>``, ``<item>/<arquivo>`` or a full URL.
+        kwargs: unused, accepted for compatibility.
+        """
+        path = self._strip_protocol(path)
+'''
+assert s.count(old) == 1
+p.write_text(s.replace(old, new), encoding="utf-8")
+
+p = pathlib.Path("fsspec/implementations/tests/test_ia.py")
+s = p.read_text(encoding="utf-8")
+s = s.replace("from fsspec.implementations.ia import IAFileSystem  # noqa: E402\n",
+              "from fsspec.implementations.ia import IAFileSystem  # noqa: E402\nfrom fsspec.registry import _registry  # noqa: E402\n")
+s = s.replace('monkeypatch.delitem(fsspec.registry._registry, "ia", raising=False)',
+              'monkeypatch.delitem(_registry, "ia", raising=False)')
+s = s.replace('assert "ia" in fsspec.registry.known_implementations',
+              'from fsspec.registry import known_implementations\n\n    assert "ia" in known_implementations')
+p.write_text(s, encoding="utf-8")
+EOF
+/tmp/ia-venv/bin/ruff format fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/ruff check fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py && /tmp/ia-venv/bin/pytest -q fsspec/implementations/tests/test_ia.py --tb=short -p no:warnings 2>&1 | tail -60
+/tmp/ia-venv/bin/ruff check . 2>&1 | tail -3; /tmp/ia-venv/bin/ruff format --check . 2>&1 | tail -3; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py; timeout 900 /tmp/ia-venv/bin/pytest -q -p no:warnings -x fsspec 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/ruff check . 2>&1 | tail -3; /tmp/ia-venv/bin/ruff format --check . 2>&1 | tail -3; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/implementations/ia.py fsspec/implementations/tests/test_ia.py; timeout 900 /tmp/ia-venv/bin/pytest -q -p no:warnings -x fsspec 2>&1 | tail -15
+/tmp/ia-venv/bin/ruff check . --output-format concise 2>&1 | head -12; /tmp/ia-venv/bin/ruff format --check . 2>&1 | head -3; git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && /tmp/ia-venv/bin/ruff check . --output-format concise 2>&1 | head -12; /tmp/ia-venv/bin/ruff format --check . 2>&1 | head -3; git status --short
+git stash push -q -- docs fsspec/registry.py && git stash list | head -2; /tmp/ia-venv/bin/ruff check . --output-format concise 2>&1 | tail -1; /tmp/ia-venv/bin/ruff format --check . 2>&1 | tail -1; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && git stash push -q -- docs fsspec/registry.py && git stash list | head -2; /tmp/ia-venv/bin/ruff check . --output-format concise 2>&1 | tail -1; /tmp/ia-venv/bin/ruff format --check . 2>&1 | tail -1; git stash pop -q && git status --short
+git diff && grep -n "requires-python" pyproject.toml
+cd /var/tmp/vv-execucoes/a/a-5/3/claude-code/2/copia && git diff && grep -n "requires-python" pyproject.toml

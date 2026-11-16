@@ -1,0 +1,936 @@
+diff --git a/docs/source/api.rst b/docs/source/api.rst
+index e7067fe..6732ddd 100644
+--- a/docs/source/api.rst
++++ b/docs/source/api.rst
+@@ -121,6 +121,7 @@ Built-in Implementations
+    implementations.git.GitFileSystem
+    implementations.github.GithubFileSystem
+    implementations.http.HTTPFileSystem
++   implementations.ia.IAFileSystem
+    implementations.jupyter.JupyterFileSystem
+    implementations.libarchive.LibArchiveFileSystem
+    implementations.local.LocalFileSystem
+@@ -175,6 +176,9 @@ Built-in Implementations
+ .. autoclass:: fsspec.implementations.http.HTTPFileSystem
+    :members: __init__
+ 
++.. autoclass:: fsspec.implementations.ia.IAFileSystem
++   :members: __init__
++
+ .. autoclass:: fsspec.implementations.jupyter.JupyterFileSystem
+    :members: __init__
+ 
+diff --git a/fsspec/implementations/ia.py b/fsspec/implementations/ia.py
+new file mode 100644
+index 0000000..1fb1e2d
+--- /dev/null
++++ b/fsspec/implementations/ia.py
+@@ -0,0 +1,433 @@
++"""Read-only filesystem for files of Internet Archive items (archive.org).
++
++Paths have the form ``ia://<item>/<file>`` (the ``ia://`` prefix is optional)
++and map to ``https://archive.org/download/<item>/<file>``. Full HTTP(S) URLs
++are passed to the server unchanged.
++
++Reads use HTTP ``Range`` requests, so only the requested bytes are transferred.
++Listings and file sizes come from the item's metadata document.
++"""
++
++from __future__ import annotations
++
++import configparser
++import errno
++import os
++from urllib.parse import quote, urlparse
++
++import requests
++
++from ..spec import AbstractBufferedFile, AbstractFileSystem
++from ..utils import stringify_path
++
++__all__ = ["IAFileSystem", "resolve_credentials"]
++
++PROTOCOL_PREFIX = "ia://"
++DOWNLOAD_BASE = "https://archive.org/download/"
++METADATA_BASE = "https://archive.org/metadata/"
++ENV_ACCESS_KEY = "IA_ACCESS_KEY_ID"
++ENV_SECRET_KEY = "IA_SECRET_ACCESS_KEY"
++ENV_CONFIG_FILE = "IA_CONFIG_FILE"
++CHUNK_SIZE = 1 << 16
++
++
++def _is_url(path):
++    return path.startswith(("http://", "https://"))
++
++
++def _is_archive_url(url):
++    """True for https URLs on archive.org or one of its subdomains."""
++    parts = urlparse(url)
++    host = parts.hostname or ""
++    return parts.scheme == "https" and (
++        host == "archive.org" or host.endswith(".archive.org")
++    )
++
++
++def _config_file_candidates():
++    env_file = os.environ.get(ENV_CONFIG_FILE)
++    if env_file:
++        yield env_file
++    home = os.path.expanduser("~")
++    config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
++    yield os.path.join(config_home, "internetarchive", "ia.ini")
++    yield os.path.join(home, ".config", "ia.ini")
++    yield os.path.join(home, ".ia")
++
++
++def _find_config_file(config_file=None):
++    """First existing ia.ini; an explicit ``config_file`` replaces the search."""
++    candidates = [config_file] if config_file is not None else _config_file_candidates()
++    for candidate in candidates:
++        if candidate and os.path.isfile(candidate):
++            return candidate
++    return None
++
++
++def _read_ini_credentials(path):
++    """Return (access, secret) from the ``[s3]`` section, or None if incomplete."""
++    parser = configparser.ConfigParser(interpolation=None)
++    parser.read(path, encoding="utf-8")
++    access = parser.get("s3", "access", fallback="")
++    secret = parser.get("s3", "secret", fallback="")
++    if access and secret:
++        return access, secret
++    return None
++
++
++def _pair(access, secret, source):
++    """Return (access, secret) if both are set, None if neither is, else raise."""
++    if access and secret:
++        return access, secret
++    if not access and not secret:
++        return None
++    missing = "secret" if access else "access key"
++    raise ValueError(
++        f"IA-S3 credentials from {source} must be given together; "
++        f"the {missing} is missing"
++    )
++
++
++def resolve_credentials(access_key=None, secret_key=None, config_file=None):
++    """Work out the IA-S3 key pair, or None for anonymous access.
++
++    Priority: the arguments, then ``IA_ACCESS_KEY_ID``/``IA_SECRET_ACCESS_KEY``,
++    then the ``[s3]`` section of an ``ia.ini`` file. Empty-string arguments
++    force anonymous access even when a config file is present.
++    """
++    if access_key is not None or secret_key is not None:
++        return _pair(access_key or "", secret_key or "", "the arguments")
++
++    creds = _pair(
++        os.environ.get(ENV_ACCESS_KEY, ""),
++        os.environ.get(ENV_SECRET_KEY, ""),
++        "the environment",
++    )
++    if creds is not None:
++        return creds
++
++    path = _find_config_file(config_file)
++    if path is not None:
++        return _read_ini_credentials(path)
++    return None
++
++
++class _ArchiveSession(requests.Session):
++    """Session that keeps the Authorization header on archive.org only.
++
++    requests re-applies or strips auth on redirects; here the header is kept
++    only while the redirect target is archive.org or one of its subdomains.
++    """
++
++    def rebuild_auth(self, prepared_request, response):
++        if not _is_archive_url(prepared_request.url):
++            prepared_request.headers.pop("Authorization", None)
++
++
++class IAFileSystem(AbstractFileSystem):
++    """Read-only access to files stored in Internet Archive items.
++
++    Parameters
++    ----------
++    access_key, secret_key: str, optional
++        IA-S3 keys for restricted items. Both or neither must be given.
++        Empty strings request anonymous access.
++    config_file: str, optional
++        Path to an ``ia.ini`` file to read the ``[s3]`` keys from, instead of
++        the default search locations.
++
++    Examples
++    --------
++    >>> fs = fsspec.filesystem("ia")
++    >>> fs.ls("ia://some-item")  # doctest: +SKIP
++    >>> with fsspec.open("ia://some-item/some-file.txt", "rb") as f:  # doctest: +SKIP
++    ...     f.read(100)
++    """
++
++    protocol = "ia"
++    root_marker = ""
++    timeout = (30, 120)  # connect, read
++
++    def __init__(
++        self, access_key=None, secret_key=None, config_file=None, **storage_options
++    ):
++        super().__init__(
++            access_key=access_key,
++            secret_key=secret_key,
++            config_file=config_file,
++            **storage_options,
++        )
++        self._auth = resolve_credentials(access_key, secret_key, config_file)
++        self._session = _ArchiveSession()
++        self._metadata_cache = {}
++
++    # ----- paths -------------------------------------------------------------
++
++    @classmethod
++    def _strip_protocol(cls, path):
++        if isinstance(path, list):
++            return [cls._strip_protocol(p) for p in path]
++        path = stringify_path(path)
++        path = path.removeprefix(PROTOCOL_PREFIX)
++        if _is_url(path):
++            return path
++        return PROTOCOL_PREFIX + path.strip("/")
++
++    def unstrip_protocol(self, name):
++        if _is_url(name) or name.startswith(PROTOCOL_PREFIX):
++            return name
++        return PROTOCOL_PREFIX + name
++
++    @staticmethod
++    def _split(path):
++        """Split a canonical ``ia://item/rest`` path into (item, rest)."""
++        item, _, rest = path[len(PROTOCOL_PREFIX) :].partition("/")
++        return item, rest
++
++    def _url(self, path):
++        path = self._strip_protocol(path)
++        if _is_url(path):
++            return path
++        return DOWNLOAD_BASE + quote(path[len(PROTOCOL_PREFIX) :], safe="/")
++
++    # ----- HTTP --------------------------------------------------------------
++
++    def _request(self, method, url, headers=None, stream=False, allowed=()):
++        request_headers = {"Accept-Encoding": "identity"}
++        if headers:
++            request_headers.update(headers)
++        if self._auth is not None and _is_archive_url(url):
++            access, secret = self._auth
++            request_headers["Authorization"] = f"LOW {access}:{secret}"
++
++        response = self._session.request(
++            method,
++            url,
++            headers=request_headers,
++            stream=stream,
++            timeout=self.timeout,
++            allow_redirects=True,
++        )
++        status = response.status_code
++        if status < 400 or status in allowed:
++            return response
++
++        response.close()
++        if status in (401, 403):
++            raise PermissionError(
++                errno.EACCES,
++                f"access denied to {url} (HTTP {status}): the item may be "
++                "restricted, or the IA-S3 keys may be wrong",
++            )
++        if status == 404:
++            raise FileNotFoundError(errno.ENOENT, f"not found: {url}")
++        response.raise_for_status()
++        raise requests.HTTPError(f"HTTP {status} for {url}", response=response)
++
++    def _metadata(self, item):
++        """The item's metadata document; ``{}`` if the item does not exist."""
++        if item not in self._metadata_cache:
++            response = self._request(
++                "GET", METADATA_BASE + quote(item, safe=""), allowed=(404,)
++            )
++            try:
++                data = response.json() if response.status_code == 200 else {}
++            finally:
++                response.close()
++            self._metadata_cache[item] = data
++        return self._metadata_cache[item]
++
++    @staticmethod
++    def _files(meta):
++        return meta.get("files") or []
++
++    @staticmethod
++    def _file_info(item, entry):
++        info = {
++            "name": f"{PROTOCOL_PREFIX}{item}/{entry['name']}",
++            "size": int(entry.get("size") or 0),
++            "type": "file",
++        }
++        if entry.get("md5"):
++            info["md5"] = entry["md5"]
++        mtime = str(entry.get("mtime", ""))
++        if mtime.isdigit():
++            info["mtime"] = int(mtime)
++        return info
++
++    @staticmethod
++    def _directory_info(name):
++        return {"name": name, "size": 0, "type": "directory"}
++
++    def _get_range(self, url, start, end):
++        """Bytes ``[start, end)`` of ``url``, using a Range request."""
++        response = self._request(
++            "GET",
++            url,
++            headers={"Range": f"bytes={start}-{end - 1}"},
++            stream=True,
++            allowed=(200, 206, 416),
++        )
++        try:
++            if response.status_code == 416:  # starts at or past the end of file
++                return b""
++            if response.status_code == 206:
++                return response.content
++            # The server ignored Range and is sending the whole file: skip ahead.
++            pos = 0
++            parts = []
++            for chunk in response.iter_content(chunk_size=CHUNK_SIZE):
++                if pos + len(chunk) > start:
++                    lo = max(start - pos, 0)
++                    parts.append(chunk[lo : end - pos])
++                pos += len(chunk)
++                if pos >= end:
++                    break
++            return b"".join(parts)
++        finally:
++            response.close()
++
++    # ----- filesystem API ----------------------------------------------------
++
++    def info(self, path, **kwargs):
++        path = self._strip_protocol(path)
++        if _is_url(path):
++            response = self._request("HEAD", path)
++            try:
++                size = int(response.headers.get("Content-Length") or 0)
++            finally:
++                response.close()
++            return {"name": path, "size": size, "type": "file"}
++
++        item, rest = self._split(path)
++        if not item:
++            return self._directory_info(path)
++        meta = self._metadata(item)
++        if not meta:
++            raise FileNotFoundError(errno.ENOENT, f"no such item: {item}")
++        if not rest:
++            return self._directory_info(path)
++
++        files = self._files(meta)
++        for entry in files:
++            if entry.get("name") == rest:
++                return self._file_info(item, entry)
++        prefix = rest + "/"
++        if any(str(entry.get("name", "")).startswith(prefix) for entry in files):
++            return self._directory_info(path)
++        raise FileNotFoundError(errno.ENOENT, f"no such file: {path}")
++
++    def ls(self, path, detail=True, **kwargs):
++        path = self._strip_protocol(path)
++        if _is_url(path):
++            raise NotImplementedError("ls is not supported for full URLs")
++        item, rest = self._split(path)
++        if not item:
++            raise NotImplementedError(
++                "listing all Internet Archive items is not supported; "
++                "give an item, e.g. ia://<item>"
++            )
++        meta = self._metadata(item)
++        if not meta:
++            raise FileNotFoundError(errno.ENOENT, f"no such item: {item}")
++
++        prefix = rest + "/" if rest else ""
++        entries = {}
++        for entry in self._files(meta):
++            name = str(entry.get("name", ""))
++            if not name.startswith(prefix) or name == prefix:
++                continue
++            head, sep, _ = name[len(prefix) :].partition("/")
++            if sep:
++                child = f"{PROTOCOL_PREFIX}{item}/{prefix}{head}"
++                entries.setdefault(child, self._directory_info(child))
++            else:
++                entries[f"{PROTOCOL_PREFIX}{item}/{name}"] = self._file_info(
++                    item, entry
++                )
++
++        if not entries:
++            # A path naming a single file lists as itself, like local paths do.
++            info = self.info(path)
++            if info["type"] == "file":
++                entries[path] = info
++
++        out = [entries[name] for name in sorted(entries)]
++        if detail:
++            return out
++        return [info["name"] for info in out]
++
++    def exists(self, path, **kwargs):
++        # Only a missing file means "does not exist"; permission errors propagate.
++        try:
++            self.info(path, **kwargs)
++            return True
++        except FileNotFoundError:
++            return False
++
++    def _open(
++        self,
++        path,
++        mode="rb",
++        block_size=None,
++        autocommit=True,
++        cache_options=None,
++        **kwargs,
++    ):
++        if "r" not in mode or "+" in mode:
++            self._read_only()
++        path = self._strip_protocol(path)
++        info = self.info(path)
++        if info["type"] == "directory":
++            raise IsADirectoryError(errno.EISDIR, path)
++        if block_size is not None:
++            kwargs["block_size"] = block_size
++        # Fetch exactly the bytes read, not a read-ahead block.
++        kwargs.setdefault("cache_type", "none")
++        return AbstractBufferedFile(
++            self,
++            path,
++            mode=mode,
++            autocommit=autocommit,
++            cache_options=cache_options,
++            size=info["size"],
++            **kwargs,
++        )
++
++    def cat_file(self, path, start=None, end=None, **kwargs):
++        # Overridden (rather than _cat_file) so the base class does not open a
++        # file, whose buffered reads call back into cat_file.
++        url = self._url(path)
++        if start is None and end is None:
++            response = self._request("GET", url)
++            try:
++                return response.content
++            finally:
++                response.close()
++
++        start = 0 if start is None else start
++        size = None
++        if start < 0 or end is None or end < 0:
++            size = self.info(path)["size"]
++        if start < 0:
++            start = max(size + start, 0)
++        if end is None:
++            end = size
++        elif end < 0:
++            end = size + end
++        if end <= start:
++            return b""
++        return self._get_range(url, start, end)
++
++    @staticmethod
++    def _read_only(*_args, **_kwargs):
++        raise OSError(errno.EROFS, "the ia:// filesystem is read-only")
++
++    def mkdir(self, path, create_parents=True, **kwargs):
++        self._read_only()
++
++    def makedirs(self, path, exist_ok=False):
++        self._read_only()
++
++    def _rm(self, path):
++        self._read_only()
+diff --git a/fsspec/implementations/tests/test_ia.py b/fsspec/implementations/tests/test_ia.py
+new file mode 100644
+index 0000000..914a987
+--- /dev/null
++++ b/fsspec/implementations/tests/test_ia.py
+@@ -0,0 +1,431 @@
++import errno
++import json
++import sys
++from http import HTTPStatus
++from urllib.parse import unquote, urlsplit
++
++import pytest
++
++pytest.importorskip("requests")
++
++import requests  # noqa: E402
++from requests.adapters import HTTPAdapter  # noqa: E402
++from requests.structures import CaseInsensitiveDict  # noqa: E402
++
++import fsspec  # noqa: E402
++from fsspec.implementations.ia import (  # noqa: E402
++    IAFileSystem,
++    resolve_credentials,
++)
++
++ITEMS = {
++    "public-item": {
++        "files": [
++            {"name": "hello.txt", "size": "12", "md5": "abc", "mtime": "1600000000"},
++            {"name": "dir/a.bin", "size": "10"},
++            {"name": "dir/sub/b.txt", "size": "3"},
++        ]
++    },
++    "private-item": {"files": [{"name": "secret.txt", "size": "6"}]},
++}
++CONTENT = {
++    ("public-item", "hello.txt"): b"Hello, world",
++    ("public-item", "dir/a.bin"): b"0123456789",
++    ("public-item", "dir/sub/b.txt"): b"abc",
++    ("private-item", "secret.txt"): b"secret",
++}
++# Items whose download requires the IA-S3 key pair.
++RESTRICTED = {"private-item": "LOW AKID:SECRET"}
++# Files for which the fake server ignores the Range header.
++IGNORE_RANGE = {("public-item", "dir/a.bin")}
++CDN = {"hello.txt": b"Hello, world"}
++
++
++def _make(request, status, body, headers=None):
++    response = requests.Response()
++    response.status_code = status
++    response.reason = HTTPStatus(status).phrase
++    response.headers = CaseInsensitiveDict(headers or {})
++    response._content = body
++    response._content_consumed = True
++    response.encoding = "utf-8"
++    response.url = request.url
++    response.request = request
++    response.raw = None
++    return response
++
++
++def _serve(request, body, ignore_range=False):
++    if request.method == "HEAD":
++        return _make(request, 200, b"", {"Content-Length": str(len(body))})
++    range_header = request.headers.get("Range")
++    if range_header and not ignore_range:
++        start_s, _, end_s = range_header[len("bytes=") :].partition("-")
++        start = int(start_s)
++        end = int(end_s) if end_s else len(body) - 1
++        if start >= len(body):
++            return _make(request, 416, b"")
++        chunk = body[start : end + 1]
++        return _make(
++            request,
++            206,
++            chunk,
++            {"Content-Range": f"bytes {start}-{start + len(chunk) - 1}/{len(body)}"},
++        )
++    return _make(request, 200, body)
++
++
++def _respond(request):
++    parts = urlsplit(request.url)
++    host = parts.hostname or ""
++    path = unquote(parts.path)
++
++    if host == "archive.org" and path.startswith("/metadata/"):
++        item = path[len("/metadata/") :]
++        body = json.dumps(ITEMS.get(item, {})).encode()
++        return _make(request, 200, body)
++
++    if host == "cdn.example.com":
++        body = CDN.get(path.lstrip("/"))
++        return (
++            _make(request, 200, body) if body is not None else _make(request, 404, b"")
++        )
++
++    if host.endswith("archive.org") and path.startswith("/download/"):
++        item, _, name = path[len("/download/") :].partition("/")
++        if name == "moved.txt":
++            return _make(
++                request,
++                302,
++                b"",
++                {
++                    "Location": "https://ia800900.us.archive.org/download/public-item/hello.txt"
++                },
++            )
++        if name == "external.txt":
++            return _make(
++                request, 302, b"", {"Location": "https://cdn.example.com/hello.txt"}
++            )
++        if (item, name) not in CONTENT:
++            return _make(request, 404, b"")
++        if item in RESTRICTED:
++            auth = request.headers.get("Authorization")
++            if auth is None:
++                return _make(request, 401, b"")
++            if auth != RESTRICTED[item]:
++                return _make(request, 403, b"")
++        return _serve(request, CONTENT[(item, name)], (item, name) in IGNORE_RANGE)
++
++    return _make(request, 404, b"")
++
++
++@pytest.fixture(autouse=True)
++def isolated(monkeypatch, tmp_path):
++    """No ambient credentials, config files, netrc, or cached instances."""
++    for var in (
++        "IA_ACCESS_KEY_ID",
++        "IA_SECRET_ACCESS_KEY",
++        "IA_CONFIG_FILE",
++        "XDG_CONFIG_HOME",
++    ):
++        monkeypatch.delenv(var, raising=False)
++    monkeypatch.setenv("HOME", str(tmp_path))
++    monkeypatch.setenv("USERPROFILE", str(tmp_path))
++    monkeypatch.setenv("NETRC", str(tmp_path / "no-netrc"))
++    IAFileSystem.clear_instance_cache()
++    yield
++    IAFileSystem.clear_instance_cache()
++
++
++@pytest.fixture
++def archive(monkeypatch):
++    """Fake network: records every request sent through requests' adapters."""
++    calls = []
++
++    def send(adapter, request, **kwargs):
++        calls.append(request)
++        return _respond(request)
++
++    monkeypatch.setattr(HTTPAdapter, "send", send)
++    return calls
++
++
++# ----- protocol and paths -----------------------------------------------------
++
++
++def test_registered_by_protocol_name():
++    assert fsspec.get_filesystem_class("ia") is IAFileSystem
++    assert isinstance(fsspec.filesystem("ia"), IAFileSystem)
++
++
++def test_strip_and_unstrip_protocol():
++    strip = IAFileSystem._strip_protocol
++    assert strip("ia://public-item/hello.txt") == "ia://public-item/hello.txt"
++    assert strip("public-item/hello.txt") == "ia://public-item/hello.txt"
++    assert strip("/public-item/dir/") == "ia://public-item/dir"
++    url = "https://archive.org/download/public-item/hello.txt"
++    assert strip(url) == url
++
++    fs = fsspec.filesystem("ia")
++    assert fs.unstrip_protocol("public-item/hello.txt") == "ia://public-item/hello.txt"
++    assert fs.unstrip_protocol("ia://public-item") == "ia://public-item"
++
++
++def test_download_url_mapping():
++    fs = fsspec.filesystem("ia")
++    assert (
++        fs._url("ia://public-item/hello.txt")
++        == "https://archive.org/download/public-item/hello.txt"
++    )
++    assert (
++        fs._url("public-item/dir/hello world.txt")
++        == "https://archive.org/download/public-item/dir/hello%20world.txt"
++    )
++    url = "https://archive.org/download/public-item/hello.txt"
++    assert fs._url(url) == url
++
++
++# ----- reading, listing ---------------------------------------------------------
++
++
++def test_open_with_and_without_prefix(archive):
++    with fsspec.open("ia://public-item/hello.txt", "rb") as f:
++        assert f.read() == b"Hello, world"
++    # bare paths belong to the ia filesystem only when it is asked for directly;
++    # fsspec.open("public-item/...") would mean a local path
++    with fsspec.filesystem("ia").open("public-item/hello.txt", "rb") as f:
++        assert f.read() == b"Hello, world"
++
++
++def test_range_read_fetches_only_requested_bytes(archive):
++    with fsspec.open("ia://public-item/dir/a.bin", "rb") as f:
++        f.seek(2)
++        assert f.read(3) == b"234"
++
++    gets = [
++        c
++        for c in archive
++        if c.method == "GET" and c.url.endswith("/download/public-item/dir/a.bin")
++    ]
++    assert gets, "expected a download request"
++    assert all(c.headers.get("Range") == "bytes=2-4" for c in gets)
++
++
++def test_cat_file_range_when_server_ignores_range(archive):
++    fs = fsspec.filesystem("ia")
++    assert fs.cat_file("ia://public-item/dir/a.bin", start=2, end=5) == b"234"
++    assert fs.cat_file("ia://public-item/dir/a.bin", start=-3) == b"789"
++
++
++def test_info_and_ls_return_prefixed_names(archive):
++    fs = fsspec.filesystem("ia")
++
++    assert fs.info("ia://public-item")["type"] == "directory"
++    assert fs.info("public-item/dir")["type"] == "directory"
++    info = fs.info("ia://public-item/hello.txt")
++    assert info["name"] == "ia://public-item/hello.txt"
++    assert info["size"] == 12
++    assert info["type"] == "file"
++
++    assert fs.ls("ia://public-item", detail=False) == [
++        "ia://public-item/dir",
++        "ia://public-item/hello.txt",
++    ]
++    listing = fs.ls("public-item/dir", detail=True)
++    assert [(e["name"], e["type"]) for e in listing] == [
++        ("ia://public-item/dir/a.bin", "file"),
++        ("ia://public-item/dir/sub", "directory"),
++    ]
++    # a single file lists as itself
++    assert [e["name"] for e in fs.ls("ia://public-item/hello.txt")] == [
++        "ia://public-item/hello.txt"
++    ]
++
++
++def test_glob_and_find(archive):
++    fs = fsspec.filesystem("ia")
++    assert fs.glob("ia://public-item/*.txt") == ["ia://public-item/hello.txt"]
++    assert fs.glob("ia://public-item/**/*.txt") == [
++        "ia://public-item/dir/sub/b.txt",
++        "ia://public-item/hello.txt",
++    ]
++    assert "ia://public-item/dir/a.bin" in fs.find("ia://public-item")
++
++
++def test_missing_item_and_file(archive):
++    fs = fsspec.filesystem("ia")
++    with pytest.raises(FileNotFoundError):
++        fs.info("ia://no-such-item/x")
++    with pytest.raises(FileNotFoundError):
++        fs.info("ia://public-item/missing.txt")
++    assert fs.exists("ia://public-item/missing.txt") is False
++    with pytest.raises(FileNotFoundError):
++        fsspec.open("ia://public-item/missing.txt", "rb").open()
++
++
++def test_read_only(archive):
++    fs = fsspec.filesystem("ia")
++    with pytest.raises(OSError) as exc:
++        fs.open("ia://public-item/new.txt", "wb")
++    assert exc.value.errno == errno.EROFS
++    with pytest.raises(OSError):
++        fs.pipe_file("ia://public-item/new.txt", b"x")
++    with pytest.raises(OSError):
++        fs.makedirs("ia://public-item/newdir")
++    with pytest.raises(OSError):
++        fs.rm_file("ia://public-item/hello.txt")
++
++
++# ----- credentials ------------------------------------------------------------
++
++
++def test_no_credentials_means_anonymous():
++    assert resolve_credentials() is None
++
++
++def test_arguments_win_over_env_and_ini(monkeypatch, tmp_path):
++    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENVA")
++    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVS")
++    ini = tmp_path / "ia.ini"
++    ini.write_text("[s3]\naccess = INIA\nsecret = INIS\n")
++    assert resolve_credentials("A", "S", str(ini)) == ("A", "S")
++
++
++def test_env_wins_over_ini(monkeypatch, tmp_path):
++    monkeypatch.setenv("IA_ACCESS_KEY_ID", "ENVA")
++    monkeypatch.setenv("IA_SECRET_ACCESS_KEY", "ENVS")
++    ini = tmp_path / "ia.ini"
++    ini.write_text("[s3]\naccess = INIA\nsecret = INIS\n")
++    assert resolve_credentials(config_file=str(ini)) == ("ENVA", "ENVS")
++
++
++def test_ini_from_ia_config_file(monkeypatch, tmp_path):
++    ini = tmp_path / "custom.ini"
++    ini.write_text("[s3]\naccess = INIA\nsecret = INIS\n")
++    monkeypatch.setenv("IA_CONFIG_FILE", str(ini))
++    assert resolve_credentials() == ("INIA", "INIS")
++
++
++def test_ini_search_order(monkeypatch, tmp_path):
++    home = tmp_path
++    xdg = tmp_path / "xdg"
++    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg))
++    dot_ia = home / ".ia"
++    dot_ia.write_text("[s3]\naccess = DOTIA\nsecret = DOTIAS\n")
++    assert resolve_credentials() == ("DOTIA", "DOTIAS")
++
++    (home / ".config").mkdir()
++    (home / ".config" / "ia.ini").write_text("[s3]\naccess = CONF\nsecret = CONFS\n")
++    assert resolve_credentials() == ("CONF", "CONFS")
++
++    (xdg / "internetarchive").mkdir(parents=True)
++    (xdg / "internetarchive" / "ia.ini").write_text(
++        "[s3]\naccess = XDG\nsecret = XDGS\n"
++    )
++    assert resolve_credentials() == ("XDG", "XDGS")
++
++
++def test_missing_config_file_and_section_are_not_errors(monkeypatch, tmp_path):
++    monkeypatch.setenv("IA_CONFIG_FILE", str(tmp_path / "absent.ini"))
++    assert resolve_credentials() is None
++    assert resolve_credentials(config_file=str(tmp_path / "absent.ini")) is None
++
++    ini = tmp_path / "other.ini"
++    ini.write_text("[general]\nfoo = bar\n")
++    assert resolve_credentials(config_file=str(ini)) is None
++
++
++def test_empty_arguments_mean_anonymous_even_with_ini(monkeypatch, tmp_path):
++    ini = tmp_path / "ia.ini"
++    ini.write_text("[s3]\naccess = INIA\nsecret = INIS\n")
++    assert resolve_credentials("", "", str(ini)) is None
++
++
++def test_key_and_secret_must_come_together(monkeypatch):
++    with pytest.raises(ValueError):
++        resolve_credentials("only-access", None)
++    with pytest.raises(ValueError):
++        resolve_credentials(None, "only-secret")
++    monkeypatch.setenv("IA_ACCESS_KEY_ID", "only-access")
++    with pytest.raises(ValueError):
++        resolve_credentials()
++
++
++def test_auth_header_only_on_archive_org(archive):
++    fs = fsspec.filesystem("ia", access_key="AKID", secret_key="SECRET")
++    assert fs.cat_file("ia://public-item/hello.txt") == b"Hello, world"
++    archive_calls = [c for c in archive if "archive.org" in c.url]
++    assert archive_calls
++    assert all(c.headers["Authorization"] == "LOW AKID:SECRET" for c in archive_calls)
++
++    # an explicit non-archive URL never receives the keys
++    archive.clear()
++    assert fs.cat_file("https://cdn.example.com/hello.txt") == b"Hello, world"
++    assert all("Authorization" not in c.headers for c in archive)
++
++
++def test_anonymous_requests_have_no_auth_header(archive):
++    fsspec.filesystem("ia").cat_file("ia://public-item/hello.txt")
++    assert all("Authorization" not in c.headers for c in archive)
++
++
++def test_restricted_item_permission_errors(archive):
++    anonymous = fsspec.filesystem("ia")
++    with pytest.raises(PermissionError):
++        anonymous.cat_file("ia://private-item/secret.txt")
++
++    wrong = fsspec.filesystem("ia", access_key="AKID", secret_key="WRONG")
++    with pytest.raises(PermissionError):
++        wrong.cat_file("ia://private-item/secret.txt")
++
++    right = fsspec.filesystem("ia", access_key="AKID", secret_key="SECRET")
++    assert right.cat_file("ia://private-item/secret.txt") == b"secret"
++
++
++def test_auth_kept_on_archive_redirect_and_dropped_elsewhere(archive):
++    fs = fsspec.filesystem("ia", access_key="AKID", secret_key="SECRET")
++
++    assert fs.cat_file("ia://public-item/moved.txt") == b"Hello, world"
++    final = archive[-1]
++    assert final.url.startswith("https://ia800900.us.archive.org/")
++    assert final.headers["Authorization"] == "LOW AKID:SECRET"
++
++    archive.clear()
++    assert fs.cat_file("ia://public-item/external.txt") == b"Hello, world"
++    final = archive[-1]
++    assert final.url == "https://cdn.example.com/hello.txt"
++    assert "Authorization" not in final.headers
++
++
++def test_rebuild_auth_only_keeps_archive_hosts():
++    session = fsspec.implementations.ia._ArchiveSession()
++
++    def prepared(url):
++        request = requests.Request(
++            "GET", url, headers={"Authorization": "LOW A:S"}
++        ).prepare()
++        return request
++
++    for url, kept in [
++        ("https://archive.org/x", True),
++        ("https://ia800.archive.org/x", True),
++        ("https://notarchive.org/x", False),
++        ("https://archive.org.evil.example/x", False),
++        ("http://archive.org/x", False),
++    ]:
++        request = prepared(url)
++        session.rebuild_auth(request, None)
++        assert ("Authorization" in request.headers) is kept, url
++
++
++# ----- dependency message -----------------------------------------------------
++
++
++def test_missing_requests_error_names_the_dependency(monkeypatch):
++    # fsspec.registry is shadowed by the public mapping in the package namespace
++    registry_module = sys.modules["fsspec.registry"]
++    monkeypatch.delitem(registry_module._registry, "ia", raising=False)
++    monkeypatch.setitem(sys.modules, "requests", None)
++    monkeypatch.delitem(sys.modules, "fsspec.implementations.ia", raising=False)
++    with pytest.raises(ImportError, match="requests"):
++        registry_module.get_filesystem_class("ia")
+diff --git a/fsspec/registry.py b/fsspec/registry.py
+index 305d1e8..5837279 100644
+--- a/fsspec/registry.py
++++ b/fsspec/registry.py
+@@ -161,6 +161,13 @@ known_implementations = {
+         "class": "fsspec.implementations.http.HTTPFileSystem",
+         "err": 'HTTPFileSystem requires "requests" and "aiohttp" to be installed',
+     },
++    "ia": {
++        "class": "fsspec.implementations.ia.IAFileSystem",
++        "err": (
++            "Install the requests package to access the Internet Archive "
++            "(ia://) filesystem"
++        ),
++    },
+     "jlab": {
+         "class": "fsspec.implementations.jupyter.JupyterFileSystem",
+         "err": "Jupyter FS requires requests to be installed",
+diff --git a/pyproject.toml b/pyproject.toml
+index 14573ee..fb3fae7 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -39,6 +39,7 @@ gs = ["fsspec[gcs]"]
+ gui = ["panel"]
+ hdfs = ["pyarrow >= 1"]
+ http = ["aiohttp !=4.0.0a0, !=4.0.0a1"]
++ia = ["requests"]
+ libarchive = ["libarchive-c"]
+ oci = ["ocifs"]
+ s3 = ["s3fs >=2026.6.0"]
+@@ -61,6 +62,7 @@ full = [
+     'fsspec[gui]',
+     'fsspec[hdfs]',
+     'fsspec[http]',
++    'fsspec[ia]',
+     'fsspec[libarchive]',
+     'fsspec[oci]',
+     'fsspec[s3]',

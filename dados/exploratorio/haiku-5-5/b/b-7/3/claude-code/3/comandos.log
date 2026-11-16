@@ -1,0 +1,210 @@
+git status --short | head && grep -ril "outline" novelwriter --include=*.py | head -50 && grep -n "line-length" pyproject.toml
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && git status --short | head && grep -ril "outline" novelwriter --include=*.py | head -50 && grep -n "line-length" pyproject.toml
+grep -ril "outline" novelwriter tests | head -50; git ls-files | wc -l
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -ril "outline" novelwriter tests | head -50; git ls-files | wc -l
+grep -n "class nwKeyWords" -A 25 novelwriter/constants.py; grep -n "H_LEVEL" -B2 -A12 novelwriter/constants.py | head -60; grep -n "KEY_NAME" -A 25 novelwriter/constants.py | head -60; grep -n "def trConst" -A 12 novelwriter/constants.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -n "class nwKeyWords" -A 25 novelwriter/constants.py; grep -n "H_LEVEL" -B2 -A12 novelwriter/constants.py | head -60; grep -n "KEY_NAME" -A 25 novelwriter/constants.py | head -60; grep -n "def trConst" -A 12 novelwriter/constants.py
+grep -rn "OutlineModel\|OutlineNode\|buildOutline\|GuiStoryOutlineTree\|outline\.show\|C_CHARS\|C_TITLE\|\.pov\b\|\.characters\b" --include=*.py novelwriter tests | grep -v "^novelwriter/models/outlinemodel.py\|^novelwriter/story/outline.py"; echo ---; grep -rn "\"World\"\|\"Mundo\"\|'Mundo'" novelwriter | head; echo ---; ls tests/story tests/models 2>/dev/null; grep -n "def test" tests/story/test_storyview.py tests/story/test_storysettings.py | head -80
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -rn "OutlineModel\|OutlineNode\|buildOutline\|GuiStoryOutlineTree\|outline\.show\|C_CHARS\|C_TITLE\|\.pov\b\|\.characters\b" --include=*.py novelwriter tests | grep -v "^novelwriter/models/outlinemodel.py\|^novelwriter/story/outline.py"; echo ---; grep -rn "\"World\"\|\"Mundo\"\|'Mundo'" novelwriter | head; echo ---; ls tests/story tests/models 2>/dev/null; grep -n "def test" tests/story/test_storyview.py tests/story/test_storysettings.py | head -80
+grep -rn "OutlineModel\|OutlineNode\|buildOutline\|GuiStoryOutlineTree\|outline\.show\|C_CHARS\|C_TITLE\|outlineContent" novelwriter tests --include='*.py' | grep -v "^novelwriter/models/outlinemodel.py\|^novelwriter/story/outline.py"; echo ---; grep -rn "World" novelwriter/constants.py novelwriter/*.py | head -5; echo ---; sed -n 187,345p tests/story/test_storyview.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -rn "OutlineModel\|OutlineNode\|buildOutline\|GuiStoryOutlineTree\|outline\.show\|C_CHARS\|C_TITLE\|outlineContent" novelwriter tests --include='*.py' | grep -v "^novelwriter/models/outlinemodel.py\|^novelwriter/story/outline.py"; echo ---; grep -rn "World" novelwriter/constants.py novelwriter/*.py | head -5; echo ---; sed -n 187,345p tests/story/test_storyview.py
+ls novelwriter/i18n 2>/dev/null | head; grep -rln "Locations" --include='*.ts' . 2>/dev/null | head -3; f=$(grep -rl "Locations" --include='*pt_BR*.ts' . 2>/dev/null | head -1); echo "FILE=$f"; grep -n -A1 "<source>Locations</source>\|<source>Mentions</source>\|<source>Story</source>\|<source>Entities</source>\|<source>Objects</source>\|<source>Custom</source>\|<source>Characters</source>\|<source>Plot</source>\|<source>Timeline</source>\|<source>Synopsis</source>\|<source>References</source>\|<source>Show partitions</source>" "$f" | head -80
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && ls novelwriter/i18n 2>/dev/null | head; grep -rln "Locations" --include='*.ts' . 2>/dev/null | head -3; f=$(grep -rl "Locations" --include='*pt_BR*.ts' . 2>/dev/null | head -1); echo "FILE=$f"; grep -n -A1 "<source>Locations</source>\|<source>Mentions</source>\|<source>Story</source>\|<source>Entities</source>\|<source>Objects</source>\|<source>Custom</source>\|<source>Characters</source>\|<source>Plot</source>\|<source>Timeline</source>\|<source>Synopsis</source>\|<source>References</source>\|<source>Show partitions</source>" "$f" | head -80
+awk 'NR<=1827 && /<name>/{n=$0} NR==1827{print n}' i18n/nw_pt_BR.ts; awk 'NR<=5349 && /<name>/{n=$0} NR==5349{print n}' i18n/nw_pt_BR.ts; awk 'NR<=2968 && /<name>/{n=$0} NR==2968{print n}' i18n/nw_pt_BR.ts; grep -n "StoryViews" i18n/nw_pt_BR.ts | head -3; grep -n "Outline\|Show partitions" i18n/nw_pt_BR.ts | head
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && awk 'NR<=1827 && /<name>/{n=$0} NR==1827{print n}' i18n/nw_pt_BR.ts; awk 'NR<=5349 && /<name>/{n=$0} NR==5349{print n}' i18n/nw_pt_BR.ts; awk 'NR<=2968 && /<name>/{n=$0} NR==2968{print n}' i18n/nw_pt_BR.ts; grep -n "StoryViews" i18n/nw_pt_BR.ts | head -3; grep -n "Outline\|Show partitions" i18n/nw_pt_BR.ts | head
+grep -n "def getReferences" -A 12 novelwriter/core/indexdata.py; sed -n 51,130p tests/story/test_storysettings.py; which uv && (uv sync --no-dev --group test 2>&1 | tail -3)
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -n "def getReferences" -A 12 novelwriter/core/indexdata.py; sed -n 51,130p tests/story/test_storysettings.py; which uv && (uv sync --no-dev --group test 2>&1 | tail -3)
+QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -8
+uv run ruff check 2>&1 | tail -30; uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && uv run ruff check 2>&1 | tail -30; uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | tail -30
+sed -n 130,190p tests/story/test_storysettings.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && sed -n 130,190p tests/story/test_storysettings.py
+sed -n 22,42p tests/story/test_storyview.py; sed -n 345,372p tests/story/test_storyview.py
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && sed -n 22,42p tests/story/test_storyview.py; sed -n 345,372p tests/story/test_storyview.py
+cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test that the outline levels and reference columns follow the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    storyView = nwGUI.storyView
+    nwGUI._changeView(nwView.STORY)
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    settings = tree._settings
+    rootHandle = storyView.novelValue.handle
+
+    def levels() -> set[int]:
+        tree.refresh(rootHandle, force=True)
+        return {node.level for node in tree._model._nodes}
+
+    def hidden() -> list[bool]:
+        tree.refresh(rootHandle, force=True)
+        return [tree.isColumnHidden(col) for col in range(tree.header().count())]
+
+    # Defaults: characters, plot and locations are shown, custom and mentions are not
+    assert hidden() == [False, False, False, False, True, True, False]
+    assert 2 in levels()
+
+    # Partitions, scenes and sections follow their own settings, chapters always show
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", True)
+    assert levels() <= {2, 4}
+    settings.setValue("outline.showParts", True)
+    settings.setValue("outline.showScenes", True)
+    settings.setValue("outline.showSections", False)
+    assert levels() <= {1, 2, 3}
+
+    # Reference columns follow their switches, and only enabled keywords are collected
+    settings.setValue("outline.showCharacters", False)
+    settings.setValue("outline.showPlot", False)
+    settings.setValue("outline.showLocations", False)
+    settings.setValue("outline.showObjects", True)
+    settings.setValue("outline.showCustom", True)
+    settings.setValue("outline.showMentions", True)
+    assert hidden() == [False, True, True, False, False, False, False]
+    for node in tree._model._nodes:
+        assert node.reference(nwKeyWords.CHAR_KEY)[1] == ""
+        assert node.reference(nwKeyWords.WORLD_KEY)[1] == ""
+
+    # The world column is hidden when none of locations, objects and entities is on
+    settings.setValue("outline.showObjects", False)
+    assert hidden() == [False, True, True, True, False, False, False]
+
+    # The settings dialog loads the switches and saves them
+    dialog = GuiOutlineViewSettings(SHARED.mainGui, settings)
+    assert dialog.showCharacters.isChecked() is False
+    assert dialog.showMentions.isChecked() is True
+    dialog.showCharacters.setChecked(True)
+    dialog.saveSettings()
+    assert dialog._settings.getBool("outline.showCharacters") is True
+    dialog.discardAndClose()
+EOF
+sed -i 's/^from novelwriter.constants import nwFiles$/from novelwriter.constants import nwFiles, nwKeyWords/' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "INFO\|WARNING" | tail -40
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && cat >> tests/story/test_storyview.py <<'EOF'
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test that the outline levels and reference columns follow the view settings."""
+    assert nwGUI.openProject(prjLipsum)
+    storyView = nwGUI.storyView
+    nwGUI._changeView(nwView.STORY)
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    settings = tree._settings
+    rootHandle = storyView.novelValue.handle
+
+    def levels() -> set[int]:
+        tree.refresh(rootHandle, force=True)
+        return {node.level for node in tree._model._nodes}
+
+    def hidden() -> list[bool]:
+        tree.refresh(rootHandle, force=True)
+        return [tree.isColumnHidden(col) for col in range(tree.header().count())]
+
+    # Defaults: characters, plot and locations are shown, custom and mentions are not
+    assert hidden() == [False, False, False, False, True, True, False]
+    assert 2 in levels()
+
+    # Partitions, scenes and sections follow their own settings, chapters always show
+    settings.setValue("outline.showParts", False)
+    settings.setValue("outline.showScenes", False)
+    settings.setValue("outline.showSections", True)
+    assert levels() <= {2, 4}
+    settings.setValue("outline.showParts", True)
+    settings.setValue("outline.showScenes", True)
+    settings.setValue("outline.showSections", False)
+    assert levels() <= {1, 2, 3}
+
+    # Reference columns follow their switches, and only enabled keywords are collected
+    settings.setValue("outline.showCharacters", False)
+    settings.setValue("outline.showPlot", False)
+    settings.setValue("outline.showLocations", False)
+    settings.setValue("outline.showObjects", True)
+    settings.setValue("outline.showCustom", True)
+    settings.setValue("outline.showMentions", True)
+    assert hidden() == [False, True, True, False, False, False, False]
+    for node in tree._model._nodes:
+        assert node.reference(nwKeyWords.CHAR_KEY)[1] == ""
+        assert node.reference(nwKeyWords.WORLD_KEY)[1] == ""
+
+    # The world column is hidden when none of locations, objects and entities is on
+    settings.setValue("outline.showObjects", False)
+    assert hidden() == [False, True, True, True, False, False, False]
+
+    # The settings dialog loads the switches and saves them
+    dialog = GuiOutlineViewSettings(SHARED.mainGui, settings)
+    assert dialog.showCharacters.isChecked() is False
+    assert dialog.showMentions.isChecked() is True
+    dialog.showCharacters.setChecked(True)
+    dialog.saveSettings()
+    assert dialog._settings.getBool("outline.showCharacters") is True
+    dialog.discardAndClose()
+EOF
+sed -i 's/^from novelwriter.constants import nwFiles$/from novelwriter.constants import nwFiles, nwKeyWords/' tests/story/test_storyview.py && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v "INFO\|WARNING" | tail -40
+QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v " INFO \| WARNING " | tail -40; uv run ruff check 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen timeout 500 uv run pytest -q --timeout=60 tests/story tests/models 2>&1 | grep -v " INFO \| WARNING " | tail -40; uv run ruff check 2>&1 | tail -3
+mkdir -p /tmp/outshot && cat > tests/story/test_tmpshot.py <<'EOF'
+import pytest
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+
+
+@pytest.mark.gui
+def testTmpShot(nwGUI, prjLipsum, qtbot):
+    assert nwGUI.openProject(prjLipsum)
+    storyView = nwGUI.storyView
+    nwGUI._changeView(nwView.STORY)
+    nwGUI.resize(1400, 900)
+    tree = storyView.tabMain.currentWidget().outlineContent
+    s = tree._settings
+    s.setValue("outline.showSections", True)
+    s.setValue("outline.showObjects", True)
+    s.setValue("outline.showEntities", True)
+    s.setValue("outline.showCustom", True)
+    s.setValue("outline.showMentions", True)
+    tree.refresh(storyView.novelValue.handle, force=True)
+    tree.resize(1300, 600)
+    tree.show()
+    qtbot.waitExposed(tree)
+    qtbot.wait(200)
+    tree.grab().save("/tmp/outshot/outline.png")
+    print("ROWS", tree._model.rowCount(tree.rootIndex()))
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q -s --timeout=120 tests/story/test_tmpshot.py 2>&1 | grep -E "ROWS|passed|failed|Error" | head; rm -f tests/story/test_tmpshot.py; ls -la /tmp/outshot
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && mkdir -p /tmp/outshot && cat > tests/story/test_tmpshot.py <<'EOF'
+import pytest
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+
+
+@pytest.mark.gui
+def testTmpShot(nwGUI, prjLipsum, qtbot):
+    assert nwGUI.openProject(prjLipsum)
+    storyView = nwGUI.storyView
+    nwGUI._changeView(nwView.STORY)
+    nwGUI.resize(1400, 900)
+    tree = storyView.tabMain.currentWidget().outlineContent
+    s = tree._settings
+    s.setValue("outline.showSections", True)
+    s.setValue("outline.showObjects", True)
+    s.setValue("outline.showEntities", True)
+    s.setValue("outline.showCustom", True)
+    s.setValue("outline.showMentions", True)
+    tree.refresh(storyView.novelValue.handle, force=True)
+    tree.resize(1300, 600)
+    tree.show()
+    qtbot.waitExposed(tree)
+    qtbot.wait(200)
+    tree.grab().save("/tmp/outshot/outline.png")
+    print("ROWS", tree._model.rowCount(tree.rootIndex()))
+EOF
+QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q -s --timeout=120 tests/story/test_tmpshot.py 2>&1 | grep -E "ROWS|passed|failed|Error" | head; rm -f tests/story/test_tmpshot.py; ls -la /tmp/outshot
+rm -rf /tmp/outshot && git status --short && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest -q --timeout=60 2>&1 | grep -v " INFO \| WARNING " | tail -15
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && rm -rf /tmp/outshot && git status --short && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest -q --timeout=60 2>&1 | grep -v " INFO \| WARNING " | tail -15
+git stash push -q && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | tail -2; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && git stash push -q && QT_QPA_PLATFORM=offscreen timeout 300 uv run pytest -q --timeout=60 tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | tail -2; git stash pop -q && git status --short
+grep -rIl "Show sections\|Show partitions\|Mostrar seções\|showSections" --exclude-dir=.venv --exclude-dir=tests --exclude-dir=.git . | head
+cd /var/tmp/vv-execucoes/b/b-7/3/claude-code/3/copia && grep -rIl "Show sections\|Show partitions\|Mostrar seções\|showSections" --exclude-dir=.venv --exclude-dir=tests --exclude-dir=.git . | head

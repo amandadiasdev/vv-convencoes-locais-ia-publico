@@ -1,0 +1,23 @@
+Na vista de esboço (outline) da história, a última coluna mostra hoje só a
+sinopse de cada título. O usuário deve poder definir as próprias colunas de
+comentários. O comportamento esperado:
+
+- As configurações da vista ganham uma página de colunas de comentários, onde
+  se cria, renomeia e apaga colunas e, em cada coluna, se adiciona e remove
+  comentários.
+- Os comentários que podem entrar numa coluna são a sinopse e os comentários
+  com nome dos tipos estrutura da história e nota (`%story.<nome>:` e
+  `%note.<nome>:` no texto). Cada coluna aceita no máximo cinco comentários.
+  Um comentário já usado não aparece de novo entre as opções.
+- Cada coluna tem um identificador curto, gerado na criação, e um nome. As
+  colunas ficam gravadas com as configurações da vista. Colunas inválidas ou
+  repetidas são descartadas ao ler as configurações. Sem colunas gravadas,
+  existe uma coluna padrão, "Comments", com a sinopse.
+- A vista mostra as colunas de comentários depois das colunas fixas, com o
+  nome dado pelo usuário no cabeçalho. Para cada título, a coluna mostra os
+  comentários configurados que o título tiver, cada um com um rótulo (por
+  exemplo, "Synopsis", "Story Structure (Nome)" ou "Note (Nome)") e o texto,
+  sem as linhas vazias.
+- O nome do comentário no texto é comparado com o da configuração sem
+  diferenciar maiúsculas e minúsculas.
+- Os rótulos usam o idioma do projeto.

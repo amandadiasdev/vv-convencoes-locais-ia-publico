@@ -1,0 +1,1190 @@
+git status --short | head && ls && grep -rln "whole.file\|WholeFile\|wholefile\|cache" --include=*.py . | grep -v test | head -50
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && git status --short | head && ls && grep -rln "whole.file\|WholeFile\|wholefile\|cache" --include=*.py . | grep -v test | head -50
+git status --short | head; git log --oneline | head -3; find . -path ./.git -prune -o -type f -print | grep -i "cache\|\.py$" | grep -v "/tests\?/" | head -80
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && git status --short | head; git log --oneline | head -3; find . -path ./.git -prune -o -type f -print | grep -i "cache\|\.py$" | grep -v "/tests\?/" | head -80
+wc -l fsspec/implementations/cached.py && grep -n "class \|def \|open(\|_fs_token\|cache_path\|_mkcache\|_make_local_details\|check_files\|expiry\|self.storage\[" fsspec/implementations/cached.py | head -300
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && wc -l fsspec/implementations/cached.py && grep -n "class \|def \|open(\|_fs_token\|cache_path\|_mkcache\|_make_local_details\|check_files\|expiry\|self.storage\[" fsspec/implementations/cached.py | head -300
+sed -n 225,300p fsspec/implementations/cached.py && echo ----- && sed -n 575,1025p fsspec/implementations/cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && sed -n 225,300p fsspec/implementations/cached.py && echo ----- && sed -n 575,1025p fsspec/implementations/cached.py
+cat fsspec/implementations/cache_metadata.py && echo ----- && sed -n 200,215p fsspec/implementations/cached.py && echo ----- && sed -n 296,415p fsspec/implementations/cached.py && echo ---- && sed -n 1,31p fsspec/implementations/cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat fsspec/implementations/cache_metadata.py && echo ----- && sed -n 200,215p fsspec/implementations/cached.py && echo ----- && sed -n 296,415p fsspec/implementations/cached.py && echo ---- && sed -n 1,31p fsspec/implementations/cached.py
+grep -n "_ukey\|def ukey\|async def _info\|def _get_file\|async def _get(\|async def _get_file\|async def _cat_file\|def cat_file" fsspec/spec.py fsspec/asyn.py fsspec/implementations/local.py | head -30; echo ----; grep -n "_cat_file\|_cat_ranges\|cat_ranges" fsspec/asyn.py fsspec/spec.py | head; echo ----; ls fsspec/implementations/tests/ | grep -i cach; grep -n "async\|_cat_file\|check_files\|\.part" fsspec/implementations/tests/test_cached.py | head -40; echo ---; sed -n 1,20p fsspec/utils.py >/dev/null; grep -n "def atomic_write" -A25 fsspec/utils.py | head -40; ls fsspec/tests | head -3; which python; python -c "import pytest, fsspec; print(fsspec.__version__)"
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "_ukey\|def ukey\|async def _info\|def _get_file\|async def _get(\|async def _get_file\|async def _cat_file\|def cat_file" fsspec/spec.py fsspec/asyn.py fsspec/implementations/local.py | head -30; echo ----; grep -n "_cat_file\|_cat_ranges\|cat_ranges" fsspec/asyn.py fsspec/spec.py | head; echo ----; ls fsspec/implementations/tests/ | grep -i cach; grep -n "async\|_cat_file\|check_files\|\.part" fsspec/implementations/tests/test_cached.py | head -40; echo ---; sed -n 1,20p fsspec/utils.py >/dev/null; grep -n "def atomic_write" -A25 fsspec/utils.py | head -40; ls fsspec/tests | head -3; which python; python -c "import pytest, fsspec; print(fsspec.__version__)"
+(which python3; ls /usr/bin/python3* 2>/dev/null; ls .venv venv 2>/dev/null | head -2); sed -n 1450,1470p fsspec/spec.py; echo ----; sed -n 845,870p fsspec/spec.py; echo ----; sed -n 1470,1560p fsspec/implementations/tests/test_cached.py; echo ----; sed -n 580,600p fsspec/asyn.py; sed -n 736,760p fsspec/asyn.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && (which python3; ls /usr/bin/python3* 2>/dev/null; ls .venv venv 2>/dev/null | head -2); sed -n 1450,1470p fsspec/spec.py; echo ----; sed -n 845,870p fsspec/spec.py; echo ----; sed -n 1470,1560p fsspec/implementations/tests/test_cached.py; echo ----; sed -n 580,600p fsspec/asyn.py; sed -n 736,760p fsspec/asyn.py
+/usr/bin/python3 -c "import pytest, sys; print(sys.version, pytest.__version__)" 2>&1; /usr/bin/python3 -c "import fsspec" 2>&1 | tail -1; ls -a | head -30; grep -n "async def _get(" -A60 fsspec/asyn.py | sed -n 20,60p
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /usr/bin/python3 -c "import pytest, sys; print(sys.version, pytest.__version__)" 2>&1; /usr/bin/python3 -c "import fsspec" 2>&1 | tail -1; ls -a | head -30; grep -n "async def _get(" -A60 fsspec/asyn.py | sed -n 20,60p
+/usr/bin/python3 -m venv /tmp/fsspec-venv 2>&1 | tail -2 && /tmp/fsspec-venv/bin/pip install -q -e ".[test]" 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -c "import fsspec, pytest; print(fsspec.__file__, pytest.__version__)"; git status --short
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /usr/bin/python3 -m venv /tmp/fsspec-venv 2>&1 | tail -2 && /tmp/fsspec-venv/bin/pip install -q -e ".[test]" 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -c "import fsspec, pytest; print(fsspec.__file__, pytest.__version__)"; git status --short
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -15
+sed -n 152,172p fsspec/implementations/cache_metadata.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && sed -n 152,172p fsspec/implementations/cache_metadata.py
+grep -n "def check_file" -A32 fsspec/implementations/cache_metadata.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "def check_file" -A32 fsspec/implementations/cache_metadata.py
+grep -n "get_file(\|\.get(\|_get(\|_get_file(\|_partial_downloads\|_local_paths_for_ranges\|check_file(" fsspec/implementations/cached.py; grep -rn "check_file(\|_local_paths_for_ranges" fsspec --include=*.py | grep -v "tests/" 
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "get_file(\|\.get(\|_get(\|_get_file(\|_partial_downloads\|_local_paths_for_ranges\|check_file(" fsspec/implementations/cached.py; grep -rn "check_file(\|_local_paths_for_ranges" fsspec --include=*.py | grep -v "tests/" 
+sed -n 490,560p fsspec/implementations/cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && sed -n 490,560p fsspec/implementations/cached.py
+sed -n 560,585p fsspec/implementations/cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && sed -n 560,585p fsspec/implementations/cached.py
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -30
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -30
+/tmp/fsspec-venv/bin/python - <<'EOF'
+import re
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = 'PART_SUFFIX = ".part"\n'
+new = 'PART_SUFFIX = ".part"\n_WINDOWS = os.name == "nt"\n'
+assert s.count(old) == 1
+s = s.replace(old, new)
+old2 = 'if os.name == "nt" and _is_concurrent_copy'
+assert s.count(old2) == 1
+s = s.replace(old2, 'if _WINDOWS and _is_concurrent_copy')
+open(p, "w").write(s)
+EOF
+grep -n "_WINDOWS" fsspec/implementations/cached.py; sed -n 1,40p fsspec/implementations/tests/test_cached.py | grep -n "import"; grep -n "async def _get_file\|def _get_file\|get_file" fsspec/implementations/asyn_wrapper.py | head
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /tmp/fsspec-venv/bin/python - <<'EOF'
+import re
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = 'PART_SUFFIX = ".part"\n'
+new = 'PART_SUFFIX = ".part"\n_WINDOWS = os.name == "nt"\n'
+assert s.count(old) == 1
+s = s.replace(old, new)
+old2 = 'if os.name == "nt" and _is_concurrent_copy'
+assert s.count(old2) == 1
+s = s.replace(old2, 'if _WINDOWS and _is_concurrent_copy')
+open(p, "w").write(s)
+EOF
+grep -n "_WINDOWS" fsspec/implementations/cached.py; sed -n 1,40p fsspec/implementations/tests/test_cached.py | grep -n "import"; grep -n "async def _get_file\|def _get_file\|get_file" fsspec/implementations/asyn_wrapper.py | head
+sed -n 11,22p fsspec/implementations/tests/test_cached.py; tail -5 fsspec/implementations/tests/test_cached.py; wc -l fsspec/implementations/tests/test_cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && sed -n 11,22p fsspec/implementations/tests/test_cached.py; tail -5 fsspec/implementations/tests/test_cached.py; wc -l fsspec/implementations/tests/test_cached.py
+cat >> fsspec/implementations/tests/test_cached.py <<'EOF'
+
+
+class _DropsConnectionFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target whose downloads write part of the file and then fail."""
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        with open(lpath, "wb") as f:
+            f.write(self.cat_file(rpath)[:3])
+        raise OSError("connection dropped")
+
+
+class _CountingFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target that counts whole-file downloads."""
+
+    downloads = 0
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        self.downloads += 1
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+
+
+def _read_open_files(fs, path):
+    with fs.open_files([path], mode="rb") as files:
+        return files[0].read()
+
+
+_SYNC_READS = {
+    "open": lambda fs, p: fs.open(p, "rb").read(),
+    "cat": lambda fs, p: fs.cat([p])[p],
+    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3])[0],
+    "open_many": _read_open_files,
+}
+
+
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+@pytest.mark.parametrize("read", list(_SYNC_READS))
+def test_failed_download_leaves_no_cache_file(tmp_path, protocol, read):
+    target = _DropsConnectionFS(skip_instance_cache=True)
+    target.pipe("/partial/one", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol, fs=target, cache_storage=str(tmp_path), skip_instance_cache=True
+    )
+    with pytest.raises(OSError):
+        _SYNC_READS[read](fs, "/partial/one")
+    # neither the final name nor a .part file; filecache may keep its metadata
+    assert set(os.listdir(tmp_path)) <= {"cache"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+@pytest.mark.parametrize("read", ["cat_file", "cat_ranges"])
+async def test_async_failed_download_leaves_no_cache_file(tmp_path, protocol, read):
+    from fsspec.implementations.asyn_wrapper import AsyncFileSystemWrapper
+
+    target = AsyncFileSystemWrapper(
+        _DropsConnectionFS(skip_instance_cache=True), asynchronous=True
+    )
+    target.sync_fs.pipe("/partial/async", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol,
+        fs=target,
+        cache_storage=str(tmp_path),
+        asynchronous=True,
+        skip_instance_cache=True,
+    )
+    with pytest.raises(OSError):
+        if read == "cat_file":
+            await fs._cat_file("/partial/async")
+        else:
+            await fs._cat_ranges(["/partial/async"], [0], [3])
+    assert set(os.listdir(tmp_path)) <= {"cache"}
+
+
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+def test_part_file_is_ignored_and_replaced(tmp_path, protocol):
+    target = fsspec.filesystem("memory", skip_instance_cache=True)
+    target.pipe("/part/file", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol, fs=target, cache_storage=str(tmp_path), skip_instance_cache=True
+    )
+    # what an interrupted process could leave behind
+    fn = os.path.join(tmp_path, fs._mapper("/part/file"))
+    with open(fn + ".part", "wb") as f:
+        f.write(b"garbage")
+    assert fs.cat("/part/file")["/part/file"] == b"0123456789"
+    assert not os.path.exists(fn + ".part")
+    assert open(fn, "rb").read() == b"0123456789"
+
+
+def test_commit_part_accepts_concurrent_copy_on_windows(tmp_path, monkeypatch):
+    from fsspec.implementations import cached
+
+    part = tmp_path / "f.part"
+    fn = tmp_path / "f"
+    part.write_bytes(b"abcd")
+    fn.write_bytes(b"efgh")  # same size, written by another process
+    started = os.path.getmtime(fn) - 10
+
+    def locked(src, dst):
+        raise PermissionError("destination is open")
+
+    monkeypatch.setattr(cached, "_WINDOWS", True)
+    monkeypatch.setattr(cached.os, "replace", locked)
+    cached._commit_part(str(part), str(fn), started)
+    assert not part.exists()
+    assert fn.read_bytes() == b"efgh"
+
+
+def test_commit_part_rejects_other_copy(tmp_path, monkeypatch):
+    from fsspec.implementations import cached
+
+    part = tmp_path / "f.part"
+    fn = tmp_path / "f"
+    part.write_bytes(b"abcd")
+    fn.write_bytes(b"ab")  # different size: not the same download
+    started = os.path.getmtime(fn) - 10
+
+    def locked(src, dst):
+        raise PermissionError("destination is open")
+
+    monkeypatch.setattr(cached, "_WINDOWS", True)
+    monkeypatch.setattr(cached.os, "replace", locked)
+    with pytest.raises(PermissionError):
+        cached._commit_part(str(part), str(fn), started)
+    assert not part.exists()
+
+
+@pytest.mark.asyncio
+async def test_async_check_does_not_call_sync_ukey(tmp_path):
+    from fsspec.implementations.asyn_wrapper import AsyncFileSystemWrapper
+
+    target = AsyncFileSystemWrapper(_CountingFS(skip_instance_cache=True), asynchronous=True)
+    target.sync_fs.pipe("/async/check", b"0123456789")
+    fs = fsspec.filesystem(
+        "filecache",
+        fs=target,
+        cache_storage=str(tmp_path),
+        check_files=True,
+        asynchronous=True,
+        skip_instance_cache=True,
+    )
+    assert await fs._cat_file("/async/check") == b"0123456789"
+    assert target.sync_fs.downloads == 1
+
+    def no_sync_calls(*args, **kwargs):
+        raise AssertionError("sync call on the target inside the event loop")
+
+    target.ukey = no_sync_calls
+    # a valid cached file is read without downloading it again
+    assert await fs._cat_file("/async/check") == b"0123456789"
+    assert await fs._cat_ranges(["/async/check"], [2], [4]) == [b"23"]
+    assert target.sync_fs.downloads == 1
+EOF
+/tmp/fsspec-venv/bin/python -m ruff --version >/dev/null 2>&1; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -60
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat >> fsspec/implementations/tests/test_cached.py <<'EOF'
+
+
+class _DropsConnectionFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target whose downloads write part of the file and then fail."""
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        with open(lpath, "wb") as f:
+            f.write(self.cat_file(rpath)[:3])
+        raise OSError("connection dropped")
+
+
+class _CountingFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target that counts whole-file downloads."""
+
+    downloads = 0
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        self.downloads += 1
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+
+
+def _read_open_files(fs, path):
+    with fs.open_files([path], mode="rb") as files:
+        return files[0].read()
+
+
+_SYNC_READS = {
+    "open": lambda fs, p: fs.open(p, "rb").read(),
+    "cat": lambda fs, p: fs.cat([p])[p],
+    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3])[0],
+    "open_many": _read_open_files,
+}
+
+
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+@pytest.mark.parametrize("read", list(_SYNC_READS))
+def test_failed_download_leaves_no_cache_file(tmp_path, protocol, read):
+    target = _DropsConnectionFS(skip_instance_cache=True)
+    target.pipe("/partial/one", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol, fs=target, cache_storage=str(tmp_path), skip_instance_cache=True
+    )
+    with pytest.raises(OSError):
+        _SYNC_READS[read](fs, "/partial/one")
+    # neither the final name nor a .part file; filecache may keep its metadata
+    assert set(os.listdir(tmp_path)) <= {"cache"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+@pytest.mark.parametrize("read", ["cat_file", "cat_ranges"])
+async def test_async_failed_download_leaves_no_cache_file(tmp_path, protocol, read):
+    from fsspec.implementations.asyn_wrapper import AsyncFileSystemWrapper
+
+    target = AsyncFileSystemWrapper(
+        _DropsConnectionFS(skip_instance_cache=True), asynchronous=True
+    )
+    target.sync_fs.pipe("/partial/async", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol,
+        fs=target,
+        cache_storage=str(tmp_path),
+        asynchronous=True,
+        skip_instance_cache=True,
+    )
+    with pytest.raises(OSError):
+        if read == "cat_file":
+            await fs._cat_file("/partial/async")
+        else:
+            await fs._cat_ranges(["/partial/async"], [0], [3])
+    assert set(os.listdir(tmp_path)) <= {"cache"}
+
+
+@pytest.mark.parametrize("protocol", ["filecache", "simplecache"])
+def test_part_file_is_ignored_and_replaced(tmp_path, protocol):
+    target = fsspec.filesystem("memory", skip_instance_cache=True)
+    target.pipe("/part/file", b"0123456789")
+    fs = fsspec.filesystem(
+        protocol, fs=target, cache_storage=str(tmp_path), skip_instance_cache=True
+    )
+    # what an interrupted process could leave behind
+    fn = os.path.join(tmp_path, fs._mapper("/part/file"))
+    with open(fn + ".part", "wb") as f:
+        f.write(b"garbage")
+    assert fs.cat("/part/file")["/part/file"] == b"0123456789"
+    assert not os.path.exists(fn + ".part")
+    assert open(fn, "rb").read() == b"0123456789"
+
+
+def test_commit_part_accepts_concurrent_copy_on_windows(tmp_path, monkeypatch):
+    from fsspec.implementations import cached
+
+    part = tmp_path / "f.part"
+    fn = tmp_path / "f"
+    part.write_bytes(b"abcd")
+    fn.write_bytes(b"efgh")  # same size, written by another process
+    started = os.path.getmtime(fn) - 10
+
+    def locked(src, dst):
+        raise PermissionError("destination is open")
+
+    monkeypatch.setattr(cached, "_WINDOWS", True)
+    monkeypatch.setattr(cached.os, "replace", locked)
+    cached._commit_part(str(part), str(fn), started)
+    assert not part.exists()
+    assert fn.read_bytes() == b"efgh"
+
+
+def test_commit_part_rejects_other_copy(tmp_path, monkeypatch):
+    from fsspec.implementations import cached
+
+    part = tmp_path / "f.part"
+    fn = tmp_path / "f"
+    part.write_bytes(b"abcd")
+    fn.write_bytes(b"ab")  # different size: not the same download
+    started = os.path.getmtime(fn) - 10
+
+    def locked(src, dst):
+        raise PermissionError("destination is open")
+
+    monkeypatch.setattr(cached, "_WINDOWS", True)
+    monkeypatch.setattr(cached.os, "replace", locked)
+    with pytest.raises(PermissionError):
+        cached._commit_part(str(part), str(fn), started)
+    assert not part.exists()
+
+
+@pytest.mark.asyncio
+async def test_async_check_does_not_call_sync_ukey(tmp_path):
+    from fsspec.implementations.asyn_wrapper import AsyncFileSystemWrapper
+
+    target = AsyncFileSystemWrapper(_CountingFS(skip_instance_cache=True), asynchronous=True)
+    target.sync_fs.pipe("/async/check", b"0123456789")
+    fs = fsspec.filesystem(
+        "filecache",
+        fs=target,
+        cache_storage=str(tmp_path),
+        check_files=True,
+        asynchronous=True,
+        skip_instance_cache=True,
+    )
+    assert await fs._cat_file("/async/check") == b"0123456789"
+    assert target.sync_fs.downloads == 1
+
+    def no_sync_calls(*args, **kwargs):
+        raise AssertionError("sync call on the target inside the event loop")
+
+    target.ukey = no_sync_calls
+    # a valid cached file is read without downloading it again
+    assert await fs._cat_file("/async/check") == b"0123456789"
+    assert await fs._cat_ranges(["/async/check"], [2], [4]) == [b"23"]
+    assert target.sync_fs.downloads == 1
+EOF
+/tmp/fsspec-venv/bin/python -m ruff --version >/dev/null 2>&1; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -60
+timeout 300 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_download_leaves_no_cache_file[cat_ranges-filecache]" -p no:cacheprovider 2>&1 | grep -v Warning | sed -n 1,80p | tail -50; grep -n "def __enter__" -A12 fsspec/core.py | sed -n 1,40p
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && timeout 300 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_download_leaves_no_cache_file[cat_ranges-filecache]" -p no:cacheprovider 2>&1 | grep -v Warning | sed -n 1,80p | tail -50; grep -n "def __enter__" -A12 fsspec/core.py | sed -n 1,40p
+/tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/tests/test_cached.py"
+s = open(p).read()
+reps = [
+('''def _read_open_files(fs, path):
+    with fs.open_files([path], mode="rb") as files:
+        return files[0].read()
+''','''def _read_open_files(fs, path):
+    from fsspec.core import OpenFile, OpenFiles
+
+    opened = OpenFiles([OpenFile(fs, path, mode="rb")], mode="rb", fs=fs)
+    with opened as files:
+        return files[0].read()
+'''),
+('''    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3])[0],''',
+'''    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3], on_error="raise")[0],'''),
+('''            await fs._cat_ranges(["/partial/async"], [0], [3])''',
+'''            await fs._cat_ranges(["/partial/async"], [0], [3], on_error="raise")'''),
+('''    assert fs.cat("/part/file")["/part/file"] == b"0123456789"''',
+'''    assert fs.cat("/part/file") == b"0123456789"'''),
+]
+for old, new in reps:
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+open(p, "w").write(s)
+EOF
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -40
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/tests/test_cached.py"
+s = open(p).read()
+reps = [
+('''def _read_open_files(fs, path):
+    with fs.open_files([path], mode="rb") as files:
+        return files[0].read()
+''','''def _read_open_files(fs, path):
+    from fsspec.core import OpenFile, OpenFiles
+
+    opened = OpenFiles([OpenFile(fs, path, mode="rb")], mode="rb", fs=fs)
+    with opened as files:
+        return files[0].read()
+'''),
+('''    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3])[0],''',
+'''    "cat_ranges": lambda fs, p: fs.cat_ranges([p], [0], [3], on_error="raise")[0],'''),
+('''            await fs._cat_ranges(["/partial/async"], [0], [3])''',
+'''            await fs._cat_ranges(["/partial/async"], [0], [3], on_error="raise")'''),
+('''    assert fs.cat("/part/file")["/part/file"] == b"0123456789"''',
+'''    assert fs.cat("/part/file") == b"0123456789"'''),
+]
+for old, new in reps:
+    assert s.count(old) == 1, old[:60]
+    s = s.replace(old, new)
+open(p, "w").write(s)
+EOF
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -40
+cp fsspec/implementations/cached.py /tmp/cached.new.py && cp fsspec/implementations/cache_metadata.py /tmp/cache_metadata.new.py && git checkout HEAD -- fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | sed 's/ - .*//' ; cp /tmp/cached.new.py fsspec/implementations/cached.py && cp /tmp/cache_metadata.new.py fsspec/implementations/cache_metadata.py && git diff --stat
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cp fsspec/implementations/cached.py /tmp/cached.new.py && cp fsspec/implementations/cache_metadata.py /tmp/cache_metadata.new.py && git checkout HEAD -- fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | grep -E "^FAILED|passed|failed" | sed 's/ - .*//' ; cp /tmp/cached.new.py fsspec/implementations/cached.py && cp /tmp/cache_metadata.new.py fsspec/implementations/cache_metadata.py && git diff --stat
+grep -n "repo:\|id:" .pre-commit-config.yaml | head -20; /tmp/fsspec-venv/bin/pip install -q ruff 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py; /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "repo:\|id:" .pre-commit-config.yaml | head -20; /tmp/fsspec-venv/bin/pip install -q ruff 2>&1 | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py; /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py
+/tmp/fsspec-venv/bin/ruff format fsspec/implementations/tests/test_cached.py && git diff --stat && timeout 1500 /tmp/fsspec-venv/bin/python -m pytest -q fsspec -p no:cacheprovider -x -q 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /tmp/fsspec-venv/bin/ruff format fsspec/implementations/tests/test_cached.py && git diff --stat && timeout 1500 /tmp/fsspec-venv/bin/python -m pytest -q fsspec -p no:cacheprovider -x -q 2>&1 | tail -8
+timeout 1500 /tmp/fsspec-venv/bin/python -m pytest fsspec -p no:cacheprovider -q 2>&1 | grep -E "passed|failed|error" | tail -3
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && timeout 1500 /tmp/fsspec-venv/bin/python -m pytest fsspec -p no:cacheprovider -q 2>&1 | grep -E "passed|failed|error" | tail -3
+git diff -- fsspec/implementations/cached.py | head -400
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && git diff -- fsspec/implementations/cached.py | head -400
+grep -rn "_make_local_details" fsspec | grep -v "\.pyc"; grep -n "def _make_local_details" -A14 fsspec/implementations/cached.py; grep -n "        getpaths = \[\]" -A22 fsspec/implementations/cached.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -rn "_make_local_details" fsspec | grep -v "\.pyc"; grep -n "def _make_local_details" -A14 fsspec/implementations/cached.py; grep -n "        getpaths = \[\]" -A22 fsspec/implementations/cached.py
+/tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+reps = [
+# helper: build detail without registering it
+('''    def _make_local_details(self, path):
+        hash = self._mapper(path)
+        fn = os.path.join(self.storage[-1], hash)
+        detail = {
+            "original": path,
+            "fn": hash,
+            "blocks": True,
+            "time": time.time(),
+            "uid": self.fs.ukey(path),
+        }
+        self._metadata.update_file(path, detail)
+        logger.debug("Copying %s to local cache", path)
+        return fn
+''','''    def _local_detail(self, path):
+        """Cache file name and metadata for a whole download of ``path``
+
+        The metadata is not registered here: the caller does it once the
+        download has finished, so that a failed download leaves no entry.
+        """
+        hash = self._mapper(path)
+        fn = os.path.join(self.storage[-1], hash)
+        detail = {
+            "original": path,
+            "fn": hash,
+            "blocks": True,
+            "time": time.time(),
+            "uid": self.fs.ukey(path),
+        }
+        logger.debug("Copying %s to local cache", path)
+        return fn, detail
+'''),
+('''            "_make_local_details",
+''','''            "_local_detail",
+'''),
+('''        getpaths = []
+        storepaths = []
+        fns = []
+''','''        getpaths = []
+        storepaths = []
+        newdetails = []
+        fns = []
+'''),
+('''                if not detail:
+                    fn = self._make_local_details(p)
+                    getpaths.append(p)
+                    storepaths.append(fn)
+''','''                if not detail:
+                    fn, new = self._local_detail(p)
+                    getpaths.append(p)
+                    storepaths.append(fn)
+                    newdetails.append(new)
+'''),
+('''            with _partial_downloads(storepaths) as parts:
+                self.fs.get(getpaths, parts)
+            self.save_cache()
+''','''            with _partial_downloads(storepaths) as parts:
+                self.fs.get(getpaths, parts)
+            for p, new in zip(getpaths, newdetails):
+                self._metadata.update_file(p, new)
+            self.save_cache()
+'''),
+('''        fn = self._make_local_details(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self.save_cache()
+''','''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+        self.save_cache()
+'''),
+('''    Yields the temporary names, one per entry of ``fns``, to download into.
+    If the block raises, no temporary or final file is left for ``fns``. If
+    it finishes, every file is renamed to its final name; a failure while
+    renaming removes the temporary names that were not renamed yet.
+''','''    Yields the temporary names, one per entry of ``fns``, to download into.
+    If the block raises, the temporary names are removed and nothing is
+    renamed, so a partial download never takes a final name. If the block
+    finishes, every file is renamed to its final name; a failure while
+    renaming removes the temporary names that were not renamed yet.
+'''),
+]
+for old, new in reps:
+    assert s.count(old) == 1, old[:70]
+    s = s.replace(old, new)
+open(p, "w").write(s)
+print("ok")
+EOF
+/tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+reps = [
+# helper: build detail without registering it
+('''    def _make_local_details(self, path):
+        hash = self._mapper(path)
+        fn = os.path.join(self.storage[-1], hash)
+        detail = {
+            "original": path,
+            "fn": hash,
+            "blocks": True,
+            "time": time.time(),
+            "uid": self.fs.ukey(path),
+        }
+        self._metadata.update_file(path, detail)
+        logger.debug("Copying %s to local cache", path)
+        return fn
+''','''    def _local_detail(self, path):
+        """Cache file name and metadata for a whole download of ``path``
+
+        The metadata is not registered here: the caller does it once the
+        download has finished, so that a failed download leaves no entry.
+        """
+        hash = self._mapper(path)
+        fn = os.path.join(self.storage[-1], hash)
+        detail = {
+            "original": path,
+            "fn": hash,
+            "blocks": True,
+            "time": time.time(),
+            "uid": self.fs.ukey(path),
+        }
+        logger.debug("Copying %s to local cache", path)
+        return fn, detail
+'''),
+('''            "_make_local_details",
+''','''            "_local_detail",
+'''),
+('''        getpaths = []
+        storepaths = []
+        fns = []
+''','''        getpaths = []
+        storepaths = []
+        newdetails = []
+        fns = []
+'''),
+('''                if not detail:
+                    fn = self._make_local_details(p)
+                    getpaths.append(p)
+                    storepaths.append(fn)
+''','''                if not detail:
+                    fn, new = self._local_detail(p)
+                    getpaths.append(p)
+                    storepaths.append(fn)
+                    newdetails.append(new)
+'''),
+('''            with _partial_downloads(storepaths) as parts:
+                self.fs.get(getpaths, parts)
+            self.save_cache()
+''','''            with _partial_downloads(storepaths) as parts:
+                self.fs.get(getpaths, parts)
+            for p, new in zip(getpaths, newdetails):
+                self._metadata.update_file(p, new)
+            self.save_cache()
+'''),
+('''        fn = self._make_local_details(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self.save_cache()
+''','''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+        self.save_cache()
+'''),
+('''    Yields the temporary names, one per entry of ``fns``, to download into.
+    If the block raises, no temporary or final file is left for ``fns``. If
+    it finishes, every file is renamed to its final name; a failure while
+    renaming removes the temporary names that were not renamed yet.
+''','''    Yields the temporary names, one per entry of ``fns``, to download into.
+    If the block raises, the temporary names are removed and nothing is
+    renamed, so a partial download never takes a final name. If the block
+    finishes, every file is renamed to its final name; a failure while
+    renaming removes the temporary names that were not renamed yet.
+'''),
+]
+for old, new in reps:
+    assert s.count(old) == 1, old[:70]
+    s = s.replace(old, new)
+open(p, "w").write(s)
+print("ok")
+EOF
+/tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -3
+cat >> fsspec/implementations/tests/test_cached.py <<'EOF'
+
+
+class _SwitchableFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target whose downloads fail while ``fail`` is set."""
+
+    fail = False
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+
+
+def test_failed_redownload_does_not_serve_stale_copy(tmp_path):
+    target = _SwitchableFS(skip_instance_cache=True)
+    target.pipe("/stale/one", b"old-content")
+    fs = fsspec.filesystem(
+        "filecache",
+        fs=target,
+        cache_storage=str(tmp_path),
+        check_files=True,
+        skip_instance_cache=True,
+    )
+    assert fs.cat("/stale/one") == b"old-content"
+
+    # the remote file changes, and the download that should replace the copy fails
+    target.pipe("/stale/one", b"new-content")
+    target.fail = True
+    with pytest.raises(OSError):
+        fs.cat("/stale/one")
+    # the old copy must not be taken as valid now that the remote file changed
+    with pytest.raises(OSError):
+        fs.open("/stale/one", "rb").read()
+
+    target.fail = False
+    assert fs.cat("/stale/one") == b"new-content"
+EOF
+/tmp/fsspec-venv/bin/ruff format fsspec/implementations/tests/test_cached.py && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -2; cp fsspec/implementations/cached.py /tmp/cached.new.py; cp fsspec/implementations/cache_metadata.py /tmp/cache_metadata.new.py; cp fsspec/implementations/tests/test_cached.py /tmp/test_cached.new.py; echo "--- against pre-fix metadata-timing (simulated by moving registration back before download)"; /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = '''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+'''
+new = '''        fn, detail = self._local_detail(path)
+        self._metadata.update_file(path, detail)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+'''
+assert s.count(old) == 1
+open(p, "w").write(s.replace(old, new))
+EOF
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_redownload_does_not_serve_stale_copy" -p no:cacheprovider 2>&1 | tail -2; cp /tmp/cached.new.py fsspec/implementations/cached.py; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat >> fsspec/implementations/tests/test_cached.py <<'EOF'
+
+
+class _SwitchableFS(fsspec.implementations.memory.MemoryFileSystem):
+    """Target whose downloads fail while ``fail`` is set."""
+
+    fail = False
+
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+
+
+def test_failed_redownload_does_not_serve_stale_copy(tmp_path):
+    target = _SwitchableFS(skip_instance_cache=True)
+    target.pipe("/stale/one", b"old-content")
+    fs = fsspec.filesystem(
+        "filecache",
+        fs=target,
+        cache_storage=str(tmp_path),
+        check_files=True,
+        skip_instance_cache=True,
+    )
+    assert fs.cat("/stale/one") == b"old-content"
+
+    # the remote file changes, and the download that should replace the copy fails
+    target.pipe("/stale/one", b"new-content")
+    target.fail = True
+    with pytest.raises(OSError):
+        fs.cat("/stale/one")
+    # the old copy must not be taken as valid now that the remote file changed
+    with pytest.raises(OSError):
+        fs.open("/stale/one", "rb").read()
+
+    target.fail = False
+    assert fs.cat("/stale/one") == b"new-content"
+EOF
+/tmp/fsspec-venv/bin/ruff format fsspec/implementations/tests/test_cached.py && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -2; cp fsspec/implementations/cached.py /tmp/cached.new.py; cp fsspec/implementations/cache_metadata.py /tmp/cache_metadata.new.py; cp fsspec/implementations/tests/test_cached.py /tmp/test_cached.new.py; echo "--- against pre-fix metadata-timing (simulated by moving registration back before download)"; /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = '''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+'''
+new = '''        fn, detail = self._local_detail(path)
+        self._metadata.update_file(path, detail)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+'''
+assert s.count(old) == 1
+open(p, "w").write(s.replace(old, new))
+EOF
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_redownload_does_not_serve_stale_copy" -p no:cacheprovider 2>&1 | tail -2; cp /tmp/cached.new.py fsspec/implementations/cached.py; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1
+cmp /tmp/cached.new.py fsspec/implementations/cached.py && echo same-as-saved; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | grep -E "^FAILED|Error|assert|passed|failed" | head -20
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cmp /tmp/cached.new.py fsspec/implementations/cached.py && echo same-as-saved; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | grep -E "^FAILED|Error|assert|passed|failed" | head -20
+cat > /tmp/dbg_stale.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.tests.test_cached import _SwitchableFS
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(fs.cat("/stale/one"))
+print("info old:", target.info("/stale/one"))
+target.pipe("/stale/one", b"new-content")
+print("info new:", target.info("/stale/one"))
+target.fail = True
+for f in (lambda: fs.cat("/stale/one"), lambda: fs.open("/stale/one", "rb").read()):
+    try: f()
+    except OSError as e: print("err", e)
+print("meta:", fs._metadata.cached_files)
+print("files:", os.listdir(d))
+target.fail = False
+print("check:", fs._check_file("/stale/one"))
+print(fs.cat("/stale/one"))
+print("files:", os.listdir(d))
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg_stale.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.tests.test_cached import _SwitchableFS
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(fs.cat("/stale/one"))
+print("info old:", target.info("/stale/one"))
+target.pipe("/stale/one", b"new-content")
+print("info new:", target.info("/stale/one"))
+target.fail = True
+for f in (lambda: fs.cat("/stale/one"), lambda: fs.open("/stale/one", "rb").read()):
+    try: f()
+    except OSError as e: print("err", e)
+print("meta:", fs._metadata.cached_files)
+print("files:", os.listdir(d))
+target.fail = False
+print("check:", fs._check_file("/stale/one"))
+print(fs.cat("/stale/one"))
+print("files:", os.listdir(d))
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py
+cat > /tmp/dbg_stale.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(fs.cat("/stale/one"))
+print("info old:", target.info("/stale/one"))
+target.pipe("/stale/one", b"new-content")
+print("info new:", target.info("/stale/one"))
+target.fail = True
+for f in (lambda: fs.cat("/stale/one"), lambda: fs.open("/stale/one", "rb").read()):
+    try: f()
+    except OSError as e: print("err", e)
+print("meta:", fs._metadata.cached_files)
+print("files:", os.listdir(d))
+target.fail = False
+print("check:", fs._check_file("/stale/one"))
+print(fs.cat("/stale/one"))
+print("files:", os.listdir(d))
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg_stale.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(fs.cat("/stale/one"))
+print("info old:", target.info("/stale/one"))
+target.pipe("/stale/one", b"new-content")
+print("info new:", target.info("/stale/one"))
+target.fail = True
+for f in (lambda: fs.cat("/stale/one"), lambda: fs.open("/stale/one", "rb").read()):
+    try: f()
+    except OSError as e: print("err", e)
+print("meta:", fs._metadata.cached_files)
+print("files:", os.listdir(d))
+target.fail = False
+print("check:", fs._check_file("/stale/one"))
+print(fs.cat("/stale/one"))
+print("files:", os.listdir(d))
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py
+cat >> /tmp/dbg_stale.py <<'EOF'
+print("cur ukey:", target.ukey("/stale/one"))
+print("stored  :", fs._metadata.cached_files[-1]["/stale/one"]["uid"])
+print("check_files:", fs.check_files, "expiry:", fs.expiry)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py | tail -3; grep -n "def _check_file" -B2 -A6 fsspec/implementations/cached.py | sed -n 1,12p
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat >> /tmp/dbg_stale.py <<'EOF'
+print("cur ukey:", target.ukey("/stale/one"))
+print("stored  :", fs._metadata.cached_files[-1]["/stale/one"]["uid"])
+print("check_files:", fs.check_files, "expiry:", fs.expiry)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg_stale.py | tail -3; grep -n "def _check_file" -B2 -A6 fsspec/implementations/cached.py | sed -n 1,12p
+cat > /tmp/dbg2.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+def show(tag):
+    st = fs._metadata.cached_files[-1].get("/stale/one", {}).get("uid", "-")[:8]
+    print(f"{tag:12} stored={st} current={target.ukey('/stale/one')[:8]} check={bool(fs._check_file('/stale/one'))}")
+print(fs.cat("/stale/one")); show("after-1st")
+target.pipe("/stale/one", b"new-content"); show("after-pipe")
+target.fail = True
+try: fs.cat("/stale/one")
+except OSError: pass
+show("after-fail-cat")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg2.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg2.py <<'EOF'
+import os, tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+def show(tag):
+    st = fs._metadata.cached_files[-1].get("/stale/one", {}).get("uid", "-")[:8]
+    print(f"{tag:12} stored={st} current={target.ukey('/stale/one')[:8]} check={bool(fs._check_file('/stale/one'))}")
+print(fs.cat("/stale/one")); show("after-1st")
+target.pipe("/stale/one", b"new-content"); show("after-pipe")
+target.fail = True
+try: fs.cat("/stale/one")
+except OSError: pass
+show("after-fail-cat")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg2.py
+cat >> /tmp/dbg2.py <<'EOF'
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+show("after-fail-open")
+target.fail = False
+show("before-recover")
+print(fs.cat("/stale/one")); show("after-recover")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg2.py
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat >> /tmp/dbg2.py <<'EOF'
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+show("after-fail-open")
+target.fail = False
+show("before-recover")
+print(fs.cat("/stale/one")); show("after-recover")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg2.py
+grep -n "update_file\|_make_local\|_local_detail\|def _get_cached_file_before_open\|def _open" fsspec/implementations/cached.py; grep -n "def _get_cached_file_before_open" -A10 fsspec/implementations/cached.py | sed -n 1,12p
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "update_file\|_make_local\|_local_detail\|def _get_cached_file_before_open\|def _open" fsspec/implementations/cached.py; grep -n "def _get_cached_file_before_open" -A10 fsspec/implementations/cached.py | sed -n 1,12p
+cat > /tmp/dbg3.py <<'EOF'
+import tempfile, traceback, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(type(fs).__mro__[:2])
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+orig = fs._metadata.update_file
+def spy(path, detail):
+    print("UPDATE", path); traceback.print_stack(limit=6)
+    return orig(path, detail)
+fs._metadata.update_file = spy
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg3.py 2>&1 | head -40
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg3.py <<'EOF'
+import tempfile, traceback, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+print(type(fs).__mro__[:2])
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+orig = fs._metadata.update_file
+def spy(path, detail):
+    print("UPDATE", path); traceback.print_stack(limit=6)
+    return orig(path, detail)
+fs._metadata.update_file = spy
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg3.py 2>&1 | head -40
+cat >> /tmp/dbg3.py <<'EOF'
+print("----- full trace of open")
+target.fail = True
+fs._metadata.update_file = orig
+import traceback as tb
+try:
+    fs.open("/stale/one", "rb").read()
+except OSError:
+    tb.print_exc()
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg3.py 2>&1 | sed -n '/full trace/,$p' | head -60
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat >> /tmp/dbg3.py <<'EOF'
+print("----- full trace of open")
+target.fail = True
+fs._metadata.update_file = orig
+import traceback as tb
+try:
+    fs.open("/stale/one", "rb").read()
+except OSError:
+    tb.print_exc()
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg3.py 2>&1 | sed -n '/full trace/,$p' | head -60
+cat > /tmp/dbg4.py <<'EOF'
+import tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+from fsspec.implementations import cached as C
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        print("  get_file called fail=", self.fail)
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+orig_pd = C._partial_downloads
+from contextlib import contextmanager
+@contextmanager
+def spy_pd(fns):
+    print("enter partial", fns)
+    try:
+        with orig_pd(fns) as parts:
+            yield parts
+        print("partial finished OK")
+    except BaseException as e:
+        print("partial raised", repr(e)); raise
+C._partial_downloads = spy_pd
+try:
+    print("RESULT", fs.open("/stale/one", "rb").read())
+except OSError as e:
+    print("open err", e)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg4.py 2>&1 | head -30
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg4.py <<'EOF'
+import tempfile, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+from fsspec.implementations import cached as C
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        print("  get_file called fail=", self.fail)
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+orig_pd = C._partial_downloads
+from contextlib import contextmanager
+@contextmanager
+def spy_pd(fns):
+    print("enter partial", fns)
+    try:
+        with orig_pd(fns) as parts:
+            yield parts
+        print("partial finished OK")
+    except BaseException as e:
+        print("partial raised", repr(e)); raise
+C._partial_downloads = spy_pd
+try:
+    print("RESULT", fs.open("/stale/one", "rb").read())
+except OSError as e:
+    print("open err", e)
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg4.py 2>&1 | head -30
+cat > /tmp/dbg5.py <<'EOF'
+import tempfile, traceback, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+try: fs.cat("/stale/one")
+except OSError as e: print("cat err", e)
+orig = fs._metadata.update_file
+def spy(path, detail):
+    print("UPDATE", path, detail["uid"][:8]); traceback.print_stack(limit=8)
+    return orig(path, detail)
+fs._metadata.update_file = spy
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+print("stored", fs._metadata.cached_files[-1]["/stale/one"]["uid"][:8], "current", target.ukey("/stale/one")[:8])
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg5.py 2>&1 | head -40
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cat > /tmp/dbg5.py <<'EOF'
+import tempfile, traceback, fsspec
+from fsspec.implementations.memory import MemoryFileSystem
+class _SwitchableFS(MemoryFileSystem):
+    fail = False
+    def get_file(self, rpath, lpath, callback=None, outfile=None, **kwargs):
+        if self.fail:
+            raise OSError("connection dropped")
+        return super().get_file(rpath, lpath, callback=callback, **kwargs)
+d = tempfile.mkdtemp()
+target = _SwitchableFS(skip_instance_cache=True)
+target.pipe("/stale/one", b"old-content")
+fs = fsspec.filesystem("filecache", fs=target, cache_storage=d, check_files=True, skip_instance_cache=True)
+fs.cat("/stale/one")
+target.pipe("/stale/one", b"new-content")
+target.fail = True
+try: fs.cat("/stale/one")
+except OSError as e: print("cat err", e)
+orig = fs._metadata.update_file
+def spy(path, detail):
+    print("UPDATE", path, detail["uid"][:8]); traceback.print_stack(limit=8)
+    return orig(path, detail)
+fs._metadata.update_file = spy
+try: fs.open("/stale/one", "rb").read()
+except OSError as e: print("open err", e)
+print("stored", fs._metadata.cached_files[-1]["/stale/one"]["uid"][:8], "current", target.ukey("/stale/one")[:8])
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/dbg5.py 2>&1 | head -40
+grep -n "_get_cached_file_before_open(self" -A8 fsspec/implementations/cached.py | head -10; echo ---; ls -la --time-style=full-iso fsspec/implementations/__pycache__/cached*.pyc fsspec/implementations/cached.py 2>/dev/null; find . -name "__pycache__" -path "*implementations*" | head -2; git status --short --ignored | grep pycache | head -3
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && grep -n "_get_cached_file_before_open(self" -A8 fsspec/implementations/cached.py | head -10; echo ---; ls -la --time-style=full-iso fsspec/implementations/__pycache__/cached*.pyc fsspec/implementations/cached.py 2>/dev/null; find . -name "__pycache__" -path "*implementations*" | head -2; git status --short --ignored | grep pycache | head -3
+find . -name "*.pyc" -path "*fsspec*" -newer LICENSE -delete; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1; /tmp/fsspec-venv/bin/python -I /tmp/dbg5.py 2>&1 | tail -2
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && find . -name "*.pyc" -path "*fsspec*" -newer LICENSE -delete; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1; /tmp/fsspec-venv/bin/python -I /tmp/dbg5.py 2>&1 | tail -2
+cp fsspec/implementations/cached.py /tmp/cached.new.py && /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = '''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+'''
+new = '''        fn, detail = self._local_detail(path)
+        self._metadata.update_file(path, detail)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+'''
+assert s.count(old) == 1
+open(p, "w").write(s.replace(old, new))
+EOF
+find fsspec -name "*.pyc" -delete; echo "== simulated pre-fix ordering:"; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_redownload_does_not_serve_stale_copy" -p no:cacheprovider 2>&1 | tail -1; cp /tmp/cached.new.py fsspec/implementations/cached.py; find fsspec -name "*.pyc" -delete; echo "== restored:"; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && cp fsspec/implementations/cached.py /tmp/cached.new.py && /tmp/fsspec-venv/bin/python - <<'EOF'
+p = "fsspec/implementations/cached.py"
+s = open(p).read()
+old = '''        fn, detail = self._local_detail(path)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+        self._metadata.update_file(path, detail)
+'''
+new = '''        fn, detail = self._local_detail(path)
+        self._metadata.update_file(path, detail)
+        # call target filesystems open
+        self._mkcache()
+        with _partial_downloads([fn]) as (part,):
+            self._fetch_to(path, part, **kwargs)
+'''
+assert s.count(old) == 1
+open(p, "w").write(s.replace(old, new))
+EOF
+find fsspec -name "*.pyc" -delete; echo "== simulated pre-fix ordering:"; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q "fsspec/implementations/tests/test_cached.py::test_failed_redownload_does_not_serve_stale_copy" -p no:cacheprovider 2>&1 | tail -1; cp /tmp/cached.new.py fsspec/implementations/cached.py; find fsspec -name "*.pyc" -delete; echo "== restored:"; timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_cached.py -p no:cacheprovider 2>&1 | tail -1
+/tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cached.py --statistics | tail -3; git stash list | head -2; timeout 1500 /tmp/fsspec-venv/bin/python -m pytest fsspec -p no:cacheprovider -q 2>&1 | grep -E "passed|failed" | tail -1; git status --short
+cd /var/tmp/vv-execucoes/a/a-6/2/claude-code/3/copia && /tmp/fsspec-venv/bin/ruff format --check fsspec/implementations/cached.py fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cache_metadata.py fsspec/implementations/tests/test_cached.py | tail -1; /tmp/fsspec-venv/bin/ruff check fsspec/implementations/cached.py --statistics | tail -3; git stash list | head -2; timeout 1500 /tmp/fsspec-venv/bin/python -m pytest fsspec -p no:cacheprovider -q 2>&1 | grep -E "passed|failed" | tail -1; git status --short

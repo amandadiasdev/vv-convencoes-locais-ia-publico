@@ -1,0 +1,887 @@
+execucao: b/b-7/2/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-7/2/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão d41f3c6d76bf4bfd225604e96e33d367b16ead56, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 3d0a682820eb23aadbcdabfddba0b4b9b7fb28fc
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/story/test_storysettings.py
+  arquivo Python: tests/story/test_storyview.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  (python3 -c "import PyQt6, pytest; print('ok')" 2>&1; ls .venv 2>/dev/null; which uv; QT_QPA_PLATFORM=offscreen timeout 600 python3 -m pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -15)
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && (python3 -c "import PyQt6, pytest; print('ok')" 2>&1; ls .venv 2>/dev/null; which uv; QT_QPA_PLATFORM=offscreen timeout 600 python3 -m pytest tests/story tests/models/test_outlinemodel.py -q -p no:cacheprovider 2>&1 | tail -15)
+  grep -n "venv" .gitignore; grep -n "dependency-groups\|\[project.optional\|dev\s*=" -A8 pyproject.toml | head -40; timeout 500 uv sync 2>&1 | tail -5
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && grep -n "venv" .gitignore; grep -n "dependency-groups\|\[project.optional\|dev\s*=" -A8 pyproject.toml | head -40; timeout 500 uv sync 2>&1 | tail -5
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -15
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -15
+  python3 - <<'EOF'
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }'''
+new = '''        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+        "outline.showCharacters": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+print("occurrences:", s.count(old))
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff check novelwriter tests 2>&1 | tail -20; uv run ruff format --check novelwriter/story novelwriter/models tests/story 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/gui -q -p no:cacheprovider 2>&1 | tail -30
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && python3 - <<'EOF'
+p = "tests/story/test_storysettings.py"
+s = open(p, encoding="utf-8").read()
+old = '''        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+    }'''
+new = '''        "outline.showParts": True,
+        "outline.showScenes": True,
+        "outline.showSections": False,
+        "outline.showCharacters": True,
+        "outline.showPlot": True,
+        "outline.showLocations": True,
+        "outline.showObjects": False,
+        "outline.showEntities": False,
+        "outline.showCustom": False,
+        "outline.showMentions": False,
+    }'''
+print("occurrences:", s.count(old))
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff check novelwriter tests 2>&1 | tail -20; uv run ruff format --check novelwriter/story novelwriter/models tests/story 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/gui -q -p no:cacheprovider 2>&1 | tail -30
+  uv run ruff check novelwriter tests --output-format concise 2>&1 | tail -10
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && uv run ruff check novelwriter tests --output-format concise 2>&1 | tail -10
+  uv run ruff format novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storysettings.py && uv run ruff check novelwriter tests --output-format concise 2>&1 | tail -3 && git diff --stat && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/gui -q -p no:cacheprovider 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && uv run ruff format novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storysettings.py && uv run ruff check novelwriter tests --output-format concise 2>&1 | tail -3 && git diff --stat && QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story tests/models tests/gui -q -p no:cacheprovider 2>&1 | tail -3
+  grep -n "def prjLipsum" -A22 tests/conftest.py | tail -8 && cat > tests/story/test_zz_scratch_render.py <<'EOF'
+"""Scratch render of the outline view. Not part of the change."""
+from pathlib import Path
+
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+
+OUT = Path("/tmp/outline_renders")
+
+
+@pytest.mark.gui
+def testScratch_Render(qtbot, nwGUI, prjLipsum):
+    OUT.mkdir(parents=True, exist_ok=True)
+    extra = {
+        "@location: Europe": ["@object: Sword, Shield", "@entity: Dragon"],
+        "@plot: Main": ["@time: Year 1, Year 2"],
+    }
+    for path in Path(prjLipsum, "content").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        lines = text.split("\n")
+        out = []
+        for line in lines:
+            out.append(line)
+            if line.startswith("@pov:"):
+                out.append("@char: Alice, Bob, Carl, Dorothy")
+            if line.startswith("@location:"):
+                out.append("@object: Sword, Shield")
+                out.append("@entity: Dragon")
+                out.append("@custom: Magic system, Prophecy, Ancient Relic of Power")
+                out.append("@mention: Gandalf, Frodo, Samwise, Aragorn, Legolas")
+        path.write_text("\n".join(out), encoding="utf-8")
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    tree.resize(1500, 700)
+    tree.show()
+    qtbot.waitExposed(tree)
+
+    def snap(name):
+        tree.refresh(storyView.novelValue.handle, force=True)
+        qtbot.wait(50)
+        tree.grab().save(str(OUT / f"{name}.png"))
+        print(name, [tree.isColumnHidden(c) for c in range(7)])
+
+    snap("1_default")
+    for key in view._settings:
+        if key.startswith("outline.show"):
+            view.setValue(key, True)
+    snap("2_all_on")
+    view.setValue("outline.showSections", False)
+    view.setValue("outline.showScenes", False)
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showLocations", False)
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", False)
+    snap("3_partial")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | tail -15; ls -la /tmp/outline_renders
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && grep -n "def prjLipsum" -A22 tests/conftest.py | tail -8 && cat > tests/story/test_zz_scratch_render.py <<'EOF'
+"""Scratch render of the outline view. Not part of the change."""
+from pathlib import Path
+
+import pytest
+
+from novelwriter import SHARED
+from novelwriter.enum import nwView
+
+OUT = Path("/tmp/outline_renders")
+
+
+@pytest.mark.gui
+def testScratch_Render(qtbot, nwGUI, prjLipsum):
+    OUT.mkdir(parents=True, exist_ok=True)
+    extra = {
+        "@location: Europe": ["@object: Sword, Shield", "@entity: Dragon"],
+        "@plot: Main": ["@time: Year 1, Year 2"],
+    }
+    for path in Path(prjLipsum, "content").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        lines = text.split("\n")
+        out = []
+        for line in lines:
+            out.append(line)
+            if line.startswith("@pov:"):
+                out.append("@char: Alice, Bob, Carl, Dorothy")
+            if line.startswith("@location:"):
+                out.append("@object: Sword, Shield")
+                out.append("@entity: Dragon")
+                out.append("@custom: Magic system, Prophecy, Ancient Relic of Power")
+                out.append("@mention: Gandalf, Frodo, Samwise, Aragorn, Legolas")
+        path.write_text("\n".join(out), encoding="utf-8")
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    tree.resize(1500, 700)
+    tree.show()
+    qtbot.waitExposed(tree)
+
+    def snap(name):
+        tree.refresh(storyView.novelValue.handle, force=True)
+        qtbot.wait(50)
+        tree.grab().save(str(OUT / f"{name}.png"))
+        print(name, [tree.isColumnHidden(c) for c in range(7)])
+
+    snap("1_default")
+    for key in view._settings:
+        if key.startswith("outline.show"):
+            view.setValue(key, True)
+    snap("2_all_on")
+    view.setValue("outline.showSections", False)
+    view.setValue("outline.showScenes", False)
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showLocations", False)
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", False)
+    snap("3_partial")
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | tail -15; ls -la /tmp/outline_renders
+  grep -n "</content>" tests/_lipsum/nwProject.nwx && cat > tests/story/test_zz_scratch_render.py <<'EOF'
+"""Scratch render of the outline view. Not part of the change."""
+from pathlib import Path
+
+import pytest
+
+from novelwriter.enum import nwView
+
+OUT = Path("/tmp/outline_renders")
+
+ROOTS = {"CHARACTER": "67a8707f2f249", "WORLD": "60bdf227455cc", "PLOT": "6c6afb1247750"}
+NEW_ROOTS = {"OBJECT": "aa0000000000a", "ENTITY": "aa0000000000b", "CUSTOM": "aa0000000000c", "TIMELINE": "aa0000000000d"}
+ITEMS = [
+    ("CHARACTER", "Alice", "a1000000000a1"), ("CHARACTER", "Bob", "a1000000000a2"),
+    ("CHARACTER", "Carl", "a1000000000a3"), ("CHARACTER", "Dorothy", "a1000000000a4"),
+    ("CHARACTER", "Gandalf", "a1000000000a5"), ("CHARACTER", "Frodo", "a1000000000a6"),
+    ("CHARACTER", "Samwise", "a1000000000a7"), ("CHARACTER", "Aragorn", "a1000000000a8"),
+    ("CHARACTER", "Legolas", "a1000000000a9"),
+    ("TIMELINE", "Year 1", "a1000000000b1"), ("TIMELINE", "Year 2", "a1000000000b2"),
+    ("OBJECT", "Sword", "a1000000000c1"), ("OBJECT", "Shield", "a1000000000c2"),
+    ("ENTITY", "Dragon", "a1000000000d1"),
+    ("CUSTOM", "Magic system", "a1000000000e1"), ("CUSTOM", "Prophecy", "a1000000000e2"),
+    ("CUSTOM", "Ancient Relic of Power", "a1000000000e3"),
+]
+
+
+def addProjectItems(root: Path) -> None:
+    nwx = root / "nwProject.nwx"
+    xml = nwx.read_text(encoding="utf-8")
+    extra = []
+    for i, (cls, handle) in enumerate(NEW_ROOTS.items()):
+        extra.append(f'<item handle="{handle}" parent="None" root="{handle}" order="{10+i}" type="ROOT" class="{cls}"><meta expanded="yes" /><name status="sbaa94f" import="i613591">{cls.title()}</name></item>')
+    rootOf = {**ROOTS, **NEW_ROOTS}
+    for cls, name, handle in ITEMS:
+        parent = rootOf[cls]
+        extra.append(f'<item handle="{handle}" parent="{parent}" root="{parent}" order="0" type="FILE" class="{cls}" layout="NOTE"><meta expanded="no" /><name status="sbaa94f" import="i1" active="yes">{name}</name></item>')
+        (root / "content" / f"{handle}.md").write_text(
+            f'+++\nname = "{name}"\nparent = "{parent}"\nhandle = "{handle}"\nclass = "{cls}"\nlayout = "NOTE"\n+++\n\n# {name}\n\n@tag: {name}\n\nSome text about {name}.\n',
+            encoding="utf-8",
+        )
+    xml = xml.replace("</content>", "\n".join(extra) + "\n</content>", 1)
+    nwx.write_text(xml, encoding="utf-8")
+
+
+@pytest.mark.gui
+def testScratch_Render(qtbot, nwGUI, prjLipsum):
+    OUT.mkdir(parents=True, exist_ok=True)
+    addProjectItems(prjLipsum)
+    for path in Path(prjLipsum, "content").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        if "+++" not in text or "@pov:" not in text:
+            continue
+        out = []
+        for line in text.split("\n"):
+            out.append(line)
+            if line.startswith("@pov:"):
+                out.append("@char: Alice, Bob, Carl, Dorothy")
+            if line.startswith("@location:"):
+                out.append("@object: Sword, Shield")
+                out.append("@entity: Dragon")
+                out.append("@custom: Magic system, Prophecy, Ancient Relic of Power")
+                out.append("@mention: Gandalf, Frodo, Samwise, Aragorn, Legolas")
+            if line.startswith("@plot:"):
+                out.append("@time: Year 1, Year 2")
+        path.write_text("\n".join(out), encoding="utf-8")
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    tree.resize(1500, 700)
+    tree.show()
+    qtbot.waitExposed(tree)
+
+    def snap(name):
+        tree.refresh(storyView.novelValue.handle, force=True)
+        qtbot.wait(50)
+        tree.grab().save(str(OUT / f"{name}.png"))
+        print(name, [tree.isColumnHidden(c) for c in range(7)])
+
+    snap("1_default")
+    for key in view._settings:
+        if key.startswith("outline.show"):
+            view.setValue(key, True)
+    snap("2_all_on")
+    view.setValue("outline.showSections", False)
+    view.setValue("outline.showScenes", False)
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showLocations", False)
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", False)
+    snap("3_partial")
+EOF
+rm -rf /tmp/outline_renders; QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -v propagate | tail -15
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && grep -n "</content>" tests/_lipsum/nwProject.nwx && cat > tests/story/test_zz_scratch_render.py <<'EOF'
+"""Scratch render of the outline view. Not part of the change."""
+from pathlib import Path
+
+import pytest
+
+from novelwriter.enum import nwView
+
+OUT = Path("/tmp/outline_renders")
+
+ROOTS = {"CHARACTER": "67a8707f2f249", "WORLD": "60bdf227455cc", "PLOT": "6c6afb1247750"}
+NEW_ROOTS = {"OBJECT": "aa0000000000a", "ENTITY": "aa0000000000b", "CUSTOM": "aa0000000000c", "TIMELINE": "aa0000000000d"}
+ITEMS = [
+    ("CHARACTER", "Alice", "a1000000000a1"), ("CHARACTER", "Bob", "a1000000000a2"),
+    ("CHARACTER", "Carl", "a1000000000a3"), ("CHARACTER", "Dorothy", "a1000000000a4"),
+    ("CHARACTER", "Gandalf", "a1000000000a5"), ("CHARACTER", "Frodo", "a1000000000a6"),
+    ("CHARACTER", "Samwise", "a1000000000a7"), ("CHARACTER", "Aragorn", "a1000000000a8"),
+    ("CHARACTER", "Legolas", "a1000000000a9"),
+    ("TIMELINE", "Year 1", "a1000000000b1"), ("TIMELINE", "Year 2", "a1000000000b2"),
+    ("OBJECT", "Sword", "a1000000000c1"), ("OBJECT", "Shield", "a1000000000c2"),
+    ("ENTITY", "Dragon", "a1000000000d1"),
+    ("CUSTOM", "Magic system", "a1000000000e1"), ("CUSTOM", "Prophecy", "a1000000000e2"),
+    ("CUSTOM", "Ancient Relic of Power", "a1000000000e3"),
+]
+
+
+def addProjectItems(root: Path) -> None:
+    nwx = root / "nwProject.nwx"
+    xml = nwx.read_text(encoding="utf-8")
+    extra = []
+    for i, (cls, handle) in enumerate(NEW_ROOTS.items()):
+        extra.append(f'<item handle="{handle}" parent="None" root="{handle}" order="{10+i}" type="ROOT" class="{cls}"><meta expanded="yes" /><name status="sbaa94f" import="i613591">{cls.title()}</name></item>')
+    rootOf = {**ROOTS, **NEW_ROOTS}
+    for cls, name, handle in ITEMS:
+        parent = rootOf[cls]
+        extra.append(f'<item handle="{handle}" parent="{parent}" root="{parent}" order="0" type="FILE" class="{cls}" layout="NOTE"><meta expanded="no" /><name status="sbaa94f" import="i1" active="yes">{name}</name></item>')
+        (root / "content" / f"{handle}.md").write_text(
+            f'+++\nname = "{name}"\nparent = "{parent}"\nhandle = "{handle}"\nclass = "{cls}"\nlayout = "NOTE"\n+++\n\n# {name}\n\n@tag: {name}\n\nSome text about {name}.\n',
+            encoding="utf-8",
+        )
+    xml = xml.replace("</content>", "\n".join(extra) + "\n</content>", 1)
+    nwx.write_text(xml, encoding="utf-8")
+
+
+@pytest.mark.gui
+def testScratch_Render(qtbot, nwGUI, prjLipsum):
+    OUT.mkdir(parents=True, exist_ok=True)
+    addProjectItems(prjLipsum)
+    for path in Path(prjLipsum, "content").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        if "+++" not in text or "@pov:" not in text:
+            continue
+        out = []
+        for line in text.split("\n"):
+            out.append(line)
+            if line.startswith("@pov:"):
+                out.append("@char: Alice, Bob, Carl, Dorothy")
+            if line.startswith("@location:"):
+                out.append("@object: Sword, Shield")
+                out.append("@entity: Dragon")
+                out.append("@custom: Magic system, Prophecy, Ancient Relic of Power")
+                out.append("@mention: Gandalf, Frodo, Samwise, Aragorn, Legolas")
+            if line.startswith("@plot:"):
+                out.append("@time: Year 1, Year 2")
+        path.write_text("\n".join(out), encoding="utf-8")
+
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    tree.resize(1500, 700)
+    tree.show()
+    qtbot.waitExposed(tree)
+
+    def snap(name):
+        tree.refresh(storyView.novelValue.handle, force=True)
+        qtbot.wait(50)
+        tree.grab().save(str(OUT / f"{name}.png"))
+        print(name, [tree.isColumnHidden(c) for c in range(7)])
+
+    snap("1_default")
+    for key in view._settings:
+        if key.startswith("outline.show"):
+            view.setValue(key, True)
+    snap("2_all_on")
+    view.setValue("outline.showSections", False)
+    view.setValue("outline.showScenes", False)
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showLocations", False)
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", False)
+    snap("3_partial")
+EOF
+rm -rf /tmp/outline_renders; QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -v propagate | tail -15
+  python3 - <<'EOF'
+p = "tests/story/test_zz_scratch_render.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''    snap("3_partial")''', '''    snap("3_partial")
+    from novelwriter.story.outline import _wrapWords
+    d = tree.itemDelegate()
+    col = tree.columnWidth(5)
+    w = col - 2 * (3 + 8)
+    print("CUSTOM col", tree.columnWidth(4), "w", w, "adv", d._fm.horizontalAdvance("Magic system, Prophecy,"),
+          _wrapWords(d._fm, "Magic system, Prophecy, Ancient Relic of Power", w, w))
+    print("elided", d._fm.elidedText("Magic system, Prophecy,", 0x0002, w))''')
+s = s.replace('    snap("1_default")', '    snap("1_default")\n    print("COLS", [tree.columnWidth(c) for c in range(7)])')
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -v propagate | tail -12
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && python3 - <<'EOF'
+p = "tests/story/test_zz_scratch_render.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace('''    snap("3_partial")''', '''    snap("3_partial")
+    from novelwriter.story.outline import _wrapWords
+    d = tree.itemDelegate()
+    col = tree.columnWidth(5)
+    w = col - 2 * (3 + 8)
+    print("CUSTOM col", tree.columnWidth(4), "w", w, "adv", d._fm.horizontalAdvance("Magic system, Prophecy,"),
+          _wrapWords(d._fm, "Magic system, Prophecy, Ancient Relic of Power", w, w))
+    print("elided", d._fm.elidedText("Magic system, Prophecy,", 0x0002, w))''')
+s = s.replace('    snap("1_default")', '    snap("1_default")\n    print("COLS", [tree.columnWidth(c) for c in range(7)])')
+open(p, "w", encoding="utf-8").write(s)
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -v propagate | tail -12
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -B5 "TypeError" | head -30
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep -B5 "TypeError" | head -30
+  sed -i 's/d._fm.elidedText("Magic system, Prophecy,", 0x0002, w)/d._fm.elidedText("Magic system, Prophecy,", QtElideRight, w)/' tests/story/test_zz_scratch_render.py && sed -i '1a from novelwriter.types import QtElideRight' tests/story/test_zz_scratch_render.py && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep "COLS\|CUSTOM\|elided\|passed\|failed"
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && sed -i 's/d._fm.elidedText("Magic system, Prophecy,", 0x0002, w)/d._fm.elidedText("Magic system, Prophecy,", QtElideRight, w)/' tests/story/test_zz_scratch_render.py && sed -i '1a from novelwriter.types import QtElideRight' tests/story/test_zz_scratch_render.py && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep "COLS\|CUSTOM\|elided\|passed\|failed"
+  rm -rf /tmp/outline_renders && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep "COLS\|CUSTOM\|elided\|passed\|failed\|_all\|_default\|_partial"
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && rm -rf /tmp/outline_renders && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_render.py -q -s -p no:cacheprovider 2>&1 | grep "COLS\|CUSTOM\|elided\|passed\|failed\|_all\|_default\|_partial"
+  python3 - <<'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+old_imp = """from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles
+from novelwriter.enum import nwChange, nwView
+from novelwriter.shared import _GuiAlert
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+"""
+new_imp = """from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles, nwKeyWords
+from novelwriter.enum import nwChange, nwView
+from novelwriter.shared import _GuiAlert
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _wrapWords
+"""
+assert s.count(old_imp) == 1
+s = s.replace(old_imp, new_imp)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test the reference columns and the heading levels of the outline."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    model = tree._model
+    rootHandle = storyView.novelValue.handle
+
+    def rebuild() -> None:
+        tree.refresh(rootHandle, force=True)
+        tree.grab()  # Paints the rows, so the delegate is exercised
+
+    def hidden() -> list[bool]:
+        return [tree.isColumnHidden(column) for column in range(model.columnCount(QModelIndex()))]
+
+    def nodes() -> list:
+        return [model.node(model.index(row, 0)) for row in range(model.rowCount(QModelIndex()))]
+
+    def values(keyword: str) -> list[str]:
+        return [node.reference(keyword)[1] for node in nodes()]
+
+    # The headers are the translated keyword names
+    headers = [model.headerData(c, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for c in range(7)]
+    assert headers == ["Story", "Characters", "Plot", "Locations", "Custom", "Mentions", "Synopsis"]
+
+    # By default characters, plot and locations are shown, and partitions, scenes and chapters
+    rebuild()
+    assert hidden() == [False, False, False, False, True, True, False]
+    assert {node.level for node in nodes()} == {1, 2, 3}
+    assert "Bod" in values(nwKeyWords.POV_KEY)
+    assert "Main" in values(nwKeyWords.PLOT_KEY)
+    assert "Europe" in values(nwKeyWords.WORLD_KEY)
+    assert all(v == "" for v in values(nwKeyWords.CUSTOM_KEY))
+
+    # Chapters are always shown, while the other levels follow their settings
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showScenes", False)
+    rebuild()
+    assert {node.level for node in nodes()} == {2}
+    view.setValue("outline.showSections", True)
+    rebuild()
+    assert {node.level for node in nodes()} == {2, 4}
+
+    # A reference column is hidden with its setting, and its values are not read
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showPlot", False)
+    view.setValue("outline.showLocations", False)
+    rebuild()
+    assert hidden() == [False, True, True, True, True, True, False]
+    assert all(v == "" for v in values(nwKeyWords.PLOT_KEY))
+    assert all(v == "" for v in values(nwKeyWords.POV_KEY))
+
+    # The world column is shown when any of locations, objects or entities is set
+    view.setValue("outline.showObjects", True)
+    rebuild()
+    assert hidden() == [False, True, True, False, True, True, False]
+
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", True)
+    rebuild()
+    assert hidden() == [False, True, True, False, True, True, False]
+
+    view.setValue("outline.showEntities", False)
+    rebuild()
+    assert hidden() == [False, True, True, True, True, True, False]
+
+    # Custom and mentions have their own columns
+    view.setValue("outline.showCustom", True)
+    view.setValue("outline.showMentions", True)
+    rebuild()
+    assert hidden() == [False, True, True, True, False, False, False]
+
+    # Changes can be made in the settings dialog, and are applied when saved
+    storyView.editView.click()
+    dialog = next(d for d in storyView._iterSettingsDialogs() if d.viewID == view.viewID)
+    assert isinstance(dialog, GuiOutlineViewSettings)
+    assert dialog.refSwitches["outline.showCustom"].isChecked() is True
+    assert dialog.refSwitches["outline.showPlot"].isChecked() is False
+    dialog.refSwitches["outline.showPlot"].setChecked(True)
+    dialog.btnSave.click()
+    assert view.getBool("outline.showPlot") is True
+    assert tree.isColumnHidden(model.C_PLOT) is False
+
+    # Settings from older views get the default reference settings
+    legacy = OutlineViewSettings()
+    legacy.unpack({"settings": {"outline.showParts": False}})
+    assert legacy.getBool("outline.showCharacters") is True
+    assert legacy.getBool("outline.showPlot") is True
+    assert legacy.getBool("outline.showLocations") is True
+    assert legacy.getBool("outline.showObjects") is False
+    assert legacy.getBool("outline.showMentions") is False
+
+
+class _FontStub:
+    """Font metrics stub with one unit of width per character."""
+
+    def horizontalAdvance(self, text: str) -> int:
+        return len(text)
+
+
+@pytest.mark.core
+def testStoryView_WrapWords():
+    """Test the word wrapping of the outline cells."""
+    fm = _FontStub()
+
+    # Nothing to wrap
+    assert _wrapWords(fm, "", 10, 10) == []
+
+    # Words fill each line up to the width
+    assert _wrapWords(fm, "one two three four", 9, 9) == ["one two", "three", "four"]
+
+    # The first line can be narrower, when a label precedes the value
+    assert _wrapWords(fm, "one two three four", 9, 4) == ["one", "two three", "four"]
+
+    # A word wider than the space is kept whole
+    assert _wrapWords(fm, "extraordinary a", 5, 5) == ["extraordinary", "a"]
+'''
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff format tests/story/test_storyview.py && uv run ruff check novelwriter tests --output-format concise | tail -3; QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_storyview.py -q -p no:cacheprovider -k "OutlineColumns or WrapWords" 2>&1 | tail -40
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && python3 - <<'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+old_imp = """from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles
+from novelwriter.enum import nwChange, nwView
+from novelwriter.shared import _GuiAlert
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView
+"""
+new_imp = """from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtWidgets import QFileDialog
+
+from novelwriter import SHARED
+from novelwriter.constants import nwFiles, nwKeyWords
+from novelwriter.enum import nwChange, nwView
+from novelwriter.shared import _GuiAlert
+from novelwriter.story.outline import GuiOutlineViewSettings, GuiStoryOutlineView, _wrapWords
+"""
+assert s.count(old_imp) == 1
+s = s.replace(old_imp, new_imp)
+s = s.rstrip("\n") + '''
+
+
+@pytest.mark.gui
+def testStoryView_OutlineColumns(nwGUI, prjLipsum):
+    """Test the reference columns and the heading levels of the outline."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    view = tree._settings
+    model = tree._model
+    rootHandle = storyView.novelValue.handle
+
+    def rebuild() -> None:
+        tree.refresh(rootHandle, force=True)
+        tree.grab()  # Paints the rows, so the delegate is exercised
+
+    def hidden() -> list[bool]:
+        return [tree.isColumnHidden(column) for column in range(model.columnCount(QModelIndex()))]
+
+    def nodes() -> list:
+        return [model.node(model.index(row, 0)) for row in range(model.rowCount(QModelIndex()))]
+
+    def values(keyword: str) -> list[str]:
+        return [node.reference(keyword)[1] for node in nodes()]
+
+    # The headers are the translated keyword names
+    headers = [model.headerData(c, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) for c in range(7)]
+    assert headers == ["Story", "Characters", "Plot", "Locations", "Custom", "Mentions", "Synopsis"]
+
+    # By default characters, plot and locations are shown, and partitions, scenes and chapters
+    rebuild()
+    assert hidden() == [False, False, False, False, True, True, False]
+    assert {node.level for node in nodes()} == {1, 2, 3}
+    assert "Bod" in values(nwKeyWords.POV_KEY)
+    assert "Main" in values(nwKeyWords.PLOT_KEY)
+    assert "Europe" in values(nwKeyWords.WORLD_KEY)
+    assert all(v == "" for v in values(nwKeyWords.CUSTOM_KEY))
+
+    # Chapters are always shown, while the other levels follow their settings
+    view.setValue("outline.showParts", False)
+    view.setValue("outline.showScenes", False)
+    rebuild()
+    assert {node.level for node in nodes()} == {2}
+    view.setValue("outline.showSections", True)
+    rebuild()
+    assert {node.level for node in nodes()} == {2, 4}
+
+    # A reference column is hidden with its setting, and its values are not read
+    view.setValue("outline.showCharacters", False)
+    view.setValue("outline.showPlot", False)
+    view.setValue("outline.showLocations", False)
+    rebuild()
+    assert hidden() == [False, True, True, True, True, True, False]
+    assert all(v == "" for v in values(nwKeyWords.PLOT_KEY))
+    assert all(v == "" for v in values(nwKeyWords.POV_KEY))
+
+    # The world column is shown when any of locations, objects or entities is set
+    view.setValue("outline.showObjects", True)
+    rebuild()
+    assert hidden() == [False, True, True, False, True, True, False]
+
+    view.setValue("outline.showObjects", False)
+    view.setValue("outline.showEntities", True)
+    rebuild()
+    assert hidden() == [False, True, True, False, True, True, False]
+
+    view.setValue("outline.showEntities", False)
+    rebuild()
+    assert hidden() == [False, True, True, True, True, True, False]
+
+    # Custom and mentions have their own columns
+    view.setValue("outline.showCustom", True)
+    view.setValue("outline.showMentions", True)
+    rebuild()
+    assert hidden() == [False, True, True, True, False, False, False]
+
+    # Changes can be made in the settings dialog, and are applied when saved
+    storyView.editView.click()
+    dialog = next(d for d in storyView._iterSettingsDialogs() if d.viewID == view.viewID)
+    assert isinstance(dialog, GuiOutlineViewSettings)
+    assert dialog.refSwitches["outline.showCustom"].isChecked() is True
+    assert dialog.refSwitches["outline.showPlot"].isChecked() is False
+    dialog.refSwitches["outline.showPlot"].setChecked(True)
+    dialog.btnSave.click()
+    assert view.getBool("outline.showPlot") is True
+    assert tree.isColumnHidden(model.C_PLOT) is False
+
+    # Settings from older views get the default reference settings
+    legacy = OutlineViewSettings()
+    legacy.unpack({"settings": {"outline.showParts": False}})
+    assert legacy.getBool("outline.showCharacters") is True
+    assert legacy.getBool("outline.showPlot") is True
+    assert legacy.getBool("outline.showLocations") is True
+    assert legacy.getBool("outline.showObjects") is False
+    assert legacy.getBool("outline.showMentions") is False
+
+
+class _FontStub:
+    """Font metrics stub with one unit of width per character."""
+
+    def horizontalAdvance(self, text: str) -> int:
+        return len(text)
+
+
+@pytest.mark.core
+def testStoryView_WrapWords():
+    """Test the word wrapping of the outline cells."""
+    fm = _FontStub()
+
+    # Nothing to wrap
+    assert _wrapWords(fm, "", 10, 10) == []
+
+    # Words fill each line up to the width
+    assert _wrapWords(fm, "one two three four", 9, 9) == ["one two", "three", "four"]
+
+    # The first line can be narrower, when a label precedes the value
+    assert _wrapWords(fm, "one two three four", 9, 4) == ["one", "two three", "four"]
+
+    # A word wider than the space is kept whole
+    assert _wrapWords(fm, "extraordinary a", 5, 5) == ["extraordinary", "a"]
+'''
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff format tests/story/test_storyview.py && uv run ruff check novelwriter tests --output-format concise | tail -3; QT_QPA_PLATFORM=offscreen timeout 900 uv run pytest tests/story/test_storyview.py -q -p no:cacheprovider -k "OutlineColumns or WrapWords" 2>&1 | tail -40
+  QT_QPA_PLATFORM=offscreen timeout 1200 uv run pytest -q -p no:cacheprovider --cov=novelwriter --cov-report=term-missing 2>&1 | grep -E "outline|storysettings|passed|failed|error" | tail -15
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 1200 uv run pytest -q -p no:cacheprovider --cov=novelwriter --cov-report=term-missing 2>&1 | grep -E "outline|storysettings|passed|failed|error" | tail -15
+  cat run_tests.py | head -60 | grep -n "cov\|argv\|pytest" ; (QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q -p no:cacheprovider 2>&1 | tail -6)
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && cat run_tests.py | head -60 | grep -n "cov\|argv\|pytest" ; (QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q -p no:cacheprovider 2>&1 | tail -6)
+  QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q -p no:cacheprovider tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | grep -E "Error|assert|^E " | head -12; echo "--- baseline:"; git stash push -q -- novelwriter tests && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q -p no:cacheprovider tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | tail -2; git stash pop -q && git status --short
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q -p no:cacheprovider tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | grep -E "Error|assert|^E " | head -12; echo "--- baseline:"; git stash push -q -- novelwriter tests && QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest -q -p no:cacheprovider tests/tools/test_welcome.py::testGuiWelcome_Main 2>&1 | tail -2; git stash pop -q && git status --short
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="*story/outline.py,*models/outlinemodel.py,*story/storysettings.py" 2>&1 | tail -8; rm -f .coverage
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="*story/outline.py,*models/outlinemodel.py,*story/storysettings.py" 2>&1 | tail -8; rm -f .coverage
+  QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="novelwriter/story/outline.py,novelwriter/models/outlinemodel.py,novelwriter/story/storysettings.py" 2>&1 | tail -8; uv run coverage report -m --include="*outline*" 2>&1 | tail -4; rm -f .coverage
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="novelwriter/story/outline.py,novelwriter/models/outlinemodel.py,novelwriter/story/storysettings.py" 2>&1 | tail -8; uv run coverage report -m --include="*outline*" 2>&1 | tail -4; rm -f .coverage
+  python3 - <<'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace("from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtWidgets import QFileDialog\n",
+              "from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtGui import QImage, QPainter\nfrom PyQt6.QtWidgets import QFileDialog\n", 1)
+anchor = "\n\nclass _FontStub:"
+assert s.count(anchor) == 1
+new_test = '''
+
+@pytest.mark.gui
+def testStoryView_OutlinePainting(nwGUI, prjLipsum):
+    """Test painting of the wrapped and labelled reference values."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    delegate = tree.itemDelegate()
+
+    image = QImage(200, 60, QImage.Format.Format_ARGB32)
+    painter = QPainter(image)
+
+    # Labelled values wrap in the space after the label, and are cut off at the bottom
+    text = "one two three four five six seven eight nine ten eleven twelve"
+    delegate._paintWrapped(painter, 0, 0, 120, 60, "Label", text)
+    delegate._paintWrapped(painter, 0, 0, 120, 20, "", text)
+    delegate._paintWrapped(painter, 0, 0, 120, 60, "Label", "")
+
+    # Values that are too wide for their space are elided
+    delegate._paintWrapped(painter, 0, 0, 10, 60, "", "unbreakable")
+
+    # Bulleted items are separated, and empty items are skipped
+    assert delegate._paintInline(painter, 0, 0, 200, 20, [("A", "x"), ("B", "y"), ("C", "")]) is True
+    assert delegate._paintInline(painter, 0, 0, 200, 20, [("C", "")]) is False
+    painter.end()
+'''
+s = s.replace(anchor, new_test + anchor, 1)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff format tests/story/test_storyview.py >/dev/null && uv run ruff check novelwriter tests --output-format concise | tail -2; QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="novelwriter/story/outline.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -5; rm -f .coverage
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && python3 - <<'EOF'
+p = "tests/story/test_storyview.py"
+s = open(p, encoding="utf-8").read()
+s = s.replace("from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtWidgets import QFileDialog\n",
+              "from PyQt6.QtCore import QModelIndex, Qt\nfrom PyQt6.QtGui import QImage, QPainter\nfrom PyQt6.QtWidgets import QFileDialog\n", 1)
+anchor = "\n\nclass _FontStub:"
+assert s.count(anchor) == 1
+new_test = '''
+
+@pytest.mark.gui
+def testStoryView_OutlinePainting(nwGUI, prjLipsum):
+    """Test painting of the wrapped and labelled reference values."""
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    storyView = nwGUI.storyView
+    tree = storyView.tabMain.currentWidget().outlineContent  # type: ignore
+    delegate = tree.itemDelegate()
+
+    image = QImage(200, 60, QImage.Format.Format_ARGB32)
+    painter = QPainter(image)
+
+    # Labelled values wrap in the space after the label, and are cut off at the bottom
+    text = "one two three four five six seven eight nine ten eleven twelve"
+    delegate._paintWrapped(painter, 0, 0, 120, 60, "Label", text)
+    delegate._paintWrapped(painter, 0, 0, 120, 20, "", text)
+    delegate._paintWrapped(painter, 0, 0, 120, 60, "Label", "")
+
+    # Values that are too wide for their space are elided
+    delegate._paintWrapped(painter, 0, 0, 10, 60, "", "unbreakable")
+
+    # Bulleted items are separated, and empty items are skipped
+    assert delegate._paintInline(painter, 0, 0, 200, 20, [("A", "x"), ("B", "y"), ("C", "")]) is True
+    assert delegate._paintInline(painter, 0, 0, 200, 20, [("C", "")]) is False
+    painter.end()
+'''
+s = s.replace(anchor, new_test + anchor, 1)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+uv run ruff format tests/story/test_storyview.py >/dev/null && uv run ruff check novelwriter tests --output-format concise | tail -2; QT_QPA_PLATFORM=offscreen timeout 900 uv run coverage run --source=novelwriter -m pytest -q -p no:cacheprovider tests/story tests/models tests/gui tests/tools/test_noveldetails.py 2>&1 | tail -1; uv run coverage report -m --include="novelwriter/story/outline.py,novelwriter/models/outlinemodel.py" 2>&1 | tail -5; rm -f .coverage
+  cat > tests/story/test_zz_scratch_dialog.py <<'EOF'
+import pytest
+from novelwriter.enum import nwView
+
+@pytest.mark.gui
+def testScratchDialog(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    sv = nwGUI.storyView
+    sv.editView.click()
+    dialog = next(iter(sv._iterSettingsDialogs()))
+    dialog.resize(700, 620)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    dialog.sidebar._group.button(2).click()
+    qtbot.wait(100)
+    dialog.grab().save("/tmp/outline_dialog.png")
+    dialog.discardAndClose()
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_dialog.py -q -p no:cacheprovider 2>&1 | tail -1; rm -f tests/story/test_zz_scratch_dialog.py; ls -la /tmp/outline_dialog.png
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && cat > tests/story/test_zz_scratch_dialog.py <<'EOF'
+import pytest
+from novelwriter.enum import nwView
+
+@pytest.mark.gui
+def testScratchDialog(qtbot, nwGUI, prjLipsum):
+    assert nwGUI.openProject(prjLipsum)
+    nwGUI._changeView(nwView.STORY)
+    sv = nwGUI.storyView
+    sv.editView.click()
+    dialog = next(iter(sv._iterSettingsDialogs()))
+    dialog.resize(700, 620)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    dialog.sidebar._group.button(2).click()
+    qtbot.wait(100)
+    dialog.grab().save("/tmp/outline_dialog.png")
+    dialog.discardAndClose()
+EOF
+QT_QPA_PLATFORM=offscreen timeout 600 uv run pytest tests/story/test_zz_scratch_dialog.py -q -p no:cacheprovider 2>&1 | tail -1; rm -f tests/story/test_zz_scratch_dialog.py; ls -la /tmp/outline_dialog.png
+  rm -f /tmp/outline_dialog.png; (QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q -p no:cacheprovider 2>&1 | tail -3); uv run ruff check novelwriter tests --output-format concise | tail -1; uv run ruff format --check novelwriter tests | tail -1; git status --short; git diff --stat
+  cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/2/copia && rm -f /tmp/outline_dialog.png; (QT_QPA_PLATFORM=offscreen timeout 1500 uv run pytest -q -p no:cacheprovider 2>&1 | tail -3); uv run ruff check novelwriter tests --output-format concise | tail -1; uv run ruff format --check novelwriter tests | tail -1; git status --short; git diff --stat
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

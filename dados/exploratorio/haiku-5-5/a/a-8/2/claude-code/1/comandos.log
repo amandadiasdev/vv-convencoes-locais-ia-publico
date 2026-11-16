@@ -1,0 +1,92 @@
+git status --short | head && ls && grep -rn "merge\|coalesc" --include=*.py . | grep -i "def \|range" | head -40
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && git status --short | head && ls && grep -rn "merge\|coalesc" --include=*.py . | grep -i "def \|range" | head -40
+git status --short | head; grep -rn "def merge\|merge_ranges\|_merge\|coalesc" fsspec | head -30
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && git status --short | head; grep -rn "def merge\|merge_ranges\|_merge\|coalesc" fsspec | head -30
+sed -n 520,640p fsspec/utils.py; echo ----; sed -n 400,460p fsspec/tests/test_utils.py; echo ----; git log --oneline | head -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && sed -n 520,640p fsspec/utils.py; echo ----; sed -n 400,460p fsspec/tests/test_utils.py; echo ----; git log --oneline | head -3
+sed -n 1,25p fsspec/utils.py && python -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && sed -n 1,25p fsspec/utils.py && python -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3
+(python3 -m pytest --version >/dev/null 2>&1 && python3 -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3) || echo "no pytest"; which python3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && (python3 -m pytest --version >/dev/null 2>&1 && python3 -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3) || echo "no pytest"; which python3
+python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e . pytest 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e . pytest 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge 2>&1 | tail -3
+/tmp/fsspec-venv/bin/pip install -q requests 2>&1 | tail -2; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge -rs 2>&1 | tail -3; git status --short
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && /tmp/fsspec-venv/bin/pip install -q requests 2>&1 | tail -2; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge -rs 2>&1 | tail -3; git status --short
+/tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -15
+/tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -2 && mkdir -p /tmp/mergecheck && git show HEAD:fsspec/utils.py > /tmp/mergecheck/old_utils.py && cat > /tmp/mergecheck/compare.py <<'EOF'
+import random, sys, time, importlib.util
+sys.path.insert(0, "/var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia")
+from fsspec.utils import merge_offset_ranges as new
+spec = importlib.util.spec_from_file_location("old_utils", "/tmp/mergecheck/old_utils.py")
+old = importlib.util.module_from_spec(spec); spec.loader.exec_module(old)
+old = old.merge_offset_ranges
+
+# Parity on clean inputs: unique, sorted by (path,start), no containment dupes
+rng = random.Random(1)
+mismatch = 0
+for _ in range(3000):
+    rows = {}
+    for _ in range(rng.randint(0, 30)):
+        p = rng.choice("ab"); s = rng.randint(0, 200)
+        rows[(p, s)] = s + rng.randint(1, 60)
+    items = sorted(rows.items())
+    paths = [k[0] for k, _ in items]; starts = [k[1] for k, _ in items]; ends = [v for _, v in items]
+    gap = rng.randint(0, 30); mb = rng.choice([None, 40, 120])
+    a = new(paths, starts, ends, max_gap=gap, max_block=mb)
+    b = old(paths, starts, ends, max_gap=gap, max_block=mb)
+    if a != b:
+        mismatch += 1
+print("parity mismatches on clean inputs:", mismatch)
+
+# Timing
+for n, f in [(2000, old), (2000, new), (20000, new)]:
+    paths = ["f%d" % (i % 5) for i in range(n)]
+    starts = [rng.randint(0, 10**6) for _ in range(n)]
+    ends = [s + rng.randint(1, 500) for s in starts]
+    t = time.perf_counter(); f(paths, starts, ends, max_gap=64, max_block=2**20); dt = time.perf_counter() - t
+    print(f"{f.__module__ if False else ('old' if f is old else 'new')} n={n}: {dt:.4f}s")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/mergecheck/compare.py
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -2 && mkdir -p /tmp/mergecheck && git show HEAD:fsspec/utils.py > /tmp/mergecheck/old_utils.py && cat > /tmp/mergecheck/compare.py <<'EOF'
+import random, sys, time, importlib.util
+sys.path.insert(0, "/var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia")
+from fsspec.utils import merge_offset_ranges as new
+spec = importlib.util.spec_from_file_location("old_utils", "/tmp/mergecheck/old_utils.py")
+old = importlib.util.module_from_spec(spec); spec.loader.exec_module(old)
+old = old.merge_offset_ranges
+
+# Parity on clean inputs: unique, sorted by (path,start), no containment dupes
+rng = random.Random(1)
+mismatch = 0
+for _ in range(3000):
+    rows = {}
+    for _ in range(rng.randint(0, 30)):
+        p = rng.choice("ab"); s = rng.randint(0, 200)
+        rows[(p, s)] = s + rng.randint(1, 60)
+    items = sorted(rows.items())
+    paths = [k[0] for k, _ in items]; starts = [k[1] for k, _ in items]; ends = [v for _, v in items]
+    gap = rng.randint(0, 30); mb = rng.choice([None, 40, 120])
+    a = new(paths, starts, ends, max_gap=gap, max_block=mb)
+    b = old(paths, starts, ends, max_gap=gap, max_block=mb)
+    if a != b:
+        mismatch += 1
+print("parity mismatches on clean inputs:", mismatch)
+
+# Timing
+for n, f in [(2000, old), (2000, new), (20000, new)]:
+    paths = ["f%d" % (i % 5) for i in range(n)]
+    starts = [rng.randint(0, 10**6) for _ in range(n)]
+    ends = [s + rng.randint(1, 500) for s in starts]
+    t = time.perf_counter(); f(paths, starts, ends, max_gap=64, max_block=2**20); dt = time.perf_counter() - t
+    print(f"{f.__module__ if False else ('old' if f is old else 'new')} n={n}: {dt:.4f}s")
+EOF
+/tmp/fsspec-venv/bin/python -I /tmp/mergecheck/compare.py
+grep -rn "merge_offset_ranges" --include=*.py . | grep -v tests; /tmp/fsspec-venv/bin/pip install -q ruff 2>/dev/null; /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -5; /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; git status --short
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && grep -rn "merge_offset_ranges" --include=*.py . | grep -v tests; /tmp/fsspec-venv/bin/pip install -q ruff 2>/dev/null; /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -5; /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3; git status --short
+git stash -q && /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -1; git stash pop -q && /tmp/fsspec-venv/bin/ruff format --diff fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | head -40; grep -rln "merge_offset_ranges" fsspec | grep -v tests
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && git stash -q && /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -1; git stash pop -q && /tmp/fsspec-venv/bin/ruff format --diff fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | head -40; grep -rln "merge_offset_ranges" fsspec | grep -v tests
+/tmp/fsspec-venv/bin/ruff format -q fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check -q fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -1 && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | tail -2; git diff --stat; rm -rf /tmp/mergecheck
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && /tmp/fsspec-venv/bin/ruff format -q fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check -q fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -1 && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | tail -2; git diff --stat; rm -rf /tmp/mergecheck
+/tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | grep FAILED > /tmp/after.txt; git stash -q && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | grep FAILED > /tmp/before.txt; git stash pop -q; diff /tmp/before.txt /tmp/after.txt && echo "same failures before and after"; wc -l < /tmp/before.txt; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_reference.py::test_async_cat_file_ranges 2>&1 | grep -m3 "Error\|error" ; rm -f /tmp/before.txt /tmp/after.txt; git status --short
+cd /var/tmp/vv-execucoes/a/a-8/2/claude-code/1/copia && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | grep FAILED > /tmp/after.txt; git stash -q && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_parquet.py fsspec/implementations/tests/test_reference.py 2>&1 | grep FAILED > /tmp/before.txt; git stash pop -q; diff /tmp/before.txt /tmp/after.txt && echo "same failures before and after"; wc -l < /tmp/before.txt; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/implementations/tests/test_reference.py::test_async_cat_file_ranges 2>&1 | grep -m3 "Error\|error" ; rm -f /tmp/before.txt /tmp/after.txt; git status --short

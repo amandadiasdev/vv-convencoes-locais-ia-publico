@@ -1,0 +1,278 @@
+diff --git a/docs/source/changelog.rst b/docs/source/changelog.rst
+index 7f4e84f..c94ce5a 100644
+--- a/docs/source/changelog.rst
++++ b/docs/source/changelog.rst
+@@ -12,6 +12,9 @@ Enhancements
+ 
+ Fixes
+ 
++- ``merge_offset_ranges`` runs in O(n log n) instead of O(n^2), no longer
++  drops duplicate ranges, respects ``max_block`` for open-ended ranges, and
++  keeps out-of-order ranges unmerged when ``sort=False``
+ - Fix incorrect glob docstring for '[!]' (#2084)
+ - Propagate storage_options to all backends resolved by GenericFileSystem (#2083)
+ - Handle end=None in FirstChunkCache._fetch like the other caches (#2082)
+diff --git a/fsspec/tests/test_utils.py b/fsspec/tests/test_utils.py
+index 60015ce..719632f 100644
+--- a/fsspec/tests/test_utils.py
++++ b/fsspec/tests/test_utils.py
+@@ -1,5 +1,6 @@
+ import io
+ import sys
++import time
+ from pathlib import Path, PurePath
+ from unittest.mock import Mock
+ 
+@@ -450,6 +451,91 @@ def test_merge_offset_ranges(max_gap, max_block):
+     assert expect_ends == result_ends
+ 
+ 
++def test_merge_offset_ranges_duplicates_are_kept_once():
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo"], [0, 0], [10, 10], max_gap=0
++    )
++    assert paths == ["foo"]
++    assert starts == [0]
++    assert ends == [10]
++
++
++def test_merge_offset_ranges_nested_range_is_absorbed():
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo", "foo"], [0, 10, 40], [100, 20, 60], max_gap=0
++    )
++    assert paths == ["foo"]
++    assert starts == [0]
++    assert ends == [100]
++
++
++def test_merge_offset_ranges_open_end():
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo"], [0, 50], [None, 60], max_gap=0
++    )
++    assert paths == ["foo"]
++    assert starts == [0]
++    assert ends == [None]
++
++    # With a size limit an open-ended range cannot grow past the limit
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo"], [0, 50], [None, 60], max_block=10
++    )
++    assert paths == ["foo", "foo"]
++    assert starts == [0, 50]
++    assert ends == [None, 60]
++
++
++def test_merge_offset_ranges_chain_respects_max_block():
++    # Each range overlaps the next, but the merged block may not exceed 150
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo", "foo"],
++        [0, 90, 180],
++        [100, 190, 280],
++        max_gap=0,
++        max_block=150,
++    )
++    assert paths == ["foo", "foo", "foo"]
++    assert starts == [0, 90, 180]
++    assert ends == [100, 190, 280]
++
++
++def test_merge_offset_ranges_oversized_range_returned_whole():
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo"], [0, 900], [1000, 1100], max_block=128
++    )
++    assert paths == ["foo", "foo"]
++    assert starts == [0, 900]
++    assert ends == [1000, 1100]
++
++
++def test_merge_offset_ranges_out_of_order_not_merged():
++    paths, starts, ends = merge_offset_ranges(
++        ["foo", "foo", "foo"],
++        [0, 20, 5],
++        [10, 30, 15],
++        max_gap=100,
++        sort=False,
++    )
++    assert paths == ["foo", "foo"]
++    assert starts == [0, 5]
++    assert ends == [30, 15]
++
++
++def test_merge_offset_ranges_many_ranges_is_fast():
++    n = 100_000
++    paths = ["foo"] * n
++    starts = [i * 10 for i in range(n)]
++    ends = [i * 10 + 5 for i in range(n)]
++
++    t0 = time.perf_counter()
++    result = merge_offset_ranges(paths, starts, ends, max_gap=0)
++    elapsed = time.perf_counter() - t0
++
++    assert len(result[0]) == n
++    assert elapsed < 10
++
++
+ def test_size():
+     f = io.BytesIO(b"hello")
+     assert fsspec.utils.file_size(f) == 5
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 6010cc1..9d94d04 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -535,6 +535,29 @@ def nullcontext(obj: T) -> Iterator[T]:
+     yield obj
+ 
+ 
++def _can_join(
++    block_start: int,
++    block_end: int | None,
++    start: int,
++    end: int | None,
++    max_gap: int,
++    max_block: int | None,
++) -> bool:
++    """Whether the range `[start, end)` may extend the block `[block_start,
++    block_end)` without leaving the gap or size limits."""
++    if block_end is None:
++        # The block already reaches EOF; it can only be extended while
++        # there is no size limit (checked by the caller).
++        return max_block is None
++    if start > block_end + max(max_gap, 0):
++        return False
++    if max_block is None:
++        return True
++    if end is None:
++        return False
++    return max(block_end, end) - block_start <= max_block
++
++
+ def merge_offset_ranges(
+     paths: list[str],
+     starts: list[int] | int,
+@@ -549,6 +572,32 @@ def merge_offset_ranges(
+     will re-order the input paths and byte ranges to ensure sorted
+     order. If the user can guarantee that the inputs are already
+     sorted, passing `sort=False` will skip the re-ordering.
++
++    Parameters
++    ----------
++    paths : list of str
++        File path of each byte range.
++    starts : list of int or int
++        Start offset of each range. ``None`` is treated as 0.
++    ends : list of int or int
++        End offset of each range. ``None`` means until the end of the file.
++    max_gap : int, default 0
++        Largest gap between two ranges that may still be merged. Overlapping
++        ranges are always merged.
++    max_block : int or None, default None
++        Largest size of a merged block. Chained overlaps cannot grow a block
++        past this size, so the returned blocks may overlap. A single range
++        larger than this is returned unchanged.
++    sort : bool, default True
++        Whether to sort by path and start offset first. With ``False``, the
++        inputs must be grouped by path and in ascending start order; a range
++        out of that order is returned as its own block and is not merged.
++
++    Returns
++    -------
++    tuple of (list of str, list of int, list of int)
++        Paths, starts and ends of the merged ranges. Every input range is
++        contained in at least one of them.
+     """
+     # Check input
+     if not isinstance(paths, list):
+@@ -565,54 +614,48 @@ def merge_offset_ranges(
+         return paths, starts, ends
+ 
+     starts = [s or 0 for s in starts]
+-    # Sort by paths and then ranges if `sort=True`
++    # Sort by paths and then ranges if `sort=True`. An open end (`None`)
++    # sorts after any finite end with the same start.
+     if sort:
+-        paths, starts, ends = (
+-            list(v)
+-            for v in zip(
+-                *sorted(
+-                    zip(paths, starts, ends),
+-                )
+-            )
++        order = sorted(
++            range(len(paths)),
++            key=lambda i: (paths[i], starts[i], ends[i] is None, ends[i] or 0),
+         )
+-    remove = []
+-    for i, (path, start, end) in enumerate(zip(paths, starts, ends)):
+-        if any(
+-            e is not None and p == path and start >= s and end <= e and i != i2
+-            for i2, (p, s, e) in enumerate(zip(paths, starts, ends))
+-        ):
+-            remove.append(i)
+-    paths = [p for i, p in enumerate(paths) if i not in remove]
+-    starts = [s for i, s in enumerate(starts) if i not in remove]
+-    ends = [e for i, e in enumerate(ends) if i not in remove]
+-
+-    if paths:
+-        # Loop through the coupled `paths`, `starts`, and
+-        # `ends`, and merge adjacent blocks when appropriate
+-        new_paths = paths[:1]
+-        new_starts = starts[:1]
+-        new_ends = ends[:1]
+-        for i in range(1, len(paths)):
+-            if paths[i] == paths[i - 1] and new_ends[-1] is None:
+-                continue
+-            elif (
+-                paths[i] != paths[i - 1]
+-                or ((starts[i] - new_ends[-1]) > max_gap)
+-                or (max_block is not None and (ends[i] - new_starts[-1]) > max_block)
+-            ):
+-                # Cannot merge with previous block.
+-                # Add new `paths`, `starts`, and `ends` elements
+-                new_paths.append(paths[i])
+-                new_starts.append(starts[i])
+-                new_ends.append(ends[i])
+-            else:
+-                # Merge with the previous block by updating the
+-                # last element of `ends`
+-                new_ends[-1] = ends[i]
+-        return new_paths, new_starts, new_ends
++        paths = [paths[i] for i in order]
++        starts = [starts[i] for i in order]
++        ends = [ends[i] for i in order]
++
++    # Single pass: each range either joins the last block, is absorbed by it
++    # (when it is contained in it), or opens a new block.
++    new_paths = paths[:1]
++    new_starts = starts[:1]
++    new_ends = ends[:1]
++    # True when the last block came from a range out of order; such a block
++    # is kept on its own and is never extended.
++    isolated = False
++    for i in range(1, len(paths)):
++        path, start, end = paths[i], starts[i], ends[i]
++        same_file = path == paths[i - 1]
++        out_of_order = same_file and start < starts[i - 1]
++        if not same_file or out_of_order or isolated:
++            new_paths.append(path)
++            new_starts.append(start)
++            new_ends.append(end)
++            isolated = out_of_order
++            continue
+ 
+-    # `paths` is empty. Just return input lists
+-    return paths, starts, ends
++        block_end = new_ends[-1]
++        if block_end is None and max_block is None:
++            continue  # Block already reaches EOF
++        if block_end is not None and end is not None and end <= block_end:
++            continue  # Contained in the block; adds nothing
++        if _can_join(new_starts[-1], block_end, start, end, max_gap, max_block):
++            new_ends[-1] = None if end is None else max(block_end, end)
++        else:
++            new_paths.append(path)
++            new_starts.append(start)
++            new_ends.append(end)
++    return new_paths, new_starts, new_ends
+ 
+ 
+ def file_size(filelike: IO[bytes]) -> int:

@@ -1,0 +1,57 @@
+execucao: b/b-8/2/claude-code/4
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-8/2/claude-code/4
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 7c5deeacdd985e6db15f7f2246bbb88a2a5f3901, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 26eb22df51720bdcd50d5fb26cdc6a206625e5aa
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/extensions/configlayout.py
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_outline.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  grep -rn "C_SYNOPSIS\|showSynopsis\|synopsis\|Synopsis" tests --include='*.py' | head -40; echo ---; grep -n "def addRow" -A30 novelwriter/extensions/configlayout.py | head -80; echo ---; ls -a | grep -i venv; which python3 uv pytest 2>/dev/null; python3 -c "import PyQt6, sys; print('pyqt ok', sys.version)" 2>&1 | tail -1
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && grep -rn "C_SYNOPSIS\|showSynopsis\|synopsis\|Synopsis" tests --include='*.py' | head -40; echo ---; grep -n "def addRow" -A30 novelwriter/extensions/configlayout.py | head -80; echo ---; ls -a | grep -i venv; which python3 uv pytest 2>/dev/null; python3 -c "import PyQt6, sys; print('pyqt ok', sys.version)" 2>&1 | tail -1
+  timeout 300 uv sync --frozen --all-extras 2>&1 | tail -5; ls -d .venv 2>/dev/null
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/4/copia && timeout 300 uv sync --frozen --all-extras 2>&1 | tail -5; ls -d .venv 2>/dev/null
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /var/tmp/after_full.txt
+  apagada (citada pelo agente ou cache derivado): /var/tmp/baseline_full.txt
+  apagada (citada pelo agente ou cache derivado): /var/tmp/final_full.txt
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

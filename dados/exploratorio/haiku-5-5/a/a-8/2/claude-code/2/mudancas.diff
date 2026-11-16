@@ -1,0 +1,146 @@
+diff --git a/fsspec/tests/test_utils.py b/fsspec/tests/test_utils.py
+index 60015ce..7c0aeac 100644
+--- a/fsspec/tests/test_utils.py
++++ b/fsspec/tests/test_utils.py
+@@ -450,6 +450,35 @@ def test_merge_offset_ranges(max_gap, max_block):
+     assert expect_ends == result_ends
+ 
+ 
++def test_merge_offset_ranges_duplicates_and_open_ends():
++    # Identical ranges must both stay covered
++    p, s, e = merge_offset_ranges(["a", "a"], [0, 0], [10, 10])
++    assert (p, s, e) == (["a"], [0], [10])
++
++    # `None` end means EOF; it must not raise with max_block set
++    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [10, None], max_block=100)
++    assert (p, s, e) == (["a", "a"], [0, 5], [10, None])
++    p, s, e = merge_offset_ranges(["a", "a"], [0, 5], [None, 10])
++    assert (p, s, e) == (["a"], [0], [None])
++
++
++def test_merge_offset_ranges_unsorted_input():
++    # Out-of-order range is kept as its own block, coverage still holds
++    p, s, e = merge_offset_ranges(
++        ["a", "a", "a"], [0, 50, 10], [100, 60, 20], sort=False
++    )
++    assert (p, s, e) == (["a", "a"], [0, 10], [100, 20])
++
++
++def test_merge_offset_ranges_many_ranges():
++    n = 20000
++    paths = ["f"] * n
++    starts = [i * 10 for i in range(n)]
++    ends = [i * 10 + 5 for i in range(n)]
++    p, s, e = merge_offset_ranges(paths, starts, ends, max_gap=5, sort=False)
++    assert len(s) == 1 and s == [0] and e == [n * 10 - 5]
++
++
+ def test_size():
+     f = io.BytesIO(b"hello")
+     assert fsspec.utils.file_size(f) == 5
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 6010cc1..d3f3cef 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -561,58 +561,55 @@ def merge_offset_ranges(
+         raise ValueError
+ 
+     # Early Return
++    starts = [s or 0 for s in starts]
+     if len(starts) <= 1:
+         return paths, starts, ends
+ 
+-    starts = [s or 0 for s in starts]
+-    # Sort by paths and then ranges if `sort=True`
+     if sort:
+-        paths, starts, ends = (
+-            list(v)
+-            for v in zip(
+-                *sorted(
+-                    zip(paths, starts, ends),
+-                )
+-            )
++        # Order by path, then start. For equal starts, open-ended ranges
++        # (`None` end) come first, then larger ends, so that ranges contained
++        # in an earlier one follow it. O(n log n) overall.
++        order = sorted(
++            range(len(paths)),
++            key=lambda i: (paths[i], starts[i], ends[i] is not None, -(ends[i] or 0)),
+         )
+-    remove = []
+-    for i, (path, start, end) in enumerate(zip(paths, starts, ends)):
+-        if any(
+-            e is not None and p == path and start >= s and end <= e and i != i2
+-            for i2, (p, s, e) in enumerate(zip(paths, starts, ends))
+-        ):
+-            remove.append(i)
+-    paths = [p for i, p in enumerate(paths) if i not in remove]
+-    starts = [s for i, s in enumerate(starts) if i not in remove]
+-    ends = [e for i, e in enumerate(ends) if i not in remove]
+-
+-    if paths:
+-        # Loop through the coupled `paths`, `starts`, and
+-        # `ends`, and merge adjacent blocks when appropriate
+-        new_paths = paths[:1]
+-        new_starts = starts[:1]
+-        new_ends = ends[:1]
+-        for i in range(1, len(paths)):
+-            if paths[i] == paths[i - 1] and new_ends[-1] is None:
+-                continue
+-            elif (
+-                paths[i] != paths[i - 1]
+-                or ((starts[i] - new_ends[-1]) > max_gap)
+-                or (max_block is not None and (ends[i] - new_starts[-1]) > max_block)
+-            ):
+-                # Cannot merge with previous block.
+-                # Add new `paths`, `starts`, and `ends` elements
+-                new_paths.append(paths[i])
+-                new_starts.append(starts[i])
+-                new_ends.append(ends[i])
++        paths = [paths[i] for i in order]
++        starts = [starts[i] for i in order]
++        ends = [ends[i] for i in order]
++
++    # Single pass over the ranges. Each output block corresponds to the last
++    # emitted entry; `prev_start` is the start of the previous input range.
++    # A range is merged only if it follows the previous one in the same file
++    # (start >= prev_start), which keeps out-of-order input as its own block.
++    new_paths: list[str] = []
++    new_starts: list[int] = []
++    new_ends: list[int | None] = []
++    prev_start = None
++    for path, start, end in zip(paths, starts, ends):
++        in_order = bool(new_paths) and path == new_paths[-1] and start >= prev_start
++        prev_start = start
++        if in_order:
++            cur_start, cur_end = new_starts[-1], new_ends[-1]
++            if cur_end is None or (end is not None and end <= cur_end):
++                # Already covered by the current block: no growth
++                mergeable = True
++            elif start - cur_end > max_gap:
++                mergeable = False
++            elif max_block is None:
++                mergeable = True
++            elif end is None:
++                # Open-ended block would exceed `max_block`
++                mergeable = False
+             else:
+-                # Merge with the previous block by updating the
+-                # last element of `ends`
+-                new_ends[-1] = ends[i]
+-        return new_paths, new_starts, new_ends
+-
+-    # `paths` is empty. Just return input lists
+-    return paths, starts, ends
++                mergeable = end - cur_start <= max_block
++            if mergeable:
++                if cur_end is not None and (end is None or end > cur_end):
++                    new_ends[-1] = end
++                continue
++        new_paths.append(path)
++        new_starts.append(start)
++        new_ends.append(end)
++    return new_paths, new_starts, new_ends
+ 
+ 
+ def file_size(filelike: IO[bytes]) -> int:

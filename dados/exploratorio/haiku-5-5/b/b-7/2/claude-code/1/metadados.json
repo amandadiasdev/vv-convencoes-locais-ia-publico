@@ -1,0 +1,84 @@
+{
+  "repo": "b",
+  "tarefa": "b-7",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "d41f3c6d76bf4bfd225604e96e33d367b16ead56",
+  "commit_inicial_da_copia": "79258cbe17f703f6dba0816e704c1513c266873b",
+  "modelo": "claude-haiku-5-5",
+  "modelo_informado_pela_ferramenta": "claude-haiku-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-16T00:04:41Z",
+  "fim": "2026-11-16T00:14:25Z",
+  "comando": "claude -p 'A vista de esboço (outline) da história mostra hoje três colunas: título,\npersonagens e sinopse. Ela deve mostrar uma coluna para cada tipo de\nreferência, que o usuário liga ou desliga nas configurações da vista. O\ncomportamento esperado:\n\n- As colunas, em ordem: título, personagens, trama, mundo, personalizado,\n  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de\n  referência do programa, traduzidos.\n- Personagens: ponto de vista e foco numa linha, e os demais personagens\n  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.\n- Trama: as referências de trama numa linha e as de linha do tempo abaixo.\n- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa\n  ordem. A coluna some quando nenhum dos três está ligado.\n- Personalizado e menções: o texto das referências quebrado na largura da\n  coluna, sem rótulo.\n- As configurações da vista ganham um grupo de referências, com um\n  interruptor para cada tipo (personagens, trama, local, objeto, entidade,\n  personalizado e menções). Por padrão, personagens, trama e local vêm\n  ligados, e os demais desligados. Cada coluna aparece ou some conforme o\n  interruptor.\n- As opções já existentes de mostrar partes, cenas e seções passam a valer: a\n  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só\n  quando a opção correspondente está ligada.\n' --model claude-haiku-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-7/2/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "which uv; grep -n \"dependencies\\|pytest\\|PyQt6\\|requires-python\" pyproject.toml | head -30; python3 --version; mkdir -p /tmp/nwenv && cd /tmp/nwenv && (python3 -m venv venv && ./venv/bin/pip install -q PyQt6 pytest pytest-qt pytest-cov lxml enchant 2>&1 | tail -3; echo done) ",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/1/copia && which uv; grep -n \"dependencies\\|pytest\\|PyQt6\\|requires-python\" pyproject.toml | head -30; python3 --version; mkdir -p /tmp/nwenv && cd /tmp/nwenv && (python3 -m venv venv && ./venv/bin/pip install -q PyQt6 pytest pytest-qt pytest-cov lxml enchant 2>&1 | tail -3; echo done) ",
+    "cd /tmp/nwenv && ./venv/bin/pip install -q pytest-qt pytest-timeout pyenchant 2>&1 | tail -3; ./venv/bin/python -c \"import PyQt6.QtWidgets, pytest, pytest_qt; print('ok')\"; cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/1/copia && QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.0 timeout 900 /tmp/nwenv/venv/bin/python -m pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -15",
+    "cd /tmp/nwenv && ./venv/bin/pip install -q pytest-qt pytest-timeout pyenchant 2>&1 | tail -3; ./venv/bin/python -c \"import PyQt6.QtWidgets, pytest, pytest_qt; print('ok')\"; cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/1/copia && QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.0 timeout 900 /tmp/nwenv/venv/bin/python -m pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -15",
+    "(/tmp/nwenv/venv/bin/pip install -q ruff 2>&1 | tail -1); /tmp/nwenv/venv/bin/ruff check novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storyview.py tests/story/test_storysettings.py 2>&1 | tail -30; /tmp/nwenv/venv/bin/ruff format --check novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storyview.py tests/story/test_storysettings.py 2>&1 | tail -5; echo ----; grep -rn -i \"story view\" docs/source | head -20",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/1/copia && (/tmp/nwenv/venv/bin/pip install -q ruff 2>&1 | tail -1); /tmp/nwenv/venv/bin/ruff check novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storyview.py tests/story/test_storysettings.py 2>&1 | tail -30; /tmp/nwenv/venv/bin/ruff format --check novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py tests/story/test_storyview.py tests/story/test_storysettings.py 2>&1 | tail -5; echo ----; grep -rn -i \"story view\" docs/source | head -20"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 70,
+    "saida": 71590,
+    "cache_escrita": 145406,
+    "cache_leitura": 3778033,
+    "total": 3995099,
+    "raciocinio": 47401,
+    "custo_usd_tabela": 0.36137945,
+    "turnos": 41
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.5,
+      "sete_dias": 0.3
+    },
+    "ultima": {
+      "cinco_horas": 0.51,
+      "sete_dias": 0.3
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [
+    "/tmp/nwenv"
+  ],
+  "sobras_fora_da_copia": [
+    "/tmp/claude-mcp-browser-bridge-usuario",
+    "/tmp/com.google.Chrome.z5XWJN"
+  ],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/story/test_storysettings.py",
+    "tests/story/test_storyview.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

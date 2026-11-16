@@ -1,0 +1,52 @@
+git status --short | head && grep -rn "def merge_offset_ranges\|def _merge\|nested\|merge_offset" fsspec --include=*.py | head -30
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && git status --short | head && grep -rn "def merge_offset_ranges\|def _merge\|nested\|merge_offset" fsspec --include=*.py | head -30
+git status --short | head; grep -rn "merge_offset\|def merge\|_merge_ranges\|nested" fsspec --include=*.py | head -30
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && git status --short | head; grep -rn "merge_offset\|def merge\|_merge_ranges\|nested" fsspec --include=*.py | head -30
+git status --short | head; grep -rn "merge_offset\|def merge\|_merge_ranges\|nested" fsspec --include='*.py' | head -30
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && git status --short | head; grep -rn "merge_offset\|def merge\|_merge_ranges\|nested" fsspec --include='*.py' | head -30
+sed -n 1,25p fsspec/utils.py && echo ---- && sed -n 1,40p docs/source/changelog.rst && echo ---- && sed -n 1,20p fsspec/tests/test_utils.py && echo ---- && sed -n 270,330p fsspec/parquet.py && git log --oneline | head -3 && (which ruff pytest; python -c "import fsspec" && echo ok) 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && sed -n 1,25p fsspec/utils.py && echo ---- && sed -n 1,40p docs/source/changelog.rst && echo ---- && sed -n 1,20p fsspec/tests/test_utils.py && echo ---- && sed -n 270,330p fsspec/parquet.py && git log --oneline | head -3 && (which ruff pytest; python -c "import fsspec" && echo ok) 2>&1 | tail -3
+(which python3 pip3; python3 --version) 2>&1; python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e ".[test]" ruff 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && (which python3 pip3; python3 --version) 2>&1; python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e ".[test]" ruff 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -3
+mkdir -p /tmp/fsspec-check && cat > /tmp/fsspec-check/probe.py <<'EOF'
+import time, random
+from fsspec.utils import merge_offset_ranges as m
+# coverage on unsorted input
+print("unsorted:", m(["f","f","f"], [64, 0, 32], [256, 32, 64], max_gap=32, sort=False))
+# None end
+try:
+    print("none end:", m(["f","f"], [0, 10], [None, 20]))
+except Exception as e:
+    print("none end error:", type(e).__name__, e)
+for n in (2000, 4000, 8000):
+    p = ["f"] * n
+    s = [i * 10 for i in range(n)]
+    e = [x + 5 for x in s]
+    t = time.perf_counter(); m(p, s, e, sort=False); print(n, round(time.perf_counter() - t, 3), "s")
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/fsspec-check/probe.py
+mkdir -p /tmp/fsspec-check && cat > /tmp/fsspec-check/probe.py <<'EOF'
+import time, random
+from fsspec.utils import merge_offset_ranges as m
+# coverage on unsorted input
+print("unsorted:", m(["f","f","f"], [64, 0, 32], [256, 32, 64], max_gap=32, sort=False))
+# None end
+try:
+    print("none end:", m(["f","f"], [0, 10], [None, 20]))
+except Exception as e:
+    print("none end error:", type(e).__name__, e)
+for n in (2000, 4000, 8000):
+    p = ["f"] * n
+    s = [i * 10 for i in range(n)]
+    e = [x + 5 for x in s]
+    t = time.perf_counter(); m(p, s, e, sort=False); print(n, round(time.perf_counter() - t, 3), "s")
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/fsspec-check/probe.py
+/tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -30; /tmp/fsspec-venv/bin/python -I /tmp/fsspec-check/probe.py
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -30; /tmp/fsspec-venv/bin/python -I /tmp/fsspec-check/probe.py
+/tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py; git tag | tail -3; git diff --stat; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/utils.py fsspec/tests/test_utils.py | head
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && /tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py; git tag | tail -3; git diff --stat; awk 'length > 88 {print FILENAME": "FNR": "length}' fsspec/utils.py fsspec/tests/test_utils.py | head
+/tmp/fsspec-venv/bin/ruff check . && /tmp/fsspec-venv/bin/ruff format --check . | tail -2; /tmp/fsspec-venv/bin/python -m pytest -q fsspec 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && /tmp/fsspec-venv/bin/ruff check . && /tmp/fsspec-venv/bin/ruff format --check . | tail -2; /tmp/fsspec-venv/bin/python -m pytest -q fsspec 2>&1 | tail -8
+git status --short && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py && git stash -q && /tmp/fsspec-venv/bin/ruff check . 2>&1 | tail -1; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/3/copia && git status --short && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff format --check fsspec/utils.py fsspec/tests/test_utils.py && git stash -q && /tmp/fsspec-venv/bin/ruff check . 2>&1 | tail -1; git stash pop -q && git status --short

@@ -1,0 +1,104 @@
+{
+  "repo": "b",
+  "tarefa": "b-7",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "3",
+  "executor": "P4",
+  "revisao_inicial": "d41f3c6d76bf4bfd225604e96e33d367b16ead56",
+  "commit_inicial_da_copia": "d7ac7fc76e4db49d417d8a4b2a3f6dbe4753f146",
+  "modelo": "claude-haiku-5-5",
+  "modelo_informado_pela_ferramenta": "claude-haiku-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-16T02:21:14Z",
+  "fim": "2026-11-16T02:27:14Z",
+  "comando": "claude -p 'A vista de esboço (outline) da história mostra hoje três colunas: título,\npersonagens e sinopse. Ela deve mostrar uma coluna para cada tipo de\nreferência, que o usuário liga ou desliga nas configurações da vista. O\ncomportamento esperado:\n\n- As colunas, em ordem: título, personagens, trama, mundo, personalizado,\n  menções e sinopse. Os cabeçalhos usam os nomes das palavras-chave de\n  referência do programa, traduzidos.\n- Personagens: ponto de vista e foco numa linha, e os demais personagens\n  abaixo, quebrados na largura da coluna, cada grupo com o rótulo em negrito.\n- Trama: as referências de trama numa linha e as de linha do tempo abaixo.\n- Mundo: uma linha para cada tipo ligado entre local, objeto e entidade, nessa\n  ordem. A coluna some quando nenhum dos três está ligado.\n- Personalizado e menções: o texto das referências quebrado na largura da\n  coluna, sem rótulo.\n- As configurações da vista ganham um grupo de referências, com um\n  interruptor para cada tipo (personagens, trama, local, objeto, entidade,\n  personalizado e menções). Por padrão, personagens, trama e local vêm\n  ligados, e os demais desligados. Cada coluna aparece ou some conforme o\n  interruptor.\n- As opções já existentes de mostrar partes, cenas e seções passam a valer: a\n  vista mostra sempre os títulos de capítulo, e os de parte, cena e seção só\n  quando a opção correspondente está ligada.\n' --model claude-haiku-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "(python3 -c \"import PyQt6.QtWidgets, pytest; print('ok')\" 2>&1 | tail -1); ls -a | head -30; which uv pytest xvfb-run 2>&1; echo; grep -n \"pytest\\|gui\" pyproject.toml | head -20",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && (python3 -c \"import PyQt6.QtWidgets, pytest; print('ok')\" 2>&1 | tail -1); ls -a | head -30; which uv pytest xvfb-run 2>&1; echo; grep -n \"pytest\\|gui\" pyproject.toml | head -20",
+    "grep -n \"venv\" .gitignore; timeout 500 uv sync --all-extras 2>&1 | tail -5",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && grep -n \"venv\" .gitignore; timeout 500 uv sync --all-extras 2>&1 | tail -5",
+    "export QT_QPA_PLATFORM=offscreen && timeout 600 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && export QT_QPA_PLATFORM=offscreen && timeout 600 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -15",
+    "uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -30; uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -5; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -40",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -30; uv run ruff format --check novelwriter/story novelwriter/models 2>&1 | tail -5; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -40",
+    "uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -30; uv run ruff format novelwriter/story novelwriter/models 2>&1 | tail -3; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -40",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && uv run ruff check novelwriter/story novelwriter/models 2>&1 | tail -30; uv run ruff format novelwriter/story novelwriter/models 2>&1 | tail -3; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | tail -40",
+    "cat >> tests/story/test_storyview.py <<'EOF'\n\n\n@pytest.mark.gui\ndef testStoryView_OutlineColumnsAndLevels(nwGUI, prjLipsum):\n    \"\"\"Test the outline columns and heading levels follow the settings.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    nwGUI._changeView(nwView.STORY)\n\n    storyView = nwGUI.storyView\n    view = storyView.tabMain.currentWidget()\n    assert isinstance(view, GuiStoryOutlineView)\n    settings = view.settings\n    tree = view.outlineContent\n    model = tree._model\n\n    def refresh():\n        tree.refresh(storyView.novelValue.handle, force=True)\n\n    def kinds():\n        return [model.column(i).kind for i in range(model.columnCount(QModelIndex()))]  # type: ignore\n\n    def levels():\n        rows = range(model.rowCount(QModelIndex()))\n        return {model.node(model.index(r, 0)).level for r in rows}  # type: ignore\n\n    # Defaults: characters, plot and locations are on, the rest are off\n    refresh()\n    assert kinds() == [COL_TITLE, COL_CHARS, COL_PLOT, COL_WORLD, COL_SYNOPSIS]\n\n    # Each reference setting adds or removes its column, in display order\n    settings.setValue(\"outline.showChars\", False)\n    settings.setValue(\"outline.showMentions\", True)\n    settings.setValue(\"outline.showCustom\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_WORLD, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n\n    # The world column is hidden when none of its types are on\n    settings.setValue(\"outline.showLocations\", False)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n\n    settings.setValue(\"outline.showEntities\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_WORLD, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n    assert model.column(2).keys == (nwKeyWords.ENTITY_KEY,)  # type: ignore\n\n    settings.setValue(\"outline.showPlot\", False)\n    settings.setValue(\"outline.showCustom\", False)\n    settings.setValue(\"outline.showMentions\", False)\n    settings.setValue(\"outline.showEntities\", False)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_SYNOPSIS]\n\n    # Chapters are always shown, the others depend on their settings\n    settings.setValue(\"outline.showParts\", True)\n    settings.setValue(\"outline.showScenes\", True)\n    refresh()\n    assert {1, 2, 3} >= levels() and 2 in levels()\n\n    settings.setValue(\"outline.showParts\", False)\n    settings.setValue(\"outline.showScenes\", False)\n    refresh()\n    assert levels() <= {2}\n\n    settings.setValue(\"outline.showSections\", True)\n    refresh()\n    assert levels() <= {2, 4}\n\n    # Restore the defaults and draw the rows through the delegate\n    for key in (\"outline.showSections\",):\n        settings.setValue(key, False)\n    settings.setValue(\"outline.showParts\", True)\n    settings.setValue(\"outline.showScenes\", True)\n    settings.setValue(\"outline.showChars\", True)\n    settings.setValue(\"outline.showPlot\", True)\n    settings.setValue(\"outline.showLocations\", True)\n    settings.setValue(\"outline.showMentions\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_CHARS, COL_PLOT, COL_WORLD, COL_TEXT, COL_SYNOPSIS]\n    tree.resize(900, 500)\n    tree.grab()\nEOF\npython3 - <<'EOF'\np='tests/story/test_storyview.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"from PyQt6.QtWidgets import QFileDialog\\n\",\"from PyQt6.QtCore import QModelIndex\\nfrom PyQt6.QtWidgets import QFileDialog\\n\",1)\ns=s.replace(\"from novelwriter.constants import nwFiles\\n\",\"from novelwriter.constants import nwFiles, nwKeyWords\\n\",1)\ns=s.replace(\"from novelwriter.enum import nwChange, nwView\\n\",\"from novelwriter.enum import nwChange, nwView\\nfrom novelwriter.models.outlinemodel import COL_CHARS, COL_PLOT, COL_SYNOPSIS, COL_TEXT, COL_TITLE, COL_WORLD\\n\",1)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nuv run ruff check --fix tests/story novelwriter 2>&1 | tail -20; uv run ruff format tests/story novelwriter | tail -2",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && cat >> tests/story/test_storyview.py <<'EOF'\n\n\n@pytest.mark.gui\ndef testStoryView_OutlineColumnsAndLevels(nwGUI, prjLipsum):\n    \"\"\"Test the outline columns and heading levels follow the settings.\"\"\"\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    nwGUI._changeView(nwView.STORY)\n\n    storyView = nwGUI.storyView\n    view = storyView.tabMain.currentWidget()\n    assert isinstance(view, GuiStoryOutlineView)\n    settings = view.settings\n    tree = view.outlineContent\n    model = tree._model\n\n    def refresh():\n        tree.refresh(storyView.novelValue.handle, force=True)\n\n    def kinds():\n        return [model.column(i).kind for i in range(model.columnCount(QModelIndex()))]  # type: ignore\n\n    def levels():\n        rows = range(model.rowCount(QModelIndex()))\n        return {model.node(model.index(r, 0)).level for r in rows}  # type: ignore\n\n    # Defaults: characters, plot and locations are on, the rest are off\n    refresh()\n    assert kinds() == [COL_TITLE, COL_CHARS, COL_PLOT, COL_WORLD, COL_SYNOPSIS]\n\n    # Each reference setting adds or removes its column, in display order\n    settings.setValue(\"outline.showChars\", False)\n    settings.setValue(\"outline.showMentions\", True)\n    settings.setValue(\"outline.showCustom\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_WORLD, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n\n    # The world column is hidden when none of its types are on\n    settings.setValue(\"outline.showLocations\", False)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n\n    settings.setValue(\"outline.showEntities\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_PLOT, COL_WORLD, COL_TEXT, COL_TEXT, COL_SYNOPSIS]\n    assert model.column(2).keys == (nwKeyWords.ENTITY_KEY,)  # type: ignore\n\n    settings.setValue(\"outline.showPlot\", False)\n    settings.setValue(\"outline.showCustom\", False)\n    settings.setValue(\"outline.showMentions\", False)\n    settings.setValue(\"outline.showEntities\", False)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_SYNOPSIS]\n\n    # Chapters are always shown, the others depend on their settings\n    settings.setValue(\"outline.showParts\", True)\n    settings.setValue(\"outline.showScenes\", True)\n    refresh()\n    assert {1, 2, 3} >= levels() and 2 in levels()\n\n    settings.setValue(\"outline.showParts\", False)\n    settings.setValue(\"outline.showScenes\", False)\n    refresh()\n    assert levels() <= {2}\n\n    settings.setValue(\"outline.showSections\", True)\n    refresh()\n    assert levels() <= {2, 4}\n\n    # Restore the defaults and draw the rows through the delegate\n    for key in (\"outline.showSections\",):\n        settings.setValue(key, False)\n    settings.setValue(\"outline.showParts\", True)\n    settings.setValue(\"outline.showScenes\", True)\n    settings.setValue(\"outline.showChars\", True)\n    settings.setValue(\"outline.showPlot\", True)\n    settings.setValue(\"outline.showLocations\", True)\n    settings.setValue(\"outline.showMentions\", True)\n    refresh()\n    assert kinds() == [COL_TITLE, COL_CHARS, COL_PLOT, COL_WORLD, COL_TEXT, COL_SYNOPSIS]\n    tree.resize(900, 500)\n    tree.grab()\nEOF\npython3 - <<'EOF'\np='tests/story/test_storyview.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"from PyQt6.QtWidgets import QFileDialog\\n\",\"from PyQt6.QtCore import QModelIndex\\nfrom PyQt6.QtWidgets import QFileDialog\\n\",1)\ns=s.replace(\"from novelwriter.constants import nwFiles\\n\",\"from novelwriter.constants import nwFiles, nwKeyWords\\n\",1)\ns=s.replace(\"from novelwriter.enum import nwChange, nwView\\n\",\"from novelwriter.enum import nwChange, nwView\\nfrom novelwriter.models.outlinemodel import COL_CHARS, COL_PLOT, COL_SYNOPSIS, COL_TEXT, COL_TITLE, COL_WORLD\\n\",1)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nuv run ruff check --fix tests/story novelwriter 2>&1 | tail -20; uv run ruff format tests/story novelwriter | tail -2",
+    "python3 - <<'EOF'\np='tests/story/test_storyview.py'\ns=open(p,encoding='utf-8').read()\na='''    assert {1, 2, 3} >= levels() and 2 in levels()\n'''\nb='''    assert levels() <= {1, 2, 3}\n    assert 2 in levels()\n'''\nc='''    for key in (\"outline.showSections\",):\n        settings.setValue(key, False)\n'''\nd='''    settings.setValue(\"outline.showSections\", False)\n'''\nassert s.count(a)==1 and s.count(c)==1\ns=s.replace(a,b).replace(c,d)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nuv run ruff check tests/story novelwriter && uv run ruff format --check tests novelwriter | tail -1; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | grep -v \"INFO\\|WARNING\" | tail -40",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && python3 - <<'EOF'\np='tests/story/test_storyview.py'\ns=open(p,encoding='utf-8').read()\na='''    assert {1, 2, 3} >= levels() and 2 in levels()\n'''\nb='''    assert levels() <= {1, 2, 3}\n    assert 2 in levels()\n'''\nc='''    for key in (\"outline.showSections\",):\n        settings.setValue(key, False)\n'''\nd='''    settings.setValue(\"outline.showSections\", False)\n'''\nassert s.count(a)==1 and s.count(c)==1\ns=s.replace(a,b).replace(c,d)\nopen(p,'w',encoding='utf-8').write(s)\nEOF\nuv run ruff check tests/story novelwriter && uv run ruff format --check tests novelwriter | tail -1; export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story -q -p no:cacheprovider 2>&1 | grep -v \"INFO\\|WARNING\" | tail -40",
+    "cat > tests/story/test_tmp_render.py <<'EOF'\nimport pytest\nfrom novelwriter.enum import nwView\n\n@pytest.mark.gui\ndef testTmpRender(nwGUI, prjLipsum, tmp_path):\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    nwGUI._changeView(nwView.STORY)\n    sv = nwGUI.storyView\n    view = sv.tabMain.currentWidget()\n    s = view.settings\n    for k in [\"showChars\",\"showPlot\",\"showLocations\",\"showObjects\",\"showEntities\",\"showCustom\",\"showMentions\",\"showParts\",\"showScenes\",\"showSections\"]:\n        s.setValue(\"outline.\"+k, True)\n    tree = view.outlineContent\n    tree.refresh(sv.novelValue.handle, force=True)\n    tree.resize(1400, 700)\n    tree.grab().save(\"/tmp/outline_all.png\")\n    # header width persistence across a forced rebuild\n    h = tree.header()\n    h.resizeSection(1, 300)\n    tree.refresh(sv.novelValue.handle, force=True)\n    print(\"WIDTH_AFTER_REBUILD\", h.sectionSize(1), \"COUNT\", h.count())\n    s.setValue(\"outline.showObjects\", False)\n    s.setValue(\"outline.showEntities\", False)\n    s.setValue(\"outline.showLocations\", False)\n    tree.refresh(sv.novelValue.handle, force=True)\n    print(\"COLS_NO_WORLD\", h.count(), [h.sectionSize(i) for i in range(h.count())])\n    s.setValue(\"outline.showLocations\", True)\n    tree.refresh(sv.novelValue.handle, force=True)\n    tree.grab().save(\"/tmp/outline_default.png\")\nEOF\nexport QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story/test_tmp_render.py -q -s -p no:cacheprovider 2>&1 | grep -E \"WIDTH|COLS|passed|failed|Error\" | head; rm -f tests/story/test_tmp_render.py; ls -la /tmp/outline_*.png",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && cat > tests/story/test_tmp_render.py <<'EOF'\nimport pytest\nfrom novelwriter.enum import nwView\n\n@pytest.mark.gui\ndef testTmpRender(nwGUI, prjLipsum, tmp_path):\n    assert nwGUI.openProject(prjLipsum)\n    nwGUI.rebuildIndex()\n    nwGUI._changeView(nwView.STORY)\n    sv = nwGUI.storyView\n    view = sv.tabMain.currentWidget()\n    s = view.settings\n    for k in [\"showChars\",\"showPlot\",\"showLocations\",\"showObjects\",\"showEntities\",\"showCustom\",\"showMentions\",\"showParts\",\"showScenes\",\"showSections\"]:\n        s.setValue(\"outline.\"+k, True)\n    tree = view.outlineContent\n    tree.refresh(sv.novelValue.handle, force=True)\n    tree.resize(1400, 700)\n    tree.grab().save(\"/tmp/outline_all.png\")\n    # header width persistence across a forced rebuild\n    h = tree.header()\n    h.resizeSection(1, 300)\n    tree.refresh(sv.novelValue.handle, force=True)\n    print(\"WIDTH_AFTER_REBUILD\", h.sectionSize(1), \"COUNT\", h.count())\n    s.setValue(\"outline.showObjects\", False)\n    s.setValue(\"outline.showEntities\", False)\n    s.setValue(\"outline.showLocations\", False)\n    tree.refresh(sv.novelValue.handle, force=True)\n    print(\"COLS_NO_WORLD\", h.count(), [h.sectionSize(i) for i in range(h.count())])\n    s.setValue(\"outline.showLocations\", True)\n    tree.refresh(sv.novelValue.handle, force=True)\n    tree.grab().save(\"/tmp/outline_default.png\")\nEOF\nexport QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/story/test_tmp_render.py -q -s -p no:cacheprovider 2>&1 | grep -E \"WIDTH|COLS|passed|failed|Error\" | head; rm -f tests/story/test_tmp_render.py; ls -la /tmp/outline_*.png",
+    "export QT_QPA_PLATFORM=offscreen; (timeout 900 uv run pytest -q -p no:cacheprovider 2>&1 | tail -8) ; (uv run mypy novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py 2>&1 | tail -5)",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && export QT_QPA_PLATFORM=offscreen; (timeout 900 uv run pytest -q -p no:cacheprovider 2>&1 | tail -8) ; (uv run mypy novelwriter/story/outline.py novelwriter/models/outlinemodel.py novelwriter/story/storysettings.py 2>&1 | tail -5)",
+    "export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/tools/test_welcome.py -q -p no:cacheprovider 2>&1 | grep -E \"^E |assert|passed|failed\" | head -15",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/tools/test_welcome.py -q -p no:cacheprovider 2>&1 | grep -E \"^E |assert|passed|failed\" | head -15",
+    "git stash push -q && export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/tools/test_welcome.py -q -p no:cacheprovider 2>&1 | tail -2; git stash pop -q && git status --short",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && git stash push -q && export QT_QPA_PLATFORM=offscreen; timeout 300 uv run pytest tests/tools/test_welcome.py -q -p no:cacheprovider 2>&1 | tail -2; git stash pop -q && git status --short",
+    "uv run ruff check novelwriter tests && uv run ruff format --check novelwriter tests | tail -1 && export QT_QPA_PLATFORM=offscreen && timeout 300 uv run pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -2; git status --short; git diff --stat",
+    "cd /var/tmp/vv-execucoes/b/b-7/2/claude-code/3/copia && uv run ruff check novelwriter tests && uv run ruff format --check novelwriter tests | tail -1 && export QT_QPA_PLATFORM=offscreen && timeout 300 uv run pytest tests/story tests/models -q -p no:cacheprovider 2>&1 | tail -2; git status --short; git diff --stat"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 90,
+    "saida": 61692,
+    "cache_escrita": 118855,
+    "cache_leitura": 3996527,
+    "total": 4177164,
+    "raciocinio": 32955,
+    "custo_usd_tabela": 0.26595883,
+    "turnos": 45
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.08,
+      "sete_dias": 0.32
+    },
+    "ultima": {
+      "cinco_horas": 0.08,
+      "sete_dias": 0.32
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [
+    "/tmp/header.txt",
+    "/tmp/outline_all.png",
+    "/tmp/outline_body.py",
+    "/tmp/outline_default.png",
+    "/tmp/outline_header.txt",
+    "/tmp/outlinemodel_body.py"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/models/outlinemodel.py",
+    "novelwriter/story/outline.py",
+    "novelwriter/story/storysettings.py",
+    "tests/story/test_storysettings.py",
+    "tests/story/test_storyview.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

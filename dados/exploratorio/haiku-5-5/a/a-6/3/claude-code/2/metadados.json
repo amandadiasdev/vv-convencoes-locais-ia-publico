@@ -1,0 +1,81 @@
+{
+  "repo": "a",
+  "tarefa": "a-6",
+  "condicao": "3",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "9ff7b20e47994dc9ec7867654425993f040f5b9e",
+  "commit_inicial_da_copia": "5ac98c4bf946ba46fa8d5a0d46744a5debb89af2",
+  "modelo": "claude-haiku-5-5",
+  "modelo_informado_pela_ferramenta": "claude-haiku-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-16T03:30:17Z",
+  "fim": "2026-11-16T03:38:52Z",
+  "comando": "claude -p 'Os sistemas de arquivos com cache de arquivo inteiro da biblioteca (os que\nbaixam o arquivo remoto completo para uma pasta local antes de ler) gravam hoje\no download direto no nome final do cache. Se o download falhar ou for\ninterrompido, fica no cache um arquivo incompleto que parece válido. O\ncomportamento esperado:\n\n- Cada arquivo é baixado primeiro para um arquivo temporário com extensão\n  `.part` na própria pasta do cache, e só recebe o nome final quando o\n  download termina. Um download parcial nunca aparece com o nome final.\n- Um download que falha não deixa o arquivo final nem o `.part`.\n- Um processo morto no meio pode deixar um `.part`. O cache ignora esse\n  arquivo, e ele pode ser apagado.\n- Isso vale para a leitura do arquivo inteiro, para a leitura de trechos e\n  para a leitura de vários arquivos de uma vez, nas versões síncronas e\n  assíncronas, e também quando o arquivo é guardado descomprimido.\n- No Windows, se o destino estiver aberto por outro processo e já existir ali\n  um arquivo do mesmo tamanho gravado depois do início deste download, a cópia\n  concorrente é aceita, sem erro.\n- Nas operações assíncronas, a conferência de validade do arquivo no cache,\n  quando ligada, não pode chamar operações síncronas dentro do laço de eventos\n  em execução. Um arquivo já no cache e válido não é baixado de novo.\n' --model claude-haiku-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": "e2431ebdafebe0b6fa9a9bcc82f1ae978f05b65344e5a76868568d1795a366ae",
+  "copia": "/var/tmp/vv-execucoes/a/a-6/3/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "(python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e \".[test]\" ruff > /tmp/pip.log 2>&1; echo \"pip exit $?\" >> /tmp/pip.log) ; sed -n 1494,1556p fsspec/implementations/tests/test_cached.py; sed -n 1,28p fsspec/implementations/tests/test_cached.py; grep -n \"def m\\b\\|def m(\" -A8 fsspec/conftest.py fsspec/tests/conftest.py 2>/dev/null | head -20",
+    "cd /var/tmp/vv-execucoes/a/a-6/3/claude-code/2/copia && (python3 -m venv /tmp/fsspec-venv && /tmp/fsspec-venv/bin/pip install -q -e \".[test]\" ruff > /tmp/pip.log 2>&1; echo \"pip exit $?\" >> /tmp/pip.log) ; sed -n 1494,1556p fsspec/implementations/tests/test_cached.py; sed -n 1,28p fsspec/implementations/tests/test_cached.py; grep -n \"def m\\b\\|def m(\" -A8 fsspec/conftest.py fsspec/tests/conftest.py 2>/dev/null | head -20",
+    "tail -3 /tmp/pip.log; /tmp/fsspec-venv/bin/pytest -q fsspec/implementations/tests/test_cached.py fsspec/tests/test_caches.py fsspec/tests/test_cache_threads.py -p no:cacheprovider 2>&1 | tail -8; /tmp/fsspec-venv/bin/ruff check fsspec 2>&1 | tail -2; git status --short",
+    "cd /var/tmp/vv-execucoes/a/a-6/3/claude-code/2/copia && tail -3 /tmp/pip.log; /tmp/fsspec-venv/bin/pytest -q fsspec/implementations/tests/test_cached.py fsspec/tests/test_caches.py fsspec/tests/test_cache_threads.py -p no:cacheprovider 2>&1 | tail -8; /tmp/fsspec-venv/bin/ruff check fsspec 2>&1 | tail -2; git status --short"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 94,
+    "saida": 96128,
+    "cache_escrita": 156574,
+    "cache_leitura": 5183506,
+    "total": 5436302,
+    "raciocinio": 61146,
+    "custo_usd_tabela": 0.45736957999999994,
+    "turnos": 48
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.12,
+      "sete_dias": 0.33
+    },
+    "ultima": {
+      "cinco_horas": 0.13,
+      "sete_dias": 0.33
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [
+    "/tmp/dbg_async.py",
+    "/tmp/fix_backup",
+    "/tmp/fsspec-venv",
+    "/tmp/pip.log",
+    "/tmp/replace_tests.py"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "fsspec/implementations/cache_metadata.py",
+    "fsspec/implementations/cached.py",
+    "fsspec/implementations/tests/test_cached.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

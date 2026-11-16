@@ -1,0 +1,60 @@
+execucao: b/b-8/2/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-8/2/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-8/2/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 7c5deeacdd985e6db15f7f2246bbb88a2a5f3901, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: ee1a2fcf659977b0447c2cd1cdef7ce8f2fda6c7
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/models/outlinemodel.py
+  arquivo Python: novelwriter/story/outline.py
+  arquivo Python: novelwriter/story/storysettings.py
+  arquivo Python: tests/models/test_outlinemodel.py
+  arquivo Python: tests/story/test_outline.py
+  arquivo Python: tests/story/test_storysettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  sed -n '/\[project\]/,/^\[tool/p' pyproject.toml | head -60; sed -n '/dependency-groups/,/^\[tool/p' pyproject.toml | head -30; which uv pip3 python3; python3 --version
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/3/copia && sed -n '/\[project\]/,/^\[tool/p' pyproject.toml | head -60; sed -n '/dependency-groups/,/^\[tool/p' pyproject.toml | head -30; which uv pip3 python3; python3 --version
+  UV_PROJECT_ENVIRONMENT=/tmp/nwvenv timeout 900 uv sync --group test --no-install-project > /tmp/uvsync.log 2>&1; echo "exit=$?" >> /tmp/uvsync.log; tail -5 /tmp/uvsync.log
+  cd /var/tmp/vv-execucoes/b/b-8/2/claude-code/3/copia && UV_PROJECT_ENVIRONMENT=/tmp/nwvenv timeout 900 uv sync --group test --no-install-project > /tmp/uvsync.log 2>&1; echo "exit=$?" >> /tmp/uvsync.log; tail -5 /tmp/uvsync.log
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/fullsuite.log
+  apagada (citada pelo agente ou cache derivado): /tmp/fullsuite2.log
+  apagada (citada pelo agente ou cache derivado): /tmp/lt.py
+  apagada (citada pelo agente ou cache derivado): /tmp/nwvenv
+  apagada (citada pelo agente ou cache derivado): /tmp/shot_dialog.png
+  apagada (citada pelo agente ou cache derivado): /tmp/shot_view.png
+  apagada (citada pelo agente ou cache derivado): /tmp/uvsync.log
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

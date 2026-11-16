@@ -1,0 +1,486 @@
+grep -rn "merge_offset_ranges\|def _merge\|nested" --include=*.py . | head -40 && git status --short | head
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && grep -rn "merge_offset_ranges\|def _merge\|nested" --include=*.py . | head -40 && git status --short | head
+git status --short | head; grep -rn "merge_offset_ranges\|nested\|def merge" --include="*.py" . | head -30
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && git status --short | head; grep -rn "merge_offset_ranges\|nested\|def merge" --include="*.py" . | head -30
+sed -n 1,30p docs/source/changelog.rst && grep -n "merge_offset_ranges" -B3 -A10 fsspec/parquet.py | head -60 && python -c "import fsspec, pytest, ruff" 2>&1; python -m pytest --version 2>&1; ruff --version 2>&1
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && sed -n 1,30p docs/source/changelog.rst && grep -n "merge_offset_ranges" -B3 -A10 fsspec/parquet.py | head -60 && python -c "import fsspec, pytest, ruff" 2>&1; python -m pytest --version 2>&1; ruff --version 2>&1
+which python3 pip3 uv 2>&1; ls -a | head -50; python3 -c "import fsspec,pytest" 2>&1 | tail -1
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && which python3 pip3 uv 2>&1; ls -a | head -50; python3 -c "import fsspec,pytest" 2>&1 | tail -1
+uv venv -q /tmp/fsspec-venv && VIRTUAL_ENV=/tmp/fsspec-venv uv pip install -q -e ".[test]" ruff 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && uv venv -q /tmp/fsspec-venv && VIRTUAL_ENV=/tmp/fsspec-venv uv pip install -q -e ".[test]" ruff 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -5
+mkdir -p /tmp/mor-check && cat > /tmp/mor-check/repro.py <<'EOF'
+import time
+from fsspec.utils import merge_offset_ranges as m
+
+print("duplicates:", m(["f", "f"], [0, 0], [10, 10], max_gap=0))
+print("contained, no merge:", m(["f", "f"], [0, 10], [100, 20], max_gap=0))
+print("None end + max_block:", m(["f", "f"], [0, 50], [None, 60], max_block=10))
+for n in (2000, 4000, 8000):
+    p = ["f"] * n
+    s = [i * 10 for i in range(n)]
+    e = [i * 10 + 5 for i in range(n)]
+    t = time.perf_counter()
+    m(p, s, e, max_gap=0)
+    print(n, round(time.perf_counter() - t, 3), "s")
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/repro.py
+mkdir -p /tmp/mor-check && cat > /tmp/mor-check/repro.py <<'EOF'
+import time
+from fsspec.utils import merge_offset_ranges as m
+
+print("duplicates:", m(["f", "f"], [0, 0], [10, 10], max_gap=0))
+print("contained, no merge:", m(["f", "f"], [0, 10], [100, 20], max_gap=0))
+print("None end + max_block:", m(["f", "f"], [0, 50], [None, 60], max_block=10))
+for n in (2000, 4000, 8000):
+    p = ["f"] * n
+    s = [i * 10 for i in range(n)]
+    e = [i * 10 + 5 for i in range(n)]
+    t = time.perf_counter()
+    m(p, s, e, max_gap=0)
+    print(n, round(time.perf_counter() - t, 3), "s")
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/repro.py
+cat > /tmp/mor-check/new_func.py <<'EOF'
+def _can_join(
+    block_start: int,
+    block_end: int | None,
+    start: int,
+    end: int | None,
+    max_gap: int,
+    max_block: int | None,
+) -> bool:
+    """Whether the range `[start, end)` may extend the block `[block_start,
+    block_end)` without leaving the gap or size limits."""
+    if block_end is None:
+        # The block already reaches EOF; it can only be extended while
+        # there is no size limit (checked by the caller).
+        return max_block is None
+    if start > block_end + max(max_gap, 0):
+        return False
+    if max_block is None:
+        return True
+    if end is None:
+        return False
+    return max(block_end, end) - block_start <= max_block
+
+
+def merge_offset_ranges(
+    paths: list[str],
+    starts: list[int] | int,
+    ends: list[int] | int,
+    max_gap: int = 0,
+    max_block: int | None = None,
+    sort: bool = True,
+) -> tuple[list[str], list[int], list[int]]:
+    """Merge adjacent byte-offset ranges when the inter-range
+    gap is <= `max_gap`, and when the merged byte range does not
+    exceed `max_block` (if specified). By default, this function
+    will re-order the input paths and byte ranges to ensure sorted
+    order. If the user can guarantee that the inputs are already
+    sorted, passing `sort=False` will skip the re-ordering.
+
+    Parameters
+    ----------
+    paths : list of str
+        File path of each byte range.
+    starts : list of int or int
+        Start offset of each range. ``None`` is treated as 0.
+    ends : list of int or int
+        End offset of each range. ``None`` means until the end of the file.
+    max_gap : int, default 0
+        Largest gap between two ranges that may still be merged. Overlapping
+        ranges are always merged.
+    max_block : int or None, default None
+        Largest size of a merged block. Chained overlaps cannot grow a block
+        past this size, so the returned blocks may overlap. A single range
+        larger than this is returned unchanged.
+    sort : bool, default True
+        Whether to sort by path and start offset first. With ``False``, the
+        inputs must be grouped by path and in ascending start order; a range
+        out of that order is returned as its own block and is not merged.
+
+    Returns
+    -------
+    tuple of (list of str, list of int, list of int)
+        Paths, starts and ends of the merged ranges. Every input range is
+        contained in at least one of them.
+    """
+    # Check input
+    if not isinstance(paths, list):
+        raise TypeError
+    if not isinstance(starts, list):
+        starts = [starts] * len(paths)
+    if not isinstance(ends, list):
+        ends = [ends] * len(paths)
+    if len(starts) != len(paths) or len(ends) != len(paths):
+        raise ValueError
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An open end (`None`)
+    # sorts after any finite end with the same start.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (paths[i], starts[i], ends[i] is None, ends[i] or 0),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass: each range either joins the last block, is absorbed by it
+    # (when it is contained in it), or opens a new block.
+    new_paths = paths[:1]
+    new_starts = starts[:1]
+    new_ends = ends[:1]
+    # True when the last block came from a range out of order; such a block
+    # is kept on its own and is never extended.
+    isolated = False
+    for i in range(1, len(paths)):
+        path, start, end = paths[i], starts[i], ends[i]
+        same_file = path == paths[i - 1]
+        out_of_order = same_file and start < starts[i - 1]
+        if not same_file or out_of_order or isolated:
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            isolated = out_of_order
+            continue
+
+        block_end = new_ends[-1]
+        if block_end is None and max_block is None:
+            continue  # Block already reaches EOF
+        if block_end is not None and end is not None and end <= block_end:
+            continue  # Contained in the block; adds nothing
+        if _can_join(
+            new_starts[-1], block_end, start, end, max_gap, max_block
+        ):
+            new_ends[-1] = None if end is None else max(block_end, end)
+        else:
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+    return new_paths, new_starts, new_ends
+EOF
+/tmp/fsspec-venv/bin/python - <<'EOF'
+import re
+p = "fsspec/utils.py"
+src = open(p).read()
+start = src.index("def merge_offset_ranges(")
+end = src.index("def file_size(")
+new = open("/tmp/mor-check/new_func.py").read()
+src = src[:start] + new + "\n\n" + src[end:]
+open(p, "w").write(src)
+EOF
+/tmp/fsspec-venv/bin/ruff format fsspec/utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py && cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/repro.py
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && cat > /tmp/mor-check/new_func.py <<'EOF'
+def _can_join(
+    block_start: int,
+    block_end: int | None,
+    start: int,
+    end: int | None,
+    max_gap: int,
+    max_block: int | None,
+) -> bool:
+    """Whether the range `[start, end)` may extend the block `[block_start,
+    block_end)` without leaving the gap or size limits."""
+    if block_end is None:
+        # The block already reaches EOF; it can only be extended while
+        # there is no size limit (checked by the caller).
+        return max_block is None
+    if start > block_end + max(max_gap, 0):
+        return False
+    if max_block is None:
+        return True
+    if end is None:
+        return False
+    return max(block_end, end) - block_start <= max_block
+
+
+def merge_offset_ranges(
+    paths: list[str],
+    starts: list[int] | int,
+    ends: list[int] | int,
+    max_gap: int = 0,
+    max_block: int | None = None,
+    sort: bool = True,
+) -> tuple[list[str], list[int], list[int]]:
+    """Merge adjacent byte-offset ranges when the inter-range
+    gap is <= `max_gap`, and when the merged byte range does not
+    exceed `max_block` (if specified). By default, this function
+    will re-order the input paths and byte ranges to ensure sorted
+    order. If the user can guarantee that the inputs are already
+    sorted, passing `sort=False` will skip the re-ordering.
+
+    Parameters
+    ----------
+    paths : list of str
+        File path of each byte range.
+    starts : list of int or int
+        Start offset of each range. ``None`` is treated as 0.
+    ends : list of int or int
+        End offset of each range. ``None`` means until the end of the file.
+    max_gap : int, default 0
+        Largest gap between two ranges that may still be merged. Overlapping
+        ranges are always merged.
+    max_block : int or None, default None
+        Largest size of a merged block. Chained overlaps cannot grow a block
+        past this size, so the returned blocks may overlap. A single range
+        larger than this is returned unchanged.
+    sort : bool, default True
+        Whether to sort by path and start offset first. With ``False``, the
+        inputs must be grouped by path and in ascending start order; a range
+        out of that order is returned as its own block and is not merged.
+
+    Returns
+    -------
+    tuple of (list of str, list of int, list of int)
+        Paths, starts and ends of the merged ranges. Every input range is
+        contained in at least one of them.
+    """
+    # Check input
+    if not isinstance(paths, list):
+        raise TypeError
+    if not isinstance(starts, list):
+        starts = [starts] * len(paths)
+    if not isinstance(ends, list):
+        ends = [ends] * len(paths)
+    if len(starts) != len(paths) or len(ends) != len(paths):
+        raise ValueError
+
+    # Early Return
+    if len(starts) <= 1:
+        return paths, starts, ends
+
+    starts = [s or 0 for s in starts]
+    # Sort by paths and then ranges if `sort=True`. An open end (`None`)
+    # sorts after any finite end with the same start.
+    if sort:
+        order = sorted(
+            range(len(paths)),
+            key=lambda i: (paths[i], starts[i], ends[i] is None, ends[i] or 0),
+        )
+        paths = [paths[i] for i in order]
+        starts = [starts[i] for i in order]
+        ends = [ends[i] for i in order]
+
+    # Single pass: each range either joins the last block, is absorbed by it
+    # (when it is contained in it), or opens a new block.
+    new_paths = paths[:1]
+    new_starts = starts[:1]
+    new_ends = ends[:1]
+    # True when the last block came from a range out of order; such a block
+    # is kept on its own and is never extended.
+    isolated = False
+    for i in range(1, len(paths)):
+        path, start, end = paths[i], starts[i], ends[i]
+        same_file = path == paths[i - 1]
+        out_of_order = same_file and start < starts[i - 1]
+        if not same_file or out_of_order or isolated:
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+            isolated = out_of_order
+            continue
+
+        block_end = new_ends[-1]
+        if block_end is None and max_block is None:
+            continue  # Block already reaches EOF
+        if block_end is not None and end is not None and end <= block_end:
+            continue  # Contained in the block; adds nothing
+        if _can_join(
+            new_starts[-1], block_end, start, end, max_gap, max_block
+        ):
+            new_ends[-1] = None if end is None else max(block_end, end)
+        else:
+            new_paths.append(path)
+            new_starts.append(start)
+            new_ends.append(end)
+    return new_paths, new_starts, new_ends
+EOF
+/tmp/fsspec-venv/bin/python - <<'EOF'
+import re
+p = "fsspec/utils.py"
+src = open(p).read()
+start = src.index("def merge_offset_ranges(")
+end = src.index("def file_size(")
+new = open("/tmp/mor-check/new_func.py").read()
+src = src[:start] + new + "\n\n" + src[end:]
+open(p, "w").write(src)
+EOF
+/tmp/fsspec-venv/bin/ruff format fsspec/utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py && cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/repro.py
+git diff --stat && git diff fsspec/utils.py | grep '^[-+]' | grep -v '^+++\|^---' | head -20
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && git diff --stat && git diff fsspec/utils.py | grep '^[-+]' | grep -v '^+++\|^---' | head -20
+git diff -U0 fsspec/utils.py | grep '^@@'
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && git diff -U0 fsspec/utils.py | grep '^@@'
+cat > /tmp/mor-check/prop.py <<'EOF'
+import random
+from fsspec.utils import merge_offset_ranges as m
+
+INF = float("inf")
+
+
+def hi(e):
+    return INF if e is None else e
+
+
+def covered(inp, out):
+    op = list(zip(*out)) if out[0] else []
+    for p, s, e in zip(*inp):
+        s = s or 0
+        if not any(q == p and bs <= s and hi(be) >= hi(e) for q, bs, be in op):
+            return False
+    return True
+
+
+rng = random.Random(0)
+checked = 0
+for trial in range(20000):
+    n = rng.randint(0, 25)
+    paths = [rng.choice("ab") for _ in range(n)]
+    starts = [rng.choice([None, 0, rng.randint(0, 200)]) for _ in range(n)]
+    ends = [
+        None if rng.random() < 0.1 else (s or 0) + rng.randint(0, 80)
+        for s in starts
+    ]
+    max_gap = rng.choice([0, 0, 5, 40])
+    max_block = rng.choice([None, 30, 100, 300])
+    inp = (paths, starts, ends)
+    out = m(list(paths), list(starts), list(ends), max_gap=max_gap,
+            max_block=max_block)
+    if n == 0:
+        assert out == ([], [], [])
+        continue
+    assert covered(inp, out), (inp, max_gap, max_block, out)
+    op, os_, oe = out
+    # Blocks bigger than max_block must be a single input range returned whole
+    inputs = set(zip(paths, [s or 0 for s in starts], ends))
+    for p, s, e in zip(op, os_, oe):
+        if max_block is not None and hi(e) - s > max_block:
+            assert (p, s, e) in inputs, (inp, max_block, out)
+    # No two consecutive blocks of same path could be merged
+    if max_block is None:
+        for i in range(1, len(op)):
+            if op[i] == op[i - 1]:
+                assert oe[i - 1] is not None
+                assert os_[i] > oe[i - 1] + max_gap, (inp, max_gap, out)
+    # Sorted input gives same result as sort=True; pre-sorted & unsorted
+    # call with sort=False is deterministic and covers everything.
+    order = sorted(range(n), key=lambda i: (paths[i], starts[i] or 0,
+                                            ends[i] is None, ends[i] or 0))
+    sp = [paths[i] for i in order]
+    ss = [starts[i] for i in order]
+    se = [ends[i] for i in order]
+    out_sorted_false = m(list(sp), list(ss), list(se), max_gap=max_gap,
+                         max_block=max_block, sort=False)
+    assert out_sorted_false == m(list(sp), list(ss), list(se),
+                                 max_gap=max_gap, max_block=max_block), trial
+    assert covered((sp, ss, se), out_sorted_false)
+    # Unordered input with sort=False still covers everything
+    out_u = m(list(paths), list(starts), list(ends), max_gap=max_gap,
+              max_block=max_block, sort=False)
+    assert covered(inp, out_u), (inp, out_u)
+    checked += 1
+print("ok", checked)
+
+# Out-of-order range is kept as its own block and not merged
+print(m(["f", "f", "f"], [0, 20, 5], [10, 30, 15], max_gap=100, sort=False))
+print(m(["f", "f"], [0, 5], [100, 20], max_gap=0, sort=False))
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/prop.py
+cat > /tmp/mor-check/prop.py <<'EOF'
+import random
+from fsspec.utils import merge_offset_ranges as m
+
+INF = float("inf")
+
+
+def hi(e):
+    return INF if e is None else e
+
+
+def covered(inp, out):
+    op = list(zip(*out)) if out[0] else []
+    for p, s, e in zip(*inp):
+        s = s or 0
+        if not any(q == p and bs <= s and hi(be) >= hi(e) for q, bs, be in op):
+            return False
+    return True
+
+
+rng = random.Random(0)
+checked = 0
+for trial in range(20000):
+    n = rng.randint(0, 25)
+    paths = [rng.choice("ab") for _ in range(n)]
+    starts = [rng.choice([None, 0, rng.randint(0, 200)]) for _ in range(n)]
+    ends = [
+        None if rng.random() < 0.1 else (s or 0) + rng.randint(0, 80)
+        for s in starts
+    ]
+    max_gap = rng.choice([0, 0, 5, 40])
+    max_block = rng.choice([None, 30, 100, 300])
+    inp = (paths, starts, ends)
+    out = m(list(paths), list(starts), list(ends), max_gap=max_gap,
+            max_block=max_block)
+    if n == 0:
+        assert out == ([], [], [])
+        continue
+    assert covered(inp, out), (inp, max_gap, max_block, out)
+    op, os_, oe = out
+    # Blocks bigger than max_block must be a single input range returned whole
+    inputs = set(zip(paths, [s or 0 for s in starts], ends))
+    for p, s, e in zip(op, os_, oe):
+        if max_block is not None and hi(e) - s > max_block:
+            assert (p, s, e) in inputs, (inp, max_block, out)
+    # No two consecutive blocks of same path could be merged
+    if max_block is None:
+        for i in range(1, len(op)):
+            if op[i] == op[i - 1]:
+                assert oe[i - 1] is not None
+                assert os_[i] > oe[i - 1] + max_gap, (inp, max_gap, out)
+    # Sorted input gives same result as sort=True; pre-sorted & unsorted
+    # call with sort=False is deterministic and covers everything.
+    order = sorted(range(n), key=lambda i: (paths[i], starts[i] or 0,
+                                            ends[i] is None, ends[i] or 0))
+    sp = [paths[i] for i in order]
+    ss = [starts[i] for i in order]
+    se = [ends[i] for i in order]
+    out_sorted_false = m(list(sp), list(ss), list(se), max_gap=max_gap,
+                         max_block=max_block, sort=False)
+    assert out_sorted_false == m(list(sp), list(ss), list(se),
+                                 max_gap=max_gap, max_block=max_block), trial
+    assert covered((sp, ss, se), out_sorted_false)
+    # Unordered input with sort=False still covers everything
+    out_u = m(list(paths), list(starts), list(ends), max_gap=max_gap,
+              max_block=max_block, sort=False)
+    assert covered(inp, out_u), (inp, out_u)
+    checked += 1
+print("ok", checked)
+
+# Out-of-order range is kept as its own block and not merged
+print(m(["f", "f", "f"], [0, 20, 5], [10, 30, 15], max_gap=100, sort=False))
+print(m(["f", "f"], [0, 5], [100, 20], max_gap=0, sort=False))
+EOF
+cd /tmp && /tmp/fsspec-venv/bin/python -I /tmp/mor-check/prop.py
+cd /tmp/mor-check && sed -i 's/if not any(q == p and bs <= s and hi(be) >= hi(e) for q, bs, be in op):/if not any(q == p and (bs or 0) <= s and hi(be) >= hi(e) for q, bs, be in op):/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+cd /tmp/mor-check && sed -i 's/if not any(q == p and bs <= s and hi(be) >= hi(e) for q, bs, be in op):/if not any(q == p and (bs or 0) <= s and hi(be) >= hi(e) for q, bs, be in op):/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+cd /tmp/mor-check && sed -i 's/if max_block is not None and hi(e) - s > max_block:/if max_block is not None and hi(e) - (s or 0) > max_block:/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+cd /tmp/mor-check && sed -i 's/if max_block is not None and hi(e) - s > max_block:/if max_block is not None and hi(e) - (s or 0) > max_block:/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+cd /tmp/mor-check && sed -i 's/    for p, s, e in zip(op, os_, oe):/    for p, s, e in ((p, s or 0, e) for p, s, e in zip(op, os_, oe)):/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+cd /tmp/mor-check && sed -i 's/    for p, s, e in zip(op, os_, oe):/    for p, s, e in ((p, s or 0, e) for p, s, e in zip(op, os_, oe)):/' prop.py && /tmp/fsspec-venv/bin/python -I prop.py
+sed -n 1,12p fsspec/tests/test_utils.py | grep -n "import" 
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && sed -n 1,12p fsspec/tests/test_utils.py | grep -n "import" 
+/tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/ && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_parquet.py 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge -v 2>&1 | grep -E "PASS|FAIL" ; awk 'length > 88 {print FILENAME": "FNR}' fsspec/utils.py fsspec/tests/test_utils.py
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && /tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/ && /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_parquet.py 2>&1 | tail -5; /tmp/fsspec-venv/bin/python -m pytest -q fsspec/tests/test_utils.py -k merge -v 2>&1 | grep -E "PASS|FAIL" ; awk 'length > 88 {print FILENAME": "FNR}' fsspec/utils.py fsspec/tests/test_utils.py
+/tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_parquet.py 2>&1 | tail -3; awk 'length > 88 {print FILENAME": "FNR}' fsspec/utils.py fsspec/tests/test_utils.py; git stash -q && /tmp/fsspec-venv/bin/ruff check fsspec/ 2>&1 | tail -1; git stash pop -q && git status --short
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && /tmp/fsspec-venv/bin/ruff format fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/ruff check fsspec/utils.py fsspec/tests/test_utils.py && /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py fsspec/tests/test_parquet.py fsspec/implementations/tests/test_parquet.py 2>&1 | tail -3; awk 'length > 88 {print FILENAME": "FNR}' fsspec/utils.py fsspec/tests/test_utils.py; git stash -q && /tmp/fsspec-venv/bin/ruff check fsspec/ 2>&1 | tail -1; git stash pop -q && git status --short
+ls fsspec/tests | grep -i parquet; ls fsspec/implementations/tests | grep -i parquet; /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py fsspec/tests/test_parquet.py 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py -k merge -v 2>&1 | grep -c PASSED
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && ls fsspec/tests | grep -i parquet; ls fsspec/implementations/tests | grep -i parquet; /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py fsspec/tests/test_parquet.py 2>&1 | tail -3; /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec/tests/test_utils.py -k merge -v 2>&1 | grep -c PASSED
+timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && timeout 900 /tmp/fsspec-venv/bin/python -m pytest -q -p no:warnings fsspec 2>&1 | tail -8
+git status --short --untracked-files=all | head; git diff --stat
+cd /var/tmp/vv-execucoes/a/a-8/3/claude-code/1/copia && git status --short --untracked-files=all | head; git diff --stat

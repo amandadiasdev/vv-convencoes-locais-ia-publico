@@ -1,0 +1,338 @@
+execucao: b/b-6/2/claude-code/4
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-6/2/claude-code/4/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/exploratorio/haiku-5-5/b/b-6/2/claude-code/4
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 2 exige
+
+[passo 5] commit inicial da cópia: 3305d234d1e0a4a5670ecb89ab40f936c5704b38
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/extensions/radiobutton.py
+  arquivo Python: novelwriter/formats/shared.py
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: novelwriter/formats/toodt.py
+  arquivo Python: novelwriter/manuscript/buildsettings.py
+  arquivo Python: novelwriter/manuscript/docbuild.py
+  arquivo Python: novelwriter/manuscript/manussettings.py
+  arquivo Python: tests/formats/test_tokenizer.py
+  arquivo Python: tests/formats/test_toodt.py
+  arquivo Python: tests/manuscript/test_buildsettings.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  cat > novelwriter/extensions/radiobutton.py <<'EOF'
+"""
+novelWriter - Custom Widget: Radio Button
+=========================================
+
+This file is a part of novelWriter
+Copyright (C) 2020 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+from PyQt6.QtCore import Qt  # type: ignore
+from PyQt6.QtGui import QEnterEvent, QPainter, QPaintEvent
+from PyQt6.QtWidgets import QAbstractButton, QWidget
+
+from novelwriter import SHARED
+from novelwriter.types import QtNoPen, QtPaintAntiAlias, QtSizeFixed
+
+
+class NRadio(QAbstractButton):
+    """Custom: Radio Button.
+
+    Styled after the toggle switch. Mutually exclusive buttons are grouped
+    by adding them to a QButtonGroup.
+    """
+
+    __slots__ = ("_xH",)
+
+    def __init__(self, parent: QWidget, height: int = 0) -> None:
+        super().__init__(parent=parent)
+
+        self._xH = height or SHARED.theme.baseButtonHeight
+
+        self.setCheckable(True)
+        self.setSizePolicy(QtSizeFixed, QtSizeFixed)
+        self.setFixedSize(self._xH, self._xH)
+        self.setUpdatesEnabled(True)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Drawing the radio button itself."""
+        palette = self.palette()
+        xH = self._xH
+
+        painter = QPainter(self)
+        painter.setRenderHint(QtPaintAntiAlias, True)
+        painter.setOpacity(1.0 if self.isEnabled() else 0.5)
+
+        painter.setPen(palette.highlight().color() if self.hasFocus() else palette.mid().color())
+        painter.setBrush(SHARED.theme.accentCol if self.isChecked() else palette.alternateBase())
+        painter.drawEllipse(1, 1, xH - 2, xH - 2)
+
+        if self.isChecked():
+            painter.setPen(QtNoPen)
+            painter.setBrush(palette.highlightedText())
+            d = xH // 2
+            painter.drawEllipse((xH - d) // 2, (xH - d) // 2, d, d)
+
+        painter.end()
+
+    def enterEvent(self, event: QEnterEvent) -> None:
+        """Change the cursor when hovering the button."""
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        super().enterEvent(event)
+EOF
+grep -n "^from\|^import\|QButtonGroup\|QtAlignCenter\|iPx =" novelwriter/manuscript/manussettings.py | head -40; sed -n 1436,1452p novelwriter/manuscript/manussettings.py; sed -n 1640,1650p novelwriter/manuscript/manussettings.py; sed -n 1736,1745p novelwriter/manuscript/manussettings.py; grep -n "NSwitch" novelwriter/manuscript/manussettings.py | head -3
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/4/copia && cat > novelwriter/extensions/radiobutton.py <<'EOF'
+"""
+novelWriter - Custom Widget: Radio Button
+=========================================
+
+This file is a part of novelWriter
+Copyright (C) 2020 Veronica Berglyd Olsen and novelWriter contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""  # noqa
+
+from __future__ import annotations
+
+from PyQt6.QtCore import Qt  # type: ignore
+from PyQt6.QtGui import QEnterEvent, QPainter, QPaintEvent
+from PyQt6.QtWidgets import QAbstractButton, QWidget
+
+from novelwriter import SHARED
+from novelwriter.types import QtNoPen, QtPaintAntiAlias, QtSizeFixed
+
+
+class NRadio(QAbstractButton):
+    """Custom: Radio Button.
+
+    Styled after the toggle switch. Mutually exclusive buttons are grouped
+    by adding them to a QButtonGroup.
+    """
+
+    __slots__ = ("_xH",)
+
+    def __init__(self, parent: QWidget, height: int = 0) -> None:
+        super().__init__(parent=parent)
+
+        self._xH = height or SHARED.theme.baseButtonHeight
+
+        self.setCheckable(True)
+        self.setSizePolicy(QtSizeFixed, QtSizeFixed)
+        self.setFixedSize(self._xH, self._xH)
+        self.setUpdatesEnabled(True)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Drawing the radio button itself."""
+        palette = self.palette()
+        xH = self._xH
+
+        painter = QPainter(self)
+        painter.setRenderHint(QtPaintAntiAlias, True)
+        painter.setOpacity(1.0 if self.isEnabled() else 0.5)
+
+        painter.setPen(palette.highlight().color() if self.hasFocus() else palette.mid().color())
+        painter.setBrush(SHARED.theme.accentCol if self.isChecked() else palette.alternateBase())
+        painter.drawEllipse(1, 1, xH - 2, xH - 2)
+
+        if self.isChecked():
+            painter.setPen(QtNoPen)
+            painter.setBrush(palette.highlightedText())
+            d = xH // 2
+            painter.drawEllipse((xH - d) // 2, (xH - d) // 2, d, d)
+
+        painter.end()
+
+    def enterEvent(self, event: QEnterEvent) -> None:
+        """Change the cursor when hovering the button."""
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        super().enterEvent(event)
+EOF
+grep -n "^from\|^import\|QButtonGroup\|QtAlignCenter\|iPx =" novelwriter/manuscript/manussettings.py | head -40; sed -n 1436,1452p novelwriter/manuscript/manussettings.py; sed -n 1640,1650p novelwriter/manuscript/manussettings.py; sed -n 1736,1745p novelwriter/manuscript/manussettings.py; grep -n "NSwitch" novelwriter/manuscript/manussettings.py | head -3
+  ls -a | head -30; which uv pytest 2>/dev/null; ls ~/.local/bin 2>/dev/null | head; grep -n "pytest\|PyQt" pyproject.toml | head
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/4/copia && ls -a | head -30; which uv pytest 2>/dev/null; ls ~/.local/bin 2>/dev/null | head; grep -n "pytest\|PyQt" pyproject.toml | head
+  timeout 600 uv sync --group dev 2>&1 | tail -5 ; ls -d .venv 2>/dev/null
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/4/copia && timeout 600 uv sync --group dev 2>&1 | tail -5 ; ls -d .venv 2>/dev/null
+  python3 - <<'EOF'
+p = "tests/formats/test_toodt.py"
+s = open(p, encoding="utf-8").read()
+old = '''    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True, True)
+    assert odt._mDocWidth == 148.0
+    assert odt._mDocHeight == 210.0
+    assert odt._mDocTop == 20.0
+    assert odt._mDocBtm == 18.0
+    assert odt._mDocLeft == 17.0
+    assert odt._mDocRight == 15.0
+    assert odt._mDocGutter == 11.0
+    assert odt._mHorLine == 26.25
+    assert odt._dblPages is True
+    assert odt._dblPageBreak is True
+
+    odt._text = (
+        "#! My Novel\\n\\n"
+        "**Word Count: [field:allWords]**\\n"
+        "[field:paragraphCount] paragrphs\\n"
+        "Web: http://example.com\\n\\n"
+        "## Chapter One\\n\\n"
+        f"{ipsumText[0]}\\n\\n"
+        "## Chapter Two\\n\\n"
+        f"{ipsumText[1]}[footnote:abc]\\n\\n"
+        "%Footnote.abc: Lorem ipsum\\n\\n"
+    )
+    odt.tokenizeText()'''
+new = '''    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True, True)
+    assert odt._mDocWidth == 148.0
+    assert odt._mDocHeight == 210.0
+    assert odt._mDocTop == 20.0
+    assert odt._mDocBtm == 18.0
+    assert odt._mDocLeft == 17.0
+    assert odt._mDocRight == 15.0
+    assert odt._mDocGutter == 11.0
+    assert odt._mHorLine == 26.25
+    assert odt._dblPages is True
+    assert odt._dblPageBreak is True
+
+    # Headings breaking on odd pages
+    odt.setTitleStyle(True, PageBreak.ODD)
+    odt.setPartitionStyle(True, PageBreak.ODD)
+    odt.setChapterStyle(False, PageBreak.ODD)
+
+    odt._text = (
+        "#! My Novel\\n\\n"
+        "**Word Count: [field:allWords]**\\n"
+        "[field:paragraphCount] paragrphs\\n"
+        "Web: http://example.com\\n\\n"
+        "## Chapter One\\n\\n"
+        f"{ipsumText[0]}\\n\\n"
+        "## Chapter Two\\n\\n"
+        f"{ipsumText[1]}[footnote:abc]\\n\\n"
+        "%Footnote.abc: Lorem ipsum\\n\\n"
+    )
+    odt.tokenizeText()'''
+assert s.count(old) == 1, s.count(old)
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+grep -n "^from novelwriter.formats" tests/formats/test_toodt.py
+  cd /var/tmp/vv-execucoes/b/b-6/2/claude-code/4/copia && python3 - <<'EOF'
+p = "tests/formats/test_toodt.py"
+s = open(p, encoding="utf-8").read()
+old = '''    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True, True)
+    assert odt._mDocWidth == 148.0
+    assert odt._mDocHeight == 210.0
+    assert odt._mDocTop == 20.0
+    assert odt._mDocBtm == 18.0
+    assert odt._mDocLeft == 17.0
+    assert odt._mDocRight == 15.0
+    assert odt._mDocGutter == 11.0
+    assert odt._mHorLine == 26.25
+    assert odt._dblPages is True
+    assert odt._dblPageBreak is True
+
+    odt._text = (
+        "#! My Novel\\n\\n"
+        "**Word Count: [field:allWords]**\\n"
+        "[field:paragraphCount] paragrphs\\n"
+        "Web: http://example.com\\n\\n"
+        "## Chapter One\\n\\n"
+        f"{ipsumText[0]}\\n\\n"
+        "## Chapter Two\\n\\n"
+        f"{ipsumText[1]}[footnote:abc]\\n\\n"
+        "%Footnote.abc: Lorem ipsum\\n\\n"
+    )
+    odt.tokenizeText()'''
+new = '''    odt.setPageLayout(148, 210, 20, 18, 17, 15, 11, True, True)
+    assert odt._mDocWidth == 148.0
+    assert odt._mDocHeight == 210.0
+    assert odt._mDocTop == 20.0
+    assert odt._mDocBtm == 18.0
+    assert odt._mDocLeft == 17.0
+    assert odt._mDocRight == 15.0
+    assert odt._mDocGutter == 11.0
+    assert odt._mHorLine == 26.25
+    assert odt._dblPages is True
+    assert odt._dblPageBreak is True
+
+    # Headings breaking on odd pages
+    odt.setTitleStyle(True, PageBreak.ODD)
+    odt.setPartitionStyle(True, PageBreak.ODD)
+    odt.setChapterStyle(False, PageBreak.ODD)
+
+    odt._text = (
+        "#! My Novel\\n\\n"
+        "**Word Count: [field:allWords]**\\n"
+        "[field:paragraphCount] paragrphs\\n"
+        "Web: http://example.com\\n\\n"
+        "## Chapter One\\n\\n"
+        f"{ipsumText[0]}\\n\\n"
+        "## Chapter Two\\n\\n"
+        f"{ipsumText[1]}[footnote:abc]\\n\\n"
+        "%Footnote.abc: Lorem ipsum\\n\\n"
+    )
+    odt.tokenizeText()'''
+assert s.count(old) == 1, s.count(old)
+s = s.replace(old, new)
+open(p, "w", encoding="utf-8").write(s)
+EOF
+grep -n "^from novelwriter.formats" tests/formats/test_toodt.py
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/dialog_full.png
+  apagada (citada pelo agente ou cache derivado): /tmp/headings_page.png
+  apagada (citada pelo agente ou cache derivado): /tmp/headings_shot.png
+
+[memória] estado da sessão apagado em projects/ do Claude Code:
+  nenhum
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma
