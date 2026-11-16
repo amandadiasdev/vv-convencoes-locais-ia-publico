@@ -7,8 +7,8 @@ Regras para qualquer agente de IA que trabalhe neste repositório (Claude Code, 
 Leia nesta ordem, cada arquivo inteiro.
 
 1. `artigo/sigconf.tex`, a cópia de leitura do artigo (`artigo/LEIAME.md` diz a data da cópia). O texto novo usa os mesmos termos, rótulos `\label` e números que o artigo já usa.
-2. O corpo e os comentários da issue da sua parte, com `gh issue view <número> --json body,comments --jq '.body, .comments[].body'`. Quando os dois divergem, vale o comentário mais recente. O comentário "Resultados disponíveis em 16/11/2026" traz os números já medidos e o jeito de descrevê-los.
-3. `dados/processados/LEIAME-analise.md`, que explica cada arquivo de resultado.
+2. O corpo e os comentários da issue da sua parte, com `gh issue view <número> --json body,comments --jq '.body, .comments[].body'`. Quando os dois divergem, vale o comentário mais recente. O comentário "Resultados para esta seção" diz o jeito de descrever os números na sua parte.
+3. `dados/processados/resultados-parciais.md`, com os números já medidos e a fonte de cada um, e `dados/processados/LEIAME-analise.md`, que explica cada arquivo de resultado.
 4. As seções do `protocolo/protocolo.md` que a issue cita. A Seção 25 registra o que mudou depois da coleta.
 
 ## O estudo hoje
