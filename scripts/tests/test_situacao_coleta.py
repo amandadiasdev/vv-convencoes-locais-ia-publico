@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import situacao_coleta as sc
 
-# Dois blocos de cada agente, com a ordem das condições como no `ordem-blocos.csv`.
+# Dois blocos de cada agente, com a ordem das condições como no `ordem-blocos.csv`, que
+# foi sorteado com o Antigravity. O relatório ignora as linhas dele.
 ORDEM = [
     ("claude-code", "a", "a-1", "1", ["3", "1", "2"]),
     ("claude-code", "a", "a-1", "2", ["2", "3", "1"]),
@@ -67,7 +68,7 @@ def test_coleta_vazia_comeca_pela_primeira_posicao(coleta: dict) -> None:
     secao = texto.split(" claude-code\n")[1]
     assert " Válidas 0 de 6\n Blocos completos 0 de 2\n Tentativas inválidas 0\n Células paradas 0" in secao
     assert " claude-code: a-1, condição 3, execução 1\n " + comando("3", "claude-code", "1") in texto
-    assert " antigravity: a-1, condição 1, execução 1\n " + comando("1", "antigravity", "1") in texto
+    assert "antigravity" not in texto
     assert "Tentativas inválidas gravadas: 0" in texto
 
 
@@ -94,37 +95,37 @@ def test_bloco_comecado_vem_antes_do_primeiro_do_arquivo(coleta: dict) -> None:
 def test_tres_invalidas_param_a_celula_e_o_bloco(coleta: dict) -> None:
     brutos = coleta["brutos"]
     for numero in (1, 2, 3):
-        invalida(brutos, "1", "antigravity", "1", numero, "erro_de_sintaxe")
+        invalida(brutos, "3", "claude-code", "1", numero, "erro_de_sintaxe")
     texto = relatorio(coleta)
-    assert " a-1 execução 1 c1 PARADA c2 pendente c3 pendente\n" in texto
+    assert " a-1 execução 1 c3 PARADA c1 pendente c2 pendente\n" in texto
     assert " Células paradas 1" in texto
     secao = texto.split("CÉLULAS PARADAS")[1].split("PRÓXIMA")[0]
-    assert "--condicao 1 --agente antigravity --execucao 1" in secao
+    assert "--condicao 3 --agente claude-code --execucao 1" in secao
     # O bloco parado espera o grupo, e a coleta segue no bloco seguinte.
-    assert comando("3", "antigravity", "2") in texto
+    assert comando("2", "claude-code", "2") in texto
 
 
 def test_sem_execucao_que_possa_rodar(coleta: dict) -> None:
     brutos = coleta["brutos"]
-    for execucao, condicao in (("1", "1"), ("2", "3")):
+    for execucao, condicao in (("1", "3"), ("2", "2")):
         for numero in (1, 2, 3):
-            invalida(brutos, condicao, "antigravity", execucao, numero, "falha_da_sessao")
-    assert "antigravity: nenhuma execução pode rodar" in relatorio(coleta)
+            invalida(brutos, condicao, "claude-code", execucao, numero, "falha_da_sessao")
+    assert "claude-code: nenhuma execução pode rodar" in relatorio(coleta)
 
 
 def test_bloco_completo_conta_e_sai_da_fila(coleta: dict) -> None:
     for condicao in ("1", "2", "3"):
-        valida(coleta["brutos"], condicao, "antigravity", "1")
-    texto = relatorio(coleta, "--agente", "antigravity")
+        valida(coleta["brutos"], condicao, "claude-code", "1")
+    texto = relatorio(coleta, "--agente", "claude-code")
     assert " Válidas 3 de 6\n Blocos completos 1 de 2" in texto
-    assert comando("3", "antigravity", "2") in texto
+    assert comando("2", "claude-code", "2") in texto
 
 
 def test_csv_tem_uma_linha_por_tentativa_invalida(coleta: dict, tmp_path: Path) -> None:
     brutos = coleta["brutos"]
     invalida(brutos, "2", "claude-code", "2", 1, "tempo_esgotado")
     invalida(brutos, "2", "claude-code", "2", 2, "erro_de_sintaxe")
-    invalida(brutos, "1", "antigravity", "1", 1, "sem_codigo_python")
+    invalida(brutos, "1", "claude-code", "1", 1, "sem_codigo_python")
     saida = tmp_path / "processados" / "tentativas-invalidas.csv"
     texto = relatorio(coleta, "--csv", str(saida))
     assert "Tentativas inválidas gravadas: 3" in texto
@@ -132,7 +133,7 @@ def test_csv_tem_uma_linha_por_tentativa_invalida(coleta: dict, tmp_path: Path) 
         linhas = list(csv.DictReader(arquivo))
     assert list(linhas[0]) == sc.COLUNAS_CSV
     assert [(linha["agente"], linha["condicao"], linha["tentativa"], linha["motivo"]) for linha in linhas] == [
-        ("antigravity", "1", "1", "sem_codigo_python"),
+        ("claude-code", "1", "1", "sem_codigo_python"),
         ("claude-code", "2", "1", "tempo_esgotado"),
         ("claude-code", "2", "2", "erro_de_sintaxe"),
     ]
@@ -165,7 +166,7 @@ def test_comando_da_proxima_por_condicao() -> None:
 def test_blocos_de_repositorios_diferentes_ficam_separados(tmp_path: Path) -> None:
     ordem = tmp_path / "ordem.csv"
     ordem.write_text(
-        "agente,repo,tarefa,execucao,posicao,condicao\n" "claude-code,a,a-4,5,1,1\nclaude-code,b,b-1,1,1,1\n",
+        "agente,repo,tarefa,execucao,posicao,condicao\nclaude-code,a,a-4,5,1,1\nclaude-code,b,b-1,1,1,1\n",
         encoding="utf-8",
     )
     linhas = sc.main(["--brutos", str(tmp_path / "brutos"), "--ordem", str(ordem)])
@@ -201,13 +202,13 @@ def test_cores_por_situacao_no_terminal(coleta: dict, monkeypatch: pytest.Monkey
     valida(brutos, "3", "claude-code", "1")
     invalida(brutos, "1", "claude-code", "1", 1, "tempo_esgotado")
     for numero in (1, 2, 3):
-        invalida(brutos, "1", "antigravity", "1", numero, "erro_de_sintaxe")
+        invalida(brutos, "2", "claude-code", "2", numero, "erro_de_sintaxe")
     monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setattr(sys, "stdout", Terminal())
     texto = "\n".join(sc.main(["--brutos", str(brutos), "--ordem", str(coleta["ordem"])]))
     assert "\033[32mc3 válida" in texto
     assert "\033[36;1mc1 1 inválida" in texto  # a próxima do claude-code, destacada
-    assert "\033[31;1mc1 PARADA" in texto
+    assert "\033[31;1mc2 PARADA" in texto
     assert "\033[90mc2 pendente" in texto
     assert "\033[36;1m<- próxima\033[0m" in texto
 

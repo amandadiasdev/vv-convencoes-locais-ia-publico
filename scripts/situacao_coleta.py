@@ -48,6 +48,9 @@ ENUNCIADOS = Path("/var/tmp/vv-enunciados")
 CORES_DA_SITUACAO = {"válida": ("verde",), "PARADA": ("vermelho", "negrito"), "pendente": ("cinza",)}
 CSV_PADRAO = RAIZ / "dados" / "processados" / "tentativas-invalidas.csv"
 COLUNAS_CSV = ["agente", "repo", "tarefa", "condicao", "execucao", "tentativa", "motivo"]
+# O `ordem-blocos.csv` foi sorteado com dois agentes, e a coleta rodou só o Claude Code
+# (protocolo, Seção 25). As linhas do outro agente ficam no arquivo e fora do relatório.
+AGENTES = ("claude-code",)
 
 
 @dataclass(frozen=True)
@@ -91,7 +94,7 @@ Bloco = list[Posicao]
 
 def ler_ordem(caminho: Path) -> list[dict]:
     with caminho.open(newline="", encoding="utf-8") as arquivo:
-        return list(csv.DictReader(arquivo))
+        return [linha for linha in csv.DictReader(arquivo) if linha["agente"] in AGENTES]
 
 
 def situacao_da_linha(linha: dict, brutos: Path) -> Posicao:

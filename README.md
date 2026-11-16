@@ -13,7 +13,7 @@ um repositório.
 
 ## Desenho do estudo
 
-Experimento com três condições de contexto e dois agentes. A unidade de
+Experimento com três condições de contexto e um agente, o Claude Code. A unidade de
 análise é uma implementação gerada: o conjunto de arquivos que um agente produz
 para uma tarefa, em uma condição, em uma execução independente.
 
@@ -23,11 +23,11 @@ para uma tarefa, em uma condição, em uma execução independente.
 | Tarefa      | 4 por repositório, derivadas de commits reais                                                                  |
 | Condição    | 1 sem contexto, 2 com repositório, 3 com repositório e `AGENTS.md`                                             |
 | Execução    | 5 repetições independentes por célula                                                                          |
-| Agente      | Antigravity CLI, Claude Code                                                                                   |
+| Agente      | Claude Code                                                                                                    |
 
-2 × 4 × 3 × 5 × 2 = **240 implementações geradas**. Todas passam pela
+2 × 4 × 3 × 5 = **120 implementações geradas**. Todas passam pela
 verificação automática. O julgamento humano cobre uma subamostra estratificada
-de 2 das 5 execuções por célula, ou seja, **96 implementações** avaliadas por
+de 2 das 5 execuções por célula, ou seja, **48 implementações** avaliadas por
 dois integrantes de forma cega e independente.
 
 ## Estrutura
@@ -39,7 +39,7 @@ protocolo/                 protocolo congelado antes da coleta
   avaliacao/               ficha de julgamento humano e regra de cegamento
   agents-md/               AGENTS.md experimental de cada repositório (condição 3)
 scripts/                   seleção, execução isolada, verificação automática, análise
-dados/brutos/              saídas completas das 240 execuções, sem edição
+dados/brutos/              saídas completas das 120 execuções, sem edição
   selecao/                 busca e verificações locais da seleção dos repositórios
 dados/processados/         tabelas derivadas e resultados da análise
 ```
@@ -57,7 +57,6 @@ make -C "<pasta do repositório>" piloto
 make -C "<pasta do repositório>" bloco BLOCOS=3
 make -C "<pasta do repositório>" situacao
 make -C "<pasta do repositório>" medir
-make -C "<pasta do repositório>" bloco AGENTE=antigravity EXECUTOR=P6
 ```
 
 O `tudo` roda a suíte dos scripts, a preparação, a coleta inteira do agente e as medidas, e retoma de onde parou se for interrompido. A preparação (`make preparar`) confere os clones, a CLI do agente, a credencial, o `uv` e os pacotes do sistema, cria os ambientes da suíte que faltam em `~/venvs/` e gera os enunciados, sem gastar cota. O `piloto-do-zero` apaga `dados/piloto` e roda o piloto e as medidas dele.
@@ -71,7 +70,7 @@ O alvo `bloco` faz, nesta ordem:
 3. Repete na hora a tentativa inválida, até dar válida ou a célula parar com três inválidas.
 4. Grava uma linha em `<saída>/lotes.csv` (blocos, sessões, tokens, custo pela tabela da API e a cota de 5 horas e da semana) e mostra a situação da coleta.
 
-A cota sai sozinha do trace do Claude Code, que a informa no início de cada sessão. A coluna da última leitura, por isso, não inclui o gasto da última sessão do lote. Para anotar a cota à mão antes e depois do lote, como no Antigravity, passe `OPCOES=--perguntar-cota`. `BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `medir` roda o Ruff e a suíte do projeto em toda execução válida ainda sem linha em `dados/processados/automatico.csv` e `funcional.csv`, e o `medir-piloto` faz o mesmo em `dados/piloto`. Ele extrai sozinho o `pyproject.toml` da revisão inicial e usa os ambientes `~/venvs/teste-a` e `~/venvs/teste-<tarefa>` da seção abaixo. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
+A cota sai sozinha do trace do Claude Code, que a informa no início de cada sessão. A coluna da última leitura, por isso, não inclui o gasto da última sessão do lote. Para anotar a cota à mão antes e depois do lote, passe `OPCOES=--perguntar-cota`. `BLOCOS=n` roda n blocos em sequência, e `TAREFA=a-1 EXECUCAO=2` pede um bloco específico. Um Ctrl+C grava a tentativa em curso como interrompida e para o lote. O `piloto` é o bloco a-1, execução 1, em `dados/piloto`. O `medir` roda o Ruff e a suíte do projeto em toda execução válida ainda sem linha em `dados/processados/automatico.csv` e `funcional.csv`, e o `medir-piloto` faz o mesmo em `dados/piloto`. Ele extrai sozinho o `pyproject.toml` da revisão inicial e usa os ambientes `~/venvs/teste-a` e `~/venvs/teste-<tarefa>` da seção abaixo. O `make ajuda` lista os alvos. Os clones dos projetos ficam por padrão em `../repositorios-experimento/` (`filesystem_spec` e `novelWriter`), e a pasta de configuração do Claude Code, em `~/vv-config/claude`.
 
 ## Rodar uma execução
 
@@ -106,18 +105,16 @@ python scripts/executar.py \
   regra global do agente, e se recusa a gravar numa pasta de saída que já existe.
   Dado bruto é imutável.
 - O Claude Code roda sempre com esforço médio (`--effort medium`) e com a atualização automática desligada (`DISABLE_AUTOUPDATER=1`), passados pelo script (Seção 4.2 do protocolo).
-- Os dois agentes rodam com `--dangerously-skip-permissions`, que libera tudo sem pedir aprovação (Seções 4.1 e 4.2 do protocolo). A opção fica em `modo_de_permissao`, nos metadados.
+- O Claude Code roda com `--dangerously-skip-permissions`, que libera tudo sem pedir aprovação (Seção 4.2 do protocolo). A opção fica em `modo_de_permissao`, nos metadados.
 - A sessão tem 30 minutos (`--limite-min`, Seção 4.6 do protocolo) e roda sem a
   configuração global do usuário: `CLAUDE_CONFIG_DIR` numa pasta limpa e
-  `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` no Claude Code, `HOME` numa pasta vazia no
-  Antigravity. Se a pasta limpa do Claude Code deixar a sessão sem credencial,
+  `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Se a pasta limpa deixar a sessão sem credencial,
   aponte `--config-claude` para uma pasta que só tenha a credencial.
 - As ferramentas de busca e de leitura de páginas ficam desligadas (Seção 4.4 do
-  protocolo). No Antigravity, o script nega a leitura de páginas e o navegador
-  com `--settings`, mas a busca (`search_web`) não tem como ser desligada: ela
-  fica ligada, e cada busca vai para `chamadas_de_web`, nos metadados (Seção 4.1).
+  protocolo) com `--disallowedTools`. Qualquer chamada que escape do bloqueio vai
+  para `chamadas_de_web`, nos metadados.
 - No fim, a pasta de trabalho da execução, com a cópia, é apagada (Seção 4.7 do
-  protocolo), e a `HOME` do Antigravity é nova a cada execução. Rode uma execução
+  protocolo), e o estado da sessão em `projects/` também sai. Rode uma execução
   por vez em cada máquina. `--manter-copia` serve só para depurar o script.
 - O script só roda em Linux (ou WSL): usa `/var/tmp`, grupos de processo e
   vínculos simbólicos.
@@ -151,8 +148,7 @@ Toda célula termina com cinco execuções válidas (Seção 19 do protocolo). N
 Para ver o que já foi rodado e a próxima execução de cada agente na ordem sorteada dos blocos (`dados/processados/ordem-blocos.csv`):
 
 ```bash
-python3 scripts/situacao_coleta.py                       # os dois agentes
-python3 scripts/situacao_coleta.py --agente claude-code  # só um agente
+python3 scripts/situacao_coleta.py                       # a coleta inteira
 python3 scripts/situacao_coleta.py --csv                 # grava dados/processados/tentativas-invalidas.csv
 ```
 
@@ -219,12 +215,12 @@ Três scripts, nesta ordem, leem os CSVs de `dados/processados/` e seguem as Se�
 
 ```bash
 uv run scripts/concordancia.py   # #20: kappa linear de X e Y, antes da conciliação
-uv run scripts/analise.py        # #21: resultados, testes, corte e agregado
+uv run scripts/analise.py        # #21: resultados, testes e corte
 uv run scripts/tabelas.py        # #22: tabelas em CSV e LaTeX e a figura de dispersão
 ```
 
 - `concordancia.py` lê `humano-avaliador-1.csv` (X) e `humano-avaliador-2.csv` (Y) e grava `concordancia.csv`.
-- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` e `tentativas-invalidas.csv` (gravado por `python3 scripts/situacao_coleta.py --csv`) e grava `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv` e `invalidas-por-condicao.csv`.
+- `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` e `tentativas-invalidas.csv` (gravado por `python3 scripts/situacao_coleta.py --csv`) e grava `resultados.csv`, `testes.csv`, `corte.csv` e `invalidas-por-condicao.csv`.
 - `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `artigo/tabelas/` e `dispersao.pdf` em `artigo/figuras/`.
 
 O que cada arquivo de saída contém, como ler cada coluna e onde ele entra no artigo está em `dados/processados/LEIAME-analise.md`.
@@ -257,7 +253,7 @@ o rótulo `pessoa-1` a `pessoa-6` e o marco (_milestone_) da fase.
 | Pessoa 3 | Tarefas: derivação, enunciados, revisões iniciais. Desempate na avaliação                                |
 | Pessoa 4 | `AGENTS.md` experimental, execução das 120 sessões do Claude Code, sorteio da subamostra e material cego |
 | Pessoa 5 | Verificação automática: Ruff sobre o diff e suíte de testes                                              |
-| Pessoa 6 | Execução das 120 sessões do Antigravity CLI. Análise estatística, tabelas e figuras                      |
+| Pessoa 6 | Análise estatística, tabelas e figuras                                                                   |
 
 A Pessoa 4 escreve o `AGENTS.md` e, por isso, não pode avaliar (exigência da
 Seção de julgamento humano do artigo).

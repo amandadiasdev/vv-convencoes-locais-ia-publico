@@ -19,7 +19,7 @@ uv run scripts/tabelas.py
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `situacao_coleta.py` | `dados/brutos/` e `ordem-blocos.csv`                                                                                               | `tentativas-invalidas.csv`                                                                |
 | `concordancia.py`    | `humano-avaliador-1.csv` (X), `humano-avaliador-2.csv` (Y)                                                                         | `concordancia.csv`                                                                        |
-| `analise.py`         | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv`, `tentativas-invalidas.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `agregado.csv`, `invalidas-por-condicao.csv` |
+| `analise.py`         | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv`, `tentativas-invalidas.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `invalidas-por-condicao.csv`                 |
 | `tabelas.py`         | `resultados.csv`, `testes.csv`, `concordancia.csv`, `automatico.csv`, `invalidas-por-condicao.csv`                                 | `dados/processados/tabelas/*.csv`, `artigo/tabelas/*.tex`, `artigo/figuras/dispersao.pdf` |
 
 Os arquivos sem pasta indicada ficam em `dados/processados/`.
@@ -29,7 +29,7 @@ Bibliotecas usadas, com a versão que o protocolo pede para registrar (Seções 
 ## Palavras e valores que aparecem em todos os arquivos
 
 - **Célula:** uma combinação de repositório, tarefa, condição e agente. Cada célula tem 5 execuções na camada automática e 2 execuções avaliadas por pessoas.
-- **Agente:** `antigravity` (Antigravity CLI) ou `claude-code` (Claude Code). Toda comparação sai separada por agente (Seção 8.7).
+- **Agente:** `claude-code` (Claude Code), o único agente do estudo (protocolo, Seção 25).
 - **Condição:** `1` sem contexto, `2` com o repositório, `3` com o repositório e o `AGENTS.md`.
 - **`n/a`:** não havia o que medir. Uma execução sem linha Python adicionada, uma execução com falha, a formatação nas tarefas b-2 e b-4 ou um critério pré-marcado como inaplicável. O `n/a` sai da conta e nunca vira 0, porque 0 quer dizer "mediu e deu zero" (Seções 8.6, 8.10 e 12.2).
 - **Execução com falha:** `status` igual a `falha` ou `timeout` no `automatico.csv`, ou formatação igual a `erro_de_sintaxe`. A execução sai das duas medidas automáticas, e a célula é calculada com as execuções que sobraram (Seção 8.6). Com a repetição da Seção 19, a tentativa inválida é refeita e não entra no `automatico.csv`, e essa regra vale só para uma célula parada para revisão do grupo.
@@ -87,15 +87,15 @@ Uma linha por célula e medida. As colunas que não se aplicam a uma medida fica
 
 **Onde entra no artigo.** Tabelas descritivas por agente em Resultados (#30). Discussão (#31), para os exemplos de células que variaram muito. Ameaças à validade (#33), em validade interna, quando houver execuções faltantes.
 
-**Exemplo (dados sintéticos), medida automática.** "No Antigravity CLI, na tarefa a-2 e condição 1, a densidade mediana foi de 4,5 violações por 100 linhas (IQR 1,0, 5 execuções). Na tarefa a-1 e condição 2, uma execução esgotou o tempo, e a célula ficou com 4 execuções e mediana de 1,25."
+**Exemplo (dados sintéticos), medida automática.** "No Claude Code, na tarefa a-2 e condição 1, a densidade mediana foi de 4,5 violações por 100 linhas (IQR 1,0, 5 execuções). Na tarefa a-1 e condição 2, uma execução esgotou o tempo, e a célula ficou com 4 execuções e mediana de 1,25."
 
 **Exemplo (dados sintéticos), medida humana.** "No Claude Code, na tarefa a-3 e condição 2, as duas execuções avaliadas tiveram pontuação 0,50, com diferença absoluta 0."
 
-**Exemplo (dados sintéticos), superfície.** "No Antigravity CLI, na tarefa b-2 e condição 2, sem formatação cobrada, a pontuação de superfície foi de 0,74, média do lint normalizado (0,98) e da nomenclatura normalizada (0,50)."
+**Exemplo (dados sintéticos), superfície.** "No Claude Code, na tarefa b-2 e condição 2, sem formatação cobrada, a pontuação de superfície foi de 0,74, média do lint normalizado (0,98) e da nomenclatura normalizada (0,50)."
 
-## `testes.csv`: os quatro testes (#21)
+## `testes.csv`: os dois testes (#21)
 
-Uma linha por teste da Seção 8.8. T1 e T3 respondem a QP1 (condição 1 contra 2, variável `s_sup`). T2 e T4 respondem a QP2 (condição 2 contra 3, variável `humano`). T1 e T2 são do Antigravity CLI, T3 e T4 do Claude Code.
+Uma linha por teste da Seção 8.8. T1 responde a QP1 (condição 1 contra 2, variável `s_sup`). T2 responde a QP2 (condição 2 contra 3, variável `humano`).
 
 | Coluna                                         | Significado                                                                         |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -106,36 +106,30 @@ Uma linha por teste da Seção 8.8. T1 e T3 respondem a QP1 (condição 1 contra
 | `n_sem_empate`                                 | tarefas que sobraram depois de tirar os empates (`zero_method="wilcox"`, Seção 8.9) |
 | `estatistica`                                  | estatística W do Wilcoxon pareado bilateral, a menor soma de postos                 |
 | `p_bruto`                                      | valor p do Wilcoxon, exato com 8 tarefas                                            |
-| `p_holm`                                       | valor p corrigido por Holm-Bonferroni sobre os 4 testes (Seção 8.8)                 |
+| `p_holm`                                       | valor p corrigido por Holm-Bonferroni sobre os 2 testes (Seção 8.8)                 |
 | `rejeita_holm`                                 | `sim` quando `p_holm` fica em 0,05 ou abaixo                                        |
 | `delta_cliff`                                  | delta de Cliff da condição b contra a condição a (Seção 11)                         |
 | `magnitude_delta`                              | `desprezivel`, `pequeno`, `medio` ou `grande`, pelos limiares de Romano (Seção 15)  |
 | `mediana_a`, `mediana_b`                       | mediana dos valores das tarefas em cada condição                                    |
 | `metodo`, `versao_scipy`, `versao_statsmodels` | como o teste rodou e com quais versões                                              |
 
-**Como ler o valor p.** Com 8 tarefas o teste é exploratório (Seção 8.9). O menor valor p possível é 0,0078, quando as 8 tarefas melhoram na mesma direção. Um empate tira uma tarefa do teste e sobe o mínimo para 0,0156. Com o Holm sobre 4 testes, o menor p precisa ficar em 0,0125 ou abaixo, e por isso uma tarefa empatada já impede a significância. Quando todas as tarefas empatam, o teste não roda, e `p_bruto` fica `n/a`. Ele continua contado entre os 4 testes da correção.
+**Como ler o valor p.** Com 8 tarefas o teste é exploratório (Seção 8.9). O menor valor p possível é 0,0078, quando as 8 tarefas melhoram na mesma direção. Um empate tira uma tarefa do teste e sobe o mínimo para 0,0156. Com o Holm sobre 2 testes, o menor p precisa ficar em 0,025 ou abaixo. Uma tarefa empatada ainda deixa chegar lá (0,0156), e duas já impedem, porque o mínimo com 6 tarefas é 0,0312. Quando todas as tarefas empatam, o teste não roda, e `p_bruto` fica `n/a`. Ele continua contado entre os 2 testes da correção.
 
 **Como ler o delta de Cliff.** O delta compara cada tarefa da condição b com cada tarefa da condição a e vai de -1 a 1. Nas duas variáveis, maior quer dizer mais aderente. Um delta positivo quer dizer que a condição b (2 na QP1, 3 na QP2) teve valores maiores. Um delta de 1 quer dizer que todo valor da condição b superou todo valor da condição a, e um delta perto de 0 quer dizer que as duas se misturam. A magnitude lê o módulo do delta. Abaixo de 0,147 o efeito é desprezível, de 0,147 a menos de 0,33 é pequeno, de 0,33 a menos de 0,474 é médio e de 0,474 para cima é grande (Seção 15). Como o teste tem pouco poder, o peso da evidência fica no delta e na descrição das células (Seção 11).
 
 **Onde entra no artigo.** Tabela de testes em Resultados (#30), com p bruto e corrigido lado a lado. A primeira frase da Discussão (#31) para cada questão de pesquisa. Conclusão (#32). Ameaças à validade (#33), em validade de conclusão, pelo poder baixo do teste.
 
-**Exemplo (dados sintéticos).** "No Antigravity CLI (T1), a pontuação de superfície mediana subiu de 0,00 na condição 1 para 0,83 na condição 2. As 8 tarefas melhoraram, sem empate (W = 0, p bruto = 0,0078, p corrigido por Holm = 0,0312). O delta de Cliff foi de 1,00, um efeito grande."
+**Exemplo (dados sintéticos).** "No Claude Code (T1), a pontuação de superfície mediana subiu de 0,00 na condição 1 para 0,83 na condição 2. As 8 tarefas melhoraram, sem empate (W = 0, p bruto = 0,0078, p corrigido por Holm = 0,0156). O delta de Cliff foi de 1,00, um efeito grande."
 
 ## `corte.csv`: tarefas anteriores à data de corte (Seção 14)
 
-Uma linha por agente, grupo, condição e medida. O grupo `antes_do_corte` reúne as tarefas cujo commit de origem é anterior à data de corte do modelo (b-4 no Antigravity CLI e b-2, b-3 e b-4 no Claude Code). O grupo `demais` reúne as outras. As colunas são `agente`, `grupo`, `condicao`, `medida` (`densidade`, `formatacao` ou `humano`), `n_tarefas`, `mediana` (dos valores das células) e `tarefas`.
+Uma linha por grupo, condição e medida. O grupo `antes_do_corte` reúne as tarefas cujo commit de origem é anterior à data de corte do modelo (b-2, b-3 e b-4). O grupo `demais` reúne as outras. As colunas são `agente`, `grupo`, `condicao`, `medida` (`densidade`, `formatacao` ou `humano`), `n_tarefas`, `mediana` (dos valores das células) e `tarefas`.
 
-**Como ler.** A análise é só descritiva e fica fora dos 4 testes. Compare a distância entre a condição 1 e as condições 2 e 3 nos dois grupos. Se a condição 1 das tarefas antigas ficar mais perto das outras condições do que nas demais tarefas, o modelo pode ter lembrado o projeto pelo treino. No Antigravity CLI o grupo tem uma tarefa só e serve de indício. No Claude Code as três tarefas são do repositório B, e o efeito do corte se mistura com o do repositório. Na b-2 e na b-4 a formatação é `n/a`, e o grupo pode ficar com `n_tarefas = 0` nessa medida.
+**Como ler.** A análise é só descritiva e fica fora dos 2 testes. Compare a distância entre a condição 1 e as condições 2 e 3 nos dois grupos. Se a condição 1 das tarefas antigas ficar mais perto das outras condições do que nas demais tarefas, o modelo pode ter lembrado o projeto pelo treino. As três tarefas são do repositório B, e o efeito do corte se mistura com o do repositório. Na b-2 e na b-4 a formatação é `n/a`, e o grupo pode ficar com `n_tarefas = 0` nessa medida.
 
 **Onde entra no artigo.** Ameaças à validade (#33), em validade interna. Discussão (#31), se houver sinal.
 
 **Exemplo (dados sintéticos).** "No Claude Code, a pontuação humana mediana na condição 1 foi de 0,00 nas três tarefas anteriores ao corte (b-2, b-3 e b-4) e de 0,00 nas cinco demais. Na condição 3 foi de 1,00 nos dois grupos. A distância entre as condições é a mesma nos dois grupos, e a ameaça fica registrada como prevista e sem sinal nos dados."
-
-## `agregado.csv`: os dois agentes juntos (Seção 8.7)
-
-Uma linha por tarefa, condição e medida (`densidade`, `formatacao`, `humano` e `s_sup`), com `n_agentes` e a `mediana` entre os dois agentes. Ela é só descritiva e não entra em teste nenhum. No texto, ela vem depois dos resultados separados por agente.
-
-**Exemplo (dados sintéticos).** "Juntando os dois agentes, a pontuação de superfície mediana da tarefa a-1 na condição 2 foi de 0,83."
 
 ## `invalidas-por-condicao.csv`: tentativas inválidas (Seção 19)
 
@@ -156,7 +150,7 @@ Uma linha por agente, condição e motivo, e mais uma linha `todos` por agente e
 
 **Onde entra no artigo.** Resultados (#30), como resultado próprio ao lado das medidas, com a tabela `tentativas-invalidas`. Ameaças à validade (#33), em validade interna e de conclusão, pelo viés de guardar só as tentativas válidas (risco registrado na Seção 19).
 
-**Exemplo (dados sintéticos).** "No Antigravity CLI, a condição 1 precisou de 2 tentativas a mais para chegar às 40 execuções válidas (taxa de 4,8%), uma por tempo esgotado e outra sem código Python, as duas na mesma execução. No Claude Code, a condição 3 teve uma tentativa com erro de sintaxe (2,4%). As outras condições não tiveram tentativas inválidas."
+**Exemplo (dados sintéticos).** "No Claude Code, a condição 1 precisou de 2 tentativas a mais para chegar às 40 execuções válidas (taxa de 4,8%), uma por tempo esgotado e outra sem código Python, as duas na mesma execução. A condição 3 teve uma tentativa com erro de sintaxe (2,4%). As outras condições não tiveram tentativas inválidas."
 
 ## Tabelas para o artigo (#22)
 
