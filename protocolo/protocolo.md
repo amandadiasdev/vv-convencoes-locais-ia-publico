@@ -782,3 +782,15 @@ Na coleta principal, as condições 2 e 3 tiveram zero violações do Ruff nas 8
 - Claude Sonnet 5.5: com 3 execuções por célula, nenhum teste ficou abaixo de 0,05 depois de Holm. A P4 acrescentou uma execução 4 depois de ver esses dados (semente 202611153). Com 24 blocos, o changelog deu $p$ = 0,004 (0,016 com Holm) e a violação do Ruff deu $p$ = 0,016 (0,047 com Holm). Como o teste rodou duas vezes, cada rodada usa o limiar 0,025, e só o changelog continua significativo.
 - Claude Haiku 5.5, com 4 execuções: zero violações do Ruff nas duas condições, e o agente rodou o Ruff por conta própria em 22 de 24 sessões sem o `AGENTS.md`. O changelog deu $p$ = 0,016 (0,063 com Holm).
 - Claude Opus 5.5: previsto, mas não rodou, por decisão de 16/11/2026.
+
+### 25.4 Média das duas notas no lugar da conciliação
+
+Registrado em 16/11/2026, por decisão da P4, antes de P1 e P2 entregarem as notas. A conciliação da Seção 7 (consenso entre P1 e P2 e desempate de um terceiro integrante, issue #19) não acontece.
+
+1. A nota de cada critério que entra na análise é a média das notas de P1 e P2, que pode valer 0, 0,5, 1, 1,5 ou 2.
+2. A pontuação da implementação continua sendo soma obtida / soma máxima dos critérios aplicáveis. As duas avaliações recebem a mesma ficha, com os mesmos `n/a` marcados pelo preparador (Seção 12.5), então essa pontuação é a média das pontuações de P1 e P2.
+3. O kappa e a taxa de divergências continuam calculados sobre as notas originais (Seções 7 e 16), e um critério abaixo de 0,667 continua fora da análise.
+4. O arquivo `humano-conciliado.csv` lido pelo `scripts/analise.py` passa a guardar essa média na coluna `nota_final`.
+5. A regra da Seção 9 vale até #17 e #18 estarem fechadas, e a chave do material cego pode ir para o repositório nesse momento.
+
+_Ameaça à validade interna:_ a média de uma divergência grande, como 0 e 2, dá 1, nota que nenhuma das duas avaliações deu. A taxa de divergências relatada junto com o kappa mostra quantos pares estão nesse caso.
