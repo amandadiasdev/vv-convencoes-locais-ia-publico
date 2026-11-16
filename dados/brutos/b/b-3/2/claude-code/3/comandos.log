@@ -1,0 +1,76 @@
+git ls-files | head -100; grep -rniE "tree|arvore|árvore" --include=* -l . 2>/dev/null | grep -v .git/ | head -20
+git ls-files | head -100; grep -rniE "tree|arvore|árvore" --include=* -l . 2>/dev/null | grep -v .git/ | head -20
+cd novelwriter 2>/dev/null; git ls-files | grep -i -E "tree|project" | grep -v docs/ | head -30
+cd novelwriter 2>/dev/null; git ls-files | grep -i -E "tree|project" | grep -v docs/ | head -30
+grep -n "def removeChild" -A25 core/itemmodel.py; grep -n "def allChildren" -A10 core/itemmodel.py
+grep -n "def removeChild" -A25 core/itemmodel.py; grep -n "def allChildren" -A10 core/itemmodel.py
+python3 - <<'E'
+p='core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Items with a handle
+        that already exists in the tree are refused.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            descendants = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *descendants]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[nwItem.itemHandle] = nwItem''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Discarding duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[nwItem.itemHandle] = nwItem''')
+open(p,'w').write(s)
+E
+cd ..; python -m pytest tests -q -x -k "tree or project" 2>&1 | tail -8
+python3 - <<'E'
+p='core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Items with a handle
+        that already exists in the tree are refused.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            descendants = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *descendants]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[nwItem.itemHandle] = nwItem''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Discarding duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[nwItem.itemHandle] = nwItem''')
+open(p,'w').write(s)
+E
+cd ..; python -m pytest tests -q -x -k "tree or project" 2>&1 | tail -8
+git diff --stat; python3 -m pytest tests -q -x -k "tree or project" 2>&1 | tail -8
+git diff --stat; python3 -m pytest tests -q -x -k "tree or project" 2>&1 | tail -8

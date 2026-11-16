@@ -1,0 +1,37 @@
+diff --git a/novelwriter/core/indexdata.py b/novelwriter/core/indexdata.py
+index b7867bd..a90d6d1 100644
+--- a/novelwriter/core/indexdata.py
++++ b/novelwriter/core/indexdata.py
+@@ -300,13 +300,21 @@ class IndexHeading:
+         """Set the text for a comment and make sure it is a string."""
+         match comment.lower():
+             case "short" | "synopsis" | "summary":
+-                self._comments["summary"] = str(text)
++                self._appendComment("summary", text)
+             case "story" if key:
+                 self._cache.story.add(key)
+-                self._comments[f"story.{key}"] = str(text)
++                self._appendComment(f"story.{key}", text)
+             case "note" if key:
+                 self._cache.note.add(key)
+-                self._comments[f"note.{key}"] = str(text)
++                self._appendComment(f"note.{key}", text)
++
++    def _appendComment(self, key: str, text: str) -> None:
++        """Append text to an existing comment, separated by a blank line."""
++        text = str(text)
++        if key in self._comments:
++            self._comments[key] = f"{self._comments[key]}\n\n{text}"
++        else:
++            self._comments[key] = text
+ 
+     def setTag(self, tag: str) -> None:
+         """Set the tag for references, and make sure it is a string."""
+@@ -371,6 +379,7 @@ class IndexHeading:
+ 
+     def unpackData(self, data: dict) -> None:
+         """Unpack a heading entry from a dictionary."""
++        self._comments = {}
+         for key, entry in data.items():
+             if key == "meta":
+                 self.setLevel(entry.get("level", "H0"))

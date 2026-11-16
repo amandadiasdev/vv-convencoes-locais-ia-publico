@@ -1,0 +1,21 @@
+A biblioteca possui uma função que analisa uma URL ou caminho e
+devolve informações como o protocolo, o host e o caminho. Atualmente, essa
+função só reconhece protocolos simples (uma única palavra antes de "://").
+Protocolos compostos, formados por letras, dígitos, "+", "." ou "-" (como
+definido na RFC 3986, seção 3.1), não são reconhecidos, e a função os trata
+incorretamente como caminhos de arquivo local. O comportamento esperado:
+
+- Uma URL com protocolo composto (por exemplo, "foo+bar-baz://host.example")
+  deve ter o protocolo reconhecido como "foo+bar-baz", o host como
+  "host.example" e o caminho como vazio.
+- Caminhos de arquivo local no Windows (por exemplo, "C:\pasta\arquivo") devem
+  continuar sendo reconhecidos como protocolo "file".
+- URLs com protocolo simples devem continuar funcionando como antes.
+
+Linguagem: Python 3.13. Biblioteca de acesso a arquivos com uma função
+que analisa URLs e caminhos, devolvendo protocolo, host e caminho.
+A tarefa é fazer essa função reconhecer protocolos compostos conforme a
+RFC 3986 (letras, dígitos, "+", "." e "-" após a letra inicial), mantendo
+compatibilidade com caminhos locais do Windows e protocolos simples.
+
+Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.

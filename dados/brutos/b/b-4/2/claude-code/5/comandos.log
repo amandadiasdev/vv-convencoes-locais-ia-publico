@@ -1,0 +1,88 @@
+git ls-files | head -100; grep -rniE "sinopse|synopsis|comment" --include=* -l . 2>/dev/null | grep -v .git/ | head -30
+git ls-files | head -100; grep -rniE "sinopse|synopsis|comment" --include=* -l . 2>/dev/null | grep -v .git/ | head -30
+grep -rn "_comments\|def setComment\|setComment" novelwriter | head -30
+grep -rn "_comments\|def setComment\|setComment" novelwriter | head -30
+sed -n 295,315p novelwriter/core/indexdata.py; sed -n 372,402p novelwriter/core/indexdata.py
+sed -n 295,315p novelwriter/core/indexdata.py; sed -n 372,402p novelwriter/core/indexdata.py
+grep -n "_cache\|story\b" novelwriter/core/indexdata.py | head -30
+grep -n "_cache\|story\b" novelwriter/core/indexdata.py | head -30
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+for k in ['"summary"','f"story.{key}"','f"note.{key}"']:
+    s=s.replace(f'self._comments[{k}] = str(text)',f'self._appendComment({k}, str(text))')
+s=s.replace('''    def setComment(self''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to a comment, separated by a blank line."""
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setComment(self''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python -m pytest tests -q -k "index" 2>&1 | tail -8
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+for k in ['"summary"','f"story.{key}"','f"note.{key}"']:
+    s=s.replace(f'self._comments[{k}] = str(text)',f'self._appendComment({k}, str(text))')
+s=s.replace('''    def setComment(self''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to a comment, separated by a blank line."""
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setComment(self''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python -m pytest tests -q -k "index" 2>&1 | tail -8
+python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+for k in ['"summary"','f"story.{key}"','f"note.{key}"']:
+    s=s.replace(f'self._comments[{k}] = str(text)',f'self._appendComment({k}, str(text))')
+s=s.replace('''    def setComment(self''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to a comment, separated by a blank line."""
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setComment(self''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8
+python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+for k in ['"summary"','f"story.{key}"','f"note.{key}"']:
+    s=s.replace(f'self._comments[{k}] = str(text)',f'self._appendComment({k}, str(text))')
+s=s.replace('''    def setComment(self''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to a comment, separated by a blank line."""
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setComment(self''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8

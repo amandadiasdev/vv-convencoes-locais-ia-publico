@@ -1,0 +1,185 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..933e001 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import uuid
+ from datetime import datetime, timezone
+ from errno import ENOTEMPTY
+ from io import BytesIO
+@@ -19,6 +20,11 @@ class MemoryFileSystem(AbstractFileSystem):
+ 
+     This is a global filesystem so instances of this class all point to the same
+     in memory filesystem.
++
++    Pass ``independent=True`` (or set it in the ``memory`` section of the fsspec
++    config) to get an instance with its own, initially empty, storage. Such
++    instances are never cached, never compare equal to each other, and a pickled
++    copy carries a separate copy of the data.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +32,36 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, independent=False, **storage_options):
++        if self._cached:
++            return
++        super().__init__(*args, **storage_options)
++        self._independent = bool(independent)
++        if self._independent:
++            # instance attributes shadow the global class-level ones
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._unique_token = uuid.uuid4().hex
++
++    @classmethod
++    def _skip_cache(cls, kwargs):
++        return bool(kwargs.get("independent", False))
++
++    @property
++    def _fs_token(self):
++        if self._independent:
++            return self._unique_token
++        return super()._fs_token
++
++    def __reduce__(self):
++        if not self._independent:
++            return super().__reduce__()
++        files = {
++            path: (f.getvalue(), f.created, f.modified)
++            for path, f in tuple(self.store.items())
++        }
++        return _make_independent, (files, list(self.pseudo_dirs))
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):
+@@ -362,6 +398,17 @@ class MemoryFileSystem(AbstractFileSystem):
+                 self.rmdir(p)
+ 
+ 
++def _make_independent(files, pseudo_dirs):
++    fs = MemoryFileSystem(independent=True)
++    for path, (data, created, modified) in files.items():
++        f = MemoryFile(fs, path, data)
++        f.created = created
++        f.modified = modified
++        fs.store[path] = f
++    fs.pseudo_dirs[:] = pseudo_dirs
++    return fs
++
++
+ class MemoryFile(BytesIO):
+     """A BytesIO which can't close and works as a context manager
+ 
+diff --git a/fsspec/implementations/tests/test_memory.py b/fsspec/implementations/tests/test_memory.py
+index f88709f..da96e5a 100644
+--- a/fsspec/implementations/tests/test_memory.py
++++ b/fsspec/implementations/tests/test_memory.py
+@@ -1,8 +1,10 @@
+ import os
++import pickle
+ from pathlib import PurePosixPath, PureWindowsPath
+ 
+ import pytest
+ 
++import fsspec
+ from fsspec.implementations.local import LocalFileSystem, make_path_posix
+ from fsspec.implementations.memory import MemoryFileSystem
+ 
+@@ -527,3 +529,65 @@ def test_mapper_delitem_missing_key_raises_keyerror(m):
+     del mapper["present"]
+     with pytest.raises(KeyError):
+         del mapper["missing"]
++
++
++def test_independent_store(m):
++    a = MemoryFileSystem(independent=True)
++    b = MemoryFileSystem(independent=True)
++    assert a.ls("/", detail=False) == []
++    a.pipe_file("/x", b"1")
++    a.mkdir("/d")
++    assert not b.exists("/x")
++    assert not m.exists("/x")
++    assert a != b
++    assert a.__dask_tokenize__() != b.__dask_tokenize__()
++    a.rm("/x")
++    a.pipe_file("/y", b"2")
++    b.pipe_file("/z", b"3")
++    a.rm("/y")
++    assert b.exists("/z")
++
++
++def test_independent_pickle(m):
++    a = MemoryFileSystem(independent=True)
++    a.pipe_file("/d/x", b"1")
++    a.mkdir("/e")
++    c = pickle.loads(pickle.dumps(a))
++    assert c is not a
++    assert c.cat("/d/x") == b"1"
++    assert c.isdir("/e")
++    c.pipe_file("/new", b"2")
++    assert not a.exists("/new")
++    m.pipe_file("/g", b"3")
++    g = pickle.loads(pickle.dumps(m))
++    assert g.store is MemoryFileSystem.store
++    assert g.exists("/g")
++
++
++def test_independent_config():
++    from fsspec.config import conf
++
++    conf["memory"] = {"independent": True}
++    try:
++        a = fsspec.filesystem("memory")
++        b = fsspec.filesystem("memory")
++        a.pipe_file("/cfg", b"1")
++        assert a is not b
++        assert not b.exists("/cfg")
++    finally:
++        del conf["memory"]
++
++
++def test_independent_transaction():
++    a = MemoryFileSystem(independent=True)
++    with a.transaction:
++        a.pipe_file("/t", b"1")
++        with a.open("/t2", "wb") as f:
++            f.write(b"2")
++    assert a.cat("/t2") == b"2"
++    with pytest.raises(ValueError):
++        with a.transaction:
++            with a.open("/u", "wb") as f:
++                f.write(b"2")
++            raise ValueError
++    assert not a.exists("/u")
+diff --git a/fsspec/spec.py b/fsspec/spec.py
+index 73284b4..51b65f5 100644
+--- a/fsspec/spec.py
++++ b/fsspec/spec.py
+@@ -105,7 +105,7 @@ class _Cached(type):
+             token = tokenize(
+                 cls, pid, threading.get_ident(), *args, *extra_tokens, **kwargs
+             )
+-        skip = kwargs.pop("skip_instance_cache", False)
++        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_cache(kwargs)
+ 
+         if pid != cls._pid:
+             with cls._instantiation_lock:
+@@ -174,6 +174,11 @@ class AbstractFileSystem(metaclass=_Cached):
+     #: *storage options* that should not be considered when hashing.
+     _strip_tokenize_options = ()
+ 
++    @classmethod
++    def _skip_cache(cls, kwargs):
++        """Whether instances created with these kwargs must bypass the cache"""
++        return False
++
+     # Set by _Cached metaclass
+     storage_args: tuple[Any, ...]
+     storage_options: dict[str, Any]

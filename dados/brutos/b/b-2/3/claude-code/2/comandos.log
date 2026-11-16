@@ -1,0 +1,222 @@
+grep -rn -i "hrule\|HRULE\|_hFormatter\|fmtSep\|fmtScene\|isSep\|BREAK" novelwriter/formats/*.py | head -80; ls novelwriter/formats
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && grep -rn -i "hrule\|HRULE\|_hFormatter\|fmtSep\|fmtScene\|isSep\|BREAK" novelwriter/formats/*.py | head -80; ls novelwriter/formats
+grep -n "nwHeadFmt\|class HeadingFormatter" -r novelwriter | head -30; grep -n "_fmtScene\|_fmtSection\|_fmtTitle\|_fmtChapter\|_hFormatter\|HRULE\|_wordCount\|nwHeadFmt" novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && grep -n "nwHeadFmt\|class HeadingFormatter" -r novelwriter | head -30; grep -n "_fmtScene\|_fmtSection\|_fmtTitle\|_fmtChapter\|_hFormatter\|HRULE\|_wordCount\|nwHeadFmt" novelwriter/formats/tokenizer.py
+sed -n 480,500p novelwriter/constants.py; sed -n 265,296p novelwriter/formats/tokenizer.py; sed -n 640,830p novelwriter/formats/tokenizer.py; sed -n 1205,1310p novelwriter/formats/tokenizer.py; grep -n "HRULE\|BlockTyp.SKIP" novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && sed -n 480,500p novelwriter/constants.py; sed -n 265,296p novelwriter/formats/tokenizer.py; sed -n 640,830p novelwriter/formats/tokenizer.py; sed -n 1205,1310p novelwriter/formats/tokenizer.py; grep -n "HRULE\|BlockTyp.SKIP" novelwriter/formats/tokenizer.py
+sed -n 975,1010p novelwriter/formats/tokenizer.py; grep -n "_hFormatter.hrule\|\.hrule" -r novelwriter | grep -v "tokenizer.py"
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && sed -n 975,1010p novelwriter/formats/tokenizer.py; grep -n "_hFormatter.hrule\|\.hrule" -r novelwriter | grep -v "tokenizer.py"
+sed -n 1010,1075p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && sed -n 1010,1075p novelwriter/formats/tokenizer.py
+python3 - <<'EOF'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+
+# scene
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False\n")]
+new_scene='''                        core = self._hFormatter.stripEdges(tFormat)
+                        isStatic = self._hFormatter.isStatic(core, tText)
+                        if core == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                        elif isStatic:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                        if self._hFormatter.hrule and not (self._noSep and (core == "" or isStatic)):
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP"):s.index("                        if self._hFormatter.hrule:\n                            tBlocks.append((\n                                BlockTyp.HRULE, \"\", \"\", [], BlockFmt.NONE\n                            ))\n                            tType = tType if tText else BlockTyp.EMPTY\n\n                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:")]
+new_sec='''                        core = self._hFormatter.stripEdges(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif self._hFormatter.isStatic(core, tText):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+'''
+s=s.replace(old_sec,new_sec)
+
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:''','''    def stripEdges(self, template: str) -> str:
+        """Strip rule and line break markers from both ends of a format."""
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def isStatic(self, core: str, text: str) -> bool:
+        """Check if a stripped format is fixed text, given the result."""
+        return core != "" and text == core.replace(nwHeadFmt.BR, "\\n")
+
+    def apply(self, template: str, text: str, nHead: int) -> str:''')
+open(p,"w").write(s)
+EOF
+git diff --stat; uv run ruff check novelwriter/formats/tokenizer.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && python3 - <<'EOF'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+
+# scene
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False\n")]
+new_scene='''                        core = self._hFormatter.stripEdges(tFormat)
+                        isStatic = self._hFormatter.isStatic(core, tText)
+                        if core == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                        elif isStatic:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                        if self._hFormatter.hrule and not (self._noSep and (core == "" or isStatic)):
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP"):s.index("                        if self._hFormatter.hrule:\n                            tBlocks.append((\n                                BlockTyp.HRULE, \"\", \"\", [], BlockFmt.NONE\n                            ))\n                            tType = tType if tText else BlockTyp.EMPTY\n\n                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:")]
+new_sec='''                        core = self._hFormatter.stripEdges(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif self._hFormatter.isStatic(core, tText):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+'''
+s=s.replace(old_sec,new_sec)
+
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:''','''    def stripEdges(self, template: str) -> str:
+        """Strip rule and line break markers from both ends of a format."""
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def isStatic(self, core: str, text: str) -> bool:
+        """Check if a stripped format is fixed text, given the result."""
+        return core != "" and text == core.replace(nwHeadFmt.BR, "\\n")
+
+    def apply(self, template: str, text: str, nHead: int) -> str:''')
+open(p,"w").write(s)
+EOF
+git diff --stat; uv run ruff check novelwriter/formats/tokenizer.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -15
+python3 - <<'EOF'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace('''                        if self._hFormatter.hrule and not (self._noSep and (core == "" or isStatic)):
+''','''                        omitted = self._noSep and (core == "" or isStatic)
+                        if self._hFormatter.hrule and not omitted:
+''')
+open(p,"w").write(s)
+EOF
+uv run ruff check; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -5; git stash pop -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -6
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && python3 - <<'EOF'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace('''                        if self._hFormatter.hrule and not (self._noSep and (core == "" or isStatic)):
+''','''                        omitted = self._noSep and (core == "" or isStatic)
+                        if self._hFormatter.hrule and not omitted:
+''')
+open(p,"w").write(s)
+EOF
+uv run ruff check; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -5; git stash pop -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -6
+grep -n "setSceneFormat\|^def test.*Head\|^from\|^import" tests/test_formats/test_fmt_tokenizer.py | head -30; grep -n "def testFmtToken_Headings" -A25 tests/test_formats/test_fmt_tokenizer.py | head -50
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && grep -n "setSceneFormat\|^def test.*Head\|^from\|^import" tests/test_formats/test_fmt_tokenizer.py | head -30; grep -n "def testFmtToken_Headings" -A25 tests/test_formats/test_fmt_tokenizer.py | head -50
+sed -n 1833,1860p tests/test_formats/test_fmt_tokenizer.py; sed -n 1938,1958p tests/test_formats/test_fmt_tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && sed -n 1833,1860p tests/test_formats/test_fmt_tokenizer.py; sed -n 1938,1958p tests/test_formats/test_fmt_tokenizer.py
+python3 - <<'EOF'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+marker="    # H3: Scene w/Absolute Number\n"
+add='''    # H3: Scene Separator with rule, first
+    sepFmt = f"{nwHeadFmt.HR}{nwHeadFmt.BR}* * *{nwHeadFmt.BR}"
+    tokens._text = "### Scene One\\n"
+    tokens.setSceneFormat(sepFmt, False)
+    tokens._noSep = True
+    tokens.tokenizeText()
+    assert tokens._blocks == []
+
+    # H3: Scene Separator with rule, not first
+    tokens._text = "### Scene One\\n"
+    tokens.setSceneFormat(sepFmt, False)
+    tokens._noSep = False
+    tokens.tokenizeText()
+    assert tokens._blocks == [
+        (BlockTyp.HRULE, "", "", [], BlockFmt.NONE),
+        (BlockTyp.SEP, TM1, "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # H4: Section Separator with rule is kept after a title
+    tokens._text = "#### Section\\n"
+    tokens.setSectionFormat(sepFmt, False)
+    tokens._noSep = True
+    tokens.tokenizeText()
+    assert tokens._blocks == [
+        (BlockTyp.HRULE, "", "", [], BlockFmt.NONE),
+        (BlockTyp.SEP, TM1, "* * *", [], BlockFmt.CENTRE),
+    ]
+
+'''
+assert s.count(marker)==1
+s=s.replace(marker,add+marker)
+open(p,"w").write(s)
+EOF
+uv run ruff check; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/2/copia && python3 - <<'EOF'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+marker="    # H3: Scene w/Absolute Number\n"
+add='''    # H3: Scene Separator with rule, first
+    sepFmt = f"{nwHeadFmt.HR}{nwHeadFmt.BR}* * *{nwHeadFmt.BR}"
+    tokens._text = "### Scene One\\n"
+    tokens.setSceneFormat(sepFmt, False)
+    tokens._noSep = True
+    tokens.tokenizeText()
+    assert tokens._blocks == []
+
+    # H3: Scene Separator with rule, not first
+    tokens._text = "### Scene One\\n"
+    tokens.setSceneFormat(sepFmt, False)
+    tokens._noSep = False
+    tokens.tokenizeText()
+    assert tokens._blocks == [
+        (BlockTyp.HRULE, "", "", [], BlockFmt.NONE),
+        (BlockTyp.SEP, TM1, "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # H4: Section Separator with rule is kept after a title
+    tokens._text = "#### Section\\n"
+    tokens.setSectionFormat(sepFmt, False)
+    tokens._noSep = True
+    tokens.tokenizeText()
+    assert tokens._blocks == [
+        (BlockTyp.HRULE, "", "", [], BlockFmt.NONE),
+        (BlockTyp.SEP, TM1, "* * *", [], BlockFmt.CENTRE),
+    ]
+
+'''
+assert s.count(marker)==1
+s=s.replace(marker,add+marker)
+open(p,"w").write(s)
+EOF
+uv run ruff check; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15

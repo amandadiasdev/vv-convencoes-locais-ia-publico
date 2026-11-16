@@ -1,0 +1,71 @@
+diff --git a/novelwriter/core/indexdata.py b/novelwriter/core/indexdata.py
+index b7867bd..e0c3290 100644
+--- a/novelwriter/core/indexdata.py
++++ b/novelwriter/core/indexdata.py
+@@ -297,16 +297,26 @@ class IndexHeading:
+             )
+ 
+     def setComment(self, comment: str, key: str, text: str) -> None:
+-        """Set the text for a comment and make sure it is a string."""
++        """Set the text for a comment and make sure it is a string. If
++        the comment already exists, the text is appended to it as a new
++        block separated by a blank line.
++        """
+         match comment.lower():
+             case "short" | "synopsis" | "summary":
+-                self._comments["summary"] = str(text)
++                self._appendComment("summary", str(text))
+             case "story" if key:
+                 self._cache.story.add(key)
+-                self._comments[f"story.{key}"] = str(text)
++                self._appendComment(f"story.{key}", str(text))
+             case "note" if key:
+                 self._cache.note.add(key)
+-                self._comments[f"note.{key}"] = str(text)
++                self._appendComment(f"note.{key}", str(text))
++
++    def _appendComment(self, name: str, text: str) -> None:
++        """Store a comment, appending to any existing text."""
++        if name in self._comments:
++            self._comments[name] = f"{self._comments[name]}\n\n{text}"
++        else:
++            self._comments[name] = text
+ 
+     def setTag(self, tag: str) -> None:
+         """Set the tag for references, and make sure it is a string."""
+@@ -371,6 +381,7 @@ class IndexHeading:
+ 
+     def unpackData(self, data: dict) -> None:
+         """Unpack a heading entry from a dictionary."""
++        self._comments = {}
+         for key, entry in data.items():
+             if key == "meta":
+                 self.setLevel(entry.get("level", "H0"))
+diff --git a/tests/test_core/test_core_indexdata.py b/tests/test_core/test_core_indexdata.py
+index faef5d5..548def4 100644
+--- a/tests/test_core/test_core_indexdata.py
++++ b/tests/test_core/test_core_indexdata.py
+@@ -407,3 +407,23 @@ def testCoreIndexData_IndexHeadingUnpackRefs():
+     head = IndexHeading(cache, "T0001")
+     with pytest.raises(ValueError, match="Heading reference contains an invalid keyword"):
+         head.unpackData(data)
++
++
++@pytest.mark.core
++def testCoreIndexData_IndexHeadingCommentAppend():
++    """Test that repeated comments are appended, not overwritten."""
++    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
++    head.setComment(nwComment.SYNOPSIS.name, "", "First")
++    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
++    head.setComment(nwComment.STORY.name, "crisis", "A")
++    head.setComment(nwComment.STORY.name, "crisis", "B")
++    head.setComment(nwComment.STORY.name, "other", "C")
++    assert head.comments == {
++        "summary": "First\n\nSecond",
++        "story.crisis": "A\n\nB",
++        "story.other": "C",
++    }
++
++    # Unpacking replaces existing comments instead of adding to them
++    head.unpackData({"summary": "Saved"})
++    assert head.comments == {"summary": "Saved"}

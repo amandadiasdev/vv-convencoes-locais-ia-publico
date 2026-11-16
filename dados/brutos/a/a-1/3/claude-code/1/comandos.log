@@ -1,0 +1,512 @@
+cat fsspec/conftest.py | head -60; grep -n "_intrans\|def __eq__\|def __hash__\|__reduce__\|def _fs_token\|def __dask_tokenize__\|_Cached\|def __init__\|def start_transaction\|def end_transaction" fsspec/spec.py | head -40; grep -n "conf\b\|conf\[" fsspec/config.py | head -20; grep -rn "store\b" fsspec --include=*.py -l | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && cat fsspec/conftest.py | head -60; grep -n "_intrans\|def __eq__\|def __hash__\|__reduce__\|def _fs_token\|def __dask_tokenize__\|_Cached\|def __init__\|def start_transaction\|def end_transaction" fsspec/spec.py | head -40; grep -n "conf\b\|conf\[" fsspec/config.py | head -20; grep -rn "store\b" fsspec --include=*.py -l | head
+sed -n 50,150p fsspec/spec.py; sed -n 176,250p fsspec/spec.py; sed -n 300,330p fsspec/spec.py; sed -n 1,60p fsspec/transaction.py
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && sed -n 50,150p fsspec/spec.py; sed -n 176,250p fsspec/spec.py; sed -n 300,330p fsspec/spec.py; sed -n 1,60p fsspec/transaction.py
+sed -n 95,130p fsspec/config.py; grep -n "def make_instance" -A6 fsspec/spec.py; grep -n "_strip_tokenize_options\|cachable" fsspec/spec.py | head; grep -n "memory\|store" docs/source/features.rst | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && sed -n 95,130p fsspec/config.py; grep -n "def make_instance" -A6 fsspec/spec.py; grep -n "_strip_tokenize_options\|cachable" fsspec/spec.py | head; grep -n "memory\|store" docs/source/features.rst | head
+grep -rn "MemoryFileSystem\.\(store\|pseudo\)" --include=*.py . | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && grep -rn "MemoryFileSystem\.\(store\|pseudo\)" --include=*.py . | head
+python - <<'EOF'
+import re
+p="fsspec/spec.py"
+s=open(p).read()
+s=s.replace('''        skip = kwargs.pop("skip_instance_cache", False)
+''','''        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_cache(kwargs)
+''',1)
+s=s.replace('''    _strip_tokenize_options = ()
+''','''    _strip_tokenize_options = ()
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        """Whether instances created with these kwargs must bypass the cache"""
+        return False
+''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/memory.py"
+s=open(p).read()
+s=s.replace('''import logging
+from datetime''','''import logging
+import uuid
+from datetime''')
+s=s.replace('''    in memory filesystem.
+    """
+''','''    in memory filesystem.
+
+    Pass ``independent=True`` (or set it in the ``memory`` section of the fsspec
+    config) to get an instance with its own, initially empty, storage. Such
+    instances are never cached, never compare equal to each other, and a pickled
+    copy carries a separate copy of the data.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, independent=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self._independent = bool(independent)
+        if self._independent:
+            # instance attributes shadow the global class-level ones
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._unique_token = uuid.uuid4().hex
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        return bool(kwargs.get("independent", False))
+
+    @property
+    def _fs_token(self):
+        if self._independent:
+            return self._unique_token
+        return super()._fs_token
+
+    def __reduce__(self):
+        if not self._independent:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _make_independent, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace('''class MemoryFile(BytesIO):''','''def _make_independent(files, pseudo_dirs):
+    fs = MemoryFileSystem(independent=True)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFile(BytesIO):''',1)
+open(p,"w").write(s)
+EOF
+cat >> fsspec/implementations/tests/test_memory.py <<'EOF'
+
+
+def test_independent_store(m):
+    a = MemoryFileSystem(independent=True)
+    b = MemoryFileSystem(independent=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe_file("/x", b"1")
+    a.mkdir("/d")
+    assert not b.exists("/x")
+    assert not m.exists("/x")
+    assert a != b
+    assert tokenize(a) != tokenize(b)
+    a.rm("/x")
+    a.pipe_file("/y", b"2")
+    b.pipe_file("/z", b"3")
+    a.rm("/y")
+    assert b.exists("/z")
+
+
+def test_independent_pickle(m):
+    a = MemoryFileSystem(independent=True)
+    a.pipe_file("/d/x", b"1")
+    a.mkdir("/e")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/d/x") == b"1"
+    assert c.isdir("/e")
+    c.pipe_file("/new", b"2")
+    assert not a.exists("/new")
+    m.pipe_file("/g", b"3")
+    g = pickle.loads(pickle.dumps(m))
+    assert g.store is MemoryFileSystem.store
+    assert g.exists("/g")
+
+
+def test_independent_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"independent": True}
+    try:
+        a = fsspec.filesystem("memory")
+        b = fsspec.filesystem("memory")
+        a.pipe_file("/cfg", b"1")
+        assert a is not b
+        assert not b.exists("/cfg")
+    finally:
+        del conf["memory"]
+
+
+def test_independent_transaction():
+    a = MemoryFileSystem(independent=True)
+    with a.transaction:
+        a.pipe_file("/t", b"1")
+        with a.open("/t2", "wb") as f:
+            f.write(b"2")
+    assert a.cat("/t2") == b"2"
+    with pytest.raises(ValueError):
+        with a.transaction:
+            with a.open("/u", "wb") as f:
+                f.write(b"2")
+            raise ValueError
+    assert not a.exists("/u")
+EOF
+sed -n 1,20p fsspec/implementations/tests/test_memory.py
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && python - <<'EOF'
+import re
+p="fsspec/spec.py"
+s=open(p).read()
+s=s.replace('''        skip = kwargs.pop("skip_instance_cache", False)
+''','''        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_cache(kwargs)
+''',1)
+s=s.replace('''    _strip_tokenize_options = ()
+''','''    _strip_tokenize_options = ()
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        """Whether instances created with these kwargs must bypass the cache"""
+        return False
+''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/memory.py"
+s=open(p).read()
+s=s.replace('''import logging
+from datetime''','''import logging
+import uuid
+from datetime''')
+s=s.replace('''    in memory filesystem.
+    """
+''','''    in memory filesystem.
+
+    Pass ``independent=True`` (or set it in the ``memory`` section of the fsspec
+    config) to get an instance with its own, initially empty, storage. Such
+    instances are never cached, never compare equal to each other, and a pickled
+    copy carries a separate copy of the data.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, independent=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self._independent = bool(independent)
+        if self._independent:
+            # instance attributes shadow the global class-level ones
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._unique_token = uuid.uuid4().hex
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        return bool(kwargs.get("independent", False))
+
+    @property
+    def _fs_token(self):
+        if self._independent:
+            return self._unique_token
+        return super()._fs_token
+
+    def __reduce__(self):
+        if not self._independent:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _make_independent, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace('''class MemoryFile(BytesIO):''','''def _make_independent(files, pseudo_dirs):
+    fs = MemoryFileSystem(independent=True)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFile(BytesIO):''',1)
+open(p,"w").write(s)
+EOF
+cat >> fsspec/implementations/tests/test_memory.py <<'EOF'
+
+
+def test_independent_store(m):
+    a = MemoryFileSystem(independent=True)
+    b = MemoryFileSystem(independent=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe_file("/x", b"1")
+    a.mkdir("/d")
+    assert not b.exists("/x")
+    assert not m.exists("/x")
+    assert a != b
+    assert tokenize(a) != tokenize(b)
+    a.rm("/x")
+    a.pipe_file("/y", b"2")
+    b.pipe_file("/z", b"3")
+    a.rm("/y")
+    assert b.exists("/z")
+
+
+def test_independent_pickle(m):
+    a = MemoryFileSystem(independent=True)
+    a.pipe_file("/d/x", b"1")
+    a.mkdir("/e")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/d/x") == b"1"
+    assert c.isdir("/e")
+    c.pipe_file("/new", b"2")
+    assert not a.exists("/new")
+    m.pipe_file("/g", b"3")
+    g = pickle.loads(pickle.dumps(m))
+    assert g.store is MemoryFileSystem.store
+    assert g.exists("/g")
+
+
+def test_independent_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"independent": True}
+    try:
+        a = fsspec.filesystem("memory")
+        b = fsspec.filesystem("memory")
+        a.pipe_file("/cfg", b"1")
+        assert a is not b
+        assert not b.exists("/cfg")
+    finally:
+        del conf["memory"]
+
+
+def test_independent_transaction():
+    a = MemoryFileSystem(independent=True)
+    with a.transaction:
+        a.pipe_file("/t", b"1")
+        with a.open("/t2", "wb") as f:
+            f.write(b"2")
+    assert a.cat("/t2") == b"2"
+    with pytest.raises(ValueError):
+        with a.transaction:
+            with a.open("/u", "wb") as f:
+                f.write(b"2")
+            raise ValueError
+    assert not a.exists("/u")
+EOF
+sed -n 1,20p fsspec/implementations/tests/test_memory.py
+which python3 uv; git status --short
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && which python3 uv; git status --short
+python3 - <<'EOF'
+p="fsspec/spec.py"
+s=open(p).read()
+s=s.replace('''        skip = kwargs.pop("skip_instance_cache", False)
+''','''        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_cache(kwargs)
+''',1)
+s=s.replace('''    _strip_tokenize_options = ()
+''','''    _strip_tokenize_options = ()
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        """Whether instances created with these kwargs must bypass the cache"""
+        return False
+''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/memory.py"
+s=open(p).read()
+s=s.replace('''import logging
+from datetime''','''import logging
+import uuid
+from datetime''')
+s=s.replace('''    in memory filesystem.
+    """
+''','''    in memory filesystem.
+
+    Pass ``independent=True`` (or set it in the ``memory`` section of the fsspec
+    config) to get an instance with its own, initially empty, storage. Such
+    instances are never cached, never compare equal to each other, and a pickled
+    copy carries a separate copy of the data.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, independent=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self._independent = bool(independent)
+        if self._independent:
+            # instance attributes shadow the global class-level ones
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._unique_token = uuid.uuid4().hex
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        return bool(kwargs.get("independent", False))
+
+    @property
+    def _fs_token(self):
+        if self._independent:
+            return self._unique_token
+        return super()._fs_token
+
+    def __reduce__(self):
+        if not self._independent:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _make_independent, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace('''class MemoryFile(BytesIO):''','''def _make_independent(files, pseudo_dirs):
+    fs = MemoryFileSystem(independent=True)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFile(BytesIO):''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/tests/test_memory.py"
+s=open(p).read()
+s=s.replace('''import os
+from pathlib''','''import os
+import pickle
+from pathlib''',1)
+s=s.replace('''import pytest
+
+from fsspec.impl''','''import pytest
+from dask.base import tokenize
+
+import fsspec
+from fsspec.impl''',1)
+open(p,"w").write(s)
+EOF
+python3 -c "import dask" 2>&1; grep -n "def tokenize" -r fsspec/utils.py
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && python3 - <<'EOF'
+p="fsspec/spec.py"
+s=open(p).read()
+s=s.replace('''        skip = kwargs.pop("skip_instance_cache", False)
+''','''        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_cache(kwargs)
+''',1)
+s=s.replace('''    _strip_tokenize_options = ()
+''','''    _strip_tokenize_options = ()
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        """Whether instances created with these kwargs must bypass the cache"""
+        return False
+''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/memory.py"
+s=open(p).read()
+s=s.replace('''import logging
+from datetime''','''import logging
+import uuid
+from datetime''')
+s=s.replace('''    in memory filesystem.
+    """
+''','''    in memory filesystem.
+
+    Pass ``independent=True`` (or set it in the ``memory`` section of the fsspec
+    config) to get an instance with its own, initially empty, storage. Such
+    instances are never cached, never compare equal to each other, and a pickled
+    copy carries a separate copy of the data.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, independent=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self._independent = bool(independent)
+        if self._independent:
+            # instance attributes shadow the global class-level ones
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._unique_token = uuid.uuid4().hex
+
+    @classmethod
+    def _skip_cache(cls, kwargs):
+        return bool(kwargs.get("independent", False))
+
+    @property
+    def _fs_token(self):
+        if self._independent:
+            return self._unique_token
+        return super()._fs_token
+
+    def __reduce__(self):
+        if not self._independent:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _make_independent, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace('''class MemoryFile(BytesIO):''','''def _make_independent(files, pseudo_dirs):
+    fs = MemoryFileSystem(independent=True)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFile(BytesIO):''',1)
+open(p,"w").write(s)
+
+p="fsspec/implementations/tests/test_memory.py"
+s=open(p).read()
+s=s.replace('''import os
+from pathlib''','''import os
+import pickle
+from pathlib''',1)
+s=s.replace('''import pytest
+
+from fsspec.impl''','''import pytest
+from dask.base import tokenize
+
+import fsspec
+from fsspec.impl''',1)
+open(p,"w").write(s)
+EOF
+python3 -c "import dask" 2>&1; grep -n "def tokenize" -r fsspec/utils.py
+sed -i '/^from dask.base import tokenize$/d; s/assert tokenize(a) != tokenize(b)/assert a.__dask_tokenize__() != b.__dask_tokenize__()/' fsspec/implementations/tests/test_memory.py && (uv run --with pytest --with numpy -q pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_api.py -q 2>&1 | tail -15); uvx ruff check fsspec; uvx ruff format fsspec
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && sed -i '/^from dask.base import tokenize$/d; s/assert tokenize(a) != tokenize(b)/assert a.__dask_tokenize__() != b.__dask_tokenize__()/' fsspec/implementations/tests/test_memory.py && (uv run --with pytest --with numpy -q pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_api.py -q 2>&1 | tail -15); uvx ruff check fsspec; uvx ruff format fsspec
+git status --short; uvx ruff check fsspec/spec.py fsspec/implementations/memory.py fsspec/implementations/tests/test_memory.py; uv run --no-project --with pytest --with pytest-asyncio --with pytest-mock --with numpy --with 'fsspec @ .' pytest -q -p no:cacheprovider fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && git status --short; uvx ruff check fsspec/spec.py fsspec/implementations/memory.py fsspec/implementations/tests/test_memory.py; uv run --no-project --with pytest --with pytest-asyncio --with pytest-mock --with numpy --with 'fsspec @ .' pytest -q -p no:cacheprovider fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py 2>&1 | tail -15
+git checkout fsspec/implementations/reference.py && uv run --no-project --with pytest --with pytest-asyncio --with pytest-mock --with numpy --with requests --with aiohttp --with 'fsspec @ .' pytest -q -p no:cacheprovider fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py fsspec/tests/test_api.py fsspec/tests/test_core.py 2>&1 | tail -15; git status --short
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/1/copia && git checkout fsspec/implementations/reference.py && uv run --no-project --with pytest --with pytest-asyncio --with pytest-mock --with numpy --with requests --with aiohttp --with 'fsspec @ .' pytest -q -p no:cacheprovider fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py fsspec/tests/test_api.py fsspec/tests/test_core.py 2>&1 | tail -15; git status --short

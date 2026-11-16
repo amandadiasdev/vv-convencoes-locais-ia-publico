@@ -1,0 +1,562 @@
+ls -la; git ls-files
+ls -la; git ls-files
+mkdir -p romance && cd romance && cat > formato.py <<'EOF'
+"""Formatos configuráveis de título para exportação de manuscrito.
+
+Sintaxe do formato (texto com marcas entre chaves):
+    {hr}      linha horizontal
+    {br}      quebra de linha
+    {title}   texto do título (também {number} para a numeração)
+    {{ e }}   chaves literais
+Qualquer outro texto é literal.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+HR = "hr"
+BR = "br"
+FIELD = "field"
+LIT = "lit"
+
+FIELDS = {"title", "number"}
+_TOKEN = re.compile(r"\{\{|\}\}|\{(\w+)\}")
+
+
+@dataclass(frozen=True)
+class Token:
+    kind: str
+    value: str = ""
+
+
+def parse_format(fmt: str) -> list[Token]:
+    tokens: list[Token] = []
+
+    def lit(s: str) -> None:
+        if not s:
+            return
+        if tokens and tokens[-1].kind == LIT:
+            tokens[-1] = Token(LIT, tokens[-1].value + s)
+        else:
+            tokens.append(Token(LIT, s))
+
+    pos = 0
+    for m in _TOKEN.finditer(fmt):
+        lit(fmt[pos:m.start()])
+        pos = m.end()
+        if m.group(0) == "{{":
+            lit("{")
+        elif m.group(0) == "}}":
+            lit("}")
+        else:
+            name = m.group(1).lower()
+            if name == HR:
+                tokens.append(Token(HR))
+            elif name == BR:
+                tokens.append(Token(BR))
+            elif name in FIELDS:
+                tokens.append(Token(FIELD, name))
+            else:
+                raise ValueError(f"marca desconhecida: {{{m.group(1)}}}")
+    lit(fmt[pos:])
+    return tokens
+
+
+def core(tokens: list[Token]) -> list[Token]:
+    """Tokens sem a linha horizontal e sem quebras de linha nas pontas."""
+    ignorable = (HR, BR)
+    start, end = 0, len(tokens)
+    while start < end and tokens[start].kind in ignorable:
+        start += 1
+    while end > start and tokens[end - 1].kind in ignorable:
+        end -= 1
+    return tokens[start:end]
+
+
+def uses_title_info(tokens: list[Token]) -> bool:
+    return any(t.kind == FIELD for t in core(tokens))
+
+
+def is_empty(tokens: list[Token]) -> bool:
+    c = core(tokens)
+    return all(t.kind == LIT and not t.value.strip() for t in c)
+
+
+def is_fixed(tokens: list[Token]) -> bool:
+    """Separador fixo: sem informação do título e com algum conteúdo."""
+    return not uses_title_info(tokens) and not is_empty(tokens)
+EOF
+cat > exportador.py <<'EOF'
+"""Exportação do manuscrito para blocos, texto e HTML."""
+from __future__ import annotations
+
+import html
+from dataclasses import dataclass, field
+
+from formato import (BR, FIELD, HR, LIT, Token, core, is_empty, is_fixed,
+                     parse_format, uses_title_info)
+
+TITLE, CHAPTER, SCENE, SECTION, PARAGRAPH = (
+    "title", "chapter", "scene", "section", "paragraph")
+
+
+@dataclass
+class Item:
+    kind: str
+    text: str = ""      # título ou parágrafo
+    number: int = 0
+
+
+@dataclass
+class Block:
+    kind: str                # "hr" | "text" | "blank"
+    text: str = ""
+    style: str = ""          # title/chapter/scene/section/separator/paragraph
+    centered: bool = False
+    breaks_before: int = 0
+    breaks_after: int = 0
+
+
+DEFAULT_FORMATS = {
+    TITLE: "{title}",
+    CHAPTER: "{hr}{br}{title}{br}",
+    SCENE: "{hr}{br}* * *{br}",
+    SECTION: "{hr}{br}* * *{br}",
+}
+
+
+def _render(tokens: list[Token], item: Item, style: str, centered: bool) -> list[Block]:
+    blocks: list[Block] = []
+    buf = ""
+    before = 0
+
+    def flush() -> None:
+        nonlocal buf, before
+        if buf.strip():
+            blocks.append(Block("text", buf.strip(), style, centered, before))
+            before = 0
+        buf = ""
+
+    cut = core(tokens)
+    first, last = id(cut[0]) if cut else None, id(cut[-1]) if cut else None
+    # índices do núcleo dentro da lista original
+    start = next((i for i, t in enumerate(tokens) if cut and t is cut[0]), len(tokens))
+    end = start + len(cut)
+    for i, t in enumerate(tokens):
+        if t.kind == HR:
+            flush()
+            blocks.append(Block("hr"))
+        elif t.kind == BR:
+            if start <= i < end:
+                buf += "\n"
+            elif blocks and blocks[-1].kind == "text" and i >= end:
+                blocks[-1].breaks_after += 1
+            else:
+                before += 1
+        elif t.kind == FIELD:
+            buf += item.text if t.value == "title" else str(item.number)
+        else:
+            buf += t.value
+    flush()
+    return blocks
+
+
+def export_blocks(items: list[Item], formats: dict[str, str] | None = None) -> list[Block]:
+    fmts = {**DEFAULT_FORMATS, **(formats or {})}
+    parsed = {k: parse_format(v) for k, v in fmts.items()}
+    out: list[Block] = []
+    after_heading = False   # logo depois de título ou capítulo
+
+    for item in items:
+        if item.kind == PARAGRAPH:
+            out.append(Block("text", item.text, PARAGRAPH))
+            after_heading = False
+            continue
+        tokens = parsed[item.kind]
+        if item.kind in (SCENE, SECTION):
+            if item.kind == SCENE and after_heading and not uses_title_info(tokens):
+                after_heading = False
+                continue  # primeira cena: sem linha horizontal nem separador
+            if is_empty(tokens):
+                out.extend(b for b in _render(tokens, item, "separator", True)
+                           if b.kind == "hr")
+                out.append(Block("blank"))
+            elif is_fixed(tokens):
+                out.extend(_render(tokens, item, "separator", True))
+            else:
+                out.extend(_render(tokens, item, item.kind, False))
+            after_heading = False
+        else:
+            out.extend(_render(tokens, item, item.kind, False))
+            after_heading = item.kind in (TITLE, CHAPTER)
+    return out
+
+
+def to_text(blocks: list[Block], width: int = 40) -> str:
+    lines: list[str] = []
+    for b in blocks:
+        if b.kind == "hr":
+            lines.append("-" * width)
+        elif b.kind == "blank":
+            lines.append("")
+        else:
+            lines.extend([""] * b.breaks_before)
+            for ln in b.text.split("\n"):
+                lines.append(ln.center(width).rstrip() if b.centered else ln)
+            lines.extend([""] * b.breaks_after)
+    return "\n".join(lines)
+
+
+def to_html(blocks: list[Block]) -> str:
+    parts = []
+    for b in blocks:
+        if b.kind == "hr":
+            parts.append("<hr/>")
+        elif b.kind == "blank":
+            parts.append("<p>&nbsp;</p>")
+        else:
+            body = "<br/>".join(html.escape(x) for x in b.text.split("\n"))
+            body = "<br/>" * b.breaks_before + body + "<br/>" * b.breaks_after
+            style = ' style="text-align:center"' if b.centered else ""
+            parts.append(f'<p class="{b.style}"{style}>{body}</p>')
+    return "\n".join(parts)
+
+
+def word_count(blocks: list[Block]) -> int:
+    """Conta palavras dos blocos de texto; a linha horizontal não conta."""
+    return sum(len(b.text.split()) for b in blocks if b.kind == "text")
+EOF
+cat > test_exportador.py <<'EOF'
+import unittest
+from exportador import *
+
+HRSEP = "{hr}{br}* * *{br}"
+
+def run(items, **fm):
+    return export_blocks(items, fm)
+
+def shape(bs):
+    return [(b.kind, b.text, b.centered) for b in bs]
+
+class T(unittest.TestCase):
+    def test_hr_separator_fixed_centered(self):
+        bs = run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=HRSEP)
+        self.assertEqual(shape(bs)[1:], [("hr", "", False), ("text", "* * *", True)])
+
+    def test_first_scene_after_title_or_chapter_omitted(self):
+        for k in (TITLE, CHAPTER):
+            bs = run([Item(k, "X"), Item(SCENE), Item(PARAGRAPH, "a"), Item(SCENE)],
+                     scene=HRSEP)
+            kinds = [b.kind for b in bs]
+            self.assertEqual(kinds.count("hr"), 1 + (k == CHAPTER))  # capítulo tem hr
+
+    def test_section_not_omitted(self):
+        bs = run([Item(CHAPTER, "X"), Item(SECTION)], chapter="{title}", section=HRSEP)
+        self.assertEqual(shape(bs)[1:], [("hr", "", False), ("text", "* * *", True)])
+
+    def test_empty_formats(self):
+        self.assertEqual(shape(run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=""))[1:],
+                         [("blank", "", False)])
+        bs = run([Item(PARAGRAPH, "a"), Item(SECTION)], section="{hr}{br}")
+        self.assertEqual([b.kind for b in bs][1:], ["hr", "blank"])
+
+    def test_title_with_hr(self):
+        bs = run([Item(CHAPTER, "Um")], chapter="{hr}{br}{title}{br}")
+        self.assertEqual(shape(bs), [("hr", "", False), ("text", "Um", False)])
+
+    def test_word_count_ignores_hr(self):
+        a = run([Item(PARAGRAPH, "um dois"), Item(SCENE)], scene="x")
+        b = run([Item(PARAGRAPH, "um dois"), Item(SCENE)], scene="{hr}x")
+        self.assertEqual(word_count(a), word_count(b))
+
+    def test_exports(self):
+        bs = run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=HRSEP)
+        self.assertIn("<hr/>", to_html(bs))
+        self.assertIn("-" * 40, to_text(bs))
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -15
+mkdir -p romance && cd romance && cat > formato.py <<'EOF'
+"""Formatos configuráveis de título para exportação de manuscrito.
+
+Sintaxe do formato (texto com marcas entre chaves):
+    {hr}      linha horizontal
+    {br}      quebra de linha
+    {title}   texto do título (também {number} para a numeração)
+    {{ e }}   chaves literais
+Qualquer outro texto é literal.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+HR = "hr"
+BR = "br"
+FIELD = "field"
+LIT = "lit"
+
+FIELDS = {"title", "number"}
+_TOKEN = re.compile(r"\{\{|\}\}|\{(\w+)\}")
+
+
+@dataclass(frozen=True)
+class Token:
+    kind: str
+    value: str = ""
+
+
+def parse_format(fmt: str) -> list[Token]:
+    tokens: list[Token] = []
+
+    def lit(s: str) -> None:
+        if not s:
+            return
+        if tokens and tokens[-1].kind == LIT:
+            tokens[-1] = Token(LIT, tokens[-1].value + s)
+        else:
+            tokens.append(Token(LIT, s))
+
+    pos = 0
+    for m in _TOKEN.finditer(fmt):
+        lit(fmt[pos:m.start()])
+        pos = m.end()
+        if m.group(0) == "{{":
+            lit("{")
+        elif m.group(0) == "}}":
+            lit("}")
+        else:
+            name = m.group(1).lower()
+            if name == HR:
+                tokens.append(Token(HR))
+            elif name == BR:
+                tokens.append(Token(BR))
+            elif name in FIELDS:
+                tokens.append(Token(FIELD, name))
+            else:
+                raise ValueError(f"marca desconhecida: {{{m.group(1)}}}")
+    lit(fmt[pos:])
+    return tokens
+
+
+def core(tokens: list[Token]) -> list[Token]:
+    """Tokens sem a linha horizontal e sem quebras de linha nas pontas."""
+    ignorable = (HR, BR)
+    start, end = 0, len(tokens)
+    while start < end and tokens[start].kind in ignorable:
+        start += 1
+    while end > start and tokens[end - 1].kind in ignorable:
+        end -= 1
+    return tokens[start:end]
+
+
+def uses_title_info(tokens: list[Token]) -> bool:
+    return any(t.kind == FIELD for t in core(tokens))
+
+
+def is_empty(tokens: list[Token]) -> bool:
+    c = core(tokens)
+    return all(t.kind == LIT and not t.value.strip() for t in c)
+
+
+def is_fixed(tokens: list[Token]) -> bool:
+    """Separador fixo: sem informação do título e com algum conteúdo."""
+    return not uses_title_info(tokens) and not is_empty(tokens)
+EOF
+cat > exportador.py <<'EOF'
+"""Exportação do manuscrito para blocos, texto e HTML."""
+from __future__ import annotations
+
+import html
+from dataclasses import dataclass, field
+
+from formato import (BR, FIELD, HR, LIT, Token, core, is_empty, is_fixed,
+                     parse_format, uses_title_info)
+
+TITLE, CHAPTER, SCENE, SECTION, PARAGRAPH = (
+    "title", "chapter", "scene", "section", "paragraph")
+
+
+@dataclass
+class Item:
+    kind: str
+    text: str = ""      # título ou parágrafo
+    number: int = 0
+
+
+@dataclass
+class Block:
+    kind: str                # "hr" | "text" | "blank"
+    text: str = ""
+    style: str = ""          # title/chapter/scene/section/separator/paragraph
+    centered: bool = False
+    breaks_before: int = 0
+    breaks_after: int = 0
+
+
+DEFAULT_FORMATS = {
+    TITLE: "{title}",
+    CHAPTER: "{hr}{br}{title}{br}",
+    SCENE: "{hr}{br}* * *{br}",
+    SECTION: "{hr}{br}* * *{br}",
+}
+
+
+def _render(tokens: list[Token], item: Item, style: str, centered: bool) -> list[Block]:
+    blocks: list[Block] = []
+    buf = ""
+    before = 0
+
+    def flush() -> None:
+        nonlocal buf, before
+        if buf.strip():
+            blocks.append(Block("text", buf.strip(), style, centered, before))
+            before = 0
+        buf = ""
+
+    cut = core(tokens)
+    first, last = id(cut[0]) if cut else None, id(cut[-1]) if cut else None
+    # índices do núcleo dentro da lista original
+    start = next((i for i, t in enumerate(tokens) if cut and t is cut[0]), len(tokens))
+    end = start + len(cut)
+    for i, t in enumerate(tokens):
+        if t.kind == HR:
+            flush()
+            blocks.append(Block("hr"))
+        elif t.kind == BR:
+            if start <= i < end:
+                buf += "\n"
+            elif blocks and blocks[-1].kind == "text" and i >= end:
+                blocks[-1].breaks_after += 1
+            else:
+                before += 1
+        elif t.kind == FIELD:
+            buf += item.text if t.value == "title" else str(item.number)
+        else:
+            buf += t.value
+    flush()
+    return blocks
+
+
+def export_blocks(items: list[Item], formats: dict[str, str] | None = None) -> list[Block]:
+    fmts = {**DEFAULT_FORMATS, **(formats or {})}
+    parsed = {k: parse_format(v) for k, v in fmts.items()}
+    out: list[Block] = []
+    after_heading = False   # logo depois de título ou capítulo
+
+    for item in items:
+        if item.kind == PARAGRAPH:
+            out.append(Block("text", item.text, PARAGRAPH))
+            after_heading = False
+            continue
+        tokens = parsed[item.kind]
+        if item.kind in (SCENE, SECTION):
+            if item.kind == SCENE and after_heading and not uses_title_info(tokens):
+                after_heading = False
+                continue  # primeira cena: sem linha horizontal nem separador
+            if is_empty(tokens):
+                out.extend(b for b in _render(tokens, item, "separator", True)
+                           if b.kind == "hr")
+                out.append(Block("blank"))
+            elif is_fixed(tokens):
+                out.extend(_render(tokens, item, "separator", True))
+            else:
+                out.extend(_render(tokens, item, item.kind, False))
+            after_heading = False
+        else:
+            out.extend(_render(tokens, item, item.kind, False))
+            after_heading = item.kind in (TITLE, CHAPTER)
+    return out
+
+
+def to_text(blocks: list[Block], width: int = 40) -> str:
+    lines: list[str] = []
+    for b in blocks:
+        if b.kind == "hr":
+            lines.append("-" * width)
+        elif b.kind == "blank":
+            lines.append("")
+        else:
+            lines.extend([""] * b.breaks_before)
+            for ln in b.text.split("\n"):
+                lines.append(ln.center(width).rstrip() if b.centered else ln)
+            lines.extend([""] * b.breaks_after)
+    return "\n".join(lines)
+
+
+def to_html(blocks: list[Block]) -> str:
+    parts = []
+    for b in blocks:
+        if b.kind == "hr":
+            parts.append("<hr/>")
+        elif b.kind == "blank":
+            parts.append("<p>&nbsp;</p>")
+        else:
+            body = "<br/>".join(html.escape(x) for x in b.text.split("\n"))
+            body = "<br/>" * b.breaks_before + body + "<br/>" * b.breaks_after
+            style = ' style="text-align:center"' if b.centered else ""
+            parts.append(f'<p class="{b.style}"{style}>{body}</p>')
+    return "\n".join(parts)
+
+
+def word_count(blocks: list[Block]) -> int:
+    """Conta palavras dos blocos de texto; a linha horizontal não conta."""
+    return sum(len(b.text.split()) for b in blocks if b.kind == "text")
+EOF
+cat > test_exportador.py <<'EOF'
+import unittest
+from exportador import *
+
+HRSEP = "{hr}{br}* * *{br}"
+
+def run(items, **fm):
+    return export_blocks(items, fm)
+
+def shape(bs):
+    return [(b.kind, b.text, b.centered) for b in bs]
+
+class T(unittest.TestCase):
+    def test_hr_separator_fixed_centered(self):
+        bs = run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=HRSEP)
+        self.assertEqual(shape(bs)[1:], [("hr", "", False), ("text", "* * *", True)])
+
+    def test_first_scene_after_title_or_chapter_omitted(self):
+        for k in (TITLE, CHAPTER):
+            bs = run([Item(k, "X"), Item(SCENE), Item(PARAGRAPH, "a"), Item(SCENE)],
+                     scene=HRSEP)
+            kinds = [b.kind for b in bs]
+            self.assertEqual(kinds.count("hr"), 1 + (k == CHAPTER))  # capítulo tem hr
+
+    def test_section_not_omitted(self):
+        bs = run([Item(CHAPTER, "X"), Item(SECTION)], chapter="{title}", section=HRSEP)
+        self.assertEqual(shape(bs)[1:], [("hr", "", False), ("text", "* * *", True)])
+
+    def test_empty_formats(self):
+        self.assertEqual(shape(run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=""))[1:],
+                         [("blank", "", False)])
+        bs = run([Item(PARAGRAPH, "a"), Item(SECTION)], section="{hr}{br}")
+        self.assertEqual([b.kind for b in bs][1:], ["hr", "blank"])
+
+    def test_title_with_hr(self):
+        bs = run([Item(CHAPTER, "Um")], chapter="{hr}{br}{title}{br}")
+        self.assertEqual(shape(bs), [("hr", "", False), ("text", "Um", False)])
+
+    def test_word_count_ignores_hr(self):
+        a = run([Item(PARAGRAPH, "um dois"), Item(SCENE)], scene="x")
+        b = run([Item(PARAGRAPH, "um dois"), Item(SCENE)], scene="{hr}x")
+        self.assertEqual(word_count(a), word_count(b))
+
+    def test_exports(self):
+        bs = run([Item(PARAGRAPH, "a"), Item(SCENE)], scene=HRSEP)
+        self.assertIn("<hr/>", to_html(bs))
+        self.assertIn("-" * 40, to_text(bs))
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -15
+python3 -m unittest -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/3/copia/romance && python3 -m unittest -q 2>&1 | tail -3

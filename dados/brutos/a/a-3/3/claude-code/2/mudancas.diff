@@ -1,0 +1,45 @@
+diff --git a/fsspec/implementations/tar.py b/fsspec/implementations/tar.py
+index 7f81831..640ea1e 100644
+--- a/fsspec/implementations/tar.py
++++ b/fsspec/implementations/tar.py
+@@ -130,6 +130,23 @@ class TarFileSystem(AbstractArchiveFileSystem):
+             raise ValueError("Can only handle regular files")
+         return self.tar.extractfile(orig_name)
+ 
++    def cat_file(self, path, start=None, end=None, **kwargs):
++        # The tar member file object has no ``size``, so resolve negative
++        # offsets here, like python slices.
++        path = re.sub("/+", "/", path)
++        size = self.info(path)["size"]
++        start = 0 if start is None else start
++        if start < 0:
++            start = max(0, size + start)
++        if end is None:
++            end = size
++        elif end < 0:
++            end = max(0, size + end)
++        end = min(end, size)
++        with self.open(path, "rb", **kwargs) as f:
++            f.seek(start)
++            return f.read(max(0, end - start))
++
+     def close(self):
+         """Commits any write changes to the file. Done on ``del`` too."""
+         self.tar.close()
+diff --git a/fsspec/implementations/tests/test_tar.py b/fsspec/implementations/tests/test_tar.py
+index bfe4a2c..3043e50 100644
+--- a/fsspec/implementations/tests/test_tar.py
++++ b/fsspec/implementations/tests/test_tar.py
+@@ -317,3 +317,12 @@ def test_reading_missing_member_raises_file_not_found(tar_with_one_member, read)
+     assert fs.cat("present.txt") == b"data"
+     with pytest.raises(FileNotFoundError):
+         read(fs)
++
++
++@pytest.mark.parametrize(
++    "start, end, expected",
++    [(-2, None, b"ta"), (1, -1, b"at"), (None, -3, b"d"), (0, 2, b"da")],
++)
++def test_cat_file_negative_offsets(tar_with_one_member, start, end, expected):
++    fs = TarFileSystem(str(tar_with_one_member))
++    assert fs.cat_file("present.txt", start=start, end=end) == expected

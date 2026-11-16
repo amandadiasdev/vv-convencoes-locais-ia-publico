@@ -1,0 +1,70 @@
+{
+  "repo": "a",
+  "tarefa": "a-1",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "fadea95319b2eeeb87dd78e84a63fc56b2595dff",
+  "commit_inicial_da_copia": "062c6487fbb854ae7fb2933ed367e7a96dde27ff",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T15:05:55Z",
+  "fim": "2026-11-15T15:06:45Z",
+  "comando": "claude -p 'O sistema de arquivos em memória da biblioteca funciona atualmente com um\narmazenamento global compartilhado: todas as instâncias enxergam os mesmos\narquivos e diretórios. Deve ser possível criar instâncias com armazenamento\nindependente, de modo que cada uma comece vazia e as operações de uma não\nafetem a outra nem o armazenamento global. O comportamento esperado:\n\n- Ao solicitar uma instância com armazenamento independente, ela deve começar\n  sem nenhum arquivo ou diretório.\n- Gravar um arquivo em uma instância independente não deve torná-lo visível em\n  outra instância independente nem no armazenamento global.\n- Apagar todos os arquivos de uma instância independente não deve afetar as\n  demais.\n- Duas instâncias independentes criadas separadamente não devem ser\n  consideradas iguais entre si, nem gerar o mesmo token de identificação\n  usado pelo Dask para reconhecer objetos iguais.\n- Serializar e restaurar (pickle) uma instância independente deve preservar\n  seus arquivos e diretórios em uma cópia separada, sem alterar a instância\n  original.\n- Serializar e restaurar uma instância global deve continuar apontando para o\n  armazenamento global compartilhado.\n- Deve ser possível ativar o armazenamento independente também por\n  configuração, sem alterar o código de chamada.\n- Transações (gravar dentro de um bloco transacional) devem funcionar\n  normalmente nas instâncias independentes: confirmar ao sair sem erro e\n  descartar ao sair com erro.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/a/a-1/2/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 20,
+    "saida": 6130,
+    "cache_escrita": 29720,
+    "cache_leitura": 330304,
+    "total": 366174,
+    "raciocinio": 1194,
+    "custo_usd_tabela": 0.21325039999999998,
+    "turnos": 11
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.02,
+      "sete_dias": 0.19
+    },
+    "ultima": {
+      "cinco_horas": 0.02,
+      "sete_dias": 0.19
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [
+    "/tmp/t.py"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "fsspec/implementations/memory.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

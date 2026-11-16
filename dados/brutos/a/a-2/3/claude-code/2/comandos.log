@@ -1,0 +1,48 @@
+grep -n "def \|^class \|^import\|^from" fsspec/implementations/dirfs.py | head -80
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/2/copia && grep -n "def \|^class \|^import\|^from" fsspec/implementations/dirfs.py | head -80
+sed -n 60,115p fsspec/implementations/dirfs.py && sed -n 405,430p fsspec/implementations/dirfs.py; grep -n "def invalidate_cache\|def ukey\|def checksum\|def _ukey\|def _checksum" fsspec/spec.py fsspec/asyn.py fsspec/implementations/chained.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/2/copia && sed -n 60,115p fsspec/implementations/dirfs.py && sed -n 405,430p fsspec/implementations/dirfs.py; grep -n "def invalidate_cache\|def ukey\|def checksum\|def _ukey\|def _checksum" fsspec/spec.py fsspec/asyn.py fsspec/implementations/chained.py
+python - <<'E'
+p="fsspec/implementations/dirfs.py"
+s=open(p).read()
+a='''    def __repr__(self):
+        return f"{self.__class__'''
+n='''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+'''
+assert a in s
+open(p,"w").write(s.replace(a,n+a,1))
+E
+ruff check fsspec/implementations/dirfs.py; ruff format fsspec/implementations/dirfs.py; pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/2/copia && python - <<'E'
+p="fsspec/implementations/dirfs.py"
+s=open(p).read()
+a='''    def __repr__(self):
+        return f"{self.__class__'''
+n='''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+'''
+assert a in s
+open(p,"w").write(s.replace(a,n+a,1))
+E
+ruff check fsspec/implementations/dirfs.py; ruff format fsspec/implementations/dirfs.py; pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+ls -d .venv venv 2>/dev/null; which python3 ruff pytest; python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3; python3 -m ruff check fsspec/implementations/dirfs.py; python3 -m ruff format fsspec/implementations/dirfs.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/2/copia && ls -d .venv venv 2>/dev/null; which python3 ruff pytest; python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3; python3 -m ruff check fsspec/implementations/dirfs.py; python3 -m ruff format fsspec/implementations/dirfs.py

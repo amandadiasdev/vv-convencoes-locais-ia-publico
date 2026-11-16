@@ -1,0 +1,175 @@
+execucao: b/b-4/3/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-4/3/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/b/b-4/3/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 31b512e3c9c23428a8b5128f3d2a7d073e817c00, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/protocolo/agents-md/repositorio-b.md
+  sha256: 33652faeb205f718c3f8e3c0cd3b726620693d0b7cb535bbe2aed3611ae8a22b
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: 2f85c134e3f927010cf3c5c214e81b7412cbac87
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/core/indexdata.py
+  arquivo Python: tests/test_core/test_core_indexdata.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it as a new
+        block separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._appendComment("summary", str(text))
+            case "story" if key:
+                self._cache.story.add(key)
+                self._appendComment(f"story.{key}", str(text))
+            case "note" if key:
+                self._cache.note.add(key)
+                self._appendComment(f"note.{key}", str(text))
+
+    def _appendComment(self, name: str, text: str) -> None:
+        """Store a comment, appending to any existing text."""
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+        for key''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        for key''')
+open(p,"w").write(s)
+E
+uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/2/copia && python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it as a new
+        block separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._appendComment("summary", str(text))
+            case "story" if key:
+                self._cache.story.add(key)
+                self._appendComment(f"story.{key}", str(text))
+            case "note" if key:
+                self._cache.note.add(key)
+                self._appendComment(f"note.{key}", str(text))
+
+    def _appendComment(self, name: str, text: str) -> None:
+        """Store a comment, appending to any existing text."""
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+        for key''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        for key''')
+open(p,"w").write(s)
+E
+uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+  git stash -q && uv run ruff check 2>&1 | tail -3; git stash pop -q; uv run ruff check 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/2/copia && git stash -q && uv run ruff check 2>&1 | tail -3; git stash pop -q; uv run ruff check 2>&1 | tail -3; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+  cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, not overwritten."""
+    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
+    head.setComment(nwComment.SYNOPSIS.name, "", "First")
+    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
+    head.setComment(nwComment.STORY.name, "crisis", "A")
+    head.setComment(nwComment.STORY.name, "crisis", "B")
+    head.setComment(nwComment.STORY.name, "other", "C")
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+    }
+
+    # Unpacking replaces existing comments instead of adding to them
+    head.unpackData({"summary": "Saved"})
+    assert head.comments == {"summary": "Saved"}
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core tests/test_text 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/2/copia && cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, not overwritten."""
+    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
+    head.setComment(nwComment.SYNOPSIS.name, "", "First")
+    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
+    head.setComment(nwComment.STORY.name, "crisis", "A")
+    head.setComment(nwComment.STORY.name, "crisis", "B")
+    head.setComment(nwComment.STORY.name, "other", "C")
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+    }
+
+    # Unpacking replaces existing comments instead of adding to them
+    head.unpackData({"summary": "Saved"})
+    assert head.comments == {"summary": "Saved"}
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core tests/test_text 2>&1 | tail -3
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

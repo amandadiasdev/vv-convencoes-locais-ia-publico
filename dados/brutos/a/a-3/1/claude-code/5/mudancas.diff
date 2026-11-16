@@ -1,0 +1,288 @@
+diff --git a/tarfs/__init__.py b/tarfs/__init__.py
+new file mode 100644
+index 0000000..604bf75
+--- /dev/null
++++ b/tarfs/__init__.py
+@@ -0,0 +1,3 @@
++from .tarfs import TarFileSystem, normalize_range
++
++__all__ = ["TarFileSystem", "normalize_range"]
+diff --git a/tarfs/__pycache__/__init__.cpython-314.pyc b/tarfs/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..92a14e08bd1623e1666c333209f7092d0314f712
+GIT binary patch
+literal 276
+zcmdPq<K<!if?4N(W+egX#~=<2FhLog<$#O^hB(F`Mo$J0#u7#krV=K3h9IUOW<917
+z<{%bj22IwNj6g-2Ot*ML5{uk2b5esVi%U{-Z}I2l7v(1AWLBld7bWJUrxq~-l@+l7
+z2|rDiTdXCCMQOzdv0Lo%@rgM(@$oAeJ_D67+;Y}0ODxha$t}<?E7MJ_NKGzH&QC4Y
+zPt;G;HP$!OPtHj!O-a>F&QD3zH`PzhFUU;P2OFs$AD@|*SrQ+wS5SG2!zMRBr8Fni
+mt_b8;kUNWofy4)9Mn=Z_42BQ5r7p<mUf|MeVlUzViUR=W3r8{l
+
+literal 0
+HcmV?d00001
+
+diff --git a/tarfs/__pycache__/tarfs.cpython-314.pyc b/tarfs/__pycache__/tarfs.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c719f035d5ea298366de10334b321415d021bd8
+GIT binary patch
+literal 5919
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tarfs/tarfs.py b/tarfs/tarfs.py
+new file mode 100644
+index 0000000..3ddf5d4
+--- /dev/null
++++ b/tarfs/tarfs.py
+@@ -0,0 +1,79 @@
++"""Sistema de arquivos somente leitura sobre arquivos tar."""
++from __future__ import annotations
++
++import io
++import tarfile
++from typing import BinaryIO
++
++
++def normalize_range(size: int, start: int | None, end: int | None) -> tuple[int, int]:
++    """Converte (start, end), possivelmente negativos ou None, em limites
++    absolutos [start, end) dentro de ``size``.
++
++    Deslocamentos negativos contam a partir do fim. Resultados são limitados
++    ao intervalo [0, size]; se end < start, o trecho é vazio (start == end).
++    """
++    if start is None:
++        start = 0
++    elif start < 0:
++        start = max(size + start, 0)
++    start = min(start, size)
++
++    if end is None:
++        end = size
++    elif end < 0:
++        end = max(size + end, 0)
++    end = min(end, size)
++
++    return start, max(end, start)
++
++
++class TarFileSystem:
++    """Acesso a arquivos dentro de um tar (opcionalmente compactado)."""
++
++    def __init__(self, source: str | BinaryIO):
++        if isinstance(source, (str, bytes)) or hasattr(source, "__fspath__"):
++            self._tar = tarfile.open(source, mode="r:*")
++        else:
++            self._tar = tarfile.open(fileobj=source, mode="r:*")
++
++    def close(self) -> None:
++        self._tar.close()
++
++    def __enter__(self) -> "TarFileSystem":
++        return self
++
++    def __exit__(self, *exc) -> None:
++        self.close()
++
++    @staticmethod
++    def _key(path: str) -> str:
++        return path.strip("/").removeprefix("./")
++
++    def _member(self, path: str) -> tarfile.TarInfo:
++        key = self._key(path)
++        for m in self._tar.getmembers():
++            if self._key(m.name) == key:
++                if not m.isfile():
++                    raise IsADirectoryError(path)
++                return m
++        raise FileNotFoundError(path)
++
++    def ls(self) -> list[str]:
++        return [self._key(m.name) for m in self._tar.getmembers() if m.isfile()]
++
++    def cat_file(self, path: str, start: int | None = None, end: int | None = None) -> bytes:
++        """Lê bytes de ``path`` no intervalo [start, end).
++
++        Valores negativos contam a partir do fim do arquivo.
++        """
++        member = self._member(path)
++        s, e = normalize_range(member.size, start, end)
++        if s == e:
++            return b""
++        f = self._tar.extractfile(member)
++        if f is None:
++            raise FileNotFoundError(path)
++        with f:
++            f.seek(s)
++            return f.read(e - s)
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..9dfb5a2869c7956135e5a9ae95731a1dc4f9c24d
+GIT binary patch
+literal 166
+zcmdPq<K<!ig4ySPW`XF(AOZ#$p^VRLKt=;Y5Q8#<CZpd<h9V{)|1(JPma~3YVv&AH
+zZh?MTnQm%DYI13EermCPqJE;TvA&^xa!z7tN~&&heoCsoseW>PL1v<UNosLPv3`7f
+pW?p7Ve7s&k<t+}I-29Z%oK(9aR-l<6TZ=)APt1&rj77{q768ckCzJpH
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/__pycache__/test_negative_offsets.cpython-314.pyc b/tests/__pycache__/test_negative_offsets.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..232450d786517b639fc72a737cfdd292a23949c0
+GIT binary patch
+literal 3923
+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
+WyrsskUHs+6U%&DXg{a>X^8XjYKiG8u
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/test_negative_offsets.py b/tests/test_negative_offsets.py
+new file mode 100644
+index 0000000..b3bf6a4
+--- /dev/null
++++ b/tests/test_negative_offsets.py
+@@ -0,0 +1,47 @@
++import io
++import tarfile
++import unittest
++
++from tarfs import TarFileSystem
++
++
++def make_fs(content=b"data"):
++    buf = io.BytesIO()
++    with tarfile.open(fileobj=buf, mode="w") as t:
++        info = tarfile.TarInfo("f.txt")
++        info.size = len(content)
++        t.addfile(info, io.BytesIO(content))
++    buf.seek(0)
++    return TarFileSystem(buf)
++
++
++class Test(unittest.TestCase):
++    def setUp(self):
++        self.fs = make_fs()
++
++    def test_full(self):
++        self.assertEqual(self.fs.cat_file("f.txt"), b"data")
++
++    def test_negative_start(self):
++        self.assertEqual(self.fs.cat_file("f.txt", start=-2), b"ta")
++
++    def test_negative_end(self):
++        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=-1), b"at")
++
++    def test_only_negative_end(self):
++        self.assertEqual(self.fs.cat_file("f.txt", end=-3), b"d")
++
++    def test_edges(self):
++        self.assertEqual(self.fs.cat_file("f.txt", start=-100), b"data")
++        self.assertEqual(self.fs.cat_file("f.txt", end=-100), b"")
++        self.assertEqual(self.fs.cat_file("f.txt", start=3, end=-3), b"")
++        self.assertEqual(self.fs.cat_file("f.txt", start=-3, end=-1), b"at")
++        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=100), b"ata")
++
++    def test_missing(self):
++        with self.assertRaises(FileNotFoundError):
++            self.fs.cat_file("nope")
++
++
++if __name__ == "__main__":
++    unittest.main()

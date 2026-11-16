@@ -1,0 +1,298 @@
+ls -la && git log --stat | head
+cd /var/tmp/vv-execucoes/b/b-3/1/claude-code/2/copia && ls -la && git log --stat | head
+cat > arvore.py <<'EOF'
+"""Árvore de documentos e pastas com identificadores únicos."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Hashable, Iterable, Iterator
+
+
+@dataclass(eq=False)
+class Item:
+    chave: Hashable
+    nome: str = ""
+    pasta: bool = False  # True: pasta (pode ter filhos); False: documento
+    filhos: list["Item"] = field(default_factory=list, repr=False)
+    pai: "Item | None" = field(default=None, repr=False)
+
+
+class Arvore:
+    """Árvore em que cada item tem uma chave única.
+
+    Um índice chave -> item garante busca direta e unicidade. Itens de
+    primeiro nível têm ``pai_chave=None``.
+    """
+
+    def __init__(self) -> None:
+        self._indice: dict[Hashable, Item] = {}
+        self._raizes: list[Item] = []
+
+    def __len__(self) -> int:
+        return len(self._indice)
+
+    def __contains__(self, chave: Hashable) -> bool:
+        return chave in self._indice
+
+    def buscar(self, chave: Hashable) -> Item | None:
+        return self._indice.get(chave)
+
+    def inserir(self, item: Item, pai_chave: Hashable | None = None) -> bool:
+        """Insere ``item``; devolve False (sem alterar a árvore) se a chave já
+        existe, se o pai não existe ou se o pai é um documento."""
+        if item.chave in self._indice:
+            return False
+        if pai_chave is None:
+            destino = self._raizes
+            pai = None
+        else:
+            pai = self._indice.get(pai_chave)
+            if pai is None or not pai.pasta:
+                return False
+            destino = pai.filhos
+        item.pai = pai
+        item.filhos = []  # um item novo entra sem descendentes herdados
+        destino.append(item)
+        self._indice[item.chave] = item
+        return True
+
+    def carregar(self, itens: Iterable[tuple[Item, Hashable | None]]) -> int:
+        """Carrega vários ``(item, pai_chave)``; descarta os que não puderem
+        ser inseridos (chave repetida etc.) e segue com os demais.
+        Devolve quantos foram inseridos."""
+        return sum(1 for item, pai in itens if self.inserir(item, pai))
+
+    def remover(self, chave: Hashable) -> bool:
+        """Remove o item e todos os seus descendentes, em qualquer nível."""
+        item = self._indice.get(chave)
+        if item is None:
+            return False
+        irmaos = item.pai.filhos if item.pai is not None else self._raizes
+        irmaos[:] = [i for i in irmaos if i is not item]
+        pilha = [item]
+        while pilha:  # iterativo: aguenta árvores muito profundas
+            atual = pilha.pop()
+            self._indice.pop(atual.chave, None)
+            pilha.extend(atual.filhos)
+            atual.filhos = []
+            atual.pai = None
+        return True
+
+    def __iter__(self) -> Iterator[Item]:
+        pilha = list(reversed(self._raizes))
+        while pilha:
+            atual = pilha.pop()
+            yield atual
+            pilha.extend(reversed(atual.filhos))
+EOF
+cat > test_arvore.py <<'EOF'
+import unittest
+from arvore import Arvore, Item
+
+
+def monta():
+    a = Arvore()
+    assert a.inserir(Item("p", pasta=True))
+    assert a.inserir(Item("q", pasta=True), "p")
+    assert a.inserir(Item("d1"), "q")
+    assert a.inserir(Item("d2"), "p")
+    return a
+
+
+class T(unittest.TestCase):
+    def test_duplicada_recusada(self):
+        a = monta()
+        self.assertIs(a.inserir(Item("d1"), "p"), False)
+        self.assertEqual(len(a), 4)
+        self.assertEqual(len(a.buscar("p").filhos), 2)
+        self.assertIs(a.buscar("d1").pai, a.buscar("q"))
+
+    def test_carga_descarta_duplicadas(self):
+        a = monta()
+        n = a.carregar([(Item("x"), None), (Item("p"), None),
+                        (Item("x"), "p"), (Item("y"), "p")])
+        self.assertEqual(n, 2)
+        self.assertEqual(sorted(i.chave for i in a), ["d1", "d2", "p", "q", "x", "y"])
+
+    def test_remocao_com_descendentes(self):
+        a = monta()
+        self.assertTrue(a.remover("p"))
+        for k in ("p", "q", "d1", "d2"):
+            self.assertNotIn(k, a)
+            self.assertIsNone(a.buscar(k))
+        self.assertEqual(len(a), 0)
+        self.assertTrue(a.inserir(Item("d1")))  # chave liberada
+
+    def test_remocao_subarvore(self):
+        a = monta()
+        a.remover("q")
+        self.assertNotIn("d1", a)
+        self.assertIn("d2", a)
+        self.assertEqual([i.chave for i in a.buscar("p").filhos], ["d2"])
+
+    def test_profunda(self):
+        a = Arvore()
+        a.inserir(Item(0, pasta=True))
+        for i in range(1, 5000):
+            a.inserir(Item(i, pasta=True), i - 1)
+        a.remover(0)
+        self.assertEqual(len(a), 0)
+
+    def test_pai_invalido(self):
+        a = monta()
+        self.assertFalse(a.inserir(Item("z"), "d1"))
+        self.assertFalse(a.inserir(Item("z"), "nao"))
+
+
+unittest.main()
+EOF
+python3 -I test_arvore.py 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-3/1/claude-code/2/copia && cat > arvore.py <<'EOF'
+"""Árvore de documentos e pastas com identificadores únicos."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Hashable, Iterable, Iterator
+
+
+@dataclass(eq=False)
+class Item:
+    chave: Hashable
+    nome: str = ""
+    pasta: bool = False  # True: pasta (pode ter filhos); False: documento
+    filhos: list["Item"] = field(default_factory=list, repr=False)
+    pai: "Item | None" = field(default=None, repr=False)
+
+
+class Arvore:
+    """Árvore em que cada item tem uma chave única.
+
+    Um índice chave -> item garante busca direta e unicidade. Itens de
+    primeiro nível têm ``pai_chave=None``.
+    """
+
+    def __init__(self) -> None:
+        self._indice: dict[Hashable, Item] = {}
+        self._raizes: list[Item] = []
+
+    def __len__(self) -> int:
+        return len(self._indice)
+
+    def __contains__(self, chave: Hashable) -> bool:
+        return chave in self._indice
+
+    def buscar(self, chave: Hashable) -> Item | None:
+        return self._indice.get(chave)
+
+    def inserir(self, item: Item, pai_chave: Hashable | None = None) -> bool:
+        """Insere ``item``; devolve False (sem alterar a árvore) se a chave já
+        existe, se o pai não existe ou se o pai é um documento."""
+        if item.chave in self._indice:
+            return False
+        if pai_chave is None:
+            destino = self._raizes
+            pai = None
+        else:
+            pai = self._indice.get(pai_chave)
+            if pai is None or not pai.pasta:
+                return False
+            destino = pai.filhos
+        item.pai = pai
+        item.filhos = []  # um item novo entra sem descendentes herdados
+        destino.append(item)
+        self._indice[item.chave] = item
+        return True
+
+    def carregar(self, itens: Iterable[tuple[Item, Hashable | None]]) -> int:
+        """Carrega vários ``(item, pai_chave)``; descarta os que não puderem
+        ser inseridos (chave repetida etc.) e segue com os demais.
+        Devolve quantos foram inseridos."""
+        return sum(1 for item, pai in itens if self.inserir(item, pai))
+
+    def remover(self, chave: Hashable) -> bool:
+        """Remove o item e todos os seus descendentes, em qualquer nível."""
+        item = self._indice.get(chave)
+        if item is None:
+            return False
+        irmaos = item.pai.filhos if item.pai is not None else self._raizes
+        irmaos[:] = [i for i in irmaos if i is not item]
+        pilha = [item]
+        while pilha:  # iterativo: aguenta árvores muito profundas
+            atual = pilha.pop()
+            self._indice.pop(atual.chave, None)
+            pilha.extend(atual.filhos)
+            atual.filhos = []
+            atual.pai = None
+        return True
+
+    def __iter__(self) -> Iterator[Item]:
+        pilha = list(reversed(self._raizes))
+        while pilha:
+            atual = pilha.pop()
+            yield atual
+            pilha.extend(reversed(atual.filhos))
+EOF
+cat > test_arvore.py <<'EOF'
+import unittest
+from arvore import Arvore, Item
+
+
+def monta():
+    a = Arvore()
+    assert a.inserir(Item("p", pasta=True))
+    assert a.inserir(Item("q", pasta=True), "p")
+    assert a.inserir(Item("d1"), "q")
+    assert a.inserir(Item("d2"), "p")
+    return a
+
+
+class T(unittest.TestCase):
+    def test_duplicada_recusada(self):
+        a = monta()
+        self.assertIs(a.inserir(Item("d1"), "p"), False)
+        self.assertEqual(len(a), 4)
+        self.assertEqual(len(a.buscar("p").filhos), 2)
+        self.assertIs(a.buscar("d1").pai, a.buscar("q"))
+
+    def test_carga_descarta_duplicadas(self):
+        a = monta()
+        n = a.carregar([(Item("x"), None), (Item("p"), None),
+                        (Item("x"), "p"), (Item("y"), "p")])
+        self.assertEqual(n, 2)
+        self.assertEqual(sorted(i.chave for i in a), ["d1", "d2", "p", "q", "x", "y"])
+
+    def test_remocao_com_descendentes(self):
+        a = monta()
+        self.assertTrue(a.remover("p"))
+        for k in ("p", "q", "d1", "d2"):
+            self.assertNotIn(k, a)
+            self.assertIsNone(a.buscar(k))
+        self.assertEqual(len(a), 0)
+        self.assertTrue(a.inserir(Item("d1")))  # chave liberada
+
+    def test_remocao_subarvore(self):
+        a = monta()
+        a.remover("q")
+        self.assertNotIn("d1", a)
+        self.assertIn("d2", a)
+        self.assertEqual([i.chave for i in a.buscar("p").filhos], ["d2"])
+
+    def test_profunda(self):
+        a = Arvore()
+        a.inserir(Item(0, pasta=True))
+        for i in range(1, 5000):
+            a.inserir(Item(i, pasta=True), i - 1)
+        a.remover(0)
+        self.assertEqual(len(a), 0)
+
+    def test_pai_invalido(self):
+        a = monta()
+        self.assertFalse(a.inserir(Item("z"), "d1"))
+        self.assertFalse(a.inserir(Item("z"), "nao"))
+
+
+unittest.main()
+EOF
+python3 -I test_arvore.py 2>&1 | tail -5
+python3 test_arvore.py 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-3/1/claude-code/2/copia && python3 test_arvore.py 2>&1 | tail -5

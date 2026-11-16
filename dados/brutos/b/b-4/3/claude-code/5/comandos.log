@@ -1,0 +1,136 @@
+grep -rn "setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -30; grep -rn "class .*Heading\|Comment" novelwriter --include=*.py -il | head
+grep -rn "setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -30; grep -rn "class .*Heading\|Comment" novelwriter --include=*.py -il | head
+python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+old=s[s.index('        """Set the text for a comment and make sure'):s.index("    def setTag")]
+new='''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a double line break.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+
+'''
+s=s.replace(old,new)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+git diff --stat; uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/5/copia && python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+old=s[s.index('        """Set the text for a comment and make sure'):s.index("    def setTag")]
+new='''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a double line break.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+
+'''
+s=s.replace(old,new)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+git diff --stat; uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+grep -n "setComment\|^def test\|^from\|^import" tests/test_core/test_core_indexdata.py | head -30
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/5/copia && grep -n "setComment\|^def test\|^from\|^import" tests/test_core/test_core_indexdata.py | head -30
+sed -n 170,180p tests/test_core/test_core_indexdata.py && cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, not overwritten."""
+    head = IndexHeading("0000000000000", 1, IndexCache())
+    head.setComment(nwComment.SYNOPSIS.name, "", "First")
+    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
+    head.setComment(nwComment.STORY.name, "crisis", "A")
+    head.setComment(nwComment.STORY.name, "crisis", "B")
+    head.setComment(nwComment.STORY.name, "other", "C")
+    head.setComment(nwComment.NOTE.name, "crisis", "D")
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+        "note.crisis": "D",
+    }
+
+    # Unpacking must replace, not add to, existing comments
+    data = head.packData()
+    head.unpackData(data)
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+        "note.crisis": "D",
+    }
+E
+uv run ruff check novelwriter tests/test_core/test_core_indexdata.py | tail -3; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/5/copia && sed -n 170,180p tests/test_core/test_core_indexdata.py && cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, not overwritten."""
+    head = IndexHeading("0000000000000", 1, IndexCache())
+    head.setComment(nwComment.SYNOPSIS.name, "", "First")
+    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
+    head.setComment(nwComment.STORY.name, "crisis", "A")
+    head.setComment(nwComment.STORY.name, "crisis", "B")
+    head.setComment(nwComment.STORY.name, "other", "C")
+    head.setComment(nwComment.NOTE.name, "crisis", "D")
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+        "note.crisis": "D",
+    }
+
+    # Unpacking must replace, not add to, existing comments
+    data = head.packData()
+    head.unpackData(data)
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.crisis": "A\n\nB",
+        "story.other": "C",
+        "note.crisis": "D",
+    }
+E
+uv run ruff check novelwriter tests/test_core/test_core_indexdata.py | tail -3; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 2>&1 | tail -8
+sed -i 's/^@pytest.mark.core\n//' tests/test_core/test_core_indexdata.py && sed -i 's/head = IndexHeading("0000000000000", 1, IndexCache())/head = IndexHeading(IndexCache(TagsIndex()), "T0001")/' tests/test_core/test_core_indexdata.py && sed -i '/^@pytest.mark.core$/d' tests/test_core/test_core_indexdata.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -3; git stash -q; uv run ruff check | tail -2; git stash pop -q; uv run ruff check | tail -2
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/5/copia && sed -i 's/^@pytest.mark.core\n//' tests/test_core/test_core_indexdata.py && sed -i 's/head = IndexHeading("0000000000000", 1, IndexCache())/head = IndexHeading(IndexCache(TagsIndex()), "T0001")/' tests/test_core/test_core_indexdata.py && sed -i '/^@pytest.mark.core$/d' tests/test_core/test_core_indexdata.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -3; git stash -q; uv run ruff check | tail -2; git stash pop -q; uv run ruff check | tail -2

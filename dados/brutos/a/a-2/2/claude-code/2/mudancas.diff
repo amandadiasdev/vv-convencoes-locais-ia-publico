@@ -1,0 +1,22 @@
+diff --git a/fsspec/implementations/dirfs.py b/fsspec/implementations/dirfs.py
+index 51a784f..a4e69b7 100644
+--- a/fsspec/implementations/dirfs.py
++++ b/fsspec/implementations/dirfs.py
+@@ -418,6 +418,17 @@ class DirFileSystem(AsyncFileSystem, ChainedFileSystem):
+     def modified(self, path):
+         return self.fs.modified(self._join(path))
+ 
++    def invalidate_cache(self, path=None):
++        if path is None:
++            return self.fs.invalidate_cache(self.path or None)
++        return self.fs.invalidate_cache(self._join(path))
++
++    def ukey(self, path):
++        return self.fs.ukey(self._join(path))
++
++    def checksum(self, path):
++        return self.fs.checksum(self._join(path))
++
+     def sign(self, path, *args, **kwargs):
+         return self.fs.sign(self._join(path), *args, **kwargs)
+ 

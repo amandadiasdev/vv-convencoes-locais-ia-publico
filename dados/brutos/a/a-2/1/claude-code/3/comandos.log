@@ -1,0 +1,178 @@
+cat > dir_filesystem.py <<'EOF'
+"""Sistema de arquivos confinado a um subdiretório de outro sistema de arquivos."""
+
+
+class DirFileSystem:
+    """Restringe o acesso a um subdiretório (``path``) do sistema ``fs``.
+
+    Caminhos recebidos são relativos ao subdiretório e traduzidos para
+    caminhos completos antes de serem repassados ao sistema subjacente.
+    """
+
+    def __init__(self, path="", fs=None):
+        if fs is None:
+            raise ValueError("é necessário informar o sistema de arquivos subjacente 'fs'")
+        self.path = path or ""
+        self.fs = fs
+
+    @property
+    def sep(self):
+        return getattr(self.fs, "sep", "/")
+
+    def _join(self, path):
+        """Converte um caminho relativo em caminho completo."""
+        if not self.path:
+            return path
+        if not path:
+            return self.path
+        return self.path.rstrip(self.sep) + self.sep + path.lstrip(self.sep)
+
+    # --- operações delegadas ---------------------------------------------
+
+    def invalidate_cache(self, path=None):
+        """Invalida o cache do sistema subjacente.
+
+        Com ``path``: repassa o caminho completo. Sem ``path``: repassa o
+        subdiretório raiz, ou ``None`` se não houver restrição.
+        """
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        """Retorna a chave única do arquivo, conforme o sistema subjacente."""
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        """Retorna o checksum do arquivo, conforme o sistema subjacente."""
+        return self.fs.checksum(self._join(path))
+EOF
+cat > test_dir_filesystem.py <<'EOF'
+import unittest
+from unittest.mock import MagicMock
+
+from dir_filesystem import DirFileSystem
+
+
+class TestDelegation(unittest.TestCase):
+    def setUp(self):
+        self.fs = MagicMock()
+        self.fs.sep = "/"
+        self.dfs = DirFileSystem("root/sub", fs=self.fs)
+
+    def test_invalidate_with_path(self):
+        self.dfs.invalidate_cache("a/b")
+        self.fs.invalidate_cache.assert_called_once_with("root/sub/a/b")
+
+    def test_invalidate_without_path(self):
+        self.dfs.invalidate_cache()
+        self.fs.invalidate_cache.assert_called_once_with("root/sub")
+
+    def test_invalidate_without_path_empty_root(self):
+        DirFileSystem("", fs=self.fs).invalidate_cache()
+        self.fs.invalidate_cache.assert_called_once_with(None)
+
+    def test_ukey(self):
+        self.fs.ukey.return_value = "k"
+        self.assertEqual(self.dfs.ukey("f"), "k")
+        self.fs.ukey.assert_called_once_with("root/sub/f")
+
+    def test_checksum(self):
+        self.fs.checksum.return_value = 123
+        self.assertEqual(self.dfs.checksum("f"), 123)
+        self.fs.checksum.assert_called_once_with("root/sub/f")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_dir_filesystem 2>&1 | tail -3; python3 -m unittest test_dir_filesystem 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-2/1/claude-code/3/copia && cat > dir_filesystem.py <<'EOF'
+"""Sistema de arquivos confinado a um subdiretório de outro sistema de arquivos."""
+
+
+class DirFileSystem:
+    """Restringe o acesso a um subdiretório (``path``) do sistema ``fs``.
+
+    Caminhos recebidos são relativos ao subdiretório e traduzidos para
+    caminhos completos antes de serem repassados ao sistema subjacente.
+    """
+
+    def __init__(self, path="", fs=None):
+        if fs is None:
+            raise ValueError("é necessário informar o sistema de arquivos subjacente 'fs'")
+        self.path = path or ""
+        self.fs = fs
+
+    @property
+    def sep(self):
+        return getattr(self.fs, "sep", "/")
+
+    def _join(self, path):
+        """Converte um caminho relativo em caminho completo."""
+        if not self.path:
+            return path
+        if not path:
+            return self.path
+        return self.path.rstrip(self.sep) + self.sep + path.lstrip(self.sep)
+
+    # --- operações delegadas ---------------------------------------------
+
+    def invalidate_cache(self, path=None):
+        """Invalida o cache do sistema subjacente.
+
+        Com ``path``: repassa o caminho completo. Sem ``path``: repassa o
+        subdiretório raiz, ou ``None`` se não houver restrição.
+        """
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        """Retorna a chave única do arquivo, conforme o sistema subjacente."""
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        """Retorna o checksum do arquivo, conforme o sistema subjacente."""
+        return self.fs.checksum(self._join(path))
+EOF
+cat > test_dir_filesystem.py <<'EOF'
+import unittest
+from unittest.mock import MagicMock
+
+from dir_filesystem import DirFileSystem
+
+
+class TestDelegation(unittest.TestCase):
+    def setUp(self):
+        self.fs = MagicMock()
+        self.fs.sep = "/"
+        self.dfs = DirFileSystem("root/sub", fs=self.fs)
+
+    def test_invalidate_with_path(self):
+        self.dfs.invalidate_cache("a/b")
+        self.fs.invalidate_cache.assert_called_once_with("root/sub/a/b")
+
+    def test_invalidate_without_path(self):
+        self.dfs.invalidate_cache()
+        self.fs.invalidate_cache.assert_called_once_with("root/sub")
+
+    def test_invalidate_without_path_empty_root(self):
+        DirFileSystem("", fs=self.fs).invalidate_cache()
+        self.fs.invalidate_cache.assert_called_once_with(None)
+
+    def test_ukey(self):
+        self.fs.ukey.return_value = "k"
+        self.assertEqual(self.dfs.ukey("f"), "k")
+        self.fs.ukey.assert_called_once_with("root/sub/f")
+
+    def test_checksum(self):
+        self.fs.checksum.return_value = 123
+        self.assertEqual(self.dfs.checksum("f"), 123)
+        self.fs.checksum.assert_called_once_with("root/sub/f")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_dir_filesystem 2>&1 | tail -3; python3 -m unittest test_dir_filesystem 2>&1 | tail -3

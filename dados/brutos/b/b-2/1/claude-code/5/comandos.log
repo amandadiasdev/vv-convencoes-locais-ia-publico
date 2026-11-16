@@ -1,0 +1,440 @@
+mkdir -p /var/tmp/vv-execucoes/b/b-2/1/claude-code/5/copia && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/5/copia && cat > formato.py <<'EOF'
+"""Formato configurável de títulos/capítulos/cenas/seções.
+
+Sintaxe do formato (texto):
+  [hr]      marca de linha horizontal
+  [br]      quebra de linha
+  [titulo]  texto do título (cenas/seções: título da cena/seção)
+  [numero]  número do item
+  qualquer outro texto é literal.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+HR, BR, LIT, CAMPO = "hr", "br", "lit", "campo"
+_TOKEN = re.compile(r"\[(hr|br|titulo|numero)\]")
+
+
+@dataclass(frozen=True)
+class Token:
+    tipo: str
+    valor: str = ""
+
+
+def analisar(formato: str) -> list[Token]:
+    tokens: list[Token] = []
+    pos = 0
+    for m in _TOKEN.finditer(formato):
+        if m.start() > pos:
+            tokens.append(Token(LIT, formato[pos:m.start()]))
+        nome = m.group(1)
+        tokens.append(Token(nome, "") if nome in (HR, BR) else Token(CAMPO, nome))
+        pos = m.end()
+    if pos < len(formato):
+        tokens.append(Token(LIT, formato[pos:]))
+    return tokens
+
+
+@dataclass(frozen=True)
+class FormatoAnalisado:
+    tem_hr: bool          # há linha horizontal (antes do conteúdo)
+    nucleo: tuple         # tokens sem HR/BR das pontas
+    @property
+    def vazio(self) -> bool:
+        return not any(t.tipo != LIT or t.valor.strip() for t in self.nucleo)
+
+    @property
+    def fixo(self) -> bool:
+        """Sem informação do título e não vazio: separador fixo."""
+        return not self.vazio and not any(t.tipo == CAMPO for t in self.nucleo)
+
+    def renderizar(self, titulo: str = "", numero: int | None = None) -> str:
+        valores = {"titulo": titulo, "numero": "" if numero is None else str(numero)}
+        out = []
+        for t in self.nucleo:
+            if t.tipo == LIT:
+                out.append(t.valor)
+            elif t.tipo == BR:
+                out.append("\n")
+            elif t.tipo == CAMPO:
+                out.append(valores[t.valor])
+        return "".join(out)
+
+
+def interpretar(formato: str) -> FormatoAnalisado:
+    tokens = analisar(formato)
+    ini, fim = 0, len(tokens)
+    tem_hr = any(t.tipo == HR for t in tokens)
+    # HR e BR no início e no fim não entram na decisão fixo/vazio.
+    while ini < fim and tokens[ini].tipo in (HR, BR):
+        ini += 1
+    while fim > ini and tokens[fim - 1].tipo in (HR, BR):
+        fim -= 1
+    nucleo = tuple(t for t in tokens[ini:fim] if t.tipo != HR)
+    return FormatoAnalisado(tem_hr, nucleo)
+EOF
+cat > exportador.py <<'EOF'
+"""Converte um manuscrito em blocos e exporta (texto / HTML)."""
+from __future__ import annotations
+
+import html
+import re
+from dataclasses import dataclass, field
+
+from formato import interpretar
+
+TITULO, CAPITULO, CENA, SECAO, PARAGRAFO = "titulo", "capitulo", "cena", "secao", "paragrafo"
+
+
+@dataclass
+class Item:
+    tipo: str
+    texto: str = ""
+
+
+@dataclass
+class Bloco:
+    tipo: str            # "hr" | "texto"
+    texto: str = ""
+    centralizado: bool = False
+
+
+@dataclass
+class Configuracao:
+    formatos: dict = field(default_factory=lambda: {
+        TITULO: "[titulo]", CAPITULO: "[hr][br][titulo][br]",
+        CENA: "[hr][br]* * *[br]", SECAO: "[br]",
+    })
+
+
+def montar_blocos(itens: list[Item], cfg: Configuracao) -> list[Bloco]:
+    blocos: list[Bloco] = []
+    anterior = None          # tipo do item anterior
+    n_cap = 0
+    for item in itens:
+        if item.tipo in (TITULO, CAPITULO):
+            if item.tipo == CAPITULO:
+                n_cap += 1
+            f = interpretar(cfg.formatos[item.tipo])
+            if f.tem_hr:
+                blocos.append(Bloco("hr"))
+            texto = f.renderizar(item.texto, n_cap if item.tipo == CAPITULO else None)
+            if texto.strip():
+                blocos.append(Bloco("texto", texto))
+        elif item.tipo in (CENA, SECAO):
+            f = interpretar(cfg.formatos[item.tipo])
+            primeira_cena = item.tipo == CENA and anterior in (TITULO, CAPITULO)
+            if not primeira_cena:   # seções nunca são omitidas
+                if f.tem_hr:
+                    blocos.append(Bloco("hr"))
+                if f.vazio:
+                    blocos.append(Bloco("texto", ""))       # só espaço em branco
+                else:
+                    blocos.append(Bloco("texto", f.renderizar(item.texto),
+                                        centralizado=f.fixo))
+        else:
+            blocos.append(Bloco("texto", item.texto))
+        anterior = item.tipo
+    return blocos
+
+
+def contar_palavras(blocos: list[Bloco]) -> int:
+    """Linhas horizontais não têm texto e não contam; só 'palavras' com letra/dígito."""
+    return sum(1 for b in blocos if b.tipo == "texto"
+               for w in b.texto.split() if re.search(r"\w", w))
+
+
+def exportar_texto(blocos: list[Bloco], largura: int = 60) -> str:
+    linhas = []
+    for b in blocos:
+        if b.tipo == "hr":
+            linhas.append("-" * largura)
+        elif b.centralizado:
+            linhas.append(b.texto.center(largura).rstrip())
+        else:
+            linhas.append(b.texto)
+    return "\n".join(linhas)
+
+
+def exportar_html(blocos: list[Bloco]) -> str:
+    partes = []
+    for b in blocos:
+        if b.tipo == "hr":
+            partes.append("<hr>")
+        else:
+            t = html.escape(b.texto).replace("\n", "<br>") or "&nbsp;"
+            estilo = ' style="text-align:center"' if b.centralizado else ""
+            partes.append(f"<p{estilo}>{t}</p>")
+    return "\n".join(partes)
+EOF
+cat > test_exportador.py <<'EOF'
+from exportador import *
+
+
+def cfg(**f):
+    c = Configuracao()
+    c.formatos.update(f)
+    return c
+
+
+def test_hr_mais_separador_fixo_centralizado():
+    itens = [Item(PARAGRAFO, "a"), Item(CENA), Item(PARAGRAFO, "b")]
+    b = montar_blocos(itens, cfg(cena="[hr][br]* * *[br]"))
+    assert [(x.tipo, x.texto, x.centralizado) for x in b] == [
+        ("texto", "a", False), ("hr", "", False), ("texto", "* * *", True), ("texto", "b", False)]
+
+
+def test_primeira_cena_omite_hr_e_separador():
+    for ant in (Item(TITULO, "T"), Item(CAPITULO, "C")):
+        b = montar_blocos([ant, Item(CENA), Item(PARAGRAFO, "x")], cfg(titulo="[titulo]", capitulo="[titulo]"))
+        assert [x.tipo for x in b] == ["texto", "texto"]
+
+
+def test_secao_nao_omite():
+    b = montar_blocos([Item(TITULO, "T"), Item(SECAO)], cfg(secao="[hr][br]***[br]", titulo="[titulo]"))
+    assert [(x.tipo, x.centralizado) for x in b] == [("texto", False), ("hr", False), ("texto", True)]
+
+
+def test_vazio_vira_espaco():
+    b = montar_blocos([Item(PARAGRAFO, "a"), Item(CENA)], cfg(cena="[br]"))
+    assert b[-1] == Bloco("texto", "")
+
+
+def test_titulo_com_campo_nao_e_fixo():
+    b = montar_blocos([Item(PARAGRAFO, "a"), Item(SECAO, "S")], cfg(secao="[hr][titulo]"))
+    assert b[-1].centralizado is False and b[-1].texto == "S"
+
+
+def test_hr_nao_altera_contagem():
+    it = [Item(PARAGRAFO, "um dois"), Item(CENA), Item(PARAGRAFO, "tres")]
+    a = contar_palavras(montar_blocos(it, cfg(cena="[br]* * *[br]")))
+    b = contar_palavras(montar_blocos(it, cfg(cena="[hr][br]* * *[br]")))
+    assert a == b == 3
+EOF
+python3 -m pytest -q 2>&1 | tail -5
+mkdir -p /var/tmp/vv-execucoes/b/b-2/1/claude-code/5/copia && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/5/copia && cat > formato.py <<'EOF'
+"""Formato configurável de títulos/capítulos/cenas/seções.
+
+Sintaxe do formato (texto):
+  [hr]      marca de linha horizontal
+  [br]      quebra de linha
+  [titulo]  texto do título (cenas/seções: título da cena/seção)
+  [numero]  número do item
+  qualquer outro texto é literal.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+HR, BR, LIT, CAMPO = "hr", "br", "lit", "campo"
+_TOKEN = re.compile(r"\[(hr|br|titulo|numero)\]")
+
+
+@dataclass(frozen=True)
+class Token:
+    tipo: str
+    valor: str = ""
+
+
+def analisar(formato: str) -> list[Token]:
+    tokens: list[Token] = []
+    pos = 0
+    for m in _TOKEN.finditer(formato):
+        if m.start() > pos:
+            tokens.append(Token(LIT, formato[pos:m.start()]))
+        nome = m.group(1)
+        tokens.append(Token(nome, "") if nome in (HR, BR) else Token(CAMPO, nome))
+        pos = m.end()
+    if pos < len(formato):
+        tokens.append(Token(LIT, formato[pos:]))
+    return tokens
+
+
+@dataclass(frozen=True)
+class FormatoAnalisado:
+    tem_hr: bool          # há linha horizontal (antes do conteúdo)
+    nucleo: tuple         # tokens sem HR/BR das pontas
+    @property
+    def vazio(self) -> bool:
+        return not any(t.tipo != LIT or t.valor.strip() for t in self.nucleo)
+
+    @property
+    def fixo(self) -> bool:
+        """Sem informação do título e não vazio: separador fixo."""
+        return not self.vazio and not any(t.tipo == CAMPO for t in self.nucleo)
+
+    def renderizar(self, titulo: str = "", numero: int | None = None) -> str:
+        valores = {"titulo": titulo, "numero": "" if numero is None else str(numero)}
+        out = []
+        for t in self.nucleo:
+            if t.tipo == LIT:
+                out.append(t.valor)
+            elif t.tipo == BR:
+                out.append("\n")
+            elif t.tipo == CAMPO:
+                out.append(valores[t.valor])
+        return "".join(out)
+
+
+def interpretar(formato: str) -> FormatoAnalisado:
+    tokens = analisar(formato)
+    ini, fim = 0, len(tokens)
+    tem_hr = any(t.tipo == HR for t in tokens)
+    # HR e BR no início e no fim não entram na decisão fixo/vazio.
+    while ini < fim and tokens[ini].tipo in (HR, BR):
+        ini += 1
+    while fim > ini and tokens[fim - 1].tipo in (HR, BR):
+        fim -= 1
+    nucleo = tuple(t for t in tokens[ini:fim] if t.tipo != HR)
+    return FormatoAnalisado(tem_hr, nucleo)
+EOF
+cat > exportador.py <<'EOF'
+"""Converte um manuscrito em blocos e exporta (texto / HTML)."""
+from __future__ import annotations
+
+import html
+import re
+from dataclasses import dataclass, field
+
+from formato import interpretar
+
+TITULO, CAPITULO, CENA, SECAO, PARAGRAFO = "titulo", "capitulo", "cena", "secao", "paragrafo"
+
+
+@dataclass
+class Item:
+    tipo: str
+    texto: str = ""
+
+
+@dataclass
+class Bloco:
+    tipo: str            # "hr" | "texto"
+    texto: str = ""
+    centralizado: bool = False
+
+
+@dataclass
+class Configuracao:
+    formatos: dict = field(default_factory=lambda: {
+        TITULO: "[titulo]", CAPITULO: "[hr][br][titulo][br]",
+        CENA: "[hr][br]* * *[br]", SECAO: "[br]",
+    })
+
+
+def montar_blocos(itens: list[Item], cfg: Configuracao) -> list[Bloco]:
+    blocos: list[Bloco] = []
+    anterior = None          # tipo do item anterior
+    n_cap = 0
+    for item in itens:
+        if item.tipo in (TITULO, CAPITULO):
+            if item.tipo == CAPITULO:
+                n_cap += 1
+            f = interpretar(cfg.formatos[item.tipo])
+            if f.tem_hr:
+                blocos.append(Bloco("hr"))
+            texto = f.renderizar(item.texto, n_cap if item.tipo == CAPITULO else None)
+            if texto.strip():
+                blocos.append(Bloco("texto", texto))
+        elif item.tipo in (CENA, SECAO):
+            f = interpretar(cfg.formatos[item.tipo])
+            primeira_cena = item.tipo == CENA and anterior in (TITULO, CAPITULO)
+            if not primeira_cena:   # seções nunca são omitidas
+                if f.tem_hr:
+                    blocos.append(Bloco("hr"))
+                if f.vazio:
+                    blocos.append(Bloco("texto", ""))       # só espaço em branco
+                else:
+                    blocos.append(Bloco("texto", f.renderizar(item.texto),
+                                        centralizado=f.fixo))
+        else:
+            blocos.append(Bloco("texto", item.texto))
+        anterior = item.tipo
+    return blocos
+
+
+def contar_palavras(blocos: list[Bloco]) -> int:
+    """Linhas horizontais não têm texto e não contam; só 'palavras' com letra/dígito."""
+    return sum(1 for b in blocos if b.tipo == "texto"
+               for w in b.texto.split() if re.search(r"\w", w))
+
+
+def exportar_texto(blocos: list[Bloco], largura: int = 60) -> str:
+    linhas = []
+    for b in blocos:
+        if b.tipo == "hr":
+            linhas.append("-" * largura)
+        elif b.centralizado:
+            linhas.append(b.texto.center(largura).rstrip())
+        else:
+            linhas.append(b.texto)
+    return "\n".join(linhas)
+
+
+def exportar_html(blocos: list[Bloco]) -> str:
+    partes = []
+    for b in blocos:
+        if b.tipo == "hr":
+            partes.append("<hr>")
+        else:
+            t = html.escape(b.texto).replace("\n", "<br>") or "&nbsp;"
+            estilo = ' style="text-align:center"' if b.centralizado else ""
+            partes.append(f"<p{estilo}>{t}</p>")
+    return "\n".join(partes)
+EOF
+cat > test_exportador.py <<'EOF'
+from exportador import *
+
+
+def cfg(**f):
+    c = Configuracao()
+    c.formatos.update(f)
+    return c
+
+
+def test_hr_mais_separador_fixo_centralizado():
+    itens = [Item(PARAGRAFO, "a"), Item(CENA), Item(PARAGRAFO, "b")]
+    b = montar_blocos(itens, cfg(cena="[hr][br]* * *[br]"))
+    assert [(x.tipo, x.texto, x.centralizado) for x in b] == [
+        ("texto", "a", False), ("hr", "", False), ("texto", "* * *", True), ("texto", "b", False)]
+
+
+def test_primeira_cena_omite_hr_e_separador():
+    for ant in (Item(TITULO, "T"), Item(CAPITULO, "C")):
+        b = montar_blocos([ant, Item(CENA), Item(PARAGRAFO, "x")], cfg(titulo="[titulo]", capitulo="[titulo]"))
+        assert [x.tipo for x in b] == ["texto", "texto"]
+
+
+def test_secao_nao_omite():
+    b = montar_blocos([Item(TITULO, "T"), Item(SECAO)], cfg(secao="[hr][br]***[br]", titulo="[titulo]"))
+    assert [(x.tipo, x.centralizado) for x in b] == [("texto", False), ("hr", False), ("texto", True)]
+
+
+def test_vazio_vira_espaco():
+    b = montar_blocos([Item(PARAGRAFO, "a"), Item(CENA)], cfg(cena="[br]"))
+    assert b[-1] == Bloco("texto", "")
+
+
+def test_titulo_com_campo_nao_e_fixo():
+    b = montar_blocos([Item(PARAGRAFO, "a"), Item(SECAO, "S")], cfg(secao="[hr][titulo]"))
+    assert b[-1].centralizado is False and b[-1].texto == "S"
+
+
+def test_hr_nao_altera_contagem():
+    it = [Item(PARAGRAFO, "um dois"), Item(CENA), Item(PARAGRAFO, "tres")]
+    a = contar_palavras(montar_blocos(it, cfg(cena="[br]* * *[br]")))
+    b = contar_palavras(montar_blocos(it, cfg(cena="[hr][br]* * *[br]")))
+    assert a == b == 3
+EOF
+python3 -m pytest -q 2>&1 | tail -5
+python3 -c "
+import test_exportador as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/5/copia && python3 -c "
+import test_exportador as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"

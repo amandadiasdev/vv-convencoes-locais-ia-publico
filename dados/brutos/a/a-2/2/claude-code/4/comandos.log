@@ -1,0 +1,16 @@
+grep -rIl -i "subfs\|SubFS\|sub_fs\|subdir" --exclude-dir=.git . | head -20
+grep -rIl -i "subfs\|SubFS\|sub_fs\|subdir" --exclude-dir=.git . | head -20
+grep -rn "DirFileSystem" --include=*.py . | head; 
+grep -rn "DirFileSystem" --include=*.py . | head; 
+grep -n "invalidate_cache\|ukey\|checksum\|def _join\|def _relpath\|def __init__\|^class\|^import\|^from" fsspec/implementations/dirfs.py
+grep -n "invalidate_cache\|ukey\|checksum\|def _join\|def _relpath\|def __init__\|^class\|^import\|^from" fsspec/implementations/dirfs.py
+sed -n 60,130p fsspec/implementations/dirfs.py; grep -n "def " fsspec/implementations/dirfs.py | tail -30; grep -n "invalidate_cache\|def ukey\|def checksum\|def _checksum" fsspec/asyn.py fsspec/spec.py
+sed -n 60,130p fsspec/implementations/dirfs.py; grep -n "def " fsspec/implementations/dirfs.py | tail -30; grep -n "invalidate_cache\|def ukey\|def checksum\|def _checksum" fsspec/asyn.py fsspec/spec.py
+sed -n 410,426p fsspec/implementations/dirfs.py
+sed -n 410,426p fsspec/implementations/dirfs.py
+grep -n "_checksum\|_ukey" fsspec/asyn.py | head
+grep -n "_checksum\|_ukey" fsspec/asyn.py | head
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3

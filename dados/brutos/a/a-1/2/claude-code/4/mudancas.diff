@@ -1,0 +1,87 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..d5e7a48 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -8,17 +8,43 @@ from pathlib import PurePath, PureWindowsPath
+ from typing import Any, ClassVar
+ 
+ from fsspec import AbstractFileSystem
++from fsspec.config import apply_config
+ from fsspec.implementations.local import LocalFileSystem
+-from fsspec.utils import stringify_path
++from fsspec.spec import _Cached
++from fsspec.utils import stringify_path, tokenize
+ 
+ logger = logging.getLogger("fsspec.memoryfs")
+ 
+ 
+-class MemoryFileSystem(AbstractFileSystem):
++class _MemoryCached(_Cached):
++    """Metaclass which never reuses cached instances for isolated stores"""
++
++    def __call__(cls, *args, **kwargs):
++        kwargs = apply_config(cls, kwargs)
++        if kwargs.get("isolated"):
++            kwargs["skip_instance_cache"] = True
++        return super().__call__(*args, **kwargs)
++
++
++def _restore_isolated(args, kwargs, files, dirs):
++    fs = MemoryFileSystem(*args, **kwargs)
++    for path, (data, created, modified) in files.items():
++        f = MemoryFile(fs, path, data)
++        f.created = created
++        f.modified = modified
++        fs.store[path] = f
++    fs.pseudo_dirs[:] = dirs
++    return fs
++
++
++class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+     """A filesystem based on a dict of BytesIO objects
+ 
+-    This is a global filesystem so instances of this class all point to the same
+-    in memory filesystem.
++    By default this is a global filesystem so instances of this class all
++    point to the same in memory filesystem. Pass ``isolated=True`` (or set it
++    in the ``memory`` section of the fsspec config) to get an instance with
++    its own, initially empty, private store. Isolated instances are never
++    cached, are not equal to each other, and are pickled by value.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +52,34 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, isolated=False, **storage_options):
++        super().__init__(*args, **storage_options)
++        self.isolated = bool(isolated)
++        if self.isolated:
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._isolated_token = tokenize(type(self), id(self), object())
++
++    @property
++    def _fs_token(self):
++        if getattr(self, "isolated", False):
++            return self._isolated_token
++        return self._fs_token_
++
++    def __reduce__(self):
++        if not self.isolated:
++            return super().__reduce__()
++        files = {
++            path: (bytes(f.getbuffer()), f.created, f.modified)
++            for path, f in tuple(self.store.items())
++        }
++        return _restore_isolated, (
++            self.storage_args,
++            self.storage_options,
++            files,
++            list(self.pseudo_dirs),
++        )
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):

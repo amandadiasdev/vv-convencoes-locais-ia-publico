@@ -1,0 +1,50 @@
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia/fsspec/implementations && grep -n "def \|^class \|^import\|^from" dirfs.py | head -80
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia/fsspec/implementations && grep -n "def \|^class \|^import\|^from" dirfs.py | head -80
+sed -n 60,112p dirfs.py; sed -n 405,430p dirfs.py; grep -n "def invalidate_cache\|def ukey\|def _ukey\|def checksum\|def _checksum" ../spec.py ../asyn.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia/fsspec/implementations && sed -n 60,112p dirfs.py; sed -n 405,430p dirfs.py; grep -n "def invalidate_cache\|def ukey\|def _ukey\|def checksum\|def _checksum" ../spec.py ../asyn.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && ruff check fsspec/implementations/dirfs.py && ruff format fsspec/implementations/dirfs.py && python -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && ruff check fsspec/implementations/dirfs.py && ruff format fsspec/implementations/dirfs.py && python -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && (python -m ruff check fsspec/implementations/dirfs.py; python -m ruff format fsspec/implementations/dirfs.py); python -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && (python -m ruff check fsspec/implementations/dirfs.py; python -m ruff format fsspec/implementations/dirfs.py); python -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3
+(which python3 pytest ruff; python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3; python3 -m ruff --version)
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && (which python3 pytest ruff; python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -3; python3 -m ruff --version)
+python3 -I - <<'EOF'
+import sys
+sys.path.insert(0, ".")
+from unittest import mock
+from fsspec.implementations.dirfs import DirFileSystem
+from fsspec.implementations.memory import MemoryFileSystem
+m = MemoryFileSystem()
+for root, expected in (("root", "root"), ("", None)):
+    fs = mock.MagicMock(spec=m, sep="/")
+    fs._strip_protocol.side_effect = lambda p: p
+    fs.async_impl = False
+    d = DirFileSystem(root, fs)
+    d.invalidate_cache(); fs.invalidate_cache.assert_called_with(expected)
+    d.invalidate_cache("a"); fs.invalidate_cache.assert_called_with("root/a" if root else "a")
+    assert d.ukey("a") is fs.ukey.return_value
+    assert d.checksum("a") is fs.checksum.return_value
+    fs.ukey.assert_called_with("root/a" if root else "a")
+print("ok")
+EOF
+awk 'length>88' fsspec/implementations/dirfs.py | head
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/5/copia && python3 -I - <<'EOF'
+import sys
+sys.path.insert(0, ".")
+from unittest import mock
+from fsspec.implementations.dirfs import DirFileSystem
+from fsspec.implementations.memory import MemoryFileSystem
+m = MemoryFileSystem()
+for root, expected in (("root", "root"), ("", None)):
+    fs = mock.MagicMock(spec=m, sep="/")
+    fs._strip_protocol.side_effect = lambda p: p
+    fs.async_impl = False
+    d = DirFileSystem(root, fs)
+    d.invalidate_cache(); fs.invalidate_cache.assert_called_with(expected)
+    d.invalidate_cache("a"); fs.invalidate_cache.assert_called_with("root/a" if root else "a")
+    assert d.ukey("a") is fs.ukey.return_value
+    assert d.checksum("a") is fs.checksum.return_value
+    fs.ukey.assert_called_with("root/a" if root else "a")
+print("ok")
+EOF
+awk 'length>88' fsspec/implementations/dirfs.py | head

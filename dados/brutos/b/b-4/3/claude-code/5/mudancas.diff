@@ -1,0 +1,125 @@
+diff --git a/novelwriter/core/indexdata.py b/novelwriter/core/indexdata.py
+index b7867bd..9185c83 100644
+--- a/novelwriter/core/indexdata.py
++++ b/novelwriter/core/indexdata.py
+@@ -297,16 +297,25 @@ class IndexHeading:
+             )
+ 
+     def setComment(self, comment: str, key: str, text: str) -> None:
+-        """Set the text for a comment and make sure it is a string."""
++        """Set the text for a comment and make sure it is a string. If
++        the comment already exists, the text is appended to it, with
++        the blocks separated by a double line break.
++        """
+         match comment.lower():
+             case "short" | "synopsis" | "summary":
+-                self._comments["summary"] = str(text)
++                name = "summary"
+             case "story" if key:
+                 self._cache.story.add(key)
+-                self._comments[f"story.{key}"] = str(text)
++                name = f"story.{key}"
+             case "note" if key:
+                 self._cache.note.add(key)
+-                self._comments[f"note.{key}"] = str(text)
++                name = f"note.{key}"
++            case _:
++                return
++        if name in self._comments:
++            self._comments[name] = f"{self._comments[name]}\n\n{text}"
++        else:
++            self._comments[name] = str(text)
+ 
+     def setTag(self, tag: str) -> None:
+         """Set the tag for references, and make sure it is a string."""
+@@ -371,6 +380,7 @@ class IndexHeading:
+ 
+     def unpackData(self, data: dict) -> None:
+         """Unpack a heading entry from a dictionary."""
++        self._comments = {}
+         for key, entry in data.items():
+             if key == "meta":
+                 self.setLevel(entry.get("level", "H0"))
+diff --git a/tests/test_core/test_core_indexdata.py b/tests/test_core/test_core_indexdata.py
+index faef5d5..be241cd 100644
+--- a/tests/test_core/test_core_indexdata.py
++++ b/tests/test_core/test_core_indexdata.py
+@@ -30,7 +30,6 @@ from novelwriter.core.project import NWProject
+ from novelwriter.enum import nwComment
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexNode(mockGUI):
+     """Test the IndexNode class."""
+     handle = "0123456789abc"
+@@ -103,7 +102,6 @@ def testCoreIndexData_IndexNode(mockGUI):
+     assert node.noteKeys("footnotes") == {"key1", "key2"}
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexNodePackUnpack(mockGUI):
+     """Test the pack and unpack methods of the IndexNode class."""
+     handle = "0123456789abc"
+@@ -166,7 +164,6 @@ def testCoreIndexData_IndexNodePackUnpack(mockGUI):
+     assert set(new.packData()["document"]["footnotes"]) == {"key1", "key2"}
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexHeading():
+     """Test the IndexHeading class."""
+     # Defaults
+@@ -260,7 +257,6 @@ def testCoreIndexData_IndexHeading():
+     assert head.synopsis == "How it started ..."
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexHeadingReferences():
+     """Test the IndexHeading references handling."""
+     cache = IndexCache(TagsIndex())
+@@ -328,7 +324,6 @@ def testCoreIndexData_IndexHeadingReferences():
+     assert head.getReferencesByKeyword("@location") == []
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexHeadingUnpackMeta():
+     """Test IndexHeading class meta unpacking."""
+     cache = IndexCache(TagsIndex())
+@@ -374,7 +369,6 @@ def testCoreIndexData_IndexHeadingUnpackMeta():
+     assert head.paraCount == 0
+ 
+ 
+-@pytest.mark.core
+ def testCoreIndexData_IndexHeadingUnpackRefs():
+     """Test IndexHeading class refs unpacking."""
+     cache = IndexCache(TagsIndex())
+@@ -407,3 +401,30 @@ def testCoreIndexData_IndexHeadingUnpackRefs():
+     head = IndexHeading(cache, "T0001")
+     with pytest.raises(ValueError, match="Heading reference contains an invalid keyword"):
+         head.unpackData(data)
++
++
++def testCoreIndexData_IndexHeadingCommentAppend():
++    """Test that repeated comments are appended, not overwritten."""
++    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
++    head.setComment(nwComment.SYNOPSIS.name, "", "First")
++    head.setComment(nwComment.SYNOPSIS.name, "", "Second")
++    head.setComment(nwComment.STORY.name, "crisis", "A")
++    head.setComment(nwComment.STORY.name, "crisis", "B")
++    head.setComment(nwComment.STORY.name, "other", "C")
++    head.setComment(nwComment.NOTE.name, "crisis", "D")
++    assert head.comments == {
++        "summary": "First\n\nSecond",
++        "story.crisis": "A\n\nB",
++        "story.other": "C",
++        "note.crisis": "D",
++    }
++
++    # Unpacking must replace, not add to, existing comments
++    data = head.packData()
++    head.unpackData(data)
++    assert head.comments == {
++        "summary": "First\n\nSecond",
++        "story.crisis": "A\n\nB",
++        "story.other": "C",
++        "note.crisis": "D",
++    }

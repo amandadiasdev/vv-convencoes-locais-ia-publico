@@ -1,0 +1,190 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..a3759dc 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import uuid
+ from datetime import datetime, timezone
+ from errno import ENOTEMPTY
+ from io import BytesIO
+@@ -9,6 +10,7 @@ from typing import Any, ClassVar
+ 
+ from fsspec import AbstractFileSystem
+ from fsspec.implementations.local import LocalFileSystem
++from fsspec.spec import make_instance
+ from fsspec.utils import stringify_path
+ 
+ logger = logging.getLogger("fsspec.memoryfs")
+@@ -19,6 +21,11 @@ class MemoryFileSystem(AbstractFileSystem):
+ 
+     This is a global filesystem so instances of this class all point to the same
+     in memory filesystem.
++
++    Pass ``independent_store=True`` (or set it in the ``memory`` section of the
++    fsspec config) to get an instance with its own private, initially empty
++    storage. Such instances are never cached or shared, are never equal to
++    one another, and pickle by copying their contents.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +33,49 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, independent_store=False, **storage_options):
++        super().__init__(*args, **storage_options)
++        self._independent_store = bool(independent_store)
++        if self._independent_store:
++            # instance attributes shadow the global class-level ones
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._own_token = uuid.uuid4().hex
++
++    @classmethod
++    def _skip_instance_cache(cls, kwargs):
++        return bool(kwargs.get("independent_store", False))
++
++    @property
++    def _fs_token(self):
++        if self._independent_store:
++            return self._own_token
++        return self._fs_token_
++
++    def __reduce__(self):
++        if not self._independent_store:
++            return super().__reduce__()
++        state = {
++            "files": {
++                path: (f.getvalue(), f.created, f.modified)
++                for path, f in tuple(self.store.items())
++            },
++            "pseudo_dirs": list(self.pseudo_dirs),
++        }
++        return (
++            make_instance,
++            (type(self), self.storage_args, self.storage_options),
++            state,
++        )
++
++    def __setstate__(self, state):
++        for path, (data, created, modified) in state["files"].items():
++            f = MemoryFile(self, path, data)
++            f.created = created
++            f.modified = modified
++            self.store[path] = f
++        self.pseudo_dirs[:] = state["pseudo_dirs"]
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):
+diff --git a/fsspec/implementations/tests/test_memory.py b/fsspec/implementations/tests/test_memory.py
+index f88709f..33c37a0 100644
+--- a/fsspec/implementations/tests/test_memory.py
++++ b/fsspec/implementations/tests/test_memory.py
+@@ -1,8 +1,11 @@
+ import os
++import pickle
+ from pathlib import PurePosixPath, PureWindowsPath
+ 
+ import pytest
+ 
++import fsspec
++from fsspec.config import conf
+ from fsspec.implementations.local import LocalFileSystem, make_path_posix
+ from fsspec.implementations.memory import MemoryFileSystem
+ 
+@@ -527,3 +530,65 @@ def test_mapper_delitem_missing_key_raises_keyerror(m):
+     del mapper["present"]
+     with pytest.raises(KeyError):
+         del mapper["missing"]
++
++
++def test_independent_store_isolated(m):
++    a = MemoryFileSystem(independent_store=True)
++    b = MemoryFileSystem(independent_store=True)
++    assert a.ls("/", detail=False) == []
++    a.pipe_file("/f", b"data")
++    a.mkdir("/d")
++    assert a.cat("/f") == b"data"
++    assert not b.exists("/f")
++    assert not m.exists("/f")
++    assert not m.exists("/d")
++    b.pipe_file("/g", b"x")
++    a.rm("/f")
++    assert b.exists("/g")
++    assert a != b
++    assert a.__dask_tokenize__() != b.__dask_tokenize__()
++    assert hash(a) != hash(b)
++
++
++def test_independent_store_pickle(m):
++    a = MemoryFileSystem(independent_store=True)
++    a.pipe_file("/dir/f", b"data")
++    a.mkdir("/empty")
++    a2 = pickle.loads(pickle.dumps(a))
++    assert a2 is not a
++    assert a2.cat("/dir/f") == b"data"
++    assert a2.isdir("/empty")
++    a2.pipe_file("/new", b"1")
++    a2.rm("/dir/f")
++    assert a.exists("/dir/f")
++    assert not a.exists("/new")
++
++    m.pipe_file("/glob", b"g")
++    m2 = pickle.loads(pickle.dumps(m))
++    assert m2.store is MemoryFileSystem.store
++    assert m2.cat("/glob") == b"g"
++
++
++def test_independent_store_config(m):
++    conf["memory"] = {"independent_store": True}
++    try:
++        a = fsspec.filesystem("memory")
++        a.pipe_file("/f", b"1")
++        assert not m.exists("/f")
++        assert fsspec.filesystem("memory") is not a
++    finally:
++        del conf["memory"]
++    assert MemoryFileSystem().store is MemoryFileSystem.store
++
++
++def test_independent_store_transaction():
++    a = MemoryFileSystem(independent_store=True)
++    with a.transaction:
++        a.pipe_file("/ok", b"1")
++        assert not a.exists("/ok")
++    assert a.exists("/ok")
++    with pytest.raises(RuntimeError):
++        with a.transaction:
++            a.pipe_file("/bad", b"1")
++            raise RuntimeError
++    assert not a.exists("/bad")
+diff --git a/fsspec/spec.py b/fsspec/spec.py
+index 73284b4..d1f7864 100644
+--- a/fsspec/spec.py
++++ b/fsspec/spec.py
+@@ -83,6 +83,10 @@ class _Cached(type):
+         if FORK_AVAILABLE:
+             _registered_classes.add(cls)
+ 
++    def _skip_instance_cache(cls, kwargs):
++        """Whether these (config-applied) kwargs forbid sharing a cached instance"""
++        return False
++
+     def _check_instance_cache(cls, token):
+         inst = cls._cache.get(token)
+         if inst is not None:
+@@ -105,7 +109,9 @@ class _Cached(type):
+             token = tokenize(
+                 cls, pid, threading.get_ident(), *args, *extra_tokens, **kwargs
+             )
+-        skip = kwargs.pop("skip_instance_cache", False)
++        skip = kwargs.pop("skip_instance_cache", False) or cls._skip_instance_cache(
++            kwargs
++        )
+ 
+         if pid != cls._pid:
+             with cls._instantiation_lock:

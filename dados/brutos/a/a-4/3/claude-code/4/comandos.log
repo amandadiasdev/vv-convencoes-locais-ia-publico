@@ -1,0 +1,18 @@
+grep -n "def _un_chain\|def split_protocol\|def get_protocol\|://" fsspec/core.py fsspec/utils.py fsspec/spec.py | head -50; grep -n "def infer_storage_options" -A60 fsspec/utils.py
+grep -n "def _un_chain\|def split_protocol\|def get_protocol\|://" fsspec/core.py fsspec/utils.py fsspec/spec.py | head -50; grep -n "def infer_storage_options" -A60 fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/4/copia && python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3
+sed -n 150,200p fsspec/tests/test_utils.py; which python3 pytest ruff
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/4/copia && sed -n 150,200p fsspec/tests/test_utils.py; which python3 pytest ruff
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5 || true; python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'))"
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/4/copia && python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5 || true; python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'))"

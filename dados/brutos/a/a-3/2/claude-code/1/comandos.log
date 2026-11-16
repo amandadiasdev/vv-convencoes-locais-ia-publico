@@ -1,0 +1,36 @@
+grep -ril tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+grep -ril tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+git ls-files | grep -i tar | head -20
+git ls-files | grep -i tar | head -20
+cat fsspec/implementations/tar.py; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/implementations/zip.py fsspec/archive.py fsspec/spec.py | head -80
+cat fsspec/implementations/tar.py; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/implementations/zip.py fsspec/archive.py fsspec/spec.py | head -80
+grep -n "cat_file\|size" fsspec/archive.py; python -c "
+import fsspec,tarfile,io
+b=io.BytesIO();t=tarfile.TarFile(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close();b.seek(0)
+fs=fsspec.filesystem('tar',fo=b)
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try:print(s,e,fs.cat_file('a',s,e))
+    except Exception as x:print(s,e,repr(x))"
+grep -n "cat_file\|size" fsspec/archive.py; python -c "
+import fsspec,tarfile,io
+b=io.BytesIO();t=tarfile.TarFile(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close();b.seek(0)
+fs=fsspec.filesystem('tar',fo=b)
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try:print(s,e,fs.cat_file('a',s,e))
+    except Exception as x:print(s,e,repr(x))"
+cat > /tmp/t.py <<'E'
+import fsspec,tarfile,io
+b=io.BytesIO();t=tarfile.TarFile(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close();b.seek(0)
+fs=fsspec.filesystem('tar',fo=b)
+for s,e in [(-2,None),(1,-1),(None,-3)]:print(s,e,fs.cat_file('a',s,e))
+E
+cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/1/copia && (python3 /tmp/t.py || py /tmp/t.py) 2>&1 | tail -5
+cat > /tmp/t.py <<'E'
+import fsspec,tarfile,io
+b=io.BytesIO();t=tarfile.TarFile(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close();b.seek(0)
+fs=fsspec.filesystem('tar',fo=b)
+for s,e in [(-2,None),(1,-1),(None,-3)]:print(s,e,fs.cat_file('a',s,e))
+E
+cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/1/copia && (python3 /tmp/t.py || py /tmp/t.py) 2>&1 | tail -5
+PYTHONPATH=. python3 /tmp/t.py 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/1/copia && PYTHONPATH=. python3 /tmp/t.py 2>&1 | tail -5

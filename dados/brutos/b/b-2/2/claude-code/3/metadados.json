@@ -1,0 +1,68 @@
+{
+  "repo": "b",
+  "tarefa": "b-2",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "3",
+  "executor": "P4",
+  "revisao_inicial": "bde20ec9912c668ecfdb7364c65d48ded24c36e3",
+  "commit_inicial_da_copia": "80d37a8bb9a693519c3543348177bac99833729c",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T15:51:59Z",
+  "fim": "2026-11-15T15:52:47Z",
+  "comando": "claude -p 'Ao exportar o manuscrito, o formato de cada tipo de título (título, capítulo,\ncena e seção) é configurável e pode incluir uma marca de linha horizontal e\nmarcas de quebra de linha, além do texto do próprio título. Para cenas e\nseções valem duas regras: se o formato não usa nenhuma informação do título,\nele é um separador fixo e sai centralizado; se o formato fica vazio, a cena ou\na seção vira só um espaço em branco. Além disso, a primeira cena logo depois\nde um título ou de um capítulo não leva separador. Hoje a marca de linha horizontal atrapalha\nessas regras. O comportamento esperado:\n\n- Um formato com a marca de linha horizontal deve produzir uma linha\n  horizontal antes do título ou do separador.\n- A marca de linha horizontal e as quebras de linha no início e no fim do\n  formato não contam para decidir se o separador é fixo ou vazio. Por exemplo,\n  um separador de cena formado pela marca de linha horizontal, uma quebra de\n  linha, \"* * *\" e outra quebra de linha deve produzir a linha horizontal\n  seguida do separador fixo \"* * *\" centralizado.\n- Na primeira cena logo depois de um título ou de um capítulo, a linha\n  horizontal também deve ser omitida, junto com o separador.\n- Seções não seguem essa omissão: a linha horizontal e o separador fixo\n  aparecem mesmo logo depois de um título ou de um capítulo.\n- A linha horizontal não deve alterar a contagem de palavras do documento\n  exportado.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-2/2/claude-code/3/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 20,
+    "saida": 5824,
+    "cache_escrita": 34431,
+    "cache_leitura": 352637,
+    "total": 392912,
+    "raciocinio": 1224,
+    "custo_usd_tabela": 0.2312677,
+    "turnos": 10
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.15,
+      "sete_dias": 0.2
+    },
+    "ultima": {
+      "cinco_horas": 0.15,
+      "sete_dias": 0.2
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/formats/tokenizer.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

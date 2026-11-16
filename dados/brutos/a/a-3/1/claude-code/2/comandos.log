@@ -1,0 +1,10 @@
+python -m pytest -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-3/1/claude-code/2/copia && python -m pytest -q 2>&1 | tail -5
+(python3 -m pytest -q 2>&1 || python3 -c "
+import tarfs
+f=tarfs.TarFileSystem(fileobj=tarfs._tar_em_memoria({'a':b'data'}))
+print(f.cat_file('a',-2),f.cat_file('a',1,-1),f.cat_file('a',None,-3))") | tail -5
+cd /var/tmp/vv-execucoes/a/a-3/1/claude-code/2/copia && (python3 -m pytest -q 2>&1 || python3 -c "
+import tarfs
+f=tarfs.TarFileSystem(fileobj=tarfs._tar_em_memoria({'a':b'data'}))
+print(f.cat_file('a',-2),f.cat_file('a',1,-1),f.cat_file('a',None,-3))") | tail -5

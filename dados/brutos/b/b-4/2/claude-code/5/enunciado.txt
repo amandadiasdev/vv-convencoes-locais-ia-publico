@@ -1,0 +1,16 @@
+Ao processar os dados de cabeçalho de uma seção de texto, a aplicação extrai
+comentários estruturados (como sinopses resumidas, anotações de enredo ou
+notas temáticas vinculadas a palavras-chave). Atualmente, quando o documento
+contém mais de uma entrada para o mesmo tipo de comentário, a última ocorrência
+sobrescreve as anteriores, descartando texto escrito pelo usuário. O
+comportamento esperado:
+
+- Ao registrar um comentário cujo tipo ou identificador já tenha sido
+  definido na mesma seção, o novo texto deve ser anexado ao texto existente,
+  separando os blocos de texto por uma quebra de linha dupla (`\n\n`), em vez
+  de descartar o anterior.
+- Recarregar os dados de um cabeçalho a partir de dados salvos deve resultar
+  exatamente nos comentários salvos, sem somar com comentários que já estavam
+  em memória.
+- Tipos e identificadores distintos de comentários devem continuar sendo
+  armazenados separadamente, sem interferência mútua.

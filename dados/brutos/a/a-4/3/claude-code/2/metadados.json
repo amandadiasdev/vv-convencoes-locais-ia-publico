@@ -1,0 +1,69 @@
+{
+  "repo": "a",
+  "tarefa": "a-4",
+  "condicao": "3",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "901282c8b8fe33edee7d9ab8a54f6964a0882c15",
+  "commit_inicial_da_copia": "2ab06b82e2d4ea4cd878cbc173174d6a8b1cc60a",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T15:30:40Z",
+  "fim": "2026-11-15T15:31:00Z",
+  "comando": "claude -p 'A biblioteca possui uma função que analisa uma URL ou caminho e\ndevolve informações como o protocolo, o host e o caminho. Atualmente, essa\nfunção só reconhece protocolos simples (uma única palavra antes de \"://\").\nProtocolos compostos, formados por letras, dígitos, \"+\", \".\" ou \"-\" (como\ndefinido na RFC 3986, seção 3.1), não são reconhecidos, e a função os trata\nincorretamente como caminhos de arquivo local. O comportamento esperado:\n\n- Uma URL com protocolo composto (por exemplo, \"foo+bar-baz://host.example\")\n  deve ter o protocolo reconhecido como \"foo+bar-baz\", o host como\n  \"host.example\" e o caminho como vazio.\n- Caminhos de arquivo local no Windows (por exemplo, \"C:\\pasta\\arquivo\") devem\n  continuar sendo reconhecidos como protocolo \"file\".\n- URLs com protocolo simples devem continuar funcionando como antes.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": "2c5ad21416d80d9267d4a1c90ae7fcc3b1e755022f82c59d219fee8b209db34b",
+  "copia": "/var/tmp/vv-execucoes/a/a-4/3/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 14,
+    "saida": 1881,
+    "cache_escrita": 20351,
+    "cache_leitura": 188962,
+    "total": 211208,
+    "raciocinio": 148,
+    "custo_usd_tabela": 0.1191382,
+    "turnos": 7
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.09,
+      "sete_dias": 0.2
+    },
+    "ultima": {
+      "cinco_horas": 0.09,
+      "sete_dias": 0.2
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "fsspec/tests/test_utils.py",
+    "fsspec/utils.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

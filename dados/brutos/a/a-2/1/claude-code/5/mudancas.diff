@@ -1,0 +1,170 @@
+diff --git a/dirfs/__init__.py b/dirfs/__init__.py
+new file mode 100644
+index 0000000..45f4bea
+--- /dev/null
++++ b/dirfs/__init__.py
+@@ -0,0 +1,3 @@
++from .dirfs import DirFileSystem
++
++__all__ = ["DirFileSystem"]
+diff --git a/dirfs/__pycache__/__init__.cpython-314.pyc b/dirfs/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb3012fafb88daea7d62a9f89353ccc4714e80f4
+GIT binary patch
+literal 240
+zcmdPq<K<!if*ognX4wJh#~=<2FhLogC4h_uhB(F`Mo$J0#u7$(h9D+A#uBC=W@QFV
+zmY0k`X-&pkye^qVZkai$!Ii}&skueWKv6$U=3A^OnMG;EVD2sU`1r(}ocQ>a44*+}
+z-*VP3ODxha$t}<?E7MJ_NKGzH&QC4YPt;G;HPScKPtHj!O-a>F&QD3zH`PzhFUU;P
+z2b-oJAD@|*SrQ+wS5SG2!zMRBr8Fniu80$8Cde_x0zl#eGb1D8T?T~*+)@{~q?_1_
+H*nxrozhyj{
+
+literal 0
+HcmV?d00001
+
+diff --git a/dirfs/__pycache__/dirfs.cpython-314.pyc b/dirfs/__pycache__/dirfs.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e806096123866213480fb68eed9d768f1def934
+GIT binary patch
+literal 2568
+zcmc&#O>7fK6rNqLon>)wiVcyflq^c+#3Hc?3L+tZP(y#9YJ`@^Af$G)tjEog^{$zn
+zHFd<nw*smPoPZOc9w4VsRaI$KsfS#8XeCDuO1h^?J@kqQ678*Tc5QH?b$jec`*z;U
+zyf<&&_kQ;6=#~(SC%^uEaaBO*55}|x@c!7?1HT$l5JkJtUZilnNa4r$V3Tr6WB_FZ
+z_XFV17!JiHO)g+rBbQvGVmtCB7t6YB6%9+1?J_3X^26nCu_J4;Taq33Lct)IE`LJ|
+zn~B*jC3aR1bO*F~5!yHfyatARjNnp4`A-BI*^O*4hziO!CDMybjz$%s7txp^DN&#A
+zQewc1N*B;=ib$nAqT3Z7Oy2HwpD@UKhKbKqnb{tfo7N+3H?ui>;>LBD)X>?U(`}or
+z>G)-Y3TcG;&<r=p4K|lQ1-U-d4?a8HuCckBM`4=AxM2GuZidSvtMzPjR<>U0P`ClK
+z$a`oyBX|)9m%SKqC^5>OP}b<2#}}PU#1kBB774?ZYzN{n>2x~n9nV!XlB1<^u2LDn
+zpJCnAZS3T<oHlYGH=5H;%`M;&-7etV!JKZF4J`-Y6rF%(%T-TQRl_o<s(QOOxh~sU
+z?_&35fz;6Y!HJ*FeSdEC;JY_xZlAw-{*JPi8eB;YJ`$G1MR7GX`t#UT;frnSJ5yhF
+zZGZ&QU%eO@0Y0!hzVQo8YAFBOv)#<I;T|05u)Z0UJoqqN9#-3JfScJE4t_q(bEl(i
+zY;zhe*TS=19>R`Wcz?>aDwt5rGC<c#hBar)1e+R#gpu*<HQg?iO-yasvSp{4T97dp
+zH62?NXETuiWD(5pVx}Jmi#&+~>u)&hG3hh`k0CFrUbGF%OK!o9E&4(74jihXKNHFI
+zWbf^XTNCwo-+Cf>qk5xywF*mDKlHh4)jMPN#_x_lO$^*GJe+?p|M>0ihQ1zZq$i&y
+zChOuP=>avHfMo9Sf&9_GAkP)|cLuOSvan#-GD1>~YdO3VydAW&nB6k+uXMfEnc>|f
+zICj#iXr@tsS_aVRb675fVk1dYc1fO{WobD(dl=v?YmO601%S7}&B|v0@{p6#=Hf^+
+zV__KTBOIN!Ej&9bJ6OghmWwu#E7}6o&mjji5zGPsitJZ*CM!Xq@QZ-gV>At?SoIAL
+zVkZSpB1s_a!9sdr!P~PrRJO|dLagZ5(6cy-_gp{1BInSpLu<)>E6IJ2PAr{VJh?V}
+zv_5?FNve@NR*xTJA$0lL<+a4%N`ln^X;FGS))*RZBqr+O#J|K&-oGY1X*-}AmZo8-
+za_%H3pPJJuSYH0YGIZ!(cB^|01IDKAni}9;#%3tekcBLPJi(pERTA#cH`#%moBhd-
+zzXj_~&|QBId~@T<wJUc{+&gvm)P36M8*U^<>f*@%<e7y-Q*&6Kcc4mzxy1fYmxz!b
+zzI+F_u;*{>BrTD>%r!EQ8fv;`Ez!S{=)W&KlpaWr#v1beMq;!sj{45Y@IDAZOvgYf
+z!%b)6tY2AL2}8e<RJCLmT$9b?s(Q)Q%;ru)Rf`66QPZ%nWveP-<&^AT#0Qh*0$~6W
+z-`riQ>QJcEx~fsgvkNZ84(NPCRiS@6PQlQrj!jclGo07mwg_UZzaRIjF<~v)C#<wN
+zLqPue9A3IEb=Rg|2z+$cb1@b@@}ftK9)6zUquG}tA3g940r8*fi%w^FuS-=6whl%!
+og^MWI^y|HNBzW&J!nCuiot;3QML3T84Nbp{^>YU{5D;JHA6UmGCjbBd
+
+literal 0
+HcmV?d00001
+
+diff --git a/dirfs/dirfs.py b/dirfs/dirfs.py
+new file mode 100644
+index 0000000..a85ced1
+--- /dev/null
++++ b/dirfs/dirfs.py
+@@ -0,0 +1,35 @@
++"""Sistema de arquivos que confina operações a um subdiretório de outro."""
++
++
++class DirFileSystem:
++    sep = "/"
++
++    def __init__(self, path="", fs=None):
++        self.path = (path or "").rstrip(self.sep) if path != self.sep else path
++        self.fs = fs
++
++    def _join(self, path):
++        """Converte um caminho relativo em caminho completo no sistema subjacente."""
++        if not path:
++            return self.path
++        if not self.path:
++            return path
++        return self.path + self.sep + path.lstrip(self.sep)
++
++    def invalidate_cache(self, path=None):
++        """Invalida o cache do sistema subjacente.
++
++        Com ``path``: repassa o caminho completo. Sem ``path``: repassa o
++        subdiretório raiz, ou ``None`` se ele for vazio (sem restrição).
++        """
++        if path is None:
++            return self.fs.invalidate_cache(self.path or None)
++        return self.fs.invalidate_cache(self._join(path))
++
++    def ukey(self, path):
++        """Chave única do arquivo, calculada pelo sistema subjacente."""
++        return self.fs.ukey(self._join(path))
++
++    def checksum(self, path):
++        """Checksum do arquivo, calculado pelo sistema subjacente."""
++        return self.fs.checksum(self._join(path))
+diff --git a/tests/__pycache__/test_dirfs.cpython-314.pyc b/tests/__pycache__/test_dirfs.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab40bb062dd5ead0549568ef88848b21c63abc37
+GIT binary patch
+literal 2096
+zcmds&?`soD7{_OJCux#R{0U9ZUnvF}f+TCbniKUrIJ8#8P*>4=As4orX}c!rhS}Nl
+zS`gY-A~~=x>nrc&6@1}K{|O<%lE|X3#25GOu)gt~&rF-P#-t$l$_M6~o$NEu%zXBF
+zW=`#kMG)AFm!IwzRfOJ&PREq3hmCP~SVDgy17AZEnB#<aR<0=%DpwQ8h!|=dl`$s<
+zi6b5`0-!-72s&U4fQF0^XxIoRQCj;?1WjW<e8Zfvts9P2f==wR&BpCAy|v(STCwof
+z#NsCa4HkwrPJ=9=d)x2Epf9Y7@8EmFL)u+Dwzce^6_^g^(+U$W839QvK4Ff-eP!Bp
+zh1<xme?_mEOy`xVUaMv3U)1s}hq}6{o0&8EsBV=_uSheNQ>6M?-Eyk7sdMUbS8AbX
+zvuQV5UGPc8EKwGQm_canPasR^P54m#=+f`6wb<VeR&T%BKhn@f8f0VxULs3K$HWRn
+z+o*x`+T=W}mcd3Rg;$puXlx5g0^LEAov*gbYf?b$G6V07G6X7hQ8o3c#gG65+n>s>
+zsd7L50eh}ymhGa+X~8nBS?b44*QJa@uUw|Zf-`5)!o1CA*AzAY)A+b3=?)LGkmx1^
+zutIkfIigTC`7ApKUK%tv0|MBh2kPU?R{$Idw8>zT46b<V<oIh6Y?FAC#M?w~68(9k
+zMJ_Ory}eO#8SCqO*$ZVSr@jf~F8l@tkO~tikY`a)wjbmR7$^I~a6G=r<1h>oOx#l-
+zy?CsXp>7(%7Wril8r_MtlQiF*$L_?EJp8^ehI_-Hl`3B-h(u(AKp-wqY^TP`q58xZ
+z$<YG_X_2#gz<4IHep_nn0P9m@1cG+ixjzt^fr>qbZlYP-XPl^*F6*w%HPy${i$PhL
+z)A=;ntV`mR=z<?*lzVKh043^CwhtnGopWJ{S-7)f;BXw8`zy%q)Y77lbB}T>$@+!W
+zlTTAmQtczz=8^2WmTi!1L(4+CJ-oVnwM~*ulKf|)MKV7SUp53VI#@$+!dWHPtFWW+
+zZy%yDNp#yY0iH={y{MjlbbiIE|F$~ywDhFZK9Osl$gOL+2FW$FoS=Gr`FfkAnk4ma
+zs6|F4)qEPuGbA1HW8R$2#bntET$S=F^8@nMkvE#m1bKckacIbLk>8k!C9NSDZu1ll
+zU931ouS_p7u~KnkxM`68RgCdllzfj8AA<@`eTb;|;)ke;&k4y1$$kVmBSU=#EoN%!
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/test_dirfs.py b/tests/test_dirfs.py
+new file mode 100644
+index 0000000..add8173
+--- /dev/null
++++ b/tests/test_dirfs.py
+@@ -0,0 +1,38 @@
++from unittest.mock import MagicMock
++
++from dirfs import DirFileSystem
++
++
++def make(root="root"):
++    fs = MagicMock()
++    return fs, DirFileSystem(root, fs)
++
++
++def test_invalidate_cache_with_path():
++    fs, d = make()
++    d.invalidate_cache("a/b")
++    fs.invalidate_cache.assert_called_once_with("root/a/b")
++
++
++def test_invalidate_cache_without_path():
++    fs, d = make()
++    d.invalidate_cache()
++    fs.invalidate_cache.assert_called_once_with("root")
++
++
++def test_invalidate_cache_empty_root():
++    fs, d = make("")
++    d.invalidate_cache()
++    fs.invalidate_cache.assert_called_once_with(None)
++
++
++def test_ukey():
++    fs, d = make()
++    assert d.ukey("f") == fs.ukey.return_value
++    fs.ukey.assert_called_once_with("root/f")
++
++
++def test_checksum():
++    fs, d = make()
++    assert d.checksum("f") == fs.checksum.return_value
++    fs.checksum.assert_called_once_with("root/f")

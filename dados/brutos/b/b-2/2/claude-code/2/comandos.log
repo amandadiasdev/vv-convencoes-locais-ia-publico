@@ -1,0 +1,298 @@
+git ls-files | head -100 && grep -rniE "horizontal|hr\b" --include=* -l . 2>/dev/null | grep -v node_modules | grep -v '^./.git/' | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && git ls-files | head -100 && grep -rniE "horizontal|hr\b" --include=* -l . 2>/dev/null | grep -v node_modules | grep -v '^./.git/' | head -30
+grep -rnE "hline|HLINE|\[br\]|\[NEWLINE\]|BREAK" --include=*.py novelwriter | head -50
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && grep -rnE "hline|HLINE|\[br\]|\[NEWLINE\]|BREAK" --include=*.py novelwriter | head -50
+grep -rnE "hline|HLINE|\[br\]|\[NEWLINE\]|BREAK|_SEP|fmtSep|Separator" --include='*.py' novelwriter | head -60
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && grep -rnE "hline|HLINE|\[br\]|\[NEWLINE\]|BREAK|_SEP|fmtSep|Separator" --include='*.py' novelwriter | head -60
+grep -nE "Fmt|fmt|T_SEP|T_SKIP|T_EMPTY|T_TITLE|_hFormatter|HEAD_|rule|Rule" novelwriter/formats/tokenizer.py | head -120; grep -n "class\|T_" novelwriter/formats/shared.py | head -60
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && grep -nE "Fmt|fmt|T_SEP|T_SKIP|T_EMPTY|T_TITLE|_hFormatter|HEAD_|rule|Rule" novelwriter/formats/tokenizer.py | head -120; grep -n "class\|T_" novelwriter/formats/shared.py | head -60
+sed -n 640,820p novelwriter/formats/tokenizer.py; grep -n "class HeadingFormatter" -r novelwriter
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && sed -n 640,820p novelwriter/formats/tokenizer.py; grep -n "class HeadingFormatter" -r novelwriter
+sed -n 1205,1330p novelwriter/formats/tokenizer.py; grep -n "class nwHeadFmt" -A25 novelwriter/constants.py; grep -n "HRULE" -r novelwriter | grep -v "tokenizer.py"
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && sed -n 1205,1330p novelwriter/formats/tokenizer.py; grep -n "class nwHeadFmt" -A25 novelwriter/constants.py; grep -n "HRULE" -r novelwriter | grep -v "tokenizer.py"
+grep -n "_wCount\|wordCount\|BlockTyp\.\(SEP\|SKIP\|EMPTY\)\|def countStats" novelwriter/formats/tokenizer.py | head -30; sed -n 1,20p novelwriter/formats/tokenizer.py >/dev/null; sed -n 215,232p novelwriter/formats/tohtml.py
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && grep -n "_wCount\|wordCount\|BlockTyp\.\(SEP\|SKIP\|EMPTY\)\|def countStats" novelwriter/formats/tokenizer.py | head -30; sed -n 1,20p novelwriter/formats/tokenizer.py >/dev/null; sed -n 215,232p novelwriter/formats/tohtml.py
+sed -n 845,900p novelwriter/formats/tokenizer.py; sed -n 995,1075p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && sed -n 845,900p novelwriter/formats/tokenizer.py; sed -n 995,1075p novelwriter/formats/tokenizer.py
+sed -n 255,290p novelwriter/formats/toqdoc.py; sed -n 300,312p novelwriter/formats/todocx.py; sed -n 415,425p novelwriter/formats/toodt.py; grep -n "hrule\|HR\b\|{HR}" -ri tests/*.py tests/*/*.py | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && sed -n 255,290p novelwriter/formats/toqdoc.py; sed -n 300,312p novelwriter/formats/todocx.py; sed -n 415,425p novelwriter/formats/toodt.py; grep -n "hrule\|HR\b\|{HR}" -ri tests/*.py tests/*/*.py | head -30
+python - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False\n")]
+new_scene='''                        core = self._coreFormat(tFormat)
+                        isRule = self._hFormatter.hrule
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+                        if tType in (BlockTyp.SKIP, BlockTyp.SEP) and self._noSep:
+                            tText = ""
+                            tType = BlockTyp.EMPTY
+                            tStyle &= ~BlockFmt.CENTRE
+                            isRule = False
+                        if isRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP\n"):s.index("                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines")]
+new_sec='''                        core = self._coreFormat(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_sec,new_sec)
+
+s=s.replace('''    def _formatInt(self, value: int) -> str:''','''    @staticmethod
+    def _coreFormat(hFormat: str) -> str:
+        """Strip leading and trailing rule and line break marks from a
+        heading format, so they don't count when deciding if the format
+        is static or empty.
+        """
+        hFormat = hFormat.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if hFormat.startswith(mark):
+                    hFormat = hFormat[len(mark):].strip()
+                    break
+                if hFormat.endswith(mark):
+                    hFormat = hFormat[:-len(mark)].strip()
+                    break
+            else:
+                return hFormat
+
+    def _formatInt(self, value: int) -> str:''',1)
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests -q -x -k "token or html or docx or odt or markdown or qdoc or build" 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && python - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False\n")]
+new_scene='''                        core = self._coreFormat(tFormat)
+                        isRule = self._hFormatter.hrule
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+                        if tType in (BlockTyp.SKIP, BlockTyp.SEP) and self._noSep:
+                            tText = ""
+                            tType = BlockTyp.EMPTY
+                            tStyle &= ~BlockFmt.CENTRE
+                            isRule = False
+                        if isRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP\n"):s.index("                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines")]
+new_sec='''                        core = self._coreFormat(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_sec,new_sec)
+
+s=s.replace('''    def _formatInt(self, value: int) -> str:''','''    @staticmethod
+    def _coreFormat(hFormat: str) -> str:
+        """Strip leading and trailing rule and line break marks from a
+        heading format, so they don't count when deciding if the format
+        is static or empty.
+        """
+        hFormat = hFormat.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if hFormat.startswith(mark):
+                    hFormat = hFormat[len(mark):].strip()
+                    break
+                if hFormat.endswith(mark):
+                    hFormat = hFormat[:-len(mark)].strip()
+                    break
+            else:
+                return hFormat
+
+    def _formatInt(self, value: int) -> str:''',1)
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests -q -x -k "token or html or docx or odt or markdown or qdoc or build" 2>&1 | tail -15
+which python3 pytest; git status --short
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && which python3 pytest; git status --short
+python3 - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+a=s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep")
+b=s.index("                    self._noSep = False\n")
+new_scene='''                        core = self._coreFormat(tFormat)
+                        isRule = self._hFormatter.hrule
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+                        if tType in (BlockTyp.SKIP, BlockTyp.SEP) and self._noSep:
+                            tText = ""
+                            tType = BlockTyp.EMPTY
+                            tStyle &= ~BlockFmt.CENTRE
+                            isRule = False
+                        if isRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new_scene+s[b:]
+
+a=s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP\n")
+b=s.index("                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines")
+new_sec='''                        core = self._coreFormat(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new_sec+s[b:]
+
+s=s.replace('''    def _formatInt(self, value: int) -> str:''','''    @staticmethod
+    def _coreFormat(hFormat: str) -> str:
+        """Strip leading and trailing rule and line break marks from a
+        heading format, so they don't count when deciding if the format
+        is static or empty.
+        """
+        hFormat = hFormat.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if hFormat.startswith(mark):
+                    hFormat = hFormat[len(mark):].strip()
+                    break
+                if hFormat.endswith(mark):
+                    hFormat = hFormat[:-len(mark)].strip()
+                    break
+            else:
+                return hFormat
+
+    def _formatInt(self, value: int) -> str:''',1)
+open(p,'w').write(s)
+EOF
+git diff --stat; python3 -m pytest tests -q -x 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && python3 - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+a=s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep")
+b=s.index("                    self._noSep = False\n")
+new_scene='''                        core = self._coreFormat(tFormat)
+                        isRule = self._hFormatter.hrule
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+                        if tType in (BlockTyp.SKIP, BlockTyp.SEP) and self._noSep:
+                            tText = ""
+                            tType = BlockTyp.EMPTY
+                            tStyle &= ~BlockFmt.CENTRE
+                            isRule = False
+                        if isRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new_scene+s[b:]
+
+a=s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.SKIP\n")
+b=s.index("                tBlocks.append((\n                    tType, f\"{tHandle}:T{nHead:04d}\", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines")
+new_sec='''                        core = self._coreFormat(self._fmtSection)
+                        if core == "":  # Empty Format
+                            tText = ""
+                            tType = BlockTyp.SKIP
+                        elif tText == core.replace(nwHeadFmt.BR, "\\n"):  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if (tText or tType == BlockTyp.SKIP) else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new_sec+s[b:]
+
+s=s.replace('''    def _formatInt(self, value: int) -> str:''','''    @staticmethod
+    def _coreFormat(hFormat: str) -> str:
+        """Strip leading and trailing rule and line break marks from a
+        heading format, so they don't count when deciding if the format
+        is static or empty.
+        """
+        hFormat = hFormat.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if hFormat.startswith(mark):
+                    hFormat = hFormat[len(mark):].strip()
+                    break
+                if hFormat.endswith(mark):
+                    hFormat = hFormat[:-len(mark)].strip()
+                    break
+            else:
+                return hFormat
+
+    def _formatInt(self, value: int) -> str:''',1)
+open(p,'w').write(s)
+EOF
+git diff --stat; python3 -m pytest tests -q -x 2>&1 | tail -15
+python3 -c "
+from novelwriter.formats.tokenizer import Tokenizer
+print(Tokenizer._coreFormat('{HR}{BR}* * *{BR}'), repr(Tokenizer._coreFormat('{HR}')), repr(Tokenizer._coreFormat('{BR}{Title}')))" 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/2/copia && python3 -c "
+from novelwriter.formats.tokenizer import Tokenizer
+print(Tokenizer._coreFormat('{HR}{BR}* * *{BR}'), repr(Tokenizer._coreFormat('{HR}')), repr(Tokenizer._coreFormat('{BR}{Title}')))" 2>&1 | tail -3

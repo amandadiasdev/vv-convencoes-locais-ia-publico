@@ -1,0 +1,80 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..cd087fd 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -8,17 +8,46 @@ from pathlib import PurePath, PureWindowsPath
+ from typing import Any, ClassVar
+ 
+ from fsspec import AbstractFileSystem
++from fsspec.config import apply_config
++from fsspec.spec import _Cached
++from fsspec.utils import tokenize
+ from fsspec.implementations.local import LocalFileSystem
+ from fsspec.utils import stringify_path
+ 
+ logger = logging.getLogger("fsspec.memoryfs")
+ 
+ 
+-class MemoryFileSystem(AbstractFileSystem):
++def _is_false(value):
++    if isinstance(value, str):
++        return value.strip().lower() in ("false", "0", "no", "off", "")
++    return not value
++
++
++class _MemoryCached(_Cached):
++    """Never cache instances that have their own (non-global) store"""
++
++    def __call__(cls, *args, **kwargs):
++        merged = apply_config(cls, dict(kwargs))
++        if _is_false(merged.get("global_store", True)):
++            kwargs["skip_instance_cache"] = True
++        return super().__call__(*args, **kwargs)
++
++
++def _restore_local_memfs(files, dirs):
++    fs = MemoryFileSystem(global_store=False)
++    for path, data in files.items():
++        fs.store[path] = MemoryFile(fs, path, data)
++    fs.pseudo_dirs[:] = dirs
++    return fs
++
++
++class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+     """A filesystem based on a dict of BytesIO objects
+ 
+-    This is a global filesystem so instances of this class all point to the same
+-    in memory filesystem.
++    By default this is a global filesystem so instances of this class all
++    point to the same in memory filesystem. Pass ``global_store=False`` (or set
++    it in the ``memory`` section of the fsspec config) to get an instance with
++    its own, initially empty, independent store.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +55,25 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, global_store=True, **storage_options):
++        super().__init__(*args, **storage_options)
++        if _is_false(global_store):
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._local_token = tokenize(id(self), object(), datetime.now().timestamp())
++        else:
++            self._local_token = None
++
++    @property
++    def _fs_token(self):
++        return self._local_token or self._fs_token_
++
++    def __reduce__(self):
++        if self._local_token is None:
++            return super().__reduce__()
++        files = {k: v.getvalue() for k, v in self.store.items()}
++        return _restore_local_memfs, (files, list(self.pseudo_dirs))
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):

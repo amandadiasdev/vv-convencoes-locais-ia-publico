@@ -1,0 +1,24 @@
+A biblioteca oferece um sistema de arquivos que restringe o acesso a um
+subdiretório de outro sistema de arquivos, de modo que todas as operações
+fiquem confinadas àquele subdiretório. Três operações ainda não são delegadas
+corretamente para o sistema subjacente: invalidar o cache, obter uma chave
+única de arquivo e calcular o checksum de um arquivo. Todas as três devem
+passar a funcionar:
+
+- Ao invalidar o cache informando um caminho, o sistema subjacente deve
+  receber o caminho completo (subdiretório + caminho informado).
+- Ao invalidar o cache sem informar caminho, o sistema subjacente deve
+  receber o caminho do subdiretório raiz. Se o subdiretório raiz estiver
+  vazio (sem restrição), o sistema subjacente deve receber um valor nulo.
+- Ao solicitar a chave única de um arquivo, o sistema subjacente deve
+  receber o caminho completo e o resultado deve ser repassado ao chamador.
+- Ao solicitar o checksum de um arquivo, o sistema subjacente deve receber o
+  caminho completo e o resultado deve ser repassado ao chamador.
+
+Linguagem: Python 3.13. Biblioteca de acesso a arquivos. Existe um
+componente que confina operações a um subdiretório de outro sistema de
+arquivos, traduzindo caminhos relativos para caminhos completos antes de
+repassá-los. A tarefa é acrescentar a delegação de três operações que ainda
+não são repassadas: invalidar cache, obter chave única e calcular checksum.
+
+Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.

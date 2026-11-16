@@ -1,0 +1,37 @@
+diff --git a/novelwriter/core/tree.py b/novelwriter/core/tree.py
+index 2d20bff..c1499de 100644
+--- a/novelwriter/core/tree.py
++++ b/novelwriter/core/tree.py
+@@ -144,6 +144,9 @@ class NWTree:
+ 
+     def add(self, item: NWItem, pos: int = -1) -> bool:
+         """Add a project item into the project tree."""
++        if item.itemHandle in self._items or item.itemHandle in self._nodes:
++            logger.error("Duplicate item handle '%s'", item.itemHandle)
++            return False
+         if pHandle := item.itemParent:
+             if parent := self._nodes.get(pHandle):
+                 node = ProjectNode(item)
+@@ -170,8 +173,12 @@ class NWTree:
+         """Remove an item from the project tree."""
+         if (node := self._nodes.get(tHandle)) and tHandle in self._items:
+             index = self._model.indexFromNode(node)
++            descendants = [child.item.itemHandle for child in node.allChildren()]
+             if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                 self._itemChange(node.item, nwChange.DELETE)
++                for handle in descendants:
++                    self._nodes.pop(handle, None)
++                    self._items.pop(handle, None)
+                 del self._nodes[tHandle]
+                 del self._items[tHandle]
+                 return True
+@@ -251,6 +258,9 @@ class NWTree:
+         for item in data:
+             nwItem = NWItem(self._project, "")
+             if nwItem.unpack(item):
++                if nwItem.itemHandle in items:
++                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
++                    continue
+                 items[nwItem.itemHandle] = nwItem
+ 
+         later = items

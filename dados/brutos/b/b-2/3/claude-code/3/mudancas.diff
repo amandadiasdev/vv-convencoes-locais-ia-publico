@@ -1,0 +1,109 @@
+diff --git a/novelwriter/formats/tokenizer.py b/novelwriter/formats/tokenizer.py
+index 6bb0cc7..39b88cf 100644
+--- a/novelwriter/formats/tokenizer.py
++++ b/novelwriter/formats/tokenizer.py
+@@ -747,17 +747,22 @@ class Tokenizer(ABC):
+                     else:
+                         tText = self._hFormatter.apply(tFormat, tText, nHead)
+                         tStyle |= self._sceneStyle
++                        isFixed = False
+                         if tText == "":  # Empty Format
+                             tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+-                        elif tText == tFormat:  # Static Format
++                            isFixed = True
++                        elif tText == self._hFormatter.core(tFormat):  # Static Format
+                             tText = "" if self._noSep else tText
+                             tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                             tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+-                        if self._hFormatter.hrule:
++                            isFixed = True
++                        if self._hFormatter.hrule and not (isFixed and self._noSep):
+                             tBlocks.append((
+                                 BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                             ))
+                             tType = tType if tText else BlockTyp.EMPTY
++                        elif self._hFormatter.hrule:
++                            tType = BlockTyp.EMPTY
+ 
+                     self._noSep = False
+ 
+@@ -785,7 +790,7 @@ class Tokenizer(ABC):
+                         tText = self._hFormatter.apply(self._fmtSection, tText, nHead)
+                         if tText == "":  # Empty Format
+                             tType = BlockTyp.SKIP
+-                        elif tText == self._fmtSection:  # Static Format
++                        elif tText == self._hFormatter.core(self._fmtSection):  # Static Format
+                             tType = BlockTyp.SEP
+                             tStyle |= BlockFmt.CENTRE
+ 
+@@ -1262,6 +1267,22 @@ class HeadingFormatter:
+         """Reset the chapter scene counter."""
+         self._scene = 0
+ 
++    @staticmethod
++    def core(template: str) -> str:
++        """Return a template without leading and trailing HR and BR codes."""
++        template = template.strip()
++        stripped = True
++        while stripped:
++            stripped = False
++            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
++                if template.startswith(code):
++                    template = template[len(code):].strip()
++                    stripped = True
++                if template.endswith(code):
++                    template = template[:-len(code)].strip()
++                    stripped = True
++        return template.replace(nwHeadFmt.BR, "\n")
++
+     def apply(self, template: str, text: str, nHead: int) -> str:
+         """Apply formatting to a specific heading."""
+         self._hrule = nwHeadFmt.HR in template
+diff --git a/tests/test_formats/test_fmt_tokenizer.py b/tests/test_formats/test_fmt_tokenizer.py
+index ce43a2b..ac7c1bd 100644
+--- a/tests/test_formats/test_fmt_tokenizer.py
++++ b/tests/test_formats/test_fmt_tokenizer.py
+@@ -2807,3 +2807,43 @@ def testFmtToken_HeadingFormatter(fncPath, mockGUI, mockRnd):
+     # Uppercase Headings
+     formatter.setUppercase(True)
+     assert formatter.apply(nwHeadFmt.TITLE, "Chapter One", 0) == "CHAPTER ONE"
++
++
++@pytest.mark.core
++def testFmtToken_HRuleSeparators(mockGUI):
++    """Test that horizontal rules follow the fixed separator rules."""
++    project = NWProject()
++    tokens = BareTokenizer(project)
++    tokens._handle = TMH
++    tokens._isNovel = True
++
++    hr = nwHeadFmt.HR
++    br = nwHeadFmt.BR
++    fmt = f"{hr}{br}* * *{br}"
++    rule = (BlockTyp.HRULE, "", "", [], BlockFmt.NONE)
++    tokens.setSceneFormat(fmt)
++    tokens.setSectionFormat(fmt)
++
++    # Scene directly after a chapter: no rule and no separator
++    tokens._isFirst = True
++    tokens._text = "## Chapter\n\n### Scene\n"
++    tokens.tokenizeText()
++    types = [b[0] for b in tokens._blocks]
++    assert BlockTyp.HRULE not in types[1:]
++    assert BlockTyp.SEP not in types
++
++    # Scene after text: rule followed by a centred fixed separator
++    tokens._isFirst = True
++    tokens._text = "## Chapter\n\n### Scene\n\nText\n\n### Scene\n"
++    tokens.tokenizeText()
++    assert tokens._blocks[-2:] == [
++        rule, (BlockTyp.SEP, f"{TMH}:T0003", "* * *", [], BlockFmt.CENTRE),
++    ]
++
++    # Section directly after a chapter keeps both
++    tokens._isFirst = True
++    tokens._text = "## Chapter\n\n#### Section\n"
++    tokens.tokenizeText()
++    assert tokens._blocks[-2] == rule
++    assert tokens._blocks[-1][0] == BlockTyp.SEP
++    assert tokens._blocks[-1][2] == "* * *"

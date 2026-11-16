@@ -1,0 +1,176 @@
+git ls-files | head -100 && grep -rIl -i "horizontal" --exclude-dir=node_modules --exclude-dir=.git . | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && git ls-files | head -100 && grep -rIl -i "horizontal" --exclude-dir=node_modules --exclude-dir=.git . | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia/novelwriter && grep -n -i "hrule\|horizontal\|T_SEP\|T_EMPTY\|_hFormat\|def _\|fmt\|sepFmt" formats/tokenizer.py | head -150
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia/novelwriter && grep -n -i "hrule\|horizontal\|T_SEP\|T_EMPTY\|_hFormat\|def _\|fmt\|sepFmt" formats/tokenizer.py | head -150
+sed -n 640,810p formats/tokenizer.py; grep -n "class HeadingFormatter" -A140 formats/shared.py; grep -n "class nwHeadFmt" -A25 constants.py
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia/novelwriter && sed -n 640,810p formats/tokenizer.py; grep -n "class HeadingFormatter" -A140 formats/shared.py; grep -n "class nwHeadFmt" -A25 constants.py
+grep -rn "class HeadingFormatter" . ; grep -rn "HRULE\|\.hrule" --include=*.py . ../tests | grep -v "^./formats/tokenizer.py"
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia/novelwriter && grep -rn "class HeadingFormatter" . ; grep -rn "HRULE\|\.hrule" --include=*.py . ../tests | grep -v "^./formats/tokenizer.py"
+sed -n 1205,1340p formats/tokenizer.py; grep -rn "HRULE\|hrule" . ../tests --include=*.py | grep -v "formats/tokenizer.py"
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia/novelwriter && sed -n 1205,1340p formats/tokenizer.py; grep -rn "HRULE\|hrule" . ../tests --include=*.py | grep -v "formats/tokenizer.py"
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && grep -rn "HRULE" novelwriter tests | grep -v "tokenizer.py"; grep -n "HRULE" novelwriter/formats/tokenizer.py | head -3; grep -n "_counts\|wordCount\|def countStats\|allWords\|textWords" novelwriter/formats/tokenizer.py | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && grep -rn "HRULE" novelwriter tests | grep -v "tokenizer.py"; grep -n "HRULE" novelwriter/formats/tokenizer.py | head -3; grep -n "_counts\|wordCount\|def countStats\|allWords\|textWords" novelwriter/formats/tokenizer.py | head -30
+sed -n 995,1055p novelwriter/formats/tokenizer.py; sed -n 540,570p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && sed -n 995,1055p novelwriter/formats/tokenizer.py; sed -n 540,570p novelwriter/formats/tokenizer.py
+python3 - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+# helper on HeadingFormatter
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip rule and line break codes from the edges of a format."""
+        template = template.strip()
+        while True:
+            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(code):
+                    template = template[len(code):].strip()
+                    break
+                if template.endswith(code):
+                    template = template[:-len(code)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""''')
+
+old_scene=s[s.index('                        tText = self._hFormatter.apply(tFormat, tText, nHead)\n                        tStyle |= self._sceneStyle'):s.index('                    self._noSep = False')]
+new_scene='''                        tText = self._hFormatter.apply(tFormat, tText, nHead)
+                        tStyle |= self._sceneStyle
+                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index('                        tText = self._hFormatter.apply(self._fmtSection, tText, nHead)'):s.index('                tBlocks.append((\n                    tType, f"{tHandle}:T{nHead:04d}", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines')]
+new_sec='''                        tText = self._hFormatter.apply(self._fmtSection, tText, nHead)
+                        tCore = self._hFormatter.core(self._fmtSection)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == tCore:  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+
+'''
+s=s.replace(old_sec,new_sec)
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests -q -x -k "token or tohtml or toqdoc or toodt or tomarkdown or todocx" 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && python3 - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+# helper on HeadingFormatter
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip rule and line break codes from the edges of a format."""
+        template = template.strip()
+        while True:
+            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(code):
+                    template = template[len(code):].strip()
+                    break
+                if template.endswith(code):
+                    template = template[:-len(code)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""''')
+
+old_scene=s[s.index('                        tText = self._hFormatter.apply(tFormat, tText, nHead)\n                        tStyle |= self._sceneStyle'):s.index('                    self._noSep = False')]
+new_scene='''                        tText = self._hFormatter.apply(tFormat, tText, nHead)
+                        tStyle |= self._sceneStyle
+                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+
+'''
+s=s.replace(old_scene,new_scene)
+
+old_sec=s[s.index('                        tText = self._hFormatter.apply(self._fmtSection, tText, nHead)'):s.index('                tBlocks.append((\n                    tType, f"{tHandle}:T{nHead:04d}", tText, [], tStyle\n                ))\n\n            else:\n                # Text Lines')]
+new_sec='''                        tText = self._hFormatter.apply(self._fmtSection, tText, nHead)
+                        tCore = self._hFormatter.core(self._fmtSection)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == tCore:  # Static Format
+                            tType = BlockTyp.SEP
+                            tStyle |= BlockFmt.CENTRE
+
+                        if self._hFormatter.hrule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+
+'''
+s=s.replace(old_sec,new_sec)
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests -q -x -k "token or tohtml or toqdoc or toodt or tomarkdown or todocx" 2>&1 | tail -15
+python3 -m pytest tests -q -x -k "token or tohtml or toqdoc or toodt or tomarkdown or todocx" 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && python3 -m pytest tests -q -x -k "token or tohtml or toqdoc or toodt or tomarkdown or todocx" 2>&1 | tail -15
+ls -a | head -30; ls .venv venv 2>&1 | head -3; pip --version; python3 -c "import PyQt6" 2>&1
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && ls -a | head -30; ls .venv venv 2>&1 | head -3; pip --version; python3 -c "import PyQt6" 2>&1
+python3 -m py_compile novelwriter/formats/tokenizer.py && python3 - <<'EOF'
+HR,BR="{HR}","{BR}"
+def core(template):
+    template = template.strip()
+    while True:
+        for code in (HR, BR):
+            if template.startswith(code):
+                template = template[len(code):].strip(); break
+            if template.endswith(code):
+                template = template[:-len(code)].strip(); break
+        else:
+            return template
+for t in ["{HR}{BR}* * *{BR}","{HR}","* * *","{BR}{HR}{BR}","{HR}{BR}Scene {Scene}"]:
+    print(repr(t),repr(core(t)))
+EOF
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/5/copia && python3 -m py_compile novelwriter/formats/tokenizer.py && python3 - <<'EOF'
+HR,BR="{HR}","{BR}"
+def core(template):
+    template = template.strip()
+    while True:
+        for code in (HR, BR):
+            if template.startswith(code):
+                template = template[len(code):].strip(); break
+            if template.endswith(code):
+                template = template[:-len(code)].strip(); break
+        else:
+            return template
+for t in ["{HR}{BR}* * *{BR}","{HR}","* * *","{BR}{HR}{BR}","{HR}{BR}Scene {Scene}"]:
+    print(repr(t),repr(core(t)))
+EOF

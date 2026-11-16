@@ -1,0 +1,69 @@
+{
+  "repo": "b",
+  "tarefa": "b-1",
+  "condicao": "1",
+  "agente": "claude-code",
+  "execucao": "3",
+  "executor": "P4",
+  "revisao_inicial": null,
+  "commit_inicial_da_copia": "c28a2abf7734476930953dba0f0257fa067a2858",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T15:38:36Z",
+  "fim": "2026-11-15T15:38:56Z",
+  "comando": "claude -p 'A verificação ortográfica da aplicação consulta o dicionário a cada palavra\nverificada, o que degrada o desempenho ao processar\ntextos longos com repetição frequente de termos. Deve ser implementado um\nmecanismo de cache em memória para armazenar o resultado da verificação das\npalavras:\n\n- Ao verificar uma palavra pela primeira vez, o resultado (se a grafia é\n  válida ou inválida) deve ser guardado em um cache interno.\n- Em consultas posteriores para a mesma palavra, o resultado deve ser retornado\n  diretamente do cache, sem consultar o dicionário de novo.\n- O cache deve possuir um teto máximo de termos armazenados (100.000 palavras)\n  para evitar crescimento descontrolado do uso de memória. Quando o limite for\n  atingido, o cache deve ser limpo antes de armazenar novos termos.\n- Ao trocar o idioma de verificação ou reinicializar o corretor ortográfico,\n  o cache deve ser completamente esvaziado.\n- Ao adicionar uma nova palavra ao dicionário do usuário, ela também deve ser\n  registrada no cache como termo válido.\n- Palavras presentes no dicionário personalizado do usuário continuam sendo\n  validadas corretamente.\n\nLinguagem: Python 3.14. Verificação ortográfica de texto. A aplicação\nconsulta um dicionário externo para determinar se palavras estão corretas. A tarefa é acrescentar cache em memória com limite máximo de\n100.000 termos para acelerar verificações repetidas, limpando o cache quando\natingir a capacidade máxima e sempre que o idioma for alterado ou reiniciado,\nalém de incluir novas palavras do dicionário no cache.\n\nNão há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-1/1/claude-code/3/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 6,
+    "saida": 2879,
+    "cache_escrita": 17794,
+    "cache_leitura": 58906,
+    "total": 79585,
+    "raciocinio": 49,
+    "custo_usd_tabela": 0.1058686,
+    "turnos": 3
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.12,
+      "sete_dias": 0.2
+    },
+    "ultima": {
+      "cinco_horas": 0.12,
+      "sete_dias": 0.2
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "corretor.py",
+    "test_corretor.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

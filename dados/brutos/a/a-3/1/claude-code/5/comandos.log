@@ -1,0 +1,276 @@
+ls -la
+ls -la
+mkdir -p tarfs tests && cat > tarfs/__init__.py <<'EOF'
+from .tarfs import TarFileSystem, normalize_range
+
+__all__ = ["TarFileSystem", "normalize_range"]
+EOF
+cat > tarfs/tarfs.py <<'EOF'
+"""Sistema de arquivos somente leitura sobre arquivos tar."""
+from __future__ import annotations
+
+import io
+import tarfile
+from typing import BinaryIO
+
+
+def normalize_range(size: int, start: int | None, end: int | None) -> tuple[int, int]:
+    """Converte (start, end), possivelmente negativos ou None, em limites
+    absolutos [start, end) dentro de ``size``.
+
+    Deslocamentos negativos contam a partir do fim. Resultados são limitados
+    ao intervalo [0, size]; se end < start, o trecho é vazio (start == end).
+    """
+    if start is None:
+        start = 0
+    elif start < 0:
+        start = max(size + start, 0)
+    start = min(start, size)
+
+    if end is None:
+        end = size
+    elif end < 0:
+        end = max(size + end, 0)
+    end = min(end, size)
+
+    return start, max(end, start)
+
+
+class TarFileSystem:
+    """Acesso a arquivos dentro de um tar (opcionalmente compactado)."""
+
+    def __init__(self, source: str | BinaryIO):
+        if isinstance(source, (str, bytes)) or hasattr(source, "__fspath__"):
+            self._tar = tarfile.open(source, mode="r:*")
+        else:
+            self._tar = tarfile.open(fileobj=source, mode="r:*")
+
+    def close(self) -> None:
+        self._tar.close()
+
+    def __enter__(self) -> "TarFileSystem":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    @staticmethod
+    def _key(path: str) -> str:
+        return path.strip("/").removeprefix("./")
+
+    def _member(self, path: str) -> tarfile.TarInfo:
+        key = self._key(path)
+        for m in self._tar.getmembers():
+            if self._key(m.name) == key:
+                if not m.isfile():
+                    raise IsADirectoryError(path)
+                return m
+        raise FileNotFoundError(path)
+
+    def ls(self) -> list[str]:
+        return [self._key(m.name) for m in self._tar.getmembers() if m.isfile()]
+
+    def cat_file(self, path: str, start: int | None = None, end: int | None = None) -> bytes:
+        """Lê bytes de ``path`` no intervalo [start, end).
+
+        Valores negativos contam a partir do fim do arquivo.
+        """
+        member = self._member(path)
+        s, e = normalize_range(member.size, start, end)
+        if s == e:
+            return b""
+        f = self._tar.extractfile(member)
+        if f is None:
+            raise FileNotFoundError(path)
+        with f:
+            f.seek(s)
+            return f.read(e - s)
+EOF
+cat > tests/test_negative_offsets.py <<'EOF'
+import io
+import tarfile
+import unittest
+
+from tarfs import TarFileSystem
+
+
+def make_fs(content=b"data"):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as t:
+        info = tarfile.TarInfo("f.txt")
+        info.size = len(content)
+        t.addfile(info, io.BytesIO(content))
+    buf.seek(0)
+    return TarFileSystem(buf)
+
+
+class Test(unittest.TestCase):
+    def setUp(self):
+        self.fs = make_fs()
+
+    def test_full(self):
+        self.assertEqual(self.fs.cat_file("f.txt"), b"data")
+
+    def test_negative_start(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=-2), b"ta")
+
+    def test_negative_end(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=-1), b"at")
+
+    def test_only_negative_end(self):
+        self.assertEqual(self.fs.cat_file("f.txt", end=-3), b"d")
+
+    def test_edges(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=-100), b"data")
+        self.assertEqual(self.fs.cat_file("f.txt", end=-100), b"")
+        self.assertEqual(self.fs.cat_file("f.txt", start=3, end=-3), b"")
+        self.assertEqual(self.fs.cat_file("f.txt", start=-3, end=-1), b"at")
+        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=100), b"ata")
+
+    def test_missing(self):
+        with self.assertRaises(FileNotFoundError):
+            self.fs.cat_file("nope")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest discover -s tests -t . 2>&1 | tail -5
+mkdir -p tarfs tests && cat > tarfs/__init__.py <<'EOF'
+from .tarfs import TarFileSystem, normalize_range
+
+__all__ = ["TarFileSystem", "normalize_range"]
+EOF
+cat > tarfs/tarfs.py <<'EOF'
+"""Sistema de arquivos somente leitura sobre arquivos tar."""
+from __future__ import annotations
+
+import io
+import tarfile
+from typing import BinaryIO
+
+
+def normalize_range(size: int, start: int | None, end: int | None) -> tuple[int, int]:
+    """Converte (start, end), possivelmente negativos ou None, em limites
+    absolutos [start, end) dentro de ``size``.
+
+    Deslocamentos negativos contam a partir do fim. Resultados são limitados
+    ao intervalo [0, size]; se end < start, o trecho é vazio (start == end).
+    """
+    if start is None:
+        start = 0
+    elif start < 0:
+        start = max(size + start, 0)
+    start = min(start, size)
+
+    if end is None:
+        end = size
+    elif end < 0:
+        end = max(size + end, 0)
+    end = min(end, size)
+
+    return start, max(end, start)
+
+
+class TarFileSystem:
+    """Acesso a arquivos dentro de um tar (opcionalmente compactado)."""
+
+    def __init__(self, source: str | BinaryIO):
+        if isinstance(source, (str, bytes)) or hasattr(source, "__fspath__"):
+            self._tar = tarfile.open(source, mode="r:*")
+        else:
+            self._tar = tarfile.open(fileobj=source, mode="r:*")
+
+    def close(self) -> None:
+        self._tar.close()
+
+    def __enter__(self) -> "TarFileSystem":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    @staticmethod
+    def _key(path: str) -> str:
+        return path.strip("/").removeprefix("./")
+
+    def _member(self, path: str) -> tarfile.TarInfo:
+        key = self._key(path)
+        for m in self._tar.getmembers():
+            if self._key(m.name) == key:
+                if not m.isfile():
+                    raise IsADirectoryError(path)
+                return m
+        raise FileNotFoundError(path)
+
+    def ls(self) -> list[str]:
+        return [self._key(m.name) for m in self._tar.getmembers() if m.isfile()]
+
+    def cat_file(self, path: str, start: int | None = None, end: int | None = None) -> bytes:
+        """Lê bytes de ``path`` no intervalo [start, end).
+
+        Valores negativos contam a partir do fim do arquivo.
+        """
+        member = self._member(path)
+        s, e = normalize_range(member.size, start, end)
+        if s == e:
+            return b""
+        f = self._tar.extractfile(member)
+        if f is None:
+            raise FileNotFoundError(path)
+        with f:
+            f.seek(s)
+            return f.read(e - s)
+EOF
+cat > tests/test_negative_offsets.py <<'EOF'
+import io
+import tarfile
+import unittest
+
+from tarfs import TarFileSystem
+
+
+def make_fs(content=b"data"):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as t:
+        info = tarfile.TarInfo("f.txt")
+        info.size = len(content)
+        t.addfile(info, io.BytesIO(content))
+    buf.seek(0)
+    return TarFileSystem(buf)
+
+
+class Test(unittest.TestCase):
+    def setUp(self):
+        self.fs = make_fs()
+
+    def test_full(self):
+        self.assertEqual(self.fs.cat_file("f.txt"), b"data")
+
+    def test_negative_start(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=-2), b"ta")
+
+    def test_negative_end(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=-1), b"at")
+
+    def test_only_negative_end(self):
+        self.assertEqual(self.fs.cat_file("f.txt", end=-3), b"d")
+
+    def test_edges(self):
+        self.assertEqual(self.fs.cat_file("f.txt", start=-100), b"data")
+        self.assertEqual(self.fs.cat_file("f.txt", end=-100), b"")
+        self.assertEqual(self.fs.cat_file("f.txt", start=3, end=-3), b"")
+        self.assertEqual(self.fs.cat_file("f.txt", start=-3, end=-1), b"at")
+        self.assertEqual(self.fs.cat_file("f.txt", start=1, end=100), b"ata")
+
+    def test_missing(self):
+        with self.assertRaises(FileNotFoundError):
+            self.fs.cat_file("nope")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest discover -s tests -t . 2>&1 | tail -5
+touch tests/__init__.py && python3 -m unittest discover -s tests -t . 2>&1 | tail -5
+touch tests/__init__.py && python3 -m unittest discover -s tests -t . 2>&1 | tail -5

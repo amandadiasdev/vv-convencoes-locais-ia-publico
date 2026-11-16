@@ -1,0 +1,38 @@
+grep -n "def _un_chain\|def split_protocol\|def infer_storage_options" -A45 fsspec/utils.py | sed -n 1,200p
+grep -n "def _un_chain\|def split_protocol\|def infer_storage_options" -A45 fsspec/utils.py | sed -n 1,200p
+python - <<'E'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''        or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''        or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None''')
+open(p,"w").write(s)
+E
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+ruff check fsspec/utils.py; ruff format fsspec/utils.py; git diff --stat
+python - <<'E'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''        or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''        or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None''')
+open(p,"w").write(s)
+E
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+ruff check fsspec/utils.py; ruff format fsspec/utils.py; git diff --stat
+PY=$(command -v python3 || command -v python); echo $PY; sed -i 's|or re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py; git diff; $PY -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; (ruff --version || python3 -m ruff --version) 2>&1 | tail -1
+PY=$(command -v python3 || command -v python); echo $PY; sed -i 's|or re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py; git diff; $PY -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; (ruff --version || python3 -m ruff --version) 2>&1 | tail -1
+sed -n 66,115p fsspec/utils.py
+sed -n 66,115p fsspec/utils.py
+echo '__version__="0"' > fsspec/_version.py; python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; python3 -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -3; git status --short
+echo '__version__="0"' > fsspec/_version.py; python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"; python3 -m pytest -q fsspec/tests/test_utils.py 2>&1 | tail -3; git status --short

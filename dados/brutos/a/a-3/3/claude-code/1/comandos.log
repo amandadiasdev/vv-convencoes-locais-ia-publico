@@ -1,0 +1,136 @@
+grep -n "_open\|def cat_file\|def _get_file\|start\|end" fsspec/implementations/tar.py | head -40; grep -n "def cat_file" -A40 fsspec/implementations/libarchive.py fsspec/archive.py | head -60
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && grep -n "_open\|def cat_file\|def _get_file\|start\|end" fsspec/implementations/tar.py | head -40; grep -n "def cat_file" -A40 fsspec/implementations/libarchive.py fsspec/archive.py | head -60
+grep -n "def cat_file" -A40 fsspec/archive.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && grep -n "def cat_file" -A40 fsspec/archive.py
+grep -n "def cat_file" -A30 fsspec/spec.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && grep -n "def cat_file" -A30 fsspec/spec.py
+mkdir -p /tmp/t1 && cd /tmp/t1 && python -I - <<'E'
+import sys; sys.path.insert(0,"/var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia")
+import tarfile, io, fsspec
+with tarfile.open("/tmp/t1/a.tar","w") as t:
+    ti=tarfile.TarInfo("f"); ti.size=4; t.addfile(ti,io.BytesIO(b"data"))
+fs=fsspec.filesystem("tar",fo="/tmp/t1/a.tar")
+for a in [(-2,None),(1,-1),(None,-3)]:
+    try: print(a, fs.cat_file("f",*a))
+    except Exception as e: print(a, repr(e))
+E
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && mkdir -p /tmp/t1 && cd /tmp/t1 && python -I - <<'E'
+import sys; sys.path.insert(0,"/var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia")
+import tarfile, io, fsspec
+with tarfile.open("/tmp/t1/a.tar","w") as t:
+    ti=tarfile.TarInfo("f"); ti.size=4; t.addfile(ti,io.BytesIO(b"data"))
+fs=fsspec.filesystem("tar",fo="/tmp/t1/a.tar")
+for a in [(-2,None),(1,-1),(None,-3)]:
+    try: print(a, fs.cat_file("f",*a))
+    except Exception as e: print(a, repr(e))
+E
+cd /tmp/t1 && cat > /tmp/t1_run.py <<'E'
+import sys; sys.path.insert(0,"/var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia")
+import tarfile, io, fsspec
+with tarfile.open("/tmp/t1/a.tar","w") as t:
+    ti=tarfile.TarInfo("f"); ti.size=4; t.addfile(ti,io.BytesIO(b"data"))
+fs=fsspec.filesystem("tar",fo="/tmp/t1/a.tar")
+for a in [(-2,None),(1,-1),(None,-3)]:
+    try: print(a, fs.cat_file("f",*a))
+    except Exception as e: print(a, repr(e))
+E
+python3 -I /tmp/t1_run.py
+cd /tmp/t1 && cat > /tmp/t1_run.py <<'E'
+import sys; sys.path.insert(0,"/var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia")
+import tarfile, io, fsspec
+with tarfile.open("/tmp/t1/a.tar","w") as t:
+    ti=tarfile.TarInfo("f"); ti.size=4; t.addfile(ti,io.BytesIO(b"data"))
+fs=fsspec.filesystem("tar",fo="/tmp/t1/a.tar")
+for a in [(-2,None),(1,-1),(None,-3)]:
+    try: print(a, fs.cat_file("f",*a))
+    except Exception as e: print(a, repr(e))
+E
+python3 -I /tmp/t1_run.py
+python3 -I /tmp/t1_run.py; grep -n "^def test\|^import\|^from" fsspec/implementations/tests/test_tar.py | head -30
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && python3 -I /tmp/t1_run.py; grep -n "^def test\|^import\|^from" fsspec/implementations/tests/test_tar.py | head -30
+cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [(-2, None, b"ta"), (1, -1, b"at"), (None, -3, b"d"), (1, 3, b"at")],
+)
+def test_cat_file_negative_offsets(tmp_path, start, end, expected):
+    path = str(tmp_path / "a.tar")
+    with tarfile.open(path, "w") as tf:
+        info = tarfile.TarInfo("f")
+        info.size = 4
+        tf.addfile(info, BytesIO(b"data"))
+    fs = TarFileSystem(path)
+    assert fs.cat_file("f", start=start, end=end) == expected
+E
+python3 -m pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -3; ruff check fsspec/implementations; ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [(-2, None, b"ta"), (1, -1, b"at"), (None, -3, b"d"), (1, 3, b"at")],
+)
+def test_cat_file_negative_offsets(tmp_path, start, end, expected):
+    path = str(tmp_path / "a.tar")
+    with tarfile.open(path, "w") as tf:
+        info = tarfile.TarInfo("f")
+        info.size = 4
+        tf.addfile(info, BytesIO(b"data"))
+    fs = TarFileSystem(path)
+    assert fs.cat_file("f", start=start, end=end) == expected
+E
+python3 -m pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -3; ruff check fsspec/implementations; ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py
+ls -a | head -30; which -a pytest ruff uv pipx; ls ~/.local/bin 2>/dev/null
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && ls -a | head -30; which -a pytest ruff uv pipx; ls ~/.local/bin 2>/dev/null
+uvx ruff check fsspec/implementations 2>&1 | tail -5; uvx ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -4; git status --short
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && uvx ruff check fsspec/implementations 2>&1 | tail -5; uvx ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -4; git status --short
+uvx ruff check fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py 2>&1 | tail -5; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | grep -E "FAILED|Error" | head; git stash -q; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; git stash pop -q
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && uvx ruff check fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py 2>&1 | tail -5; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | grep -E "FAILED|Error" | head; git stash -q; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; git stash pop -q
+python3 - <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+a=s.index("    def cat_file"); b=s.index("    def close")
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        # ``ExFileObject`` has no ``size``, so resolve negative offsets here
+        with self.open(path, "rb", **kwargs) as f:
+            size = f.seek(0, 2)
+            if start is None:
+                start = 0
+            elif start < 0:
+                start = max(0, size + start)
+            if end is None:
+                end = size
+            elif end < 0:
+                end = max(0, size + end)
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+E
+uvx ruff check fsspec/implementations/tar.py; uvx ruff format fsspec/implementations/tar.py; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; python3 -I /tmp/t1_run.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/1/copia && python3 - <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+a=s.index("    def cat_file"); b=s.index("    def close")
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        # ``ExFileObject`` has no ``size``, so resolve negative offsets here
+        with self.open(path, "rb", **kwargs) as f:
+            size = f.seek(0, 2)
+            if start is None:
+                start = 0
+            elif start < 0:
+                start = max(0, size + start)
+            if end is None:
+                end = size
+            elif end < 0:
+                end = max(0, size + end)
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+'''
+open(p,"w").write(s[:a]+new+s[b:])
+E
+uvx ruff check fsspec/implementations/tar.py; uvx ruff format fsspec/implementations/tar.py; uv run --no-project --with pytest --with-editable . pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -2; python3 -I /tmp/t1_run.py

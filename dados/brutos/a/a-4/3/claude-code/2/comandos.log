@@ -1,0 +1,62 @@
+grep -n "def split_protocol" -A25 fsspec/core.py; grep -rn "_split_protocol\|def infer_storage_options" fsspec | head; grep -n "def infer_storage_options" -A60 fsspec/utils.py
+grep -n "def split_protocol" -A25 fsspec/core.py; grep -rn "_split_protocol\|def infer_storage_options" fsspec | head; grep -n "def infer_storage_options" -A60 fsspec/utils.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py && git diff && python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"; ruff check fsspec/utils.py; ruff format fsspec/utils.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py && git diff && python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"; ruff check fsspec/utils.py; ruff format fsspec/utils.py
+ls; which python3 ruff; python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+ls; which python3 ruff; python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+cd /tmp && python3 -I -c "
+import re,sys,types
+src=open('/var/tmp/vv-execucoes/a/a-4/3/claude-code/2/copia/fsspec/utils.py').read()
+s=src.index('def infer_storage_options'); e=src.index('\ndef ',s+10)
+from urllib.parse import urlsplit
+from typing import Any
+ns={'re':re,'urlsplit':urlsplit,'Any':Any,'annotations':__import__('__future__').annotations}
+exec('from __future__ import annotations\n'+src[s:e],ns)
+i=ns['infer_storage_options']
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+cd /tmp && python3 -I -c "
+import re,sys,types
+src=open('/var/tmp/vv-execucoes/a/a-4/3/claude-code/2/copia/fsspec/utils.py').read()
+s=src.index('def infer_storage_options'); e=src.index('\ndef ',s+10)
+from urllib.parse import urlsplit
+from typing import Any
+ns={'re':re,'urlsplit':urlsplit,'Any':Any,'annotations':__import__('__future__').annotations}
+exec('from __future__ import annotations\n'+src[s:e],ns)
+i=ns['infer_storage_options']
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+grep -n "def test_infer_options\|^import\|^from" fsspec/tests/test_utils.py | head -20
+grep -n "def test_infer_options\|^import\|^from" fsspec/tests/test_utils.py | head -20
+cat >> fsspec/tests/test_utils.py <<'EOF'
+
+
+def test_infer_storage_options_compound_protocol():
+    out = infer_storage_options("foo+bar-baz://host.example")
+    assert out["protocol"] == "foo+bar-baz"
+    assert out["host"] == "host.example"
+    assert out["path"] == ""
+
+    out = infer_storage_options("C:\\pasta\\arquivo")
+    assert out["protocol"] == "file"
+EOF
+grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3
+cat >> fsspec/tests/test_utils.py <<'EOF'
+
+
+def test_infer_storage_options_compound_protocol():
+    out = infer_storage_options("foo+bar-baz://host.example")
+    assert out["protocol"] == "foo+bar-baz"
+    assert out["host"] == "host.example"
+    assert out["path"] == ""
+
+    out = infer_storage_options("C:\\pasta\\arquivo")
+    assert out["protocol"] == "file"
+EOF
+grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3

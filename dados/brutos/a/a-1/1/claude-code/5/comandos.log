@@ -1,0 +1,912 @@
+ls -la && python3 -c "import fsspec;print(fsspec.__version__)"
+cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && ls -la && python3 -c "import fsspec;print(fsspec.__version__)"
+mkdir -p /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia/memfs && cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && cat > memfs/__init__.py <<'EOF'
+from .config import conf
+from .memory import MemoryFileSystem, MemoryFile
+from .transaction import Transaction
+
+__all__ = ["conf", "MemoryFileSystem", "MemoryFile", "Transaction"]
+EOF
+cat > memfs/config.py <<'EOF'
+"""Configuração global. Ex.: conf["memory"] = {"use_instance_store": True}
+ou variável de ambiente MEMFS_MEMORY_USE_INSTANCE_STORE=1."""
+conf: dict = {}
+EOF
+cat > memfs/transaction.py <<'EOF'
+class Transaction:
+    """Agrupa arquivos; confirma ao sair sem erro, descarta com erro."""
+
+    def __init__(self, fs):
+        self.fs = fs
+        self.files = []
+
+    def __enter__(self):
+        self.fs._intrans = True
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if exc_type is None:
+                self.complete(commit=True)
+            else:
+                self.complete(commit=False)
+        finally:
+            self.fs._intrans = False
+            self.fs._transaction = None
+
+    def complete(self, commit=True):
+        files, self.files = self.files, []
+        for f in files:
+            if commit:
+                f.commit()
+            else:
+                f.discard()
+EOF
+cat > memfs/memory.py <<'EOF'
+import io
+import os
+import threading
+import uuid
+from hashlib import md5
+
+from .config import conf
+from .transaction import Transaction
+
+_lock = threading.RLock()
+
+
+def _strip(path):
+    path = str(path)
+    if path.startswith("memory://"):
+        path = path[len("memory://"):]
+    return "/" + path.strip("/") if path.strip("/") else ""
+
+
+def _truthy(v):
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes", "on")
+    return bool(v)
+
+
+def _use_instance_store_default():
+    env = os.environ.get("MEMFS_MEMORY_USE_INSTANCE_STORE")
+    if env is not None:
+        return _truthy(env)
+    return _truthy(conf.get("memory", {}).get("use_instance_store", False))
+
+
+class _Cached(type):
+    """Instâncias globais com mesmos argumentos são reaproveitadas;
+    instâncias independentes nunca são cacheadas."""
+
+    def __init__(cls, *a, **kw):
+        super().__init__(*a, **kw)
+        cls._cache = {}
+
+    def __call__(cls, *args, **kwargs):
+        independent = kwargs.get("use_instance_store")
+        if independent is None:
+            independent = _use_instance_store_default()
+        kwargs["use_instance_store"] = bool(independent)
+        if independent:
+            return super().__call__(*args, **kwargs)
+        key = (args, tuple(sorted(kwargs.items())))
+        with _lock:
+            if key not in cls._cache:
+                cls._cache[key] = super().__call__(*args, **kwargs)
+            return cls._cache[key]
+
+
+class MemoryFile(io.BytesIO):
+    """Arquivo em memória; grava no armazenamento do fs ao fechar
+    (ou ao confirmar a transação)."""
+
+    def __init__(self, fs, path, data=b""):
+        super().__init__(data)
+        self.fs = fs
+        self.path = path
+        self.created = None
+        self._deferred = False
+        self._done = False
+
+    def commit(self):
+        if self._done:
+            return
+        self._done = True
+        with _lock:
+            self.fs.store[self.path] = bytes(self.getvalue())
+        self.fs._register_parents(self.path)
+
+    def discard(self):
+        self._done = True
+
+    def close(self):
+        if self.closed:
+            return
+        if self._deferred:
+            self.fs._transaction.files.append(self)
+            self._deferred = False
+            self._pending_close = True
+        elif not self._done and self.writable_mode:
+            self.commit()
+        # em transação, mantém o buffer até commit/discard
+        if not getattr(self, "_pending_close", False):
+            super().close()
+
+    writable_mode = True
+
+
+class MemoryFileSystem:
+    __metaclass__ = None
+    # armazenamento global compartilhado
+    store: dict = {}
+    pseudo_dirs: list = [""]
+    protocol = "memory"
+
+    def __init__(self, use_instance_store=False, **kwargs):
+        self.storage_args = (kwargs,)
+        self._intrans = False
+        self._transaction = None
+        self.use_instance_store = bool(use_instance_store)
+        if self.use_instance_store:
+            # sombreia os atributos de classe
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._uid = uuid.uuid4().hex
+        else:
+            self._uid = None
+
+    # --- identidade -------------------------------------------------
+    @property
+    def _fs_token(self):
+        extra = self._uid or ""
+        return md5(
+            repr((type(self).__name__, self.storage_args, extra)).encode()
+        ).hexdigest()
+
+    def __dask_tokenize__(self):
+        return self._fs_token
+
+    def __hash__(self):
+        return int(self._fs_token, 16)
+
+    def __eq__(self, other):
+        return isinstance(other, type(self)) and self._fs_token == other._fs_token
+
+    # --- pickle -----------------------------------------------------
+    def __reduce__(self):
+        if self.use_instance_store:
+            with _lock:
+                store = dict(self.store)
+                dirs = list(self.pseudo_dirs)
+            return (_restore_independent, (type(self), self.storage_args[0], store, dirs))
+        return (_restore_global, (type(self), self.storage_args[0]))
+
+    # --- operações --------------------------------------------------
+    def _register_parents(self, path):
+        with _lock:
+            parts = path.strip("/").split("/")[:-1]
+            for i in range(1, len(parts) + 1):
+                d = "/" + "/".join(parts[:i])
+                if d not in self.pseudo_dirs:
+                    self.pseudo_dirs.append(d)
+
+    def mkdir(self, path, create_parents=True):
+        path = _strip(path)
+        if path in self.store:
+            raise FileExistsError(path)
+        with _lock:
+            if path not in self.pseudo_dirs:
+                self.pseudo_dirs.append(path)
+        self._register_parents(path)
+
+    makedirs = mkdir
+
+    def exists(self, path):
+        path = _strip(path)
+        return path in self.store or path in self.pseudo_dirs
+
+    def isdir(self, path):
+        return _strip(path) in self.pseudo_dirs
+
+    def isfile(self, path):
+        return _strip(path) in self.store
+
+    def ls(self, path="", detail=False):
+        path = _strip(path)
+        if path in self.store:
+            return [path]
+        if path not in self.pseudo_dirs:
+            raise FileNotFoundError(path)
+        prefix = path + "/"
+        out = {p for p in list(self.store) + list(self.pseudo_dirs)
+               if p.startswith(prefix) and "/" not in p[len(prefix):] and p != path}
+        return sorted(out)
+
+    def cat(self, path):
+        path = _strip(path)
+        try:
+            return self.store[path]
+        except KeyError:
+            raise FileNotFoundError(path)
+
+    def pipe(self, path, data):
+        with self.open(path, "wb") as f:
+            f.write(data)
+
+    def open(self, path, mode="rb"):
+        path = _strip(path)
+        if mode in ("rb", "r+b"):
+            if path not in self.store:
+                raise FileNotFoundError(path)
+            f = MemoryFile(self, path, self.store[path])
+            f.writable_mode = False
+            return f
+        if mode in ("wb", "ab"):
+            if path in self.pseudo_dirs:
+                raise IsADirectoryError(path)
+            data = self.store.get(path, b"") if mode == "ab" else b""
+            f = MemoryFile(self, path, data)
+            if mode == "ab":
+                f.seek(0, 2)
+            if self._intrans:
+                f._deferred = True
+            return f
+        raise ValueError(f"modo não suportado: {mode}")
+
+    def rm(self, path):
+        path = _strip(path)
+        with _lock:
+            if path in self.store:
+                del self.store[path]
+            elif path in self.pseudo_dirs:
+                self.pseudo_dirs.remove(path)
+            else:
+                raise FileNotFoundError(path)
+
+    def rm_all(self):
+        """Apaga todos os arquivos e diretórios desta instância."""
+        self.clear()
+
+    def clear(self):
+        with _lock:
+            self.store.clear()
+            self.pseudo_dirs[:] = [""]
+
+    # --- transações -------------------------------------------------
+    @property
+    def transaction(self):
+        self._transaction = Transaction(self)
+        return self._transaction
+
+
+MemoryFileSystem = _Cached("MemoryFileSystem", (MemoryFileSystem,), dict(vars(MemoryFileSystem)))
+
+
+def _restore_global(cls, kwargs):
+    return cls(**kwargs)
+
+
+def _restore_independent(cls, kwargs, store, dirs):
+    fs = cls(use_instance_store=True, **kwargs)
+    fs.store.update(store)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+EOF
+mkdir -p /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia/memfs && cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && cat > memfs/__init__.py <<'EOF'
+from .config import conf
+from .memory import MemoryFileSystem, MemoryFile
+from .transaction import Transaction
+
+__all__ = ["conf", "MemoryFileSystem", "MemoryFile", "Transaction"]
+EOF
+cat > memfs/config.py <<'EOF'
+"""Configuração global. Ex.: conf["memory"] = {"use_instance_store": True}
+ou variável de ambiente MEMFS_MEMORY_USE_INSTANCE_STORE=1."""
+conf: dict = {}
+EOF
+cat > memfs/transaction.py <<'EOF'
+class Transaction:
+    """Agrupa arquivos; confirma ao sair sem erro, descarta com erro."""
+
+    def __init__(self, fs):
+        self.fs = fs
+        self.files = []
+
+    def __enter__(self):
+        self.fs._intrans = True
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if exc_type is None:
+                self.complete(commit=True)
+            else:
+                self.complete(commit=False)
+        finally:
+            self.fs._intrans = False
+            self.fs._transaction = None
+
+    def complete(self, commit=True):
+        files, self.files = self.files, []
+        for f in files:
+            if commit:
+                f.commit()
+            else:
+                f.discard()
+EOF
+cat > memfs/memory.py <<'EOF'
+import io
+import os
+import threading
+import uuid
+from hashlib import md5
+
+from .config import conf
+from .transaction import Transaction
+
+_lock = threading.RLock()
+
+
+def _strip(path):
+    path = str(path)
+    if path.startswith("memory://"):
+        path = path[len("memory://"):]
+    return "/" + path.strip("/") if path.strip("/") else ""
+
+
+def _truthy(v):
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes", "on")
+    return bool(v)
+
+
+def _use_instance_store_default():
+    env = os.environ.get("MEMFS_MEMORY_USE_INSTANCE_STORE")
+    if env is not None:
+        return _truthy(env)
+    return _truthy(conf.get("memory", {}).get("use_instance_store", False))
+
+
+class _Cached(type):
+    """Instâncias globais com mesmos argumentos são reaproveitadas;
+    instâncias independentes nunca são cacheadas."""
+
+    def __init__(cls, *a, **kw):
+        super().__init__(*a, **kw)
+        cls._cache = {}
+
+    def __call__(cls, *args, **kwargs):
+        independent = kwargs.get("use_instance_store")
+        if independent is None:
+            independent = _use_instance_store_default()
+        kwargs["use_instance_store"] = bool(independent)
+        if independent:
+            return super().__call__(*args, **kwargs)
+        key = (args, tuple(sorted(kwargs.items())))
+        with _lock:
+            if key not in cls._cache:
+                cls._cache[key] = super().__call__(*args, **kwargs)
+            return cls._cache[key]
+
+
+class MemoryFile(io.BytesIO):
+    """Arquivo em memória; grava no armazenamento do fs ao fechar
+    (ou ao confirmar a transação)."""
+
+    def __init__(self, fs, path, data=b""):
+        super().__init__(data)
+        self.fs = fs
+        self.path = path
+        self.created = None
+        self._deferred = False
+        self._done = False
+
+    def commit(self):
+        if self._done:
+            return
+        self._done = True
+        with _lock:
+            self.fs.store[self.path] = bytes(self.getvalue())
+        self.fs._register_parents(self.path)
+
+    def discard(self):
+        self._done = True
+
+    def close(self):
+        if self.closed:
+            return
+        if self._deferred:
+            self.fs._transaction.files.append(self)
+            self._deferred = False
+            self._pending_close = True
+        elif not self._done and self.writable_mode:
+            self.commit()
+        # em transação, mantém o buffer até commit/discard
+        if not getattr(self, "_pending_close", False):
+            super().close()
+
+    writable_mode = True
+
+
+class MemoryFileSystem:
+    __metaclass__ = None
+    # armazenamento global compartilhado
+    store: dict = {}
+    pseudo_dirs: list = [""]
+    protocol = "memory"
+
+    def __init__(self, use_instance_store=False, **kwargs):
+        self.storage_args = (kwargs,)
+        self._intrans = False
+        self._transaction = None
+        self.use_instance_store = bool(use_instance_store)
+        if self.use_instance_store:
+            # sombreia os atributos de classe
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._uid = uuid.uuid4().hex
+        else:
+            self._uid = None
+
+    # --- identidade -------------------------------------------------
+    @property
+    def _fs_token(self):
+        extra = self._uid or ""
+        return md5(
+            repr((type(self).__name__, self.storage_args, extra)).encode()
+        ).hexdigest()
+
+    def __dask_tokenize__(self):
+        return self._fs_token
+
+    def __hash__(self):
+        return int(self._fs_token, 16)
+
+    def __eq__(self, other):
+        return isinstance(other, type(self)) and self._fs_token == other._fs_token
+
+    # --- pickle -----------------------------------------------------
+    def __reduce__(self):
+        if self.use_instance_store:
+            with _lock:
+                store = dict(self.store)
+                dirs = list(self.pseudo_dirs)
+            return (_restore_independent, (type(self), self.storage_args[0], store, dirs))
+        return (_restore_global, (type(self), self.storage_args[0]))
+
+    # --- operações --------------------------------------------------
+    def _register_parents(self, path):
+        with _lock:
+            parts = path.strip("/").split("/")[:-1]
+            for i in range(1, len(parts) + 1):
+                d = "/" + "/".join(parts[:i])
+                if d not in self.pseudo_dirs:
+                    self.pseudo_dirs.append(d)
+
+    def mkdir(self, path, create_parents=True):
+        path = _strip(path)
+        if path in self.store:
+            raise FileExistsError(path)
+        with _lock:
+            if path not in self.pseudo_dirs:
+                self.pseudo_dirs.append(path)
+        self._register_parents(path)
+
+    makedirs = mkdir
+
+    def exists(self, path):
+        path = _strip(path)
+        return path in self.store or path in self.pseudo_dirs
+
+    def isdir(self, path):
+        return _strip(path) in self.pseudo_dirs
+
+    def isfile(self, path):
+        return _strip(path) in self.store
+
+    def ls(self, path="", detail=False):
+        path = _strip(path)
+        if path in self.store:
+            return [path]
+        if path not in self.pseudo_dirs:
+            raise FileNotFoundError(path)
+        prefix = path + "/"
+        out = {p for p in list(self.store) + list(self.pseudo_dirs)
+               if p.startswith(prefix) and "/" not in p[len(prefix):] and p != path}
+        return sorted(out)
+
+    def cat(self, path):
+        path = _strip(path)
+        try:
+            return self.store[path]
+        except KeyError:
+            raise FileNotFoundError(path)
+
+    def pipe(self, path, data):
+        with self.open(path, "wb") as f:
+            f.write(data)
+
+    def open(self, path, mode="rb"):
+        path = _strip(path)
+        if mode in ("rb", "r+b"):
+            if path not in self.store:
+                raise FileNotFoundError(path)
+            f = MemoryFile(self, path, self.store[path])
+            f.writable_mode = False
+            return f
+        if mode in ("wb", "ab"):
+            if path in self.pseudo_dirs:
+                raise IsADirectoryError(path)
+            data = self.store.get(path, b"") if mode == "ab" else b""
+            f = MemoryFile(self, path, data)
+            if mode == "ab":
+                f.seek(0, 2)
+            if self._intrans:
+                f._deferred = True
+            return f
+        raise ValueError(f"modo não suportado: {mode}")
+
+    def rm(self, path):
+        path = _strip(path)
+        with _lock:
+            if path in self.store:
+                del self.store[path]
+            elif path in self.pseudo_dirs:
+                self.pseudo_dirs.remove(path)
+            else:
+                raise FileNotFoundError(path)
+
+    def rm_all(self):
+        """Apaga todos os arquivos e diretórios desta instância."""
+        self.clear()
+
+    def clear(self):
+        with _lock:
+            self.store.clear()
+            self.pseudo_dirs[:] = [""]
+
+    # --- transações -------------------------------------------------
+    @property
+    def transaction(self):
+        self._transaction = Transaction(self)
+        return self._transaction
+
+
+MemoryFileSystem = _Cached("MemoryFileSystem", (MemoryFileSystem,), dict(vars(MemoryFileSystem)))
+
+
+def _restore_global(cls, kwargs):
+    return cls(**kwargs)
+
+
+def _restore_independent(cls, kwargs, store, dirs):
+    fs = cls(use_instance_store=True, **kwargs)
+    fs.store.update(store)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+EOF
+python3 - <<'EOF'
+p='memfs/memory.py'
+s=open(p).read()
+a=s.index("class MemoryFile(io.BytesIO)")
+b=s.index("class MemoryFileSystem:")
+new='''class MemoryFile(io.BytesIO):
+    """Arquivo em memória; grava no armazenamento do fs ao fechar
+    (ou, dentro de uma transação, ao confirmar)."""
+
+    def __init__(self, fs, path, data=b"", writable=True):
+        super().__init__(data)
+        self.fs = fs
+        self.path = path
+        self.writable_mode = writable
+        self._deferred = False
+        self._snapshot = None
+
+    def commit(self):
+        data = self._snapshot if self._snapshot is not None else self.getvalue()
+        with _lock:
+            self.fs.store[self.path] = bytes(data)
+        self.fs._register_parents(self.path)
+
+    def discard(self):
+        self._snapshot = None
+
+    def close(self):
+        if self.closed:
+            return
+        if self.writable_mode:
+            if self._deferred:
+                self._snapshot = self.getvalue()
+                self.fs._transaction.files.append(self)
+            else:
+                self.commit()
+        super().close()
+
+
+'''
+s=s[:a]+new+s[b:]
+s=s.replace("class MemoryFileSystem:\n    __metaclass__ = None\n","class MemoryFileSystem(metaclass=_Cached):\n")
+s=s.replace('MemoryFileSystem = _Cached("MemoryFileSystem", (MemoryFileSystem,), dict(vars(MemoryFileSystem)))\n\n\n','')
+s=s.replace('''            f = MemoryFile(self, path, self.store[path])
+            f.writable_mode = False
+            return f''','''            return MemoryFile(self, path, self.store[path], writable=False)''')
+open(p,'w').write(s)
+EOF
+cat > test_memfs.py <<'EOF'
+import pickle
+import pytest
+from memfs import MemoryFileSystem as M, conf
+
+
+@pytest.fixture(autouse=True)
+def clean():
+    M.store.clear(); M.pseudo_dirs[:] = [""]
+    conf.clear()
+    yield
+    M.store.clear(); M.pseudo_dirs[:] = [""]
+    conf.clear()
+
+
+def test_independent_empty_and_isolated():
+    a, b = M(use_instance_store=True), M(use_instance_store=True)
+    assert a.ls("") == [] and a.store == {}
+    a.pipe("/d/x", b"1")
+    assert a.exists("/d/x") and a.isdir("/d")
+    assert not b.exists("/d/x") and not M().exists("/d/x")
+    b.pipe("/y", b"2")
+    a.clear()
+    assert b.cat("/y") == b"2" and a.ls("") == []
+
+
+def test_not_equal_and_token():
+    from dask.base import tokenize
+    a, b = M(use_instance_store=True), M(use_instance_store=True)
+    assert a != b and a is not b
+    assert a._fs_token != b._fs_token
+    assert M() == M() and M() is M()
+    try:
+        assert tokenize(a) != tokenize(b)
+    except ImportError:
+        pass
+
+
+def test_pickle():
+    a = M(use_instance_store=True)
+    a.pipe("/d/x", b"1")
+    c = pickle.loads(pickle.dumps(a))
+    assert c.cat("/d/x") == b"1" and c.isdir("/d")
+    c.pipe("/z", b"3")
+    assert not a.exists("/z")
+    g = M(); g.pipe("/g", b"g")
+    g2 = pickle.loads(pickle.dumps(g))
+    assert g2.store is M.store and g2.cat("/g") == b"g"
+
+
+def test_config():
+    conf["memory"] = {"use_instance_store": True}
+    a = M()
+    a.pipe("/q", b"1")
+    assert a.use_instance_store and "/q" not in M.store
+    assert M() is not a
+
+
+def test_transaction():
+    a = M(use_instance_store=True)
+    with a.transaction:
+        a.pipe("/t", b"1")
+        assert not a.exists("/t")
+    assert a.cat("/t") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/u", b"1")
+            raise RuntimeError
+    assert not a.exists("/u") and not M.store
+EOF
+python3 -m pytest -q 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && python3 - <<'EOF'
+p='memfs/memory.py'
+s=open(p).read()
+a=s.index("class MemoryFile(io.BytesIO)")
+b=s.index("class MemoryFileSystem:")
+new='''class MemoryFile(io.BytesIO):
+    """Arquivo em memória; grava no armazenamento do fs ao fechar
+    (ou, dentro de uma transação, ao confirmar)."""
+
+    def __init__(self, fs, path, data=b"", writable=True):
+        super().__init__(data)
+        self.fs = fs
+        self.path = path
+        self.writable_mode = writable
+        self._deferred = False
+        self._snapshot = None
+
+    def commit(self):
+        data = self._snapshot if self._snapshot is not None else self.getvalue()
+        with _lock:
+            self.fs.store[self.path] = bytes(data)
+        self.fs._register_parents(self.path)
+
+    def discard(self):
+        self._snapshot = None
+
+    def close(self):
+        if self.closed:
+            return
+        if self.writable_mode:
+            if self._deferred:
+                self._snapshot = self.getvalue()
+                self.fs._transaction.files.append(self)
+            else:
+                self.commit()
+        super().close()
+
+
+'''
+s=s[:a]+new+s[b:]
+s=s.replace("class MemoryFileSystem:\n    __metaclass__ = None\n","class MemoryFileSystem(metaclass=_Cached):\n")
+s=s.replace('MemoryFileSystem = _Cached("MemoryFileSystem", (MemoryFileSystem,), dict(vars(MemoryFileSystem)))\n\n\n','')
+s=s.replace('''            f = MemoryFile(self, path, self.store[path])
+            f.writable_mode = False
+            return f''','''            return MemoryFile(self, path, self.store[path], writable=False)''')
+open(p,'w').write(s)
+EOF
+cat > test_memfs.py <<'EOF'
+import pickle
+import pytest
+from memfs import MemoryFileSystem as M, conf
+
+
+@pytest.fixture(autouse=True)
+def clean():
+    M.store.clear(); M.pseudo_dirs[:] = [""]
+    conf.clear()
+    yield
+    M.store.clear(); M.pseudo_dirs[:] = [""]
+    conf.clear()
+
+
+def test_independent_empty_and_isolated():
+    a, b = M(use_instance_store=True), M(use_instance_store=True)
+    assert a.ls("") == [] and a.store == {}
+    a.pipe("/d/x", b"1")
+    assert a.exists("/d/x") and a.isdir("/d")
+    assert not b.exists("/d/x") and not M().exists("/d/x")
+    b.pipe("/y", b"2")
+    a.clear()
+    assert b.cat("/y") == b"2" and a.ls("") == []
+
+
+def test_not_equal_and_token():
+    from dask.base import tokenize
+    a, b = M(use_instance_store=True), M(use_instance_store=True)
+    assert a != b and a is not b
+    assert a._fs_token != b._fs_token
+    assert M() == M() and M() is M()
+    try:
+        assert tokenize(a) != tokenize(b)
+    except ImportError:
+        pass
+
+
+def test_pickle():
+    a = M(use_instance_store=True)
+    a.pipe("/d/x", b"1")
+    c = pickle.loads(pickle.dumps(a))
+    assert c.cat("/d/x") == b"1" and c.isdir("/d")
+    c.pipe("/z", b"3")
+    assert not a.exists("/z")
+    g = M(); g.pipe("/g", b"g")
+    g2 = pickle.loads(pickle.dumps(g))
+    assert g2.store is M.store and g2.cat("/g") == b"g"
+
+
+def test_config():
+    conf["memory"] = {"use_instance_store": True}
+    a = M()
+    a.pipe("/q", b"1")
+    assert a.use_instance_store and "/q" not in M.store
+    assert M() is not a
+
+
+def test_transaction():
+    a = M(use_instance_store=True)
+    with a.transaction:
+        a.pipe("/t", b"1")
+        assert not a.exists("/t")
+    assert a.cat("/t") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/u", b"1")
+            raise RuntimeError
+    assert not a.exists("/u") and not M.store
+EOF
+python3 -m pytest -q 2>&1 | tail -15
+python3 - <<'EOF'
+import sys,types
+# mini pytest shim
+pt=types.ModuleType("pytest")
+import contextlib
+def fixture(**k): return lambda f:f
+@contextlib.contextmanager
+def raises(e):
+    try: yield
+    except e: return
+    raise AssertionError("no raise")
+pt.fixture=fixture; pt.raises=raises; sys.modules["pytest"]=pt
+import test_memfs as t
+t.clean.__wrapped__ if hasattr(t.clean,'__wrapped__') else None
+g=t.clean()
+for n in dir(t):
+    if n.startswith("test_"):
+        next(g,None) if False else None
+        t.M.store.clear(); t.M.pseudo_dirs[:]=[""]; t.conf.clear()
+        getattr(t,n)(); print("ok",n)
+EOF
+cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && python3 - <<'EOF'
+import sys,types
+# mini pytest shim
+pt=types.ModuleType("pytest")
+import contextlib
+def fixture(**k): return lambda f:f
+@contextlib.contextmanager
+def raises(e):
+    try: yield
+    except e: return
+    raise AssertionError("no raise")
+pt.fixture=fixture; pt.raises=raises; sys.modules["pytest"]=pt
+import test_memfs as t
+t.clean.__wrapped__ if hasattr(t.clean,'__wrapped__') else None
+g=t.clean()
+for n in dir(t):
+    if n.startswith("test_"):
+        next(g,None) if False else None
+        t.M.store.clear(); t.M.pseudo_dirs[:]=[""]; t.conf.clear()
+        getattr(t,n)(); print("ok",n)
+EOF
+python3 - <<'EOF'
+p='test_memfs.py'
+s=open(p).read()
+s=s.replace("    from dask.base import tokenize\n","").replace("    try:\n        assert tokenize","    try:\n        from dask.base import tokenize\n        assert tokenize")
+open(p,'w').write(s)
+EOF
+python3 - <<'EOF' 2>&1 | grep -v apport | head
+import sys,types,contextlib
+pt=types.ModuleType("pytest")
+pt.fixture=lambda **k:(lambda f:f)
+@contextlib.contextmanager
+def raises(e):
+    try: yield
+    except e: return
+    raise AssertionError("no raise")
+pt.raises=raises; sys.modules["pytest"]=pt
+sys.path.insert(0,".")
+import test_memfs as t
+for n in dir(t):
+    if n.startswith("test_"):
+        t.M.store.clear(); t.M.pseudo_dirs[:]=[""]; t.conf.clear()
+        getattr(t,n)(); print("ok",n)
+EOF
+cd /var/tmp/vv-execucoes/a/a-1/1/claude-code/5/copia && python3 - <<'EOF'
+p='test_memfs.py'
+s=open(p).read()
+s=s.replace("    from dask.base import tokenize\n","").replace("    try:\n        assert tokenize","    try:\n        from dask.base import tokenize\n        assert tokenize")
+open(p,'w').write(s)
+EOF
+python3 - <<'EOF' 2>&1 | grep -v apport | head
+import sys,types,contextlib
+pt=types.ModuleType("pytest")
+pt.fixture=lambda **k:(lambda f:f)
+@contextlib.contextmanager
+def raises(e):
+    try: yield
+    except e: return
+    raise AssertionError("no raise")
+pt.raises=raises; sys.modules["pytest"]=pt
+sys.path.insert(0,".")
+import test_memfs as t
+for n in dir(t):
+    if n.startswith("test_"):
+        t.M.store.clear(); t.M.pseudo_dirs[:]=[""]; t.conf.clear()
+        getattr(t,n)(); print("ok",n)
+EOF

@@ -1,0 +1,140 @@
+grep -rn "class NWItem\|class ItemHeader\|class .*Header" novelwriter | head; grep -rn "setComment\|comments\b" novelwriter --include=*.py | head -30
+grep -rn "class NWItem\|class ItemHeader\|class .*Header" novelwriter | head; grep -rn "setComment\|comments\b" novelwriter --include=*.py | head -30
+grep -rniE "comment" novelwriter/core/*.py novelwriter/formats/tokenizer.py | grep -iE "self\._?comment|\[.*\] *=" | head -30; grep -n "line-length" pyproject.toml
+grep -rniE "comment" novelwriter/core/*.py novelwriter/formats/tokenizer.py | grep -iE "self\._?comment|\[.*\] *=" | head -30; grep -n "line-length" pyproject.toml
+sed -n 270,380p novelwriter/core/indexdata.py
+sed -n 270,380p novelwriter/core/indexdata.py
+sed -n 380,420p novelwriter/core/indexdata.py
+sed -n 380,420p novelwriter/core/indexdata.py
+python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to the old one,
+        separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+git diff --stat; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check
+python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to the old one,
+        separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+git diff --stat; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check novelwriter/core/indexdata.py 2>&1 | grep -v noqa | grep -E "^[a-z-]+:" | sort | uniq -c
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check novelwriter/core/indexdata.py 2>&1 | grep -v noqa | grep -E "^[a-z-]+:" | sort | uniq -c
+grep -n "setComment\|^def test" tests/test_core/test_core_indexdata.py 2>/dev/null | head -20; ls tests/test_core | grep index
+grep -n "setComment\|^def test" tests/test_core/test_core_indexdata.py 2>/dev/null | head -20; ls tests/test_core | grep index
+sed -n 170,180p tests/test_core/test_core_indexdata.py; sed -n 255,264p tests/test_core/test_core_indexdata.py
+sed -n 170,180p tests/test_core/test_core_indexdata.py; sed -n 255,264p tests/test_core/test_core_indexdata.py
+cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, and unpack resets."""
+    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
+    head.setComment("synopsis", "", "First")
+    head.setComment("short", "", "Second")
+    head.setComment("story", "plot", "A")
+    head.setComment("note", "plot", "B")
+    head.setComment("story", "plot", "C")
+    assert head.synopsis == "First\n\nSecond"
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.plot": "A\n\nC",
+        "note.plot": "B",
+    }
+
+    head.unpackData({"summary": "Only this"})
+    assert head.comments == {"summary": "Only this"}
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -3
+cat >> tests/test_core/test_core_indexdata.py <<'E'
+
+
+@pytest.mark.core
+def testCoreIndexData_IndexHeadingCommentAppend():
+    """Test that repeated comments are appended, and unpack resets."""
+    head = IndexHeading(IndexCache(TagsIndex()), "T0001")
+    head.setComment("synopsis", "", "First")
+    head.setComment("short", "", "Second")
+    head.setComment("story", "plot", "A")
+    head.setComment("note", "plot", "B")
+    head.setComment("story", "plot", "C")
+    assert head.synopsis == "First\n\nSecond"
+    assert head.comments == {
+        "summary": "First\n\nSecond",
+        "story.plot": "A\n\nC",
+        "note.plot": "B",
+    }
+
+    head.unpackData({"summary": "Only this"})
+    assert head.comments == {"summary": "Only this"}
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -3

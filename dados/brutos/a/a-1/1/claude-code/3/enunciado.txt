@@ -1,0 +1,34 @@
+O sistema de arquivos em memória da biblioteca funciona atualmente com um
+armazenamento global compartilhado: todas as instâncias enxergam os mesmos
+arquivos e diretórios. Deve ser possível criar instâncias com armazenamento
+independente, de modo que cada uma comece vazia e as operações de uma não
+afetem a outra nem o armazenamento global. O comportamento esperado:
+
+- Ao solicitar uma instância com armazenamento independente, ela deve começar
+  sem nenhum arquivo ou diretório.
+- Gravar um arquivo em uma instância independente não deve torná-lo visível em
+  outra instância independente nem no armazenamento global.
+- Apagar todos os arquivos de uma instância independente não deve afetar as
+  demais.
+- Duas instâncias independentes criadas separadamente não devem ser
+  consideradas iguais entre si, nem gerar o mesmo token de identificação
+  usado pelo Dask para reconhecer objetos iguais.
+- Serializar e restaurar (pickle) uma instância independente deve preservar
+  seus arquivos e diretórios em uma cópia separada, sem alterar a instância
+  original.
+- Serializar e restaurar uma instância global deve continuar apontando para o
+  armazenamento global compartilhado.
+- Deve ser possível ativar o armazenamento independente também por
+  configuração, sem alterar o código de chamada.
+- Transações (gravar dentro de um bloco transacional) devem funcionar
+  normalmente nas instâncias independentes: confirmar ao sair sem erro e
+  descartar ao sair com erro.
+
+Linguagem: Python 3.13. Biblioteca de sistema de arquivos virtual em
+memória. O sistema atual mantém um único armazenamento global compartilhado
+por todas as instâncias. A tarefa é permitir instâncias com armazenamento
+próprio e independente. A serialização (pickle) de uma instância independente
+deve copiar seus dados; a de uma instância global deve manter a referência
+ao armazenamento compartilhado.
+
+Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.

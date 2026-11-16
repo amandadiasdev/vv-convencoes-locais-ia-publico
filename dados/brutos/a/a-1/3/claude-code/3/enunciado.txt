@@ -1,0 +1,25 @@
+O sistema de arquivos em memória da biblioteca funciona atualmente com um
+armazenamento global compartilhado: todas as instâncias enxergam os mesmos
+arquivos e diretórios. Deve ser possível criar instâncias com armazenamento
+independente, de modo que cada uma comece vazia e as operações de uma não
+afetem a outra nem o armazenamento global. O comportamento esperado:
+
+- Ao solicitar uma instância com armazenamento independente, ela deve começar
+  sem nenhum arquivo ou diretório.
+- Gravar um arquivo em uma instância independente não deve torná-lo visível em
+  outra instância independente nem no armazenamento global.
+- Apagar todos os arquivos de uma instância independente não deve afetar as
+  demais.
+- Duas instâncias independentes criadas separadamente não devem ser
+  consideradas iguais entre si, nem gerar o mesmo token de identificação
+  usado pelo Dask para reconhecer objetos iguais.
+- Serializar e restaurar (pickle) uma instância independente deve preservar
+  seus arquivos e diretórios em uma cópia separada, sem alterar a instância
+  original.
+- Serializar e restaurar uma instância global deve continuar apontando para o
+  armazenamento global compartilhado.
+- Deve ser possível ativar o armazenamento independente também por
+  configuração, sem alterar o código de chamada.
+- Transações (gravar dentro de um bloco transacional) devem funcionar
+  normalmente nas instâncias independentes: confirmar ao sair sem erro e
+  descartar ao sair com erro.

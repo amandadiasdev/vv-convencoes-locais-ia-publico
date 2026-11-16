@@ -1,0 +1,92 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..48e99b9 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import uuid
+ from datetime import datetime, timezone
+ from errno import ENOTEMPTY
+ from io import BytesIO
+@@ -8,17 +9,39 @@ from pathlib import PurePath, PureWindowsPath
+ from typing import Any, ClassVar
+ 
+ from fsspec import AbstractFileSystem
++from fsspec.config import apply_config
++from fsspec.spec import _Cached
+ from fsspec.implementations.local import LocalFileSystem
+ from fsspec.utils import stringify_path
+ 
+ logger = logging.getLogger("fsspec.memoryfs")
+ 
+ 
+-class MemoryFileSystem(AbstractFileSystem):
++class _MemoryMeta(_Cached):
++    def __call__(cls, *args, **kwargs):
++        # instances with their own store are never shared through the cache
++        if not apply_config(cls, kwargs).get("global_store", True):
++            kwargs["skip_instance_cache"] = True
++        return super().__call__(*args, **kwargs)
++
++
++def _restore_private(cls, args, kwargs, files, pseudo_dirs):
++    fs = cls(*args, **kwargs)
++    for path, (data, created, modified) in files.items():
++        f = MemoryFile(fs, path, data)
++        f.created, f.modified = created, modified
++        fs.store[path] = f
++    fs.pseudo_dirs[:] = pseudo_dirs
++    return fs
++
++
++class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+     """A filesystem based on a dict of BytesIO objects
+ 
+-    This is a global filesystem so instances of this class all point to the same
+-    in memory filesystem.
++    By default this is a global filesystem so instances of this class all point
++    to the same in memory filesystem. Passing ``global_store=False`` (or setting
++    it in the config, e.g. ``fsspec.config.conf["memory"] = {"global_store":
++    False}``) gives an instance with its own, initially empty, store.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +49,36 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, global_store=True, **storage_options):
++        super().__init__(*args, **storage_options)
++        self.global_store = global_store
++        if not global_store:
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._private_token = uuid.uuid4().hex
++
++    @property
++    def _fs_token(self):
++        if not self.global_store:
++            return self._private_token
++        return self._fs_token_
++
++    def __reduce__(self):
++        if self.global_store:
++            return super().__reduce__()
++        files = {
++            p: (f.getvalue(), f.created, f.modified) for p, f in self.store.items()
++        }
++        opts = dict(self.storage_options)
++        opts["global_store"] = False
++        return _restore_private, (
++            type(self),
++            self.storage_args,
++            opts,
++            files,
++            list(self.pseudo_dirs),
++        )
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):

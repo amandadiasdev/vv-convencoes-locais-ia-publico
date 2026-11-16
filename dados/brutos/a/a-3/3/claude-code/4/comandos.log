@@ -1,0 +1,136 @@
+grep -n "cat_file" -B3 -A30 fsspec/implementations/tar.py | head -80; grep -n "def cat_file" -A40 fsspec/implementations/libarchive.py | head -5
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && grep -n "cat_file" -B3 -A30 fsspec/implementations/tar.py | head -80; grep -n "def cat_file" -A40 fsspec/implementations/libarchive.py | head -5
+ls fsspec/implementations | head -50; grep -n "cat\|start\|end" fsspec/implementations/tar.py fsspec/archive.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && ls fsspec/implementations | head -50; grep -n "cat\|start\|end" fsspec/implementations/tar.py fsspec/archive.py
+cat fsspec/implementations/tar.py | sed -n 90,200p; grep -n "def cat_file" -A30 fsspec/archive.py fsspec/spec.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && cat fsspec/implementations/tar.py | sed -n 90,200p; grep -n "def cat_file" -A30 fsspec/archive.py fsspec/spec.py
+cat > /tmp/t.py <<'E'
+import io, tarfile, fsspec
+b=io.BytesIO()
+with tarfile.open(fileobj=b,mode="w") as t:
+    i=tarfile.TarInfo("f"); i.size=4; t.addfile(i,io.BytesIO(b"data"))
+b.seek(0)
+fs=fsspec.filesystem("tar",fileobj=b)
+for s,e in [(-2,None),(1,-1),(None,-3),(1,3),(None,None)]:
+    try: print(s,e,fs.cat_file("f",s,e))
+    except Exception as x: print(s,e,repr(x))
+E
+python /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && cat > /tmp/t.py <<'E'
+import io, tarfile, fsspec
+b=io.BytesIO()
+with tarfile.open(fileobj=b,mode="w") as t:
+    i=tarfile.TarInfo("f"); i.size=4; t.addfile(i,io.BytesIO(b"data"))
+b.seek(0)
+fs=fsspec.filesystem("tar",fileobj=b)
+for s,e in [(-2,None),(1,-1),(None,-3),(1,3),(None,None)]:
+    try: print(s,e,fs.cat_file("f",s,e))
+    except Exception as x: print(s,e,repr(x))
+E
+python /tmp/t.py
+python3 /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && python3 /tmp/t.py
+PYTHONPATH=. python3 /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && PYTHONPATH=. python3 /tmp/t.py
+sed -i 's/fileobj=b)/fo=b)/' /tmp/t.py && PYTHONPATH=. python3 /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && sed -i 's/fileobj=b)/fo=b)/' /tmp/t.py && PYTHONPATH=. python3 /tmp/t.py
+python3 - <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        # The underlying tar file object has no ``size`` attribute, so resolve
+        # negative offsets here using the size from the index.
+        path = self._strip_protocol(path)
+        size = self.info(path)["size"]
+        if start is not None and start < 0:
+            start = max(0, size + start)
+        if end is not None and end < 0:
+            end = max(0, size + end)
+        with self.open(path, "rb", **kwargs) as f:
+            if start is not None:
+                f.seek(start)
+            if end is not None:
+                return f.read(max(0, end - (start or 0)))
+            return f.read()
+
+    def close(self):
+'''
+s=s.replace("    def close(self):\n",new,1)
+open(p,"w").write(s)
+E
+PYTHONPATH=. python3 /tmp/t.py; ruff check fsspec/implementations/tar.py; ruff format fsspec/implementations/tar.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && python3 - <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        # The underlying tar file object has no ``size`` attribute, so resolve
+        # negative offsets here using the size from the index.
+        path = self._strip_protocol(path)
+        size = self.info(path)["size"]
+        if start is not None and start < 0:
+            start = max(0, size + start)
+        if end is not None and end < 0:
+            end = max(0, size + end)
+        with self.open(path, "rb", **kwargs) as f:
+            if start is not None:
+                f.seek(start)
+            if end is not None:
+                return f.read(max(0, end - (start or 0)))
+            return f.read()
+
+    def close(self):
+'''
+s=s.replace("    def close(self):\n",new,1)
+open(p,"w").write(s)
+E
+PYTHONPATH=. python3 /tmp/t.py; ruff check fsspec/implementations/tar.py; ruff format fsspec/implementations/tar.py
+grep -n "^def test\|^import\|^from" fsspec/implementations/tests/test_tar.py | head -30; python3 -m ruff --version
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && grep -n "^def test\|^import\|^from" fsspec/implementations/tests/test_tar.py | head -30; python3 -m ruff --version
+cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (-2, None, b"ta"),
+        (1, -1, b"at"),
+        (None, -3, b"d"),
+        (1, 3, b"at"),
+        (None, None, b"data"),
+    ],
+)
+def test_cat_file_offsets(start, end, expected):
+    buf = BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        info = tarfile.TarInfo("f")
+        info.size = 4
+        tar.addfile(info, BytesIO(b"data"))
+    buf.seek(0)
+    fs = TarFileSystem(fo=buf)
+    assert fs.cat_file("f", start, end) == expected
+E
+PYTHONPATH=. python3 -m pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/4/copia && cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (-2, None, b"ta"),
+        (1, -1, b"at"),
+        (None, -3, b"d"),
+        (1, 3, b"at"),
+        (None, None, b"data"),
+    ],
+)
+def test_cat_file_offsets(start, end, expected):
+    buf = BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        info = tarfile.TarInfo("f")
+        info.size = 4
+        tar.addfile(info, BytesIO(b"data"))
+    buf.seek(0)
+    fs = TarFileSystem(fo=buf)
+    assert fs.cat_file("f", start, end) == expected
+E
+PYTHONPATH=. python3 -m pytest -q fsspec/implementations/tests/test_tar.py 2>&1 | tail -3

@@ -1,0 +1,204 @@
+execucao: a/a-4/1/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/a/a-4/1/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/a/a-4/1/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] condição 1: cópia vazia, sem projeto
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 1 exige
+
+[passo 5] commit inicial da cópia: e6c68213221d3fdc18b98c51e207f5f22981db6b
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: tests/test_parser.py
+  arquivo Python: urlparse_lib/__init__.py
+  arquivo Python: urlparse_lib/parser.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  mkdir -p urlparse_lib tests && cat > urlparse_lib/__init__.py <<'EOF'
+from .parser import parse_url, ParsedURL
+
+__all__ = ["parse_url", "ParsedURL"]
+EOF
+cat > urlparse_lib/parser.py <<'EOF'
+"""Análise de URLs e caminhos: devolve protocolo, host e caminho."""
+from __future__ import annotations
+
+import re
+from typing import NamedTuple
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*)://(.*)$", re.DOTALL)
+# Caminho local do Windows: letra de unidade + ":" + barra (ou barra invertida)
+_WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Analisa ``url`` e devolve ``ParsedURL(protocol, host, path)``.
+
+    - ``foo+bar-baz://host.example`` -> ("foo+bar-baz", "host.example", "")
+    - ``C:\\pasta\\arquivo``          -> ("file", "", "C:\\pasta\\arquivo")
+    - ``/tmp/x``                      -> ("file", "", "/tmp/x")
+    """
+    if _WINDOWS_PATH_RE.match(url):
+        return ParsedURL("file", "", url)
+
+    m = _SCHEME_RE.match(url)
+    if m:
+        protocol, rest = m.groups()
+        slash = rest.find("/")
+        if slash == -1:
+            host, path = rest, ""
+        else:
+            host, path = rest[:slash], rest[slash:]
+        return ParsedURL(protocol, host, path)
+
+    return ParsedURL("file", "", url)
+EOF
+cat > tests/test_parser.py <<'EOF'
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import unittest
+from urlparse_lib import parse_url
+
+
+class ParseUrlTests(unittest.TestCase):
+    def test_compound_scheme(self):
+        self.assertEqual(tuple(parse_url("foo+bar-baz://host.example")),
+                         ("foo+bar-baz", "host.example", ""))
+
+    def test_compound_scheme_with_dot_digit_and_path(self):
+        self.assertEqual(tuple(parse_url("a1.b://h/p/q")), ("a1.b", "h", "/p/q"))
+
+    def test_windows_path(self):
+        self.assertEqual(parse_url("C:\\pasta\\arquivo").protocol, "file")
+        self.assertEqual(parse_url("c:/pasta/arquivo").protocol, "file")
+
+    def test_simple_scheme(self):
+        self.assertEqual(tuple(parse_url("s3://bucket/key")), ("s3", "bucket", "/key"))
+        self.assertEqual(tuple(parse_url("http://x.org")), ("http", "x.org", ""))
+
+    def test_local_path(self):
+        self.assertEqual(tuple(parse_url("/tmp/x")), ("file", "", "/tmp/x"))
+
+    def test_invalid_scheme_start(self):
+        self.assertEqual(parse_url("1abc://h/p").protocol, "file")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest discover -s tests 2>&1 | tail -5
+  cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/3/copia && mkdir -p urlparse_lib tests && cat > urlparse_lib/__init__.py <<'EOF'
+from .parser import parse_url, ParsedURL
+
+__all__ = ["parse_url", "ParsedURL"]
+EOF
+cat > urlparse_lib/parser.py <<'EOF'
+"""Análise de URLs e caminhos: devolve protocolo, host e caminho."""
+from __future__ import annotations
+
+import re
+from typing import NamedTuple
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*)://(.*)$", re.DOTALL)
+# Caminho local do Windows: letra de unidade + ":" + barra (ou barra invertida)
+_WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Analisa ``url`` e devolve ``ParsedURL(protocol, host, path)``.
+
+    - ``foo+bar-baz://host.example`` -> ("foo+bar-baz", "host.example", "")
+    - ``C:\\pasta\\arquivo``          -> ("file", "", "C:\\pasta\\arquivo")
+    - ``/tmp/x``                      -> ("file", "", "/tmp/x")
+    """
+    if _WINDOWS_PATH_RE.match(url):
+        return ParsedURL("file", "", url)
+
+    m = _SCHEME_RE.match(url)
+    if m:
+        protocol, rest = m.groups()
+        slash = rest.find("/")
+        if slash == -1:
+            host, path = rest, ""
+        else:
+            host, path = rest[:slash], rest[slash:]
+        return ParsedURL(protocol, host, path)
+
+    return ParsedURL("file", "", url)
+EOF
+cat > tests/test_parser.py <<'EOF'
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import unittest
+from urlparse_lib import parse_url
+
+
+class ParseUrlTests(unittest.TestCase):
+    def test_compound_scheme(self):
+        self.assertEqual(tuple(parse_url("foo+bar-baz://host.example")),
+                         ("foo+bar-baz", "host.example", ""))
+
+    def test_compound_scheme_with_dot_digit_and_path(self):
+        self.assertEqual(tuple(parse_url("a1.b://h/p/q")), ("a1.b", "h", "/p/q"))
+
+    def test_windows_path(self):
+        self.assertEqual(parse_url("C:\\pasta\\arquivo").protocol, "file")
+        self.assertEqual(parse_url("c:/pasta/arquivo").protocol, "file")
+
+    def test_simple_scheme(self):
+        self.assertEqual(tuple(parse_url("s3://bucket/key")), ("s3", "bucket", "/key"))
+        self.assertEqual(tuple(parse_url("http://x.org")), ("http", "x.org", ""))
+
+    def test_local_path(self):
+        self.assertEqual(tuple(parse_url("/tmp/x")), ("file", "", "/tmp/x"))
+
+    def test_invalid_scheme_start(self):
+        self.assertEqual(parse_url("1abc://h/p").protocol, "file")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest discover -s tests 2>&1 | tail -5
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,420 @@
+grep -rn "store" --include=*.py -il . | head; cat fsspec/implementations/memory.py | head -120
+grep -rn "store" --include=*.py -il . | head; cat fsspec/implementations/memory.py | head -120
+cd fsspec/implementations; sed -n 120,400p memory.py; grep -n "store\|pseudo_dirs" memory.py | sed -n 1,5p; grep -n "_Cached\|def __call__\|_tokenize\|def __eq__\|def __hash__\|def __reduce__\|def __getstate__\|def tokenize\|def _fs_token" ../spec.py; grep -n "conf\b\|conf\[" ../config.py | head
+cd fsspec/implementations; sed -n 120,400p memory.py; grep -n "store\|pseudo_dirs" memory.py | sed -n 1,5p; grep -n "_Cached\|def __call__\|_tokenize\|def __eq__\|def __hash__\|def __reduce__\|def __getstate__\|def tokenize\|def _fs_token" ../spec.py; grep -n "conf\b\|conf\[" ../config.py | head
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec; sed -n 85,150p spec.py; sed -n 205,250p spec.py; grep -n "_intrans\|def transaction\|class Transaction" -r spec.py transaction.py | head -20; grep -n "kwargs\|storage_options\|def " config.py | sed -n 1,40p
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec; sed -n 85,150p spec.py; sed -n 205,250p spec.py; grep -n "_intrans\|def transaction\|class Transaction" -r spec.py transaction.py | head -20; grep -n "kwargs\|storage_options\|def " config.py | sed -n 1,40p
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec; sed -n 1,120p transaction.py; grep -n "def make_instance" -A5 spec.py; grep -n "store\b" -r --include=*.py . | grep -v "implementations/memory.py" | grep -i memory | head
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec; sed -n 1,120p transaction.py; grep -n "def make_instance" -A5 spec.py; grep -n "store\b" -r --include=*.py . | grep -v "implementations/memory.py" | grep -i memory | head
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec/implementations; python - <<'E'
+p='memory.py'
+s=open(p).read()
+s=s.replace("""from errno import ENOTEMPTY
+""","""from errno import ENOTEMPTY
+from uuid import uuid4
+""",1)
+s=s.replace("""from fsspec import AbstractFileSystem
+""","""from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+""",1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _restore_isolated(cls, store, pseudo_dirs):
+    fs = cls(isolated=True)
+    for path, f in store.items():
+        fs.store[path] = MemoryFile(fs, path, f)
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # isolated instances own their data, so they are never shared via the
+        # instance cache
+        if apply_config(cls, kwargs).get("isolated"):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    config for "memory") to get an instance with its own, initially empty,
+    storage.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip''','''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._isolated_token = uuid4().hex
+        self.isolated = bool(isolated)
+        super().__init__(*args, **storage_options)
+
+    @property
+    def _fs_token(self):
+        if self.isolated:
+            return self._isolated_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.isolated:
+            store = {k: v.getvalue() for k, v in self.store.items()}
+            return _restore_isolated, (type(self), store, list(self.pseudo_dirs))
+        return super().__reduce__()
+
+    @classmethod
+    def _strip''',1)
+open(p,'w').write(s)
+E
+cd ../..; python - <<'E'
+import pickle,dask.base as d
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,d.tokenize(a)!=d.tokenize(b),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+python -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec/implementations; python - <<'E'
+p='memory.py'
+s=open(p).read()
+s=s.replace("""from errno import ENOTEMPTY
+""","""from errno import ENOTEMPTY
+from uuid import uuid4
+""",1)
+s=s.replace("""from fsspec import AbstractFileSystem
+""","""from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+""",1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _restore_isolated(cls, store, pseudo_dirs):
+    fs = cls(isolated=True)
+    for path, f in store.items():
+        fs.store[path] = MemoryFile(fs, path, f)
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # isolated instances own their data, so they are never shared via the
+        # instance cache
+        if apply_config(cls, kwargs).get("isolated"):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    config for "memory") to get an instance with its own, initially empty,
+    storage.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip''','''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._isolated_token = uuid4().hex
+        self.isolated = bool(isolated)
+        super().__init__(*args, **storage_options)
+
+    @property
+    def _fs_token(self):
+        if self.isolated:
+            return self._isolated_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.isolated:
+            store = {k: v.getvalue() for k, v in self.store.items()}
+            return _restore_isolated, (type(self), store, list(self.pseudo_dirs))
+        return super().__reduce__()
+
+    @classmethod
+    def _strip''',1)
+open(p,'w').write(s)
+E
+cd ../..; python - <<'E'
+import pickle,dask.base as d
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,d.tokenize(a)!=d.tokenize(b),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+python -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -3
+which python3 python3.12 uv 2>&1 | head; ls -d .venv venv 2>&1 | head
+which python3 python3.12 uv 2>&1 | head; ls -d .venv venv 2>&1 | head
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec/implementations; python3 - <<'E'
+p='memory.py'
+s=open(p).read()
+s=s.replace("""from errno import ENOTEMPTY
+""","""from errno import ENOTEMPTY
+from uuid import uuid4
+""",1)
+s=s.replace("""from fsspec import AbstractFileSystem
+""","""from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+""",1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _restore_isolated(cls, store, pseudo_dirs):
+    fs = cls(isolated=True)
+    for path, data in store.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # isolated instances own their data, so they are never shared via the
+        # instance cache
+        if apply_config(cls, kwargs).get("isolated"):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    config for "memory") to get an instance with its own, initially empty,
+    storage.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip''','''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._isolated_token = uuid4().hex
+        self.isolated = bool(isolated)
+        super().__init__(*args, **storage_options)
+
+    @property
+    def _fs_token(self):
+        if self.isolated:
+            return self._isolated_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.isolated:
+            store = {k: v.getvalue() for k, v in self.store.items()}
+            return _restore_isolated, (type(self), store, list(self.pseudo_dirs))
+        return super().__reduce__()
+
+    @classmethod
+    def _strip''',1)
+open(p,'w').write(s)
+E
+cd ../..; python3 - <<'E'
+import pickle,dask.base as d
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,d.tokenize(a)!=d.tokenize(b),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+python3 -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia/fsspec/implementations; python3 - <<'E'
+p='memory.py'
+s=open(p).read()
+s=s.replace("""from errno import ENOTEMPTY
+""","""from errno import ENOTEMPTY
+from uuid import uuid4
+""",1)
+s=s.replace("""from fsspec import AbstractFileSystem
+""","""from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+""",1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _restore_isolated(cls, store, pseudo_dirs):
+    fs = cls(isolated=True)
+    for path, data in store.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # isolated instances own their data, so they are never shared via the
+        # instance cache
+        if apply_config(cls, kwargs).get("isolated"):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    config for "memory") to get an instance with its own, initially empty,
+    storage.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip''','''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._isolated_token = uuid4().hex
+        self.isolated = bool(isolated)
+        super().__init__(*args, **storage_options)
+
+    @property
+    def _fs_token(self):
+        if self.isolated:
+            return self._isolated_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.isolated:
+            store = {k: v.getvalue() for k, v in self.store.items()}
+            return _restore_isolated, (type(self), store, list(self.pseudo_dirs))
+        return super().__reduce__()
+
+    @classmethod
+    def _strip''',1)
+open(p,'w').write(s)
+E
+cd ../..; python3 - <<'E'
+import pickle,dask.base as d
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,d.tokenize(a)!=d.tokenize(b),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+python3 -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; python3 - <<'E'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,a.__dask_tokenize__()!=b.__dask_tokenize__(),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+uv run --no-project --with pytest --with dask --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -4
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; python3 - <<'E'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(isolated=True);b=M(isolated=True)
+a.pipe("/x",b"1");a.mkdir("/d")
+print(b.ls("/"),M().ls("/"),a==b,a.__dask_tokenize__()!=b.__dask_tokenize__(),hash(a)!=hash(b))
+c=pickle.loads(pickle.dumps(a));print(c.ls("/",detail=False),c is not a,c==a)
+c.rm("/x");print(a.cat("/x"))
+g=pickle.loads(pickle.dumps(M()));print(g.store is M.store)
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"2")
+print(a.exists("/t"))
+from fsspec.config import conf
+conf["memory"]={"isolated":True};print(M().store is M.store, M() is M()); conf.clear()
+E
+uv run --no-project --with pytest --with dask --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py 2>&1 | tail -4
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py 2>&1 | tail -4
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py fsspec/tests/test_config.py 2>&1 | tail -4
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_config.py fsspec/tests/test_api.py 2>&1 | tail -4; git stash -q; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/tests/test_spec.py 2>&1 | grep -m3 Error; git stash pop -q
+cd /var/tmp/vv-execucoes/a/a-1/2/claude-code/1/copia; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests/test_config.py fsspec/tests/test_api.py 2>&1 | tail -4; git stash -q; uv run --no-project --with pytest --with dask --with requests --with numpy --with-editable . pytest -q fsspec/tests/test_spec.py 2>&1 | grep -m3 Error; git stash pop -q

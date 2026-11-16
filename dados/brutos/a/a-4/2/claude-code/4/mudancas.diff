@@ -1,0 +1,13 @@
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 9a94a4d..fc80b70 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -59,7 +59,7 @@ def infer_storage_options(
+     # Handle Windows paths including disk name in this special case
+     if (
+         re.match(r"^[a-zA-Z]:[\\/]", urlpath)
+-        or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None
++        or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\-]*://", urlpath) is None
+     ):
+         return {"protocol": "file", "path": urlpath}
+ 

@@ -1,0 +1,23 @@
+diff --git a/fsspec/implementations/tar.py b/fsspec/implementations/tar.py
+index 7f81831..ea25634 100644
+--- a/fsspec/implementations/tar.py
++++ b/fsspec/implementations/tar.py
+@@ -130,6 +130,18 @@ class TarFileSystem(AbstractArchiveFileSystem):
+             raise ValueError("Can only handle regular files")
+         return self.tar.extractfile(orig_name)
+ 
++    def cat_file(self, path, start=None, end=None, **kwargs):
++        path = self._strip_protocol(path)
++        path = re.sub("/+", "/", path)
++        try:
++            size = self.index[path][0]["size"]
++        except KeyError as exc:
++            raise FileNotFoundError(path) from exc
++        start, end, _ = slice(start, end).indices(size)
++        with self.open(path, "rb", **kwargs) as f:
++            f.seek(start)
++            return f.read(max(0, end - start))
++
+     def close(self):
+         """Commits any write changes to the file. Done on ``del`` too."""
+         self.tar.close()

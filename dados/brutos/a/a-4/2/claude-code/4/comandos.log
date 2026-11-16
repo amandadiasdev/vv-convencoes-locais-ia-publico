@@ -1,0 +1,30 @@
+grep -rnE '://' --include=* . -I --exclude-dir=.git --exclude-dir=node_modules -l | head -30
+grep -rnE '://' --include=* . -I --exclude-dir=.git --exclude-dir=node_modules -l | head -30
+grep -rIn '://' . --exclude-dir=.git --exclude-dir=node_modules | grep -iE 'match|regex|re\.|split|indexOf|find' | head -30
+grep -rIn '://' . --exclude-dir=.git --exclude-dir=node_modules | grep -iE 'match|regex|re\.|split|indexOf|find' | head -30
+sed -n 395,470p fsspec/utils.py; sed -n 50,70p fsspec/utils.py; sed -n 555,600p fsspec/core.py
+sed -n 395,470p fsspec/utils.py; sed -n 50,70p fsspec/utils.py; sed -n 555,600p fsspec/core.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,64p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,64p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+cd /tmp && rm -rf t && mkdir t && cp -r /var/tmp/vv-execucoes/a/a-4/2/claude-code/4/copia/fsspec t/ && echo '__version__="0"' > t/fsspec/_version.py && cd t && python3 -I -c "
+import sys; sys.path.insert(0,'/tmp/t')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))" 2>&1 | tail -5
+cd /tmp && rm -rf t && mkdir t && cp -r /var/tmp/vv-execucoes/a/a-4/2/claude-code/4/copia/fsspec t/ && echo '__version__="0"' > t/fsspec/_version.py && cd t && python3 -I -c "
+import sys; sys.path.insert(0,'/tmp/t')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))" 2>&1 | tail -5

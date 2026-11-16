@@ -1,0 +1,60 @@
+diff --git a/fsspec/implementations/dirfs.py b/fsspec/implementations/dirfs.py
+index 51a784f..bdcea8a 100644
+--- a/fsspec/implementations/dirfs.py
++++ b/fsspec/implementations/dirfs.py
+@@ -421,6 +421,17 @@ class DirFileSystem(AsyncFileSystem, ChainedFileSystem):
+     def sign(self, path, *args, **kwargs):
+         return self.fs.sign(self._join(path), *args, **kwargs)
+ 
++    def invalidate_cache(self, path=None):
++        if path is None:
++            return self.fs.invalidate_cache(self.path or None)
++        return self.fs.invalidate_cache(self._join(path))
++
++    def ukey(self, path):
++        return self.fs.ukey(self._join(path))
++
++    def checksum(self, path):
++        return self.fs.checksum(self._join(path))
++
+     def __repr__(self):
+         return f"{self.__class__.__qualname__}(path='{self.path}', fs={self.fs})"
+ 
+diff --git a/fsspec/implementations/tests/test_dirfs.py b/fsspec/implementations/tests/test_dirfs.py
+index 7278156..53dfbd2 100644
+--- a/fsspec/implementations/tests/test_dirfs.py
++++ b/fsspec/implementations/tests/test_dirfs.py
+@@ -691,6 +691,33 @@ def test_sign(mocker, dirfs):
+     dirfs.fs.sign.assert_called_once_with(f"{PATH}/file", *ARGS, **KWARGS)
+ 
+ 
++def test_invalidate_cache(dirfs):
++    dirfs.invalidate_cache("file")
++    dirfs.fs.invalidate_cache.assert_called_once_with(f"{PATH}/file")
++
++
++def test_invalidate_cache_no_path(dirfs):
++    dirfs.invalidate_cache()
++    dirfs.fs.invalidate_cache.assert_called_once_with(PATH)
++
++
++def test_invalidate_cache_no_path_empty_root(make_dirfs, fs):
++    make_dirfs(fs).__class__("", fs).invalidate_cache()
++    fs.invalidate_cache.assert_called_once_with(None)
++
++
++def test_ukey(mocker, dirfs):
++    dirfs.fs.ukey = mocker.Mock(return_value="key")
++    assert dirfs.ukey("file") == "key"
++    dirfs.fs.ukey.assert_called_once_with(f"{PATH}/file")
++
++
++def test_checksum(mocker, dirfs):
++    dirfs.fs.checksum = mocker.Mock(return_value="sum")
++    assert dirfs.checksum("file") == "sum"
++    dirfs.fs.checksum.assert_called_once_with(f"{PATH}/file")
++
++
+ @pytest.mark.asyncio
+ async def test_open_async(mocker, adirfs):
+     adirfs.fs.open_async = mocker.AsyncMock()

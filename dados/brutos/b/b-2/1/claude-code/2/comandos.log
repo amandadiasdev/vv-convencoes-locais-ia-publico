@@ -1,0 +1,16 @@
+python -m pytest -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/2/copia && python -m pytest -q 2>&1 | tail -5
+(python3 -m pytest -q 2>&1 || python3 -m unittest -v 2>&1) | tail -8
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/2/copia && (python3 -m pytest -q 2>&1 || python3 -m unittest -v 2>&1) | tail -8
+python3 -c "
+import test_manuscrito as t
+n=0
+for k,v in vars(t).items():
+    if k.startswith('test_'): v(); n+=1
+print(n,'ok')"
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/2/copia && python3 -c "
+import test_manuscrito as t
+n=0
+for k,v in vars(t).items():
+    if k.startswith('test_'): v(); n+=1
+print(n,'ok')"

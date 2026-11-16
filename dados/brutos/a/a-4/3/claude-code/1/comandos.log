@@ -1,0 +1,38 @@
+grep -n "def split_protocol" -B3 -A25 fsspec/core.py; grep -n "_unstrip_protocol\|def infer_storage_options" -A60 fsspec/utils.py | head -120
+grep -n "def split_protocol" -B3 -A25 fsspec/core.py; grep -n "_unstrip_protocol\|def infer_storage_options" -A60 fsspec/utils.py | head -120
+sed -n 84,115p fsspec/utils.py
+sed -n 84,115p fsspec/utils.py
+python - <<'E'
+import re
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None''')
+open(p,"w").write(s)
+E
+git diff --stat; grep -n "def test_infer_options\|^def test_infer" fsspec/tests/test_utils.py | head
+python - <<'E'
+import re
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None''')
+open(p,"w").write(s)
+E
+git diff --stat; grep -n "def test_infer_options\|^def test_infer" fsspec/tests/test_utils.py | head
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; ruff check fsspec/utils.py fsspec/tests/test_utils.py; ruff format fsspec/utils.py fsspec/tests/test_utils.py
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/1/copia && python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; ruff check fsspec/utils.py fsspec/tests/test_utils.py; ruff format fsspec/utils.py fsspec/tests/test_utils.py
+ls -d .venv venv 2>/dev/null; which -a pytest ruff uv pipx 2>/dev/null; python3 -I -c "
+import re
+r=r'^[a-zA-Z][a-zA-Z0-9+.\-]*://'
+for u in ['foo+bar-baz://host.example','s3://b/k','C:\\\\pasta\\\\arquivo','/tmp/x']:
+    print(u, bool(re.match(r,u)))
+"
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/1/copia && ls -d .venv venv 2>/dev/null; which -a pytest ruff uv pipx 2>/dev/null; python3 -I -c "
+import re
+r=r'^[a-zA-Z][a-zA-Z0-9+.\-]*://'
+for u in ['foo+bar-baz://host.example','s3://b/k','C:\\\\pasta\\\\arquivo','/tmp/x']:
+    print(u, bool(re.match(r,u)))
+"
+uv run --no-project --with pytest --with ruff --with-editable . sh -c "pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; ruff check fsspec/utils.py fsspec/tests/test_utils.py; ruff format fsspec/utils.py fsspec/tests/test_utils.py" 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/1/copia && uv run --no-project --with pytest --with ruff --with-editable . sh -c "pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; ruff check fsspec/utils.py fsspec/tests/test_utils.py; ruff format fsspec/utils.py fsspec/tests/test_utils.py" 2>&1 | tail -15
+uv run --no-project --with pytest --with requests --with-editable . pytest fsspec/tests/test_utils.py fsspec/tests/test_core.py -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/a/a-4/3/claude-code/1/copia && uv run --no-project --with pytest --with requests --with-editable . pytest fsspec/tests/test_utils.py fsspec/tests/test_core.py -q 2>&1 | tail -5

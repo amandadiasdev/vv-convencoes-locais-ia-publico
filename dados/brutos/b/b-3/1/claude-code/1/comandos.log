@@ -1,0 +1,244 @@
+ls -la
+ls -la
+cat > arvore.py <<'EOF'
+"""Árvore de documentos e pastas com identificadores únicos."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Hashable, Iterable, Optional
+
+
+@dataclass
+class No:
+    chave: Hashable
+    valor: Any = None
+    pai: Optional["No"] = field(default=None, repr=False)
+    filhos: dict = field(default_factory=dict, repr=False)
+
+
+class Arvore:
+    """Índice por chave + estrutura hierárquica; chaves são únicas."""
+
+    def __init__(self) -> None:
+        self._indice: dict[Hashable, No] = {}
+        self._raizes: dict[Hashable, No] = {}
+
+    def __contains__(self, chave: Hashable) -> bool:
+        return chave in self._indice
+
+    def __len__(self) -> int:
+        return len(self._indice)
+
+    def obter(self, chave: Hashable) -> Optional[No]:
+        return self._indice.get(chave)
+
+    def inserir(self, chave: Hashable, valor: Any = None,
+                pai: Optional[Hashable] = None) -> bool:
+        """Insere um item. Retorna False (sem alterar a árvore) se a chave
+        já existe ou se o pai informado não existe."""
+        if chave in self._indice:
+            return False
+        no_pai = None
+        if pai is not None:
+            no_pai = self._indice.get(pai)
+            if no_pai is None:
+                return False
+        no = No(chave, valor, no_pai)
+        (no_pai.filhos if no_pai else self._raizes)[chave] = no
+        self._indice[chave] = no
+        return True
+
+    def carregar(self, itens: Iterable[tuple]) -> int:
+        """Carrega vários itens (chave, valor[, pai]); descarta os de chave
+        repetida e continua. Retorna quantos foram inseridos."""
+        inseridos = 0
+        for item in itens:
+            if self.inserir(*item):
+                inseridos += 1
+        return inseridos
+
+    def remover(self, chave: Hashable) -> bool:
+        """Remove o item e todos os descendentes, em qualquer nível."""
+        no = self._indice.get(chave)
+        if no is None:
+            return False
+        (no.pai.filhos if no.pai else self._raizes).pop(chave, None)
+        pilha = [no]  # iterativo: sem limite de recursão em árvores profundas
+        while pilha:
+            atual = pilha.pop()
+            self._indice.pop(atual.chave, None)
+            pilha.extend(atual.filhos.values())
+            atual.filhos.clear()
+            atual.pai = None
+        return True
+EOF
+cat > test_arvore.py <<'EOF'
+from arvore import Arvore
+
+
+def test_duplicada_recusada():
+    a = Arvore()
+    assert a.inserir("a", 1) is True
+    assert a.inserir("a", 2) is False
+    assert a.obter("a").valor == 1 and len(a) == 1
+
+
+def test_duplicada_em_outro_pai_recusada():
+    a = Arvore()
+    a.inserir("p"); a.inserir("q"); a.inserir("x", pai="p")
+    assert a.inserir("x", pai="q") is False
+    assert not a.obter("q").filhos
+
+
+def test_carga_descarta_repetidas():
+    a = Arvore()
+    a.inserir("a", 1)
+    n = a.carregar([("a", 9), ("b", 2), ("b", 3), ("c", 4, "b")])
+    assert n == 2 and a.obter("a").valor == 1 and a.obter("b").valor == 2
+    assert "c" in a
+
+
+def test_remover_descendentes():
+    a = Arvore()
+    a.carregar([("r", 0), ("p", 0, "r"), ("d", 0, "p"), ("e", 0, "d"), ("o", 0)])
+    assert a.remover("p")
+    assert all(k not in a for k in ("p", "d", "e"))
+    assert "r" in a and "o" in a and not a.obter("r").filhos
+    assert a.inserir("d")  # chave liberada
+
+
+def test_remover_profundo():
+    a = Arvore()
+    a.inserir(0)
+    for i in range(1, 5000):
+        a.inserir(i, pai=i - 1)
+    a.remover(0)
+    assert len(a) == 0
+EOF
+python3 -I -m pytest -q 2>&1 | tail -3 || python3 -c "import test_arvore as t;[getattr(t,n)() for n in dir(t) if n.startswith('test_')];print('ok')"
+cat > arvore.py <<'EOF'
+"""Árvore de documentos e pastas com identificadores únicos."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Hashable, Iterable, Optional
+
+
+@dataclass
+class No:
+    chave: Hashable
+    valor: Any = None
+    pai: Optional["No"] = field(default=None, repr=False)
+    filhos: dict = field(default_factory=dict, repr=False)
+
+
+class Arvore:
+    """Índice por chave + estrutura hierárquica; chaves são únicas."""
+
+    def __init__(self) -> None:
+        self._indice: dict[Hashable, No] = {}
+        self._raizes: dict[Hashable, No] = {}
+
+    def __contains__(self, chave: Hashable) -> bool:
+        return chave in self._indice
+
+    def __len__(self) -> int:
+        return len(self._indice)
+
+    def obter(self, chave: Hashable) -> Optional[No]:
+        return self._indice.get(chave)
+
+    def inserir(self, chave: Hashable, valor: Any = None,
+                pai: Optional[Hashable] = None) -> bool:
+        """Insere um item. Retorna False (sem alterar a árvore) se a chave
+        já existe ou se o pai informado não existe."""
+        if chave in self._indice:
+            return False
+        no_pai = None
+        if pai is not None:
+            no_pai = self._indice.get(pai)
+            if no_pai is None:
+                return False
+        no = No(chave, valor, no_pai)
+        (no_pai.filhos if no_pai else self._raizes)[chave] = no
+        self._indice[chave] = no
+        return True
+
+    def carregar(self, itens: Iterable[tuple]) -> int:
+        """Carrega vários itens (chave, valor[, pai]); descarta os de chave
+        repetida e continua. Retorna quantos foram inseridos."""
+        inseridos = 0
+        for item in itens:
+            if self.inserir(*item):
+                inseridos += 1
+        return inseridos
+
+    def remover(self, chave: Hashable) -> bool:
+        """Remove o item e todos os descendentes, em qualquer nível."""
+        no = self._indice.get(chave)
+        if no is None:
+            return False
+        (no.pai.filhos if no.pai else self._raizes).pop(chave, None)
+        pilha = [no]  # iterativo: sem limite de recursão em árvores profundas
+        while pilha:
+            atual = pilha.pop()
+            self._indice.pop(atual.chave, None)
+            pilha.extend(atual.filhos.values())
+            atual.filhos.clear()
+            atual.pai = None
+        return True
+EOF
+cat > test_arvore.py <<'EOF'
+from arvore import Arvore
+
+
+def test_duplicada_recusada():
+    a = Arvore()
+    assert a.inserir("a", 1) is True
+    assert a.inserir("a", 2) is False
+    assert a.obter("a").valor == 1 and len(a) == 1
+
+
+def test_duplicada_em_outro_pai_recusada():
+    a = Arvore()
+    a.inserir("p"); a.inserir("q"); a.inserir("x", pai="p")
+    assert a.inserir("x", pai="q") is False
+    assert not a.obter("q").filhos
+
+
+def test_carga_descarta_repetidas():
+    a = Arvore()
+    a.inserir("a", 1)
+    n = a.carregar([("a", 9), ("b", 2), ("b", 3), ("c", 4, "b")])
+    assert n == 2 and a.obter("a").valor == 1 and a.obter("b").valor == 2
+    assert "c" in a
+
+
+def test_remover_descendentes():
+    a = Arvore()
+    a.carregar([("r", 0), ("p", 0, "r"), ("d", 0, "p"), ("e", 0, "d"), ("o", 0)])
+    assert a.remover("p")
+    assert all(k not in a for k in ("p", "d", "e"))
+    assert "r" in a and "o" in a and not a.obter("r").filhos
+    assert a.inserir("d")  # chave liberada
+
+
+def test_remover_profundo():
+    a = Arvore()
+    a.inserir(0)
+    for i in range(1, 5000):
+        a.inserir(i, pai=i - 1)
+    a.remover(0)
+    assert len(a) == 0
+EOF
+python3 -I -m pytest -q 2>&1 | tail -3 || python3 -c "import test_arvore as t;[getattr(t,n)() for n in dir(t) if n.startswith('test_')];print('ok')"
+python3 -I -c "
+import sys; sys.path.insert(0,'.')
+import test_arvore as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"
+python3 -I -c "
+import sys; sys.path.insert(0,'.')
+import test_arvore as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"

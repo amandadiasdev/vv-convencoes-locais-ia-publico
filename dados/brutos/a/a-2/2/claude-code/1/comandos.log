@@ -1,0 +1,112 @@
+grep -ril "subfs\|SubFS\|sub_fs\|BasePathFS\|chroot" --include=* . 2>/dev/null | grep -v "^./.git/" | head -20
+grep -ril "subfs\|SubFS\|sub_fs\|BasePathFS\|chroot" --include=* . 2>/dev/null | grep -v "^./.git/" | head -20
+grep -rIl -i "subdir\|sub_dir\|chroot\|basepath" . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target | head -20
+grep -rIl -i "subdir\|sub_dir\|chroot\|basepath" . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=target | head -20
+cat fsspec/implementations/dirfs.py
+cat fsspec/implementations/dirfs.py
+python - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            path = self.path or None
+        else:
+            path = self._join(path)
+        return self.fs.invalidate_cache(path)
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f','x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"
+python - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            path = self.path or None
+        else:
+            path = self._join(path)
+        return self.fs.invalidate_cache(path)
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f','x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"
+python3 - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            path = self.path or None
+        else:
+            path = self._join(path)
+        return self.fs.invalidate_cache(path)
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python3 -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f','x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"
+cd /var/tmp/vv-execucoes/a/a-2/2/claude-code/1/copia && python3 - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            path = self.path or None
+        else:
+            path = self._join(path)
+        return self.fs.invalidate_cache(path)
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python3 -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f','x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"
+grep -n "invalidate_cache\|def ukey\|def checksum" fsspec/implementations/dirfs.py; python3 -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f',b'x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"
+cd /var/tmp/vv-execucoes/a/a-2/2/claude-code/1/copia && grep -n "invalidate_cache\|def ukey\|def checksum" fsspec/implementations/dirfs.py; python3 -c "
+from fsspec.implementations.dirfs import DirFileSystem as D
+from fsspec.implementations.memory import MemoryFileSystem as M
+m=M();m.pipe('/a/f',b'x');d=D('/a',m)
+print(d.ukey('f')==m.ukey('/a/f'),d.checksum('f')==m.checksum('/a/f'));d.invalidate_cache();d.invalidate_cache('f')"

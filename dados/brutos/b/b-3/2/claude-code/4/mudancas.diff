@@ -1,0 +1,54 @@
+diff --git a/novelwriter/core/tree.py b/novelwriter/core/tree.py
+index 2d20bff..2ef59ac 100644
+--- a/novelwriter/core/tree.py
++++ b/novelwriter/core/tree.py
+@@ -143,7 +143,12 @@ class NWTree:
+         del oldModel
+ 
+     def add(self, item: NWItem, pos: int = -1) -> bool:
+-        """Add a project item into the project tree."""
++        """Add a project item into the project tree. Returns False if
++        the handle already exists or the item cannot be placed.
++        """
++        if item.itemHandle in self._items or item.itemHandle in self._nodes:
++            logger.error("Duplicate item handle '%s'", item.itemHandle)
++            return False
+         if pHandle := item.itemParent:
+             if parent := self._nodes.get(pHandle):
+                 node = ProjectNode(item)
+@@ -170,10 +175,13 @@ class NWTree:
+         """Remove an item from the project tree."""
+         if (node := self._nodes.get(tHandle)) and tHandle in self._items:
+             index = self._model.indexFromNode(node)
++            handles = [n.item.itemHandle for n in node.allChildren()]
+             if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                 self._itemChange(node.item, nwChange.DELETE)
+-                del self._nodes[tHandle]
+-                del self._items[tHandle]
++                for handle in [tHandle, *handles]:
++                    self._nodes.pop(handle, None)
++                    self._items.pop(handle, None)
++                self._docs = []
+                 return True
+         return False
+ 
+@@ -251,6 +259,9 @@ class NWTree:
+         for item in data:
+             nwItem = NWItem(self._project, "")
+             if nwItem.unpack(item):
++                if nwItem.itemHandle in items:
++                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
++                    continue
+                 items[nwItem.itemHandle] = nwItem
+ 
+         later = items
+@@ -531,6 +542,9 @@ class NWTree:
+         """
+         remains: dict[str, NWItem] = {}
+         for handle, item in items.items():
++            if handle in self._nodes:
++                logger.warning("Skipping duplicate item '%s'", handle)
++                continue
+             if pHandle := item.itemParent:
+                 if parent := self._nodes.get(pHandle):
+                     node = ProjectNode(item)

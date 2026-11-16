@@ -1,0 +1,82 @@
+grep -n "def split_protocol" -B3 -A25 fsspec/core.py; grep -n "def _un_chain\|://" fsspec/core.py | head -30
+grep -n "def split_protocol" -B3 -A25 fsspec/core.py; grep -n "def _un_chain\|://" fsspec/core.py | head -30
+grep -rn "urlparse\|\"file\"" fsspec --include=*.py | grep -v tests | head -20
+grep -rn "urlparse\|\"file\"" fsspec --include=*.py | grep -v tests | head -20
+grep -rn --include=*.py "urlparse\|def .*parse.*url\|def infer_storage" fsspec | grep -v tests | head -20
+grep -rn --include=*.py "urlparse\|def .*parse.*url\|def infer_storage" fsspec | grep -v tests | head -20
+grep -rn "urlsplit\|def infer_storage_options" fsspec/*.py
+grep -rn "urlsplit\|def infer_storage_options" fsspec/*.py
+sed -n 25,120p fsspec/utils.py
+sed -n 25,120p fsspec/utils.py
+python - <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None''')
+open(p,"w").write(s)
+EOF
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3
+python - <<'EOF'
+p="fsspec/utils.py"
+s=open(p).read()
+s=s.replace('''or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None''','''or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None''')
+open(p,"w").write(s)
+EOF
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+grep -n "infer_storage_options" fsspec/tests/test_utils.py | head -3
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py
+git diff --stat; which python3 pytest ruff; sed -n 160,175p fsspec/tests/test_utils.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py
+git diff --stat; which python3 pytest ruff; sed -n 160,175p fsspec/tests/test_utils.py
+cat >> fsspec/tests/test_utils.py <<'EOF'
+
+
+def test_infer_options_compound_protocol():
+    so = infer_storage_options("foo+bar-baz://host.example")
+    assert so["protocol"] == "foo+bar-baz"
+    assert so["host"] == "host.example"
+    assert so["path"] == ""
+
+    so = infer_storage_options("C:\\pasta\\arquivo")
+    assert so["protocol"] == "file"
+EOF
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; python3 -m ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3
+cat >> fsspec/tests/test_utils.py <<'EOF'
+
+
+def test_infer_options_compound_protocol():
+    so = infer_storage_options("foo+bar-baz://host.example")
+    assert so["protocol"] == "foo+bar-baz"
+    assert so["host"] == "host.example"
+    assert so["path"] == ""
+
+    so = infer_storage_options("C:\\pasta\\arquivo")
+    assert so["protocol"] == "file"
+EOF
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -5; python3 -m ruff check fsspec/utils.py fsspec/tests/test_utils.py 2>&1 | tail -3
+python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python3 -I -c "
+import sys;sys.path.insert(0,'.')
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python3 -I -c "
+import re
+from urllib.parse import urlsplit
+r=r'^[a-zA-Z][a-zA-Z0-9+.-]*://'
+for u in ['foo+bar-baz://host.example','C:\\\\pasta\\\\arquivo','s3://b/k','/x']:
+    print(u,bool(re.match(r'^[a-zA-Z]:[\\\\/]',u)),bool(re.match(r,u)))
+p=urlsplit('foo+bar-baz://host.example');print(p.scheme,p.netloc,repr(p.path))"
+python3 -I -c "
+import re
+from urllib.parse import urlsplit
+r=r'^[a-zA-Z][a-zA-Z0-9+.-]*://'
+for u in ['foo+bar-baz://host.example','C:\\\\pasta\\\\arquivo','s3://b/k','/x']:
+    print(u,bool(re.match(r'^[a-zA-Z]:[\\\\/]',u)),bool(re.match(r,u)))
+p=urlsplit('foo+bar-baz://host.example');print(p.scheme,p.netloc,repr(p.path))"

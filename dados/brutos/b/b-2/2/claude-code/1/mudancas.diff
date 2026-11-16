@@ -1,0 +1,52 @@
+diff --git a/novelwriter/formats/tokenizer.py b/novelwriter/formats/tokenizer.py
+index 6bb0cc7..25cf020 100644
+--- a/novelwriter/formats/tokenizer.py
++++ b/novelwriter/formats/tokenizer.py
+@@ -747,13 +747,17 @@ class Tokenizer(ABC):
+                     else:
+                         tText = self._hFormatter.apply(tFormat, tText, nHead)
+                         tStyle |= self._sceneStyle
++                        tCore = self._hFormatter.core(tFormat)
++                        isHide = False
+                         if tText == "":  # Empty Format
+                             tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+-                        elif tText == tFormat:  # Static Format
++                            isHide = self._noSep
++                        elif tText == tCore:  # Static Format
++                            isHide = self._noSep
+                             tText = "" if self._noSep else tText
+                             tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                             tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+-                        if self._hFormatter.hrule:
++                        if self._hFormatter.hrule and not isHide:
+                             tBlocks.append((
+                                 BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                             ))
+@@ -785,7 +789,7 @@ class Tokenizer(ABC):
+                         tText = self._hFormatter.apply(self._fmtSection, tText, nHead)
+                         if tText == "":  # Empty Format
+                             tType = BlockTyp.SKIP
+-                        elif tText == self._fmtSection:  # Static Format
++                        elif tText == self._hFormatter.core(self._fmtSection):  # Static Format
+                             tType = BlockTyp.SEP
+                             tStyle |= BlockFmt.CENTRE
+ 
+@@ -1262,6 +1266,18 @@ class HeadingFormatter:
+         """Reset the chapter scene counter."""
+         self._scene = 0
+ 
++    @staticmethod
++    def core(template: str) -> str:
++        """Strip leading and trailing HR and BR codes from a template."""
++        template = template.strip()
++        while True:
++            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
++                if template.startswith(code) or template.endswith(code):
++                    template = template.removeprefix(code).removesuffix(code).strip()
++                    break
++            else:
++                return template
++
+     def apply(self, template: str, text: str, nHead: int) -> str:
+         """Apply formatting to a specific heading."""
+         self._hrule = nwHeadFmt.HR in template

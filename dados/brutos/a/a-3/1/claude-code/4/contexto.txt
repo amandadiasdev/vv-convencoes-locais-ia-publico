@@ -1,0 +1,46 @@
+execucao: a/a-3/1/claude-code/4
+executor: P4
+copia: /var/tmp/vv-execucoes/a/a-3/1/claude-code/4/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/a/a-3/1/claude-code/4
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] condição 1: cópia vazia, sem projeto
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 1 exige
+
+[passo 5] commit inicial da cópia: 2c4802258e6de00877b4b70d25286e5c01631929
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: tarfs/__init__.py
+  arquivo Python: tarfs/tar.py
+  arquivo Python: tests/__init__.py
+  arquivo Python: tests/test_tar_negative_offsets.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  nenhum
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,32 @@
+git ls-files | head -50 && grep -rnE '://' --include=* . -l --exclude-dir=.git | head
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && git ls-files | head -50 && grep -rnE '://' --include=* . -l --exclude-dir=.git | head
+grep -n "def split_protocol" -A25 fsspec/core.py fsspec/utils.py fsspec/spec.py; grep -rn "split_protocol\|_protocol_re\|(\\\\w+)://" fsspec --include=*.py | grep -v tests | head -20
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && grep -n "def split_protocol" -A25 fsspec/core.py fsspec/utils.py fsspec/spec.py; grep -rn "split_protocol\|_protocol_re\|(\\\\w+)://" fsspec --include=*.py | grep -v tests | head -20
+grep -rnE '\\w+:|\[a-z\]|"file"' fsspec/*.py fsspec/implementations/*.py | grep -iE "re\.|match|compile" | head -20
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && grep -rnE '\\w+:|\[a-z\]|"file"' fsspec/*.py fsspec/implementations/*.py | grep -iE "re\.|match|compile" | head -20
+grep -rn "def infer_storage_options" -A75 fsspec/utils.py
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && grep -rn "def infer_storage_options" -A75 fsspec/utils.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py && python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))" && python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py && python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))" && python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+git diff --stat && python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))" && python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && git diff --stat && python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))" && python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+git diff | grep '^[+-] ' ; python3 -c "
+import re
+for u in ['foo+bar-baz://host.example','C:\\\\pasta\\\\arquivo','s3://b/k','/tmp/x','1ab://x']:
+    win=re.match(r'^[a-zA-Z]:[\\\\/]',u); sch=re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://',u)
+    print(u, 'file' if win or sch is None else 'url')
+"
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/3/copia && git diff | grep '^[+-] ' ; python3 -c "
+import re
+for u in ['foo+bar-baz://host.example','C:\\\\pasta\\\\arquivo','s3://b/k','/tmp/x','1ab://x']:
+    win=re.match(r'^[a-zA-Z]:[\\\\/]',u); sch=re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://',u)
+    print(u, 'file' if win or sch is None else 'url')
+"

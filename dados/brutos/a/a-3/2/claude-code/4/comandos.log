@@ -1,0 +1,116 @@
+grep -rli tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+grep -rli tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+git ls-files | grep -i tar; git ls-files | head -50
+git ls-files | grep -i tar; git ls-files | head -50
+cat fsspec/implementations/tar.py | sed -n 1,200p; grep -n "def cat_file" -A40 fsspec/archive.py
+cat fsspec/implementations/tar.py | sed -n 1,200p; grep -n "def cat_file" -A40 fsspec/archive.py
+grep -n "def cat_file" -B3 -A30 fsspec/spec.py; grep -n "cat_file\|def " fsspec/archive.py
+grep -n "def cat_file" -B3 -A30 fsspec/spec.py; grep -n "cat_file\|def " fsspec/archive.py
+python - <<'E'
+p='fsspec/implementations/tar.py'
+s=open(p).read()
+s=s.replace('''    def close(self):
+        """Commits''','''    def cat_file(self, path, start=None, end=None, **kwargs):
+        path = self._strip_protocol(path)
+        path = re.sub("/+", "/", path)
+        try:
+            size = self.index[path][0]["size"]
+        except KeyError as exc:
+            raise FileNotFoundError(path) from exc
+        start, end, _ = slice(start, end).indices(size)
+        with self.open(path, "rb", **kwargs) as f:
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+        """Commits''',1)
+open(p,'w').write(s)
+E
+cat > /tmp/t.py <<'E'
+import tarfile,io,fsspec
+b=io.BytesIO()
+with tarfile.open(fileobj=b,mode="w") as t:
+    i=tarfile.TarInfo("a");i.size=4;t.addfile(i,io.BytesIO(b"data"))
+b.seek(0)
+fs=fsspec.filesystem("tar",fo=b)
+for a in [(-2,None),(1,-1),(None,-3),(0,None),(2,100),(-10,None)]:
+    print(a,fs.cat_file("a",*a))
+E
+python /tmp/t.py; python -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+python - <<'E'
+p='fsspec/implementations/tar.py'
+s=open(p).read()
+s=s.replace('''    def close(self):
+        """Commits''','''    def cat_file(self, path, start=None, end=None, **kwargs):
+        path = self._strip_protocol(path)
+        path = re.sub("/+", "/", path)
+        try:
+            size = self.index[path][0]["size"]
+        except KeyError as exc:
+            raise FileNotFoundError(path) from exc
+        start, end, _ = slice(start, end).indices(size)
+        with self.open(path, "rb", **kwargs) as f:
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+        """Commits''',1)
+open(p,'w').write(s)
+E
+cat > /tmp/t.py <<'E'
+import tarfile,io,fsspec
+b=io.BytesIO()
+with tarfile.open(fileobj=b,mode="w") as t:
+    i=tarfile.TarInfo("a");i.size=4;t.addfile(i,io.BytesIO(b"data"))
+b.seek(0)
+fs=fsspec.filesystem("tar",fo=b)
+for a in [(-2,None),(1,-1),(None,-3),(0,None),(2,100),(-10,None)]:
+    print(a,fs.cat_file("a",*a))
+E
+python /tmp/t.py; python -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+python3 - <<'E'
+p='fsspec/implementations/tar.py'
+s=open(p).read()
+s=s.replace('''    def close(self):
+        """Commits''','''    def cat_file(self, path, start=None, end=None, **kwargs):
+        path = self._strip_protocol(path)
+        path = re.sub("/+", "/", path)
+        try:
+            size = self.index[path][0]["size"]
+        except KeyError as exc:
+            raise FileNotFoundError(path) from exc
+        start, end, _ = slice(start, end).indices(size)
+        with self.open(path, "rb", **kwargs) as f:
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+        """Commits''',1)
+open(p,'w').write(s)
+E
+git diff --stat
+python3 /tmp/t.py; python3 -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+python3 - <<'E'
+p='fsspec/implementations/tar.py'
+s=open(p).read()
+s=s.replace('''    def close(self):
+        """Commits''','''    def cat_file(self, path, start=None, end=None, **kwargs):
+        path = self._strip_protocol(path)
+        path = re.sub("/+", "/", path)
+        try:
+            size = self.index[path][0]["size"]
+        except KeyError as exc:
+            raise FileNotFoundError(path) from exc
+        start, end, _ = slice(start, end).indices(size)
+        with self.open(path, "rb", **kwargs) as f:
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+        """Commits''',1)
+open(p,'w').write(s)
+E
+git diff --stat
+python3 /tmp/t.py; python3 -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+PYTHONPATH=. python3 /tmp/t.py
+PYTHONPATH=. python3 /tmp/t.py

@@ -1,0 +1,175 @@
+diff --git a/tests/__pycache__/test_parser.cpython-314.pyc b/tests/__pycache__/test_parser.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..e07c87d9fdbe76fd95472014cf16bb730d710567
+GIT binary patch
+literal 2944
+zcmcgu&2JM&6rcUDy-u7MO88h*Y9NBvqVX0IJ`$_|O`*`1)Ll{917WmYZ^**hYi7qG
+z@d<ipdW1`nDh_a>x%J4AKOvE$B$}$~p{L$xg8Fspn^`+{64P*LN7^^DZ{Ezj_j?~R
+zN4mQ@5HxG<ubY!9Lcj2zM$_tp)x#1(chPlZN|z7~dx=V8QVv#ZY`NG*4uTb9sI6>#
+zv+OG*JKIP`2S6|0OnE>KM~yxeY8j(3&|0~qU5wLs3hhJ(kg4uQW@Idu>j_u1(g7v>
+zqn%?3GkWSvgbE<_CIacbt#aY`02-(>Q-Dmb_|maoId8NoXEJGt#mg2699$uuT^AKy
+zU2U}b0sLA3?HHnxiKu)%MwMO2hpl!as+uy;h^YXLa<ys9i~!ZlDA2eWqa9Zf?KHJs
+zl#a8m96#!F;$3k98rY2^_<7tTV41c$3WK}oD$2FaatUbH>bAou5^?}n)Ihk=H<1o)
+zPAk>D<Gz0+Z;`&dRUI;n2|u72XUZy;J!cfAJ6oo!iPl+$W);?H1%X58`P&uCV-Z?`
+zRfKCYD={^2yzzjmdYD}>CM{ynV%eCS>~p3ZyJGuJU|5FLH((q!Y|p9`oIcwxI7Yu=
+z`(@WMD91riEWAK6<!RQ#x!CrLWxrA?;J}`6iVi!t4!cY{8J-Klejs<zvX)rV_RMR0
+z9_@TIJ(oUTOI@hxA1>?J-xVo7yb3bte}q3_9nIu9?nc?T%>h?AgGm!rm2(JJobc=k
+zktAI(Wbd{!5#Mp?1TOd#7u*{z#TEcmw&(;K+8Ul$txfQQ_W{`e+xKtPQm1PA;N0ol
+zqV^ft1`_Kq;~^+Q_B*k5tB`F5YP&LHO3kvc<xX-V)VJEnR3Puv>b8-gYh^2-)-{XV
+zuDFvvQ^#G;scy4}48b?*{Lxv3@Omf0n`vd@Q{VQzO}^PKd~?Sw75qCv=zvrk2eb+#
+zVcTFxAk_>`eXjRpO+U4ypPSduJwLIaeY9@wcuhaCq@S7B&ph9?s9oIbg0-sg?Q6N<
+zU#o`l`VMH>M{2mD(VJ>>A5#YSBh_Tk55b?W*tZ;N+;XO&#86rW)>OtPHy|IF9Q3nj
+zC;%w|BEVC*P&FcC2sgBSn!F)g5xBgTHEPBFHojOVv4cBfaDy{Mr5LKEPS^D8-0;-}
+z?Te-}U~a2)So6hyQNjO?io!YtV3A!M3jxT%SE7;>sCd3@d0}|&YXeDhdN;?TT?yDz
+zOC77}{d31ZUerF>9Di#iASbZgGI7`Lsx1?jM~+hMIBMk~M|t5CW{(oC>85nlg|%*J
+z((>HKg@Ga631x4$vAdlhe>-eKK!2RA>F+J+gY){}vlENj`vQSkG@4E@4daqkbTDQe
+z7#ICQ1;P)r1jhW9tj{Dd9(PGVJ-6hPe2hsq*PaI-(K$(R(#y$VAZ#b*N>kUy7Nx|^
+zSHLXTb34XxcLqVhwW;lR9>(x$>1tuZGJXS}754_=J`se6NRR>Y=M0qg6<Ll9uV_-l
+zlvbj0<dU?a$$Si)%hDfFDKa9xK%5F2#RlBQqUDz0z-}h{0aJqMfT`lXiMl2JCSdAK
+z-z~9N!6n>gzJga)&|0gMT+02z67aMti#L|%=IfR93QUYxu!GPx4N5YVA4T5b+ViU>
+zyacsu2<<S*0*_l6OaOVINRsq3>Rv|5jCN0(N#0A|m+l{Xc=Ex?huH_&$MVzIli1Vb
+zljILtZU5l2f!dC<3+UXBDESjQ_%hlfjY#(|F7+Im?>Y1m@xK=tq$a+pE-3o4nwYu#
+P)#a~0{Y^pYUZKf9jumlP
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/test_parser.py b/tests/test_parser.py
+new file mode 100644
+index 0000000..4566951
+--- /dev/null
++++ b/tests/test_parser.py
+@@ -0,0 +1,31 @@
++import os, sys
++sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
++import unittest
++from urlparse_lib import parse_url
++
++
++class ParseUrlTests(unittest.TestCase):
++    def test_compound_scheme(self):
++        self.assertEqual(tuple(parse_url("foo+bar-baz://host.example")),
++                         ("foo+bar-baz", "host.example", ""))
++
++    def test_compound_scheme_with_dot_digit_and_path(self):
++        self.assertEqual(tuple(parse_url("a1.b://h/p/q")), ("a1.b", "h", "/p/q"))
++
++    def test_windows_path(self):
++        self.assertEqual(parse_url("C:\\pasta\\arquivo").protocol, "file")
++        self.assertEqual(parse_url("c:/pasta/arquivo").protocol, "file")
++
++    def test_simple_scheme(self):
++        self.assertEqual(tuple(parse_url("s3://bucket/key")), ("s3", "bucket", "/key"))
++        self.assertEqual(tuple(parse_url("http://x.org")), ("http", "x.org", ""))
++
++    def test_local_path(self):
++        self.assertEqual(tuple(parse_url("/tmp/x")), ("file", "", "/tmp/x"))
++
++    def test_invalid_scheme_start(self):
++        self.assertEqual(parse_url("1abc://h/p").protocol, "file")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/urlparse_lib/__init__.py b/urlparse_lib/__init__.py
+new file mode 100644
+index 0000000..48a0a06
+--- /dev/null
++++ b/urlparse_lib/__init__.py
+@@ -0,0 +1,3 @@
++from .parser import parse_url, ParsedURL
++
++__all__ = ["parse_url", "ParsedURL"]
+diff --git a/urlparse_lib/__pycache__/__init__.cpython-314.pyc b/urlparse_lib/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef3e2bc58403147fcfa99f961ce85041bc309542
+GIT binary patch
+literal 282
+zcmdPq<K<!ig2W3yv;2YdV-N=hn4pZ$azI7{LmXoeqbGw0V+o@NQwftiLl9FCvmR3k
+za}bL%gC^@sMxY{1rdyl^iABY!@ufvMw>Sep%#_d|pCV?UWDyIH@Y7_u#RgVVgb=*N
+z9v`2WlM^4mlHoH@4a2Qq{j$U&{gT`Q{jxIM)QZ&P(&YTqV*Nz@L|qeoL;d8O#L|>h
+z-Q@g~RDEOp<otrnME#P~;*w&0Jw1J(%@8N#WG3my$7kkcmc+;F6;$5hu*uC&Da}c>
+kD*|~L<lJH*An}2jk&*E}gT@1Hu^HSKxKx_hi#UM70LrjPQvd(}
+
+literal 0
+HcmV?d00001
+
+diff --git a/urlparse_lib/__pycache__/parser.cpython-314.pyc b/urlparse_lib/__pycache__/parser.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..c76b371cd19343bfdb9dc4d91488fef7b65b9e4a
+GIT binary patch
+literal 1990
+zcmaJ>QBT`e6uyof#|aQ<fi*?YW`QzNNZhJuYT3lZC=;20rY;Lpo8Vj=Q!+WRdu_88
+z?IBVpwVNu9ZVyehhq1SAzhcuK_L>e&WY(%xYG3-+iAvR;wsUO<(5CK6x%a#0o^x`}
+z@%heZv?GFG;l^Jd{mLQqgkD-J=mBQ;djK^gAqy=diODdt0V{Bv;y{MASUA}XHygBq
+z$5DaJwztgp&)1Q}!Ao>s(n8|_4_U%1Era8XuM_S?;E6wiq);I^&ic}bB!DD*1ZiDX
+zn-myC$%y?9yiHYq`c^BOYP_VzKal3kxEfb*rCeRp%?XgL>)N^+H;8WOimvHnagba4
+zI_V_iwBc%1x3E>#tL6gSBMZ2qmKJS8Q#S^eN3KkzF5}cj!9P!>&W)z?slv(RgeZ=r
+zPbP;pI+t5I6Ib$iv7mS%d%GV$v->98Yp8%M1}Yp_?y%S)sB(dm0>kj)B6bgPE`nN1
+zJY*Vj!dXmAwFC(|tZ5NPXl3MZG$DsGu(kFbT1fJaAj?%qK$e||ELZfBtx?=A%hznI
+z`7fQayjmuvrIo8{RflH~9H;^adS%(9HBn@2S){yTTdFC`gm%#`P0YC{u45uv6+>KK
+zPpQ{c#a49H6tRd?<Kk&i(Xd@oQ;J?v#WSL!8)Ynl3(FMKY0)N{LGzKd@`~spk~VG-
+z+KBGf0l+*2+bz_L9=bW-jC9=0z;-J`sMOU_XuJ3=gP^4m6q?zM1E`@KS`M836rmEx
+z`q4#Zjgc5BAh8lB(#8osqwVOh5C-8X;)!b6r0NAgQ-m(yS9MasmP!92K@L+jsG(mZ
+zs3?hns2hG}A8a-B67?{{f6{I9%yW9w&$%}@VmDY&a~Dk$0t@b*1m883_r(Zh{a)D<
+z0LY;hFW&IQCE!;-%KNOPog)Q6%eNgwd76^D{@<U$<d{95)6{2<$%b3D`{%e1KZc@_
+z!5o`y+ka~ziETw`a5+v2p8XJt4-xjGMOF$BbzaCp@pBx5mc}L6iMk*E(uo{@Ao^G4
+zmE^Gi1)Hj3pgWEii}3l1MWAwv<i+A1Nk&@q@c2F!r}Rh`i|I%t1(vJ2KDvTQY6Wiq
+zi7A27>UCTJ!h^%qWPBuXKqE00PaIUC_e9e5Gd+<vFwi8A$u+yYu7ma7^4yd))zt@^
+ze=GYwTnb%3Xu0PCz<<1W>R{_|tKi&04kIo+`x_Qeze`@qES$fvbV<%mEzZi)j1z<w
+zR@U6chH-FddUj@hhRXS?M7Ir-I;obDA<_$9(qSqjL{E+YQJtWvVRMZLAR)9ZO!_wL
+z1?TZ0?2(w#h>k0l40iz3(2FP%VmqOMhoOPGvJ*=D5=#8u8LPjxb$IL2c4x97B%cb0
+zcZAqOAy)6+76xile}shQ(Y|kD_hVo8eHOhfG`o84h3|&zgI`5&2b*nOoA2Ivt9f*w
+zPVNpphGVsE*Za4u2k&itvN=Ru#~$=-ccvRc`e|FwX09%6b#J$wXmBT7`X$?)kSv#U
+z#T$yNHn5#i*c}7Vo(^x_Fv``dgp$Y!DSE}AwdK!WSe%-hBXN+DV|1g<>E`MVLT?zk
+zqd|Dvo3xW81uArAm>Jlfvkb%hhGrh2#1j;Lga)4TDBAVK<<BoSVv|1veh&W_-tKt6
+m7J1y=dvD^)iN>*0+uf%dsOtsKGSSV*3k1i@b{Hn^U;P7<@ylue
+
+literal 0
+HcmV?d00001
+
+diff --git a/urlparse_lib/parser.py b/urlparse_lib/parser.py
+new file mode 100644
+index 0000000..a88891d
+--- /dev/null
++++ b/urlparse_lib/parser.py
+@@ -0,0 +1,39 @@
++"""Análise de URLs e caminhos: devolve protocolo, host e caminho."""
++from __future__ import annotations
++
++import re
++from typing import NamedTuple
++
++# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
++_SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*)://(.*)$", re.DOTALL)
++# Caminho local do Windows: letra de unidade + ":" + barra (ou barra invertida)
++_WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
++
++
++class ParsedURL(NamedTuple):
++    protocol: str
++    host: str
++    path: str
++
++
++def parse_url(url: str) -> ParsedURL:
++    """Analisa ``url`` e devolve ``ParsedURL(protocol, host, path)``.
++
++    - ``foo+bar-baz://host.example`` -> ("foo+bar-baz", "host.example", "")
++    - ``C:\\pasta\\arquivo``          -> ("file", "", "C:\\pasta\\arquivo")
++    - ``/tmp/x``                      -> ("file", "", "/tmp/x")
++    """
++    if _WINDOWS_PATH_RE.match(url):
++        return ParsedURL("file", "", url)
++
++    m = _SCHEME_RE.match(url)
++    if m:
++        protocol, rest = m.groups()
++        slash = rest.find("/")
++        if slash == -1:
++            host, path = rest, ""
++        else:
++            host, path = rest[:slash], rest[slash:]
++        return ParsedURL(protocol, host, path)
++
++    return ParsedURL("file", "", url)

@@ -1,0 +1,206 @@
+grep -rIil "spell" --exclude-dir=.git --exclude-dir=node_modules . | head -30
+grep -rIil "spell" --exclude-dir=.git --exclude-dir=node_modules . | head -30
+cd novelwriter; ls; wc -l text/spelling/*; cat text/spelling/base.py 2>/dev/null; ls text
+cd novelwriter; ls; wc -l text/spelling/*; cat text/spelling/base.py 2>/dev/null; ls text
+cd novelwriter; grep -rIl "enchant\|SpellEnchant" . | head; ls extensions
+cd novelwriter; grep -rIl "enchant\|SpellEnchant" . | head; ls extensions
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/4/copia/novelwriter/core && python - <<'E'
+p='spellcheck.py'
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._cache = {}
+        self._requested''',1)
+s=s.replace('''        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a result in the cache, clearing it first if full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,'w').write(s)
+E
+cd ../.. && python -m pytest tests -q -k spell 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/4/copia/novelwriter/core && python - <<'E'
+p='spellcheck.py'
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._cache = {}
+        self._requested''',1)
+s=s.replace('''        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a result in the cache, clearing it first if full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,'w').write(s)
+E
+cd ../.. && python -m pytest tests -q -k spell 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/4/copia/novelwriter/core && python3 - <<'E'
+p='spellcheck.py'
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._cache = {}
+        self._requested''',1)
+s=s.replace('''        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a result in the cache, clearing it first if full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,'w').write(s)
+E
+git diff --stat; cd ../.. && python3 -m pytest tests -q -k spell 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/4/copia/novelwriter/core && python3 - <<'E'
+p='spellcheck.py'
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._cache = {}
+        self._requested''',1)
+s=s.replace('''        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a result in the cache, clearing it first if full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,'w').write(s)
+E
+git diff --stat; cd ../.. && python3 -m pytest tests -q -k spell 2>&1 | tail -5

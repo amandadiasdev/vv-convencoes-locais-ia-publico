@@ -1,0 +1,657 @@
+diff --git a/memfs/__init__.py b/memfs/__init__.py
+new file mode 100644
+index 0000000..893c968
+--- /dev/null
++++ b/memfs/__init__.py
+@@ -0,0 +1,4 @@
++from . import config
++from .memory import MemoryFile, MemoryFileSystem, Transaction
++
++__all__ = ["MemoryFileSystem", "MemoryFile", "Transaction", "config"]
+diff --git a/memfs/__pycache__/__init__.cpython-314.pyc b/memfs/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..82b75c0cff6cba13effc1c82f03227df361e78dc
+GIT binary patch
+literal 338
+zcmYL^KTE_g7{-&Pf27BWp!*F@<!Hn0o{K2GL51pU2x(3#ZBx>;*iHNxeuMicj;;X_
+zbaE4Jax=M8e23@#J$c{vflPPDAuu(4{=R!M{ll8Sa(-c*7<d3TFoO$_LIo$5orRMk
+zg;H0!si(XNNI>RZLgi=Z5JcW5G)EECJ`?q_xQ&nw&v_-}a8{ID@BQ=D&?;W((Y2&?
+zOPMM}eG$3RGw0H^;#)yBEzn!gezl3(&NrKONe6_`vLs{$*2V&Tf_o~lsv6w)F~8@m
+zV}iGsVj9oz46~AUIggphxpkr`C^o^%786p`g(4(r2EB7siM%WMu^gLB`>S@}$QObT
+UzJh}{Fn<B__we*FkR$W{1Lv?+6951J
+
+literal 0
+HcmV?d00001
+
+diff --git a/memfs/__pycache__/config.cpython-314.pyc b/memfs/__pycache__/config.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5539b4641d78a600fa00256d066f8c4c568592c
+GIT binary patch
+literal 1220
+zcmZt^&ubJ{_`TiP?7Cx2AlkGd^bsw%CYkBlP}&d|f}5bAW;=;OX`0!WnU^?aX5R4T
+z&DQN{550Ku(xaEsgH#X-{S)@o(nCTj%EN=$Q*V_V#GBunWLS`X@V@VR-|t_ur^f3D
+zVD^u<-`yx7^pE}&0RJ2gF98`K2T8Pr9DE&1Y$I9v6gftOW!WiBBd0u#!bxd3_&jP<
+zvTGQjt32Kbb~8bTkA}Z+5)GfkK|~ix!bB8EMyL#WR1i+6i0BV2rV)!JCqeA9gaL}d
+zCS_5bhLVZg&>Q~l2fLj3jCglxM15-2>&rUKQHq3%Il>~sg%23462Uy?4<E-~Ko{$T
+zG%ZNBn;j)$_mXh<#0wy2w|kRCT=Z9ikgfMq$)bxv%0nudf5oz_Mz;&jmo2c1ShSN`
+zUfx<xzL^0LxVnYI%(vtU*$^4aoj$V&G#Lzk?y*o;M5FB>?+j9|++1CE0k1h<yVuv(
+zZY*!Cw7Xq$v1v<ixBD!$dEBVq@?e-qKMi^(Wq5}d01eO`v{m}zM}&NkokL&YyV${-
+zpg96tZ=>|D_EBSk$xOrztc-2WL!e_j940SQ9ePGB+fb-2qr~p@=Gi^wWgdqLs7>da
+zcGLDkn)z(r<37_ro&?m+hXK6avz7GKN!O)u%q7gtbwv%rPQpt+05m{vP#Jgd>l{Da
+zIHHH3L7qkh7{KK1{RxadxluD;g2bQJZEk9d97b9P&7Ccz2rV3s>pa@j5p(E_72Jq+
+zPK@}1bFfodI6nQ3Sx858;h61=k7NZ`=r&Ik5?wVcp{yp}yAyThe-A*RMok%drlJC_
+zs>D-OWpOVMJXYmhCRHVsB1lvv<li%)D(;4Jd*xRobSI*!U8agtbhrDi&vs}QN}-pK
+zZ{r#;1N6N5;luXdRq|qD>ZkVJN0*+So;{eD+pEpJFvlM(-d}vsy5HJ6+x+eFf%*9}
+zb7|jPIxt($%=W(7J}_7R`eff++cVbkq%A#Rg_}?+R0vnA41K?iimJM<&pkMW39t})
+zB;vG2x)yOpqfybdrHK1k$XenYDD?W$j{*Hx#u&dYRk3k6iE#a8^~At<Rht=9-i+yU
+H$^*Ou?@%hc
+
+literal 0
+HcmV?d00001
+
+diff --git a/memfs/__pycache__/memory.cpython-314.pyc b/memfs/__pycache__/memory.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..315727658b4f6bb28a2ea21514e307ae6ecd1278
+GIT binary patch
+literal 16716
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/memfs/config.py b/memfs/config.py
+new file mode 100644
+index 0000000..113d5d5
+--- /dev/null
++++ b/memfs/config.py
+@@ -0,0 +1,19 @@
++"""Configuração mínima: permite ativar o armazenamento independente sem
++alterar o código de chamada.
++
++Ativação por, em ordem de precedência:
++  1. argumento explícito ``MemoryFileSystem(isolated=...)``
++  2. ``memfs.config.conf["memory_isolated"] = True``
++  3. variável de ambiente ``MEMFS_MEMORY_ISOLATED`` (1/true/yes/on)
++"""
++import os
++
++conf = {}
++
++_TRUE = {"1", "true", "yes", "on"}
++
++
++def isolated_by_default() -> bool:
++    if "memory_isolated" in conf:
++        return bool(conf["memory_isolated"])
++    return os.environ.get("MEMFS_MEMORY_ISOLATED", "").strip().lower() in _TRUE
+diff --git a/memfs/memory.py b/memfs/memory.py
+new file mode 100644
+index 0000000..0d9752a
+--- /dev/null
++++ b/memfs/memory.py
+@@ -0,0 +1,246 @@
++"""Sistema de arquivos virtual em memória com armazenamento global
++compartilhado (padrão) ou independente por instância."""
++import io
++import uuid
++
++from . import config
++
++_GLOBAL_TOKEN = "memfs-global-store"
++
++
++def _norm(path: str) -> str:
++    path = str(path).replace("\\", "/")
++    parts = [p for p in path.split("/") if p not in ("", ".")]
++    return "/" + "/".join(parts)
++
++
++def _parent(path: str) -> str:
++    return path.rsplit("/", 1)[0] or "/"
++
++
++class MemoryFile(io.BytesIO):
++    """Arquivo em memória; grava no armazenamento ao fechar/confirmar."""
++
++    def __init__(self, fs, path, data=b"", mode="rb", append=False):
++        super().__init__(data if (append or "r" in mode) else b"")
++        if append:
++            self.seek(0, io.SEEK_END)
++        self.fs, self.path, self.mode = fs, path, mode
++        self._committed = False
++
++    @property
++    def writable_mode(self):
++        return any(c in self.mode for c in "wax+")
++
++    def commit(self):
++        if self.writable_mode and not self._committed:
++            self.fs._put(self.path, self.getvalue())
++            self._committed = True
++
++    def discard(self):
++        self._committed = True
++
++    def close(self):
++        if self.closed:
++            return
++        if self.writable_mode and self.fs._transaction is not None:
++            self.fs._transaction.files.append(self)  # adia até confirmar
++            # mantém o buffer utilizável para o commit
++            self._deferred_value = self.getvalue()
++            self.fs._transaction.values[id(self)] = self._deferred_value
++            super().close()
++            return
++        self.commit()
++        super().close()
++
++
++class Transaction:
++    def __init__(self, fs):
++        self.fs, self.files, self.values = fs, [], {}
++
++    def __enter__(self):
++        if self.fs._transaction is not None:
++            raise RuntimeError("transação já em andamento")
++        self.fs._transaction = self
++        return self
++
++    def __exit__(self, exc_type, exc, tb):
++        self.fs._transaction = None
++        try:
++            if exc_type is None:
++                for f in self.files:
++                    if f.writable_mode and not f._committed:
++                        self.fs._put(f.path, self.values[id(f)])
++                        f._committed = True
++            else:
++                for f in self.files:
++                    f.discard()
++        finally:
++            self.files, self.values = [], {}
++        return False
++
++
++class MemoryFileSystem:
++    # Armazenamento global compartilhado
++    store = {}
++    pseudo_dirs = [""]
++
++    def __init__(self, isolated=None):
++        if isolated is None:
++            isolated = config.isolated_by_default()
++        self._isolated = bool(isolated)
++        self._transaction = None
++        if self._isolated:
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._uid = uuid.uuid4().hex
++        else:
++            self._uid = None
++
++    # ----- identidade ---------------------------------------------------
++    @property
++    def isolated(self):
++        return self._isolated
++
++    def _identity(self):
++        return ("isolated", self._uid) if self._isolated else ("global", _GLOBAL_TOKEN)
++
++    def __eq__(self, other):
++        return isinstance(other, MemoryFileSystem) and self._identity() == other._identity()
++
++    def __hash__(self):
++        return hash(self._identity())
++
++    def __dask_tokenize__(self):
++        # Dask usa isto para decidir se dois objetos são "iguais".
++        return ("MemoryFileSystem",) + self._identity()
++
++    # ----- pickle -------------------------------------------------------
++    def __reduce__(self):
++        if self._isolated:
++            return (_restore_isolated,
++                    (dict(self.store), list(self.pseudo_dirs)))
++        return (_restore_global, ())
++
++    # ----- transações ---------------------------------------------------
++    @property
++    def transaction(self):
++        return Transaction(self)
++
++    # ----- operações internas ------------------------------------------
++    def _put(self, path, data):
++        self._ensure_parents(path)
++        self.store[path] = bytes(data)
++
++    def _ensure_parents(self, path):
++        p = _parent(path)
++        while p not in ("", "/"):
++            if p not in self.pseudo_dirs:
++                self.pseudo_dirs.append(p)
++            p = _parent(p)
++
++    # ----- API pública --------------------------------------------------
++    def open(self, path, mode="rb"):
++        path = _norm(path)
++        mode = mode if "b" in mode else mode + "b"
++        if "r" in mode and "+" not in mode:
++            if path not in self.store:
++                raise FileNotFoundError(path)
++            return MemoryFile(self, path, self.store[path], mode)
++        if "x" in mode and path in self.store:
++            raise FileExistsError(path)
++        if path in self.pseudo_dirs:
++            raise IsADirectoryError(path)
++        append = "a" in mode or "+" in mode
++        return MemoryFile(self, path, self.store.get(path, b""), mode, append=append)
++
++    def pipe_file(self, path, value):
++        with self.open(path, "wb") as f:
++            f.write(value)
++
++    def cat_file(self, path):
++        with self.open(path, "rb") as f:
++            return f.read()
++
++    def mkdir(self, path, create_parents=True):
++        path = _norm(path)
++        if path in self.store:
++            raise FileExistsError(path)
++        if not create_parents and _parent(path) not in self.pseudo_dirs + ["/"]:
++            raise FileNotFoundError(_parent(path))
++        if path not in self.pseudo_dirs:
++            self.pseudo_dirs.append(path)
++        self._ensure_parents(path)
++
++    def makedirs(self, path, exist_ok=False):
++        if _norm(path) in self.pseudo_dirs and not exist_ok:
++            raise FileExistsError(path)
++        self.mkdir(path)
++
++    def isdir(self, path):
++        path = _norm(path)
++        if path == "/" or path in self.pseudo_dirs:
++            return True
++        return any(k.startswith(path + "/") for k in self.store)
++
++    def isfile(self, path):
++        return _norm(path) in self.store
++
++    def exists(self, path):
++        return self.isfile(path) or self.isdir(path)
++
++    def ls(self, path="/", detail=False):
++        path = _norm(path)
++        if path in self.store:
++            names = [path]
++        else:
++            if not self.isdir(path):
++                raise FileNotFoundError(path)
++            prefix = path.rstrip("/") + "/"
++            names = set()
++            for k in list(self.store) + list(self.pseudo_dirs):
++                if k.startswith(prefix) and k != path:
++                    names.add(prefix + k[len(prefix):].split("/", 1)[0])
++            names = sorted(names)
++        if not detail:
++            return names
++        return [{"name": n, "size": len(self.store[n]) if n in self.store else 0,
++                 "type": "file" if n in self.store else "directory"} for n in names]
++
++    def find(self, path="/"):
++        path = _norm(path)
++        prefix = path.rstrip("/") + "/"
++        return sorted(k for k in self.store if k == path or k.startswith(prefix))
++
++    def rm(self, path, recursive=False):
++        path = _norm(path)
++        if path in self.store:
++            del self.store[path]
++            return
++        if not self.isdir(path):
++            raise FileNotFoundError(path)
++        prefix = path + "/"
++        children = [k for k in self.store if k.startswith(prefix)]
++        subdirs = [d for d in self.pseudo_dirs if d.startswith(prefix)]
++        if (children or subdirs) and not recursive:
++            raise OSError(f"diretório não vazio: {path}")
++        for k in children:
++            del self.store[k]
++        self.pseudo_dirs[:] = [d for d in self.pseudo_dirs
++                               if d != path and not d.startswith(prefix)]
++
++    def clear(self):
++        """Apaga todos os arquivos e diretórios desta instância."""
++        self.store.clear()
++        self.pseudo_dirs[:] = [""]
++
++
++def _restore_global():
++    return MemoryFileSystem(isolated=False)
++
++
++def _restore_isolated(store, pseudo_dirs):
++    fs = MemoryFileSystem(isolated=True)  # novo id, armazenamento próprio
++    fs.store.update(store)
++    fs.pseudo_dirs[:] = pseudo_dirs
++    return fs
+diff --git a/tests/__pycache__/test_isolated.cpython-314.pyc b/tests/__pycache__/test_isolated.cpython-314.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..211edbd74677de88410454aa4946066a422746c6
+GIT binary patch
+literal 6804
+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
+SdfSsyJH6w-<sN!FnfHHfgK6ym
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/test_isolated.py b/tests/test_isolated.py
+new file mode 100644
+index 0000000..dddb2df
+--- /dev/null
++++ b/tests/test_isolated.py
+@@ -0,0 +1,90 @@
++import pickle
++
++import pytest
++
++from memfs import MemoryFileSystem, config
++
++
++@pytest.fixture(autouse=True)
++def clean_global():
++    config.conf.clear()
++    MemoryFileSystem.store.clear()
++    MemoryFileSystem.pseudo_dirs[:] = [""]
++    yield
++    MemoryFileSystem.store.clear()
++    MemoryFileSystem.pseudo_dirs[:] = [""]
++    config.conf.clear()
++
++
++def test_starts_empty_even_if_global_has_data():
++    MemoryFileSystem().pipe_file("/g", b"1")
++    m = MemoryFileSystem(isolated=True)
++    assert m.store == {} and m.ls("/") == []
++
++
++def test_isolation_between_instances_and_global():
++    a, b, g = (MemoryFileSystem(isolated=True), MemoryFileSystem(isolated=True),
++               MemoryFileSystem())
++    a.pipe_file("/d/x", b"x")
++    assert a.exists("/d/x") and not b.exists("/d/x") and not g.exists("/d/x")
++
++
++def test_clear_does_not_affect_others():
++    a, b = MemoryFileSystem(isolated=True), MemoryFileSystem(isolated=True)
++    a.pipe_file("/x", b"1"); b.pipe_file("/x", b"2")
++    g = MemoryFileSystem(); g.pipe_file("/x", b"3")
++    a.clear()
++    assert not a.exists("/x") and b.cat_file("/x") == b"2" and g.cat_file("/x") == b"3"
++
++
++def test_equality_and_token():
++    a, b = MemoryFileSystem(isolated=True), MemoryFileSystem(isolated=True)
++    assert a != b and a.__dask_tokenize__() != b.__dask_tokenize__()
++    assert a == a and MemoryFileSystem() == MemoryFileSystem()
++    assert MemoryFileSystem().__dask_tokenize__() == MemoryFileSystem().__dask_tokenize__()
++
++
++def test_pickle_isolated_copies():
++    a = MemoryFileSystem(isolated=True)
++    a.pipe_file("/d/x", b"x"); a.mkdir("/e")
++    c = pickle.loads(pickle.dumps(a))
++    assert c is not a and c != a and c.cat_file("/d/x") == b"x" and c.isdir("/e")
++    c.pipe_file("/new", b"n")
++    assert not a.exists("/new")
++    a.pipe_file("/only_a", b"")
++    assert not c.exists("/only_a")
++
++
++def test_pickle_global_stays_global():
++    g = MemoryFileSystem(); g.pipe_file("/g", b"1")
++    c = pickle.loads(pickle.dumps(g))
++    assert c == g and not c.isolated and c.cat_file("/g") == b"1"
++    c.pipe_file("/h", b"2")
++    assert g.exists("/h")
++
++
++def test_config_activation(monkeypatch):
++    config.conf["memory_isolated"] = True
++    assert MemoryFileSystem().isolated
++    assert not MemoryFileSystem(isolated=False).isolated
++    config.conf.clear()
++    monkeypatch.setenv("MEMFS_MEMORY_ISOLATED", "1")
++    assert MemoryFileSystem().isolated
++
++
++def test_transaction_commit_and_rollback():
++    m = MemoryFileSystem(isolated=True)
++    with m.transaction:
++        with m.open("/t/a", "wb") as f:
++            f.write(b"a")
++        assert not m.exists("/t/a")
++    assert m.cat_file("/t/a") == b"a"
++    with pytest.raises(ValueError):
++        with m.transaction:
++            with m.open("/t/b", "wb") as f:
++                f.write(b"b")
++            raise ValueError
++    assert not m.exists("/t/b")
++    assert m.cat_file("/t/a") == b"a"
++    m.pipe_file("/after", b"ok")  # fora da transação grava direto
++    assert m.exists("/after")

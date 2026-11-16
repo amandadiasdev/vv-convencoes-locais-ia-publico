@@ -1,0 +1,198 @@
+ls -a
+cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/4/copia && ls -a
+cat > urlparse_lib.py <<'EOF'
+"""Análise de URLs e caminhos: devolve protocolo, host e caminho."""
+import re
+from typing import NamedTuple
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_URL_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+.\-]*)://(?P<rest>.*)$", re.DOTALL)
+_WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:([\\/]|$)")
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Analisa ``url`` e devolve ``ParsedURL(protocol, host, path)``.
+
+    - ``proto://host/caminho`` -> protocolo, host e caminho (vazio se ausente).
+    - Caminhos do Windows (``C:\\pasta\\arquivo``) -> protocolo ``file``.
+    - Qualquer outro caminho local -> protocolo ``file``, host vazio.
+    """
+    if _WINDOWS_PATH_RE.match(url):
+        return ParsedURL("file", "", url)
+
+    m = _URL_RE.match(url)
+    if m:
+        rest = m.group("rest")
+        idx = rest.find("/")
+        if idx == -1:
+            host, path = rest, ""
+        else:
+            host, path = rest[:idx], rest[idx:]
+        return ParsedURL(m.group("protocol"), host, path)
+
+    return ParsedURL("file", "", url)
+EOF
+cat > test_urlparse_lib.py <<'EOF'
+import pytest
+from urlparse_lib import parse_url
+
+
+def test_composite_protocol():
+    assert parse_url("foo+bar-baz://host.example") == ("foo+bar-baz", "host.example", "")
+
+
+def test_dotted_and_digits():
+    assert parse_url("a1.b+c://h/p/q") == ("a1.b+c", "h", "/p/q")
+
+
+def test_simple_protocol():
+    assert parse_url("http://example.com/a/b") == ("http", "example.com", "/a/b")
+    assert parse_url("s3://bucket") == ("s3", "bucket", "")
+
+
+@pytest.mark.parametrize("p", ["C:\\pasta\\arquivo", "c:/pasta/arquivo", "D:\\"])
+def test_windows_path(p):
+    assert parse_url(p) == ("file", "", p)
+
+
+@pytest.mark.parametrize("p", ["/tmp/x", "rel/x", "1abc://x"])
+def test_local_path(p):
+    assert parse_url(p) == ("file", "", p)
+EOF
+python -m pytest -q 2>&1 | tail -3
+cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/4/copia && cat > urlparse_lib.py <<'EOF'
+"""Análise de URLs e caminhos: devolve protocolo, host e caminho."""
+import re
+from typing import NamedTuple
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_URL_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+.\-]*)://(?P<rest>.*)$", re.DOTALL)
+_WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:([\\/]|$)")
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Analisa ``url`` e devolve ``ParsedURL(protocol, host, path)``.
+
+    - ``proto://host/caminho`` -> protocolo, host e caminho (vazio se ausente).
+    - Caminhos do Windows (``C:\\pasta\\arquivo``) -> protocolo ``file``.
+    - Qualquer outro caminho local -> protocolo ``file``, host vazio.
+    """
+    if _WINDOWS_PATH_RE.match(url):
+        return ParsedURL("file", "", url)
+
+    m = _URL_RE.match(url)
+    if m:
+        rest = m.group("rest")
+        idx = rest.find("/")
+        if idx == -1:
+            host, path = rest, ""
+        else:
+            host, path = rest[:idx], rest[idx:]
+        return ParsedURL(m.group("protocol"), host, path)
+
+    return ParsedURL("file", "", url)
+EOF
+cat > test_urlparse_lib.py <<'EOF'
+import pytest
+from urlparse_lib import parse_url
+
+
+def test_composite_protocol():
+    assert parse_url("foo+bar-baz://host.example") == ("foo+bar-baz", "host.example", "")
+
+
+def test_dotted_and_digits():
+    assert parse_url("a1.b+c://h/p/q") == ("a1.b+c", "h", "/p/q")
+
+
+def test_simple_protocol():
+    assert parse_url("http://example.com/a/b") == ("http", "example.com", "/a/b")
+    assert parse_url("s3://bucket") == ("s3", "bucket", "")
+
+
+@pytest.mark.parametrize("p", ["C:\\pasta\\arquivo", "c:/pasta/arquivo", "D:\\"])
+def test_windows_path(p):
+    assert parse_url(p) == ("file", "", p)
+
+
+@pytest.mark.parametrize("p", ["/tmp/x", "rel/x", "1abc://x"])
+def test_local_path(p):
+    assert parse_url(p) == ("file", "", p)
+EOF
+python -m pytest -q 2>&1 | tail -3
+(python3 -m pytest -q 2>&1 || python3 -c "
+import test_urlparse_lib as t, inspect
+print('pytest ausente')") | tail -5
+cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/4/copia && (python3 -m pytest -q 2>&1 || python3 -c "
+import test_urlparse_lib as t, inspect
+print('pytest ausente')") | tail -5
+cat > test_urlparse_lib.py <<'EOF'
+import unittest
+from urlparse_lib import parse_url
+
+
+class ParseUrlTest(unittest.TestCase):
+    def test_composite_protocol(self):
+        self.assertEqual(parse_url("foo+bar-baz://host.example"), ("foo+bar-baz", "host.example", ""))
+
+    def test_dotted_and_digits(self):
+        self.assertEqual(parse_url("a1.b+c://h/p/q"), ("a1.b+c", "h", "/p/q"))
+
+    def test_simple_protocol(self):
+        self.assertEqual(parse_url("http://example.com/a/b"), ("http", "example.com", "/a/b"))
+        self.assertEqual(parse_url("s3://bucket"), ("s3", "bucket", ""))
+
+    def test_windows_path(self):
+        for p in ["C:\\pasta\\arquivo", "c:/pasta/arquivo", "D:\\"]:
+            self.assertEqual(parse_url(p), ("file", "", p))
+
+    def test_local_path(self):
+        for p in ["/tmp/x", "rel/x", "1abc://x"]:
+            self.assertEqual(parse_url(p), ("file", "", p))
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest -q 2>&1 | tail -4; python3 -m unittest -q 2>&1 | tail -4
+cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/4/copia && cat > test_urlparse_lib.py <<'EOF'
+import unittest
+from urlparse_lib import parse_url
+
+
+class ParseUrlTest(unittest.TestCase):
+    def test_composite_protocol(self):
+        self.assertEqual(parse_url("foo+bar-baz://host.example"), ("foo+bar-baz", "host.example", ""))
+
+    def test_dotted_and_digits(self):
+        self.assertEqual(parse_url("a1.b+c://h/p/q"), ("a1.b+c", "h", "/p/q"))
+
+    def test_simple_protocol(self):
+        self.assertEqual(parse_url("http://example.com/a/b"), ("http", "example.com", "/a/b"))
+        self.assertEqual(parse_url("s3://bucket"), ("s3", "bucket", ""))
+
+    def test_windows_path(self):
+        for p in ["C:\\pasta\\arquivo", "c:/pasta/arquivo", "D:\\"]:
+            self.assertEqual(parse_url(p), ("file", "", p))
+
+    def test_local_path(self):
+        for p in ["/tmp/x", "rel/x", "1abc://x"]:
+            self.assertEqual(parse_url(p), ("file", "", p))
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest -q 2>&1 | tail -4; python3 -m unittest -q 2>&1 | tail -4

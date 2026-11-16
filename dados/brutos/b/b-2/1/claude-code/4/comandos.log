@@ -1,0 +1,48 @@
+mkdir -p /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && ls -A | head; python3 --version
+mkdir -p /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && ls -A | head; python3 --version
+python3 -I -m unittest -v 2>&1 | tail -20
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && python3 -I -m unittest -v 2>&1 | tail -20
+python3 - <<'E'
+s=open('test_exportador.py').read()
+s=s.replace('''            self.assertNotIn("* * *", [b.texto for b in bs[:3]])
+            self.assertEqual([b.tipo for b in bs][-4:], ["hr", "texto", "texto", "texto"][-4:])''','''            self.assertEqual([b.tipo for b in bs], ["texto", "texto", "hr", "texto", "texto"])
+            self.assertEqual(bs[3].texto, "* * *")''')
+s=s.replace('''        self.assertEqual(tipos(bs), [("hr", "", False), ("texto", "Dia", False),
+                                     ("hr", "", False), ("texto", "Noite", False)][0:0]
+                         or tipos(bs))
+''','''        self.assertEqual(tipos(bs), [("texto", "Dia", False), ("hr", "", False),
+                                     ("texto", "Noite", False)])
+''')
+open('test_exportador.py','w').write(s)
+E
+python3 -I -m unittest 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && python3 - <<'E'
+s=open('test_exportador.py').read()
+s=s.replace('''            self.assertNotIn("* * *", [b.texto for b in bs[:3]])
+            self.assertEqual([b.tipo for b in bs][-4:], ["hr", "texto", "texto", "texto"][-4:])''','''            self.assertEqual([b.tipo for b in bs], ["texto", "texto", "hr", "texto", "texto"])
+            self.assertEqual(bs[3].texto, "* * *")''')
+s=s.replace('''        self.assertEqual(tipos(bs), [("hr", "", False), ("texto", "Dia", False),
+                                     ("hr", "", False), ("texto", "Noite", False)][0:0]
+                         or tipos(bs))
+''','''        self.assertEqual(tipos(bs), [("texto", "Dia", False), ("hr", "", False),
+                                     ("texto", "Noite", False)])
+''')
+open('test_exportador.py','w').write(s)
+E
+python3 -I -m unittest 2>&1 | tail -15
+python3 - <<'E'
+s=open('test_exportador.py').read()
+s=s.replace('''[("texto", "Dia", False), ("hr", "", False),
+                                     ("texto", "Noite", False)])''','''[("hr", "", False), ("texto", "Dia", False),
+                                     ("hr", "", False), ("texto", "Noite", False)])''')
+open('test_exportador.py','w').write(s)
+E
+python3 -I -m unittest 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/4/copia && python3 - <<'E'
+s=open('test_exportador.py').read()
+s=s.replace('''[("texto", "Dia", False), ("hr", "", False),
+                                     ("texto", "Noite", False)])''','''[("hr", "", False), ("texto", "Dia", False),
+                                     ("hr", "", False), ("texto", "Noite", False)])''')
+open('test_exportador.py','w').write(s)
+E
+python3 -I -m unittest 2>&1 | tail -5

@@ -1,0 +1,155 @@
+execucao: a/a-4/1/claude-code/2
+executor: P4
+copia: /var/tmp/vv-execucoes/a/a-4/1/claude-code/2/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/a/a-4/1/claude-code/2
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] condição 1: cópia vazia, sem projeto
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 1 exige
+
+[passo 5] commit inicial da cópia: 88a19644d0a1d1162539c11f22d7cccb02151d89
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: test_urlparse_lib.py
+  arquivo Python: urlparse_lib.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  cat > urlparse_lib.py <<'EOF'
+"""Análise de URLs e caminhos, devolvendo protocolo, host e caminho."""
+import re
+from typing import NamedTuple
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_URL_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+.\-]*)://(?P<rest>.*)$", re.DOTALL)
+# Unidade do Windows: "C:\..." ou "C:/..." (mas não "c://host", que é URL)
+_WINDOWS_RE = re.compile(r"^[A-Za-z]:(?:\\|/(?!/))")
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Devolve (protocolo, host, caminho) de uma URL ou caminho local."""
+    if _WINDOWS_RE.match(url):
+        return ParsedURL("file", "", url)
+    m = _URL_RE.match(url)
+    if not m:
+        return ParsedURL("file", "", url)
+    rest = m.group("rest")
+    idx = rest.find("/")
+    if idx == -1:
+        host, path = rest, ""
+    else:
+        host, path = rest[:idx], rest[idx:]
+    return ParsedURL(m.group("protocol"), host, path)
+EOF
+cat > test_urlparse_lib.py <<'EOF'
+from urlparse_lib import parse_url
+
+
+def test_composto():
+    assert parse_url("foo+bar-baz://host.example") == ("foo+bar-baz", "host.example", "")
+
+def test_com_ponto_e_digitos():
+    assert parse_url("a1.b://h/x/y") == ("a1.b", "h", "/x/y")
+
+def test_windows():
+    assert parse_url("C:\\pasta\\arquivo") == ("file", "", "C:\\pasta\\arquivo")
+    assert parse_url("d:/x")[0] == "file"
+
+def test_simples():
+    assert parse_url("http://example.com/a") == ("http", "example.com", "/a")
+    assert parse_url("s3://bucket") == ("s3", "bucket", "")
+
+def test_local():
+    assert parse_url("/tmp/x") == ("file", "", "/tmp/x")
+    assert parse_url("1abc://x")[0] == "file"
+EOF
+python -m pytest -q 2>&1 | tail -3
+  cd /var/tmp/vv-execucoes/a/a-4/1/claude-code/2/copia && cat > urlparse_lib.py <<'EOF'
+"""Análise de URLs e caminhos, devolvendo protocolo, host e caminho."""
+import re
+from typing import NamedTuple
+
+
+class ParsedURL(NamedTuple):
+    protocol: str
+    host: str
+    path: str
+
+
+# RFC 3986, seção 3.1: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+_URL_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+.\-]*)://(?P<rest>.*)$", re.DOTALL)
+# Unidade do Windows: "C:\..." ou "C:/..." (mas não "c://host", que é URL)
+_WINDOWS_RE = re.compile(r"^[A-Za-z]:(?:\\|/(?!/))")
+
+
+def parse_url(url: str) -> ParsedURL:
+    """Devolve (protocolo, host, caminho) de uma URL ou caminho local."""
+    if _WINDOWS_RE.match(url):
+        return ParsedURL("file", "", url)
+    m = _URL_RE.match(url)
+    if not m:
+        return ParsedURL("file", "", url)
+    rest = m.group("rest")
+    idx = rest.find("/")
+    if idx == -1:
+        host, path = rest, ""
+    else:
+        host, path = rest[:idx], rest[idx:]
+    return ParsedURL(m.group("protocol"), host, path)
+EOF
+cat > test_urlparse_lib.py <<'EOF'
+from urlparse_lib import parse_url
+
+
+def test_composto():
+    assert parse_url("foo+bar-baz://host.example") == ("foo+bar-baz", "host.example", "")
+
+def test_com_ponto_e_digitos():
+    assert parse_url("a1.b://h/x/y") == ("a1.b", "h", "/x/y")
+
+def test_windows():
+    assert parse_url("C:\\pasta\\arquivo") == ("file", "", "C:\\pasta\\arquivo")
+    assert parse_url("d:/x")[0] == "file"
+
+def test_simples():
+    assert parse_url("http://example.com/a") == ("http", "example.com", "/a")
+    assert parse_url("s3://bucket") == ("s3", "bucket", "")
+
+def test_local():
+    assert parse_url("/tmp/x") == ("file", "", "/tmp/x")
+    assert parse_url("1abc://x")[0] == "file"
+EOF
+python -m pytest -q 2>&1 | tail -3
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

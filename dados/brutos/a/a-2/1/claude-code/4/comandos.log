@@ -1,0 +1,194 @@
+mkdir -p /var/tmp/vv-execucoes/a/a-2/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/a/a-2/1/claude-code/4/copia && cat > subdir_fs.py <<'EOF'
+"""Sistema de arquivos confinado a um subdiretório de outro sistema de arquivos."""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+
+class FileSystem:
+    """Interface mínima de um sistema de arquivos."""
+
+    def invalidate_cache(self, path: Optional[str] = None) -> None:
+        raise NotImplementedError
+
+    def ukey(self, path: str) -> str:
+        raise NotImplementedError
+
+    def checksum(self, path: str) -> Any:
+        raise NotImplementedError
+
+
+class SubdirFileSystem(FileSystem):
+    """Confina as operações a ``root`` dentro de ``fs``.
+
+    Caminhos relativos são traduzidos para caminhos completos
+    (``root`` + caminho) antes de serem repassados ao sistema subjacente.
+    """
+
+    sep = "/"
+
+    def __init__(self, fs: FileSystem, root: str = ""):
+        self.fs = fs
+        self.root = root
+
+    def _full_path(self, path: str) -> str:
+        if not self.root:
+            return path
+        if not path:
+            return self.root
+        return self.root.rstrip(self.sep) + self.sep + path.lstrip(self.sep)
+
+    def invalidate_cache(self, path: Optional[str] = None) -> None:
+        if path is None:
+            # Sem caminho: raiz do subdiretório, ou None se não houver restrição.
+            self.fs.invalidate_cache(self.root if self.root else None)
+        else:
+            self.fs.invalidate_cache(self._full_path(path))
+
+    def ukey(self, path: str) -> str:
+        return self.fs.ukey(self._full_path(path))
+
+    def checksum(self, path: str) -> Any:
+        return self.fs.checksum(self._full_path(path))
+EOF
+cat > test_subdir_fs.py <<'EOF'
+import unittest
+from subdir_fs import FileSystem, SubdirFileSystem
+
+
+class Spy(FileSystem):
+    def __init__(self):
+        self.calls = []
+
+    def invalidate_cache(self, path=None):
+        self.calls.append(("invalidate_cache", path))
+
+    def ukey(self, path):
+        self.calls.append(("ukey", path))
+        return "key:" + path
+
+    def checksum(self, path):
+        self.calls.append(("checksum", path))
+        return "sum:" + path
+
+
+class Tests(unittest.TestCase):
+    def test_invalidate_with_path(self):
+        s = Spy(); SubdirFileSystem(s, "base/sub").invalidate_cache("a/b")
+        self.assertEqual(s.calls, [("invalidate_cache", "base/sub/a/b")])
+
+    def test_invalidate_without_path(self):
+        s = Spy(); SubdirFileSystem(s, "base/sub").invalidate_cache()
+        self.assertEqual(s.calls, [("invalidate_cache", "base/sub")])
+
+    def test_invalidate_empty_root(self):
+        s = Spy(); SubdirFileSystem(s, "").invalidate_cache()
+        self.assertEqual(s.calls, [("invalidate_cache", None)])
+
+    def test_ukey_and_checksum(self):
+        s = Spy(); fs = SubdirFileSystem(s, "base")
+        self.assertEqual(fs.ukey("f"), "key:base/f")
+        self.assertEqual(fs.checksum("f"), "sum:base/f")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -3
+mkdir -p /var/tmp/vv-execucoes/a/a-2/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/a/a-2/1/claude-code/4/copia && cat > subdir_fs.py <<'EOF'
+"""Sistema de arquivos confinado a um subdiretório de outro sistema de arquivos."""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+
+class FileSystem:
+    """Interface mínima de um sistema de arquivos."""
+
+    def invalidate_cache(self, path: Optional[str] = None) -> None:
+        raise NotImplementedError
+
+    def ukey(self, path: str) -> str:
+        raise NotImplementedError
+
+    def checksum(self, path: str) -> Any:
+        raise NotImplementedError
+
+
+class SubdirFileSystem(FileSystem):
+    """Confina as operações a ``root`` dentro de ``fs``.
+
+    Caminhos relativos são traduzidos para caminhos completos
+    (``root`` + caminho) antes de serem repassados ao sistema subjacente.
+    """
+
+    sep = "/"
+
+    def __init__(self, fs: FileSystem, root: str = ""):
+        self.fs = fs
+        self.root = root
+
+    def _full_path(self, path: str) -> str:
+        if not self.root:
+            return path
+        if not path:
+            return self.root
+        return self.root.rstrip(self.sep) + self.sep + path.lstrip(self.sep)
+
+    def invalidate_cache(self, path: Optional[str] = None) -> None:
+        if path is None:
+            # Sem caminho: raiz do subdiretório, ou None se não houver restrição.
+            self.fs.invalidate_cache(self.root if self.root else None)
+        else:
+            self.fs.invalidate_cache(self._full_path(path))
+
+    def ukey(self, path: str) -> str:
+        return self.fs.ukey(self._full_path(path))
+
+    def checksum(self, path: str) -> Any:
+        return self.fs.checksum(self._full_path(path))
+EOF
+cat > test_subdir_fs.py <<'EOF'
+import unittest
+from subdir_fs import FileSystem, SubdirFileSystem
+
+
+class Spy(FileSystem):
+    def __init__(self):
+        self.calls = []
+
+    def invalidate_cache(self, path=None):
+        self.calls.append(("invalidate_cache", path))
+
+    def ukey(self, path):
+        self.calls.append(("ukey", path))
+        return "key:" + path
+
+    def checksum(self, path):
+        self.calls.append(("checksum", path))
+        return "sum:" + path
+
+
+class Tests(unittest.TestCase):
+    def test_invalidate_with_path(self):
+        s = Spy(); SubdirFileSystem(s, "base/sub").invalidate_cache("a/b")
+        self.assertEqual(s.calls, [("invalidate_cache", "base/sub/a/b")])
+
+    def test_invalidate_without_path(self):
+        s = Spy(); SubdirFileSystem(s, "base/sub").invalidate_cache()
+        self.assertEqual(s.calls, [("invalidate_cache", "base/sub")])
+
+    def test_invalidate_empty_root(self):
+        s = Spy(); SubdirFileSystem(s, "").invalidate_cache()
+        self.assertEqual(s.calls, [("invalidate_cache", None)])
+
+    def test_ukey_and_checksum(self):
+        s = Spy(); fs = SubdirFileSystem(s, "base")
+        self.assertEqual(fs.ukey("f"), "key:base/f")
+        self.assertEqual(fs.checksum("f"), "sum:base/f")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -3

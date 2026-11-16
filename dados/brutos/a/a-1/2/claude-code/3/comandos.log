@@ -1,0 +1,428 @@
+grep -rl "store" --include=*.py . | head -20; cat fsspec/implementations/memory.py | head -120
+grep -rl "store" --include=*.py . | head -20; cat fsspec/implementations/memory.py | head -120
+sed -n 120,400p fsspec/implementations/memory.py; grep -n "store\|pseudo_dirs" -r fsspec --include=*.py | grep -v "implementations/memory.py" | head -20; grep -n "_Cached\|def __call__\|def _tokenize\|__reduce__\|def __eq__\|def __hash__\|def __dask_tokenize__\|def _fs_token\|def transaction\|def _intrans" fsspec/spec.py fsspec/transaction.py fsspec/config.py
+sed -n 120,400p fsspec/implementations/memory.py; grep -n "store\|pseudo_dirs" -r fsspec --include=*.py | grep -v "implementations/memory.py" | head -20; grep -n "_Cached\|def __call__\|def _tokenize\|__reduce__\|def __eq__\|def __hash__\|def __dask_tokenize__\|def _fs_token\|def transaction\|def _intrans" fsspec/spec.py fsspec/transaction.py fsspec/config.py
+sed -n 45,150p fsspec/spec.py; sed -n 170,330p fsspec/spec.py; grep -n "conf\|def " fsspec/config.py | head -40
+sed -n 45,150p fsspec/spec.py; sed -n 170,330p fsspec/spec.py; grep -n "conf\|def " fsspec/config.py | head -40
+true
+true
+python - <<'EOF'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+from fsspec.utils import tokenize
+''',1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _is_false(value):
+    if isinstance(value, str):
+        return value.strip().lower() in ("false", "0", "no", "off", "")
+    return not value
+
+
+class _MemoryCached(_Cached):
+    """Never cache instances that have their own (non-global) store"""
+
+    def __call__(cls, *args, **kwargs):
+        merged = apply_config(cls, dict(kwargs))
+        if _is_false(merged.get("global_store", True)):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_local_memfs(files, dirs):
+    fs = MemoryFileSystem(global_store=False)
+    for path, data in files.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all
+    point to the same in memory filesystem. Pass ``global_store=False`` (or set
+    it in the ``memory`` section of the fsspec config) to get an instance with
+    its own, initially empty, independent store.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        if _is_false(global_store):
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._local_token = tokenize(id(self), object(), datetime.now().timestamp())
+        else:
+            self._local_token = None
+
+    @property
+    def _fs_token(self):
+        return self._local_token or self._fs_token_
+
+    def __reduce__(self):
+        if self._local_token is None:
+            return super().__reduce__()
+        files = {k: v.getvalue() for k, v in self.store.items()}
+        return _restore_local_memfs, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''',1)
+open(p,'w').write(s)
+EOF
+grep -n "def tokenize" fsspec/utils.py
+python - <<'EOF'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a is not b and a!=b and a.__dask_tokenize__()!=b.__dask_tokenize__()
+assert a.ls("/",detail=False)==[]
+a.pipe("/x",b"1"); assert not b.exists("/x") and not M().exists("/x")
+a.mkdir("/d")
+c=pickle.loads(pickle.dumps(a)); assert c.cat("/x")==b"1" and c.isdir("/d") and c is not a
+c.rm("/x"); assert a.exists("/x")
+assert pickle.loads(pickle.dumps(M())).store is M.store
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+assert not a.exists("/t")
+with a.transaction: a.pipe("/t",b"2")
+assert a.exists("/t")
+a.rm("/",recursive=True) if False else None
+from fsspec.config import conf
+conf["memory"]={"global_store":False}
+assert M().store is not M.store and M() is not M()
+conf.pop("memory")
+print("ok")
+EOF
+python -m pytest fsspec/implementations/tests/test_memory.py -q 2>&1 | tail -3
+python - <<'EOF'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+from fsspec.utils import tokenize
+''',1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _is_false(value):
+    if isinstance(value, str):
+        return value.strip().lower() in ("false", "0", "no", "off", "")
+    return not value
+
+
+class _MemoryCached(_Cached):
+    """Never cache instances that have their own (non-global) store"""
+
+    def __call__(cls, *args, **kwargs):
+        merged = apply_config(cls, dict(kwargs))
+        if _is_false(merged.get("global_store", True)):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_local_memfs(files, dirs):
+    fs = MemoryFileSystem(global_store=False)
+    for path, data in files.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all
+    point to the same in memory filesystem. Pass ``global_store=False`` (or set
+    it in the ``memory`` section of the fsspec config) to get an instance with
+    its own, initially empty, independent store.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        if _is_false(global_store):
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._local_token = tokenize(id(self), object(), datetime.now().timestamp())
+        else:
+            self._local_token = None
+
+    @property
+    def _fs_token(self):
+        return self._local_token or self._fs_token_
+
+    def __reduce__(self):
+        if self._local_token is None:
+            return super().__reduce__()
+        files = {k: v.getvalue() for k, v in self.store.items()}
+        return _restore_local_memfs, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''',1)
+open(p,'w').write(s)
+EOF
+grep -n "def tokenize" fsspec/utils.py
+python - <<'EOF'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a is not b and a!=b and a.__dask_tokenize__()!=b.__dask_tokenize__()
+assert a.ls("/",detail=False)==[]
+a.pipe("/x",b"1"); assert not b.exists("/x") and not M().exists("/x")
+a.mkdir("/d")
+c=pickle.loads(pickle.dumps(a)); assert c.cat("/x")==b"1" and c.isdir("/d") and c is not a
+c.rm("/x"); assert a.exists("/x")
+assert pickle.loads(pickle.dumps(M())).store is M.store
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+assert not a.exists("/t")
+with a.transaction: a.pipe("/t",b"2")
+assert a.exists("/t")
+a.rm("/",recursive=True) if False else None
+from fsspec.config import conf
+conf["memory"]={"global_store":False}
+assert M().store is not M.store and M() is not M()
+conf.pop("memory")
+print("ok")
+EOF
+python -m pytest fsspec/implementations/tests/test_memory.py -q 2>&1 | tail -3
+which python3 uv; ls -d .venv venv 2>/dev/null
+which python3 uv; ls -d .venv venv 2>/dev/null
+cat > /tmp/edit.py <<'EOF'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+from fsspec.utils import tokenize
+''',1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _is_false(value):
+    if isinstance(value, str):
+        return value.strip().lower() in ("false", "0", "no", "off", "")
+    return not value
+
+
+class _MemoryCached(_Cached):
+    """Never cache instances that have their own (non-global) store"""
+
+    def __call__(cls, *args, **kwargs):
+        merged = apply_config(cls, dict(kwargs))
+        if _is_false(merged.get("global_store", True)):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_local_memfs(files, dirs):
+    fs = MemoryFileSystem(global_store=False)
+    for path, data in files.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all
+    point to the same in memory filesystem. Pass ``global_store=False`` (or set
+    it in the ``memory`` section of the fsspec config) to get an instance with
+    its own, initially empty, independent store.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        if _is_false(global_store):
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._local_token = tokenize(id(self), object(), datetime.now().timestamp())
+        else:
+            self._local_token = None
+
+    @property
+    def _fs_token(self):
+        return self._local_token or self._fs_token_
+
+    def __reduce__(self):
+        if self._local_token is None:
+            return super().__reduce__()
+        files = {k: v.getvalue() for k, v in self.store.items()}
+        return _restore_local_memfs, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''',1)
+open(p,'w').write(s)
+EOF
+python3 /tmp/edit.py && git diff --stat
+cat > /tmp/t.py <<'EOF'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a is not b and a!=b and a.__dask_tokenize__()!=b.__dask_tokenize__()
+assert a.ls("/",detail=False)==[]
+a.pipe("/x",b"1"); assert not b.exists("/x") and not M().exists("/x")
+a.mkdir("/d")
+c=pickle.loads(pickle.dumps(a)); assert c.cat("/x")==b"1" and c.isdir("/d") and c is not a
+c.rm("/x"); assert a.exists("/x")
+assert pickle.loads(pickle.dumps(M())).store is M.store
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+assert not a.exists("/t")
+with a.transaction: a.pipe("/t",b"2")
+assert a.exists("/t")
+from fsspec.config import conf
+conf["memory"]={"global_store":False}
+assert M().store is not M.store and M() is not M()
+conf.pop("memory")
+print("ok")
+EOF
+python3 -I /tmp/t.py 2>&1 | tail -5; PYTHONPATH=. python3 /tmp/t.py 2>&1 | tail -5; PYTHONPATH=. python3 -m pytest fsspec/implementations/tests/test_memory.py -q 2>&1 | tail -3
+cat > /tmp/edit.py <<'EOF'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+from fsspec.utils import tokenize
+''',1)
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''def _is_false(value):
+    if isinstance(value, str):
+        return value.strip().lower() in ("false", "0", "no", "off", "")
+    return not value
+
+
+class _MemoryCached(_Cached):
+    """Never cache instances that have their own (non-global) store"""
+
+    def __call__(cls, *args, **kwargs):
+        merged = apply_config(cls, dict(kwargs))
+        if _is_false(merged.get("global_store", True)):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_local_memfs(files, dirs):
+    fs = MemoryFileSystem(global_store=False)
+    for path, data in files.items():
+        fs.store[path] = MemoryFile(fs, path, data)
+    fs.pseudo_dirs[:] = dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryCached):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all
+    point to the same in memory filesystem. Pass ``global_store=False`` (or set
+    it in the ``memory`` section of the fsspec config) to get an instance with
+    its own, initially empty, independent store.
+    """
+''',1)
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        if _is_false(global_store):
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._local_token = tokenize(id(self), object(), datetime.now().timestamp())
+        else:
+            self._local_token = None
+
+    @property
+    def _fs_token(self):
+        return self._local_token or self._fs_token_
+
+    def __reduce__(self):
+        if self._local_token is None:
+            return super().__reduce__()
+        files = {k: v.getvalue() for k, v in self.store.items()}
+        return _restore_local_memfs, (files, list(self.pseudo_dirs))
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''',1)
+open(p,'w').write(s)
+EOF
+python3 /tmp/edit.py && git diff --stat
+cat > /tmp/t.py <<'EOF'
+import pickle
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a is not b and a!=b and a.__dask_tokenize__()!=b.__dask_tokenize__()
+assert a.ls("/",detail=False)==[]
+a.pipe("/x",b"1"); assert not b.exists("/x") and not M().exists("/x")
+a.mkdir("/d")
+c=pickle.loads(pickle.dumps(a)); assert c.cat("/x")==b"1" and c.isdir("/d") and c is not a
+c.rm("/x"); assert a.exists("/x")
+assert pickle.loads(pickle.dumps(M())).store is M.store
+try:
+    with a.transaction: a.pipe("/t",b"2"); raise ValueError
+except ValueError: pass
+assert not a.exists("/t")
+with a.transaction: a.pipe("/t",b"2")
+assert a.exists("/t")
+from fsspec.config import conf
+conf["memory"]={"global_store":False}
+assert M().store is not M.store and M() is not M()
+conf.pop("memory")
+print("ok")
+EOF
+python3 -I /tmp/t.py 2>&1 | tail -5; PYTHONPATH=. python3 /tmp/t.py 2>&1 | tail -5; PYTHONPATH=. python3 -m pytest fsspec/implementations/tests/test_memory.py -q 2>&1 | tail -3
+uv run --with pytest --with numpy --with pytest-asyncio python -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1 | tail -5
+uv run --with pytest --with numpy --with pytest-asyncio python -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1 | tail -5
+uv run --no-project --with pytest python -m pytest fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider 2>&1 | tail -5
+uv run --no-project --with pytest python -m pytest fsspec/implementations/tests/test_memory.py -q -p no:cacheprovider 2>&1 | tail -5

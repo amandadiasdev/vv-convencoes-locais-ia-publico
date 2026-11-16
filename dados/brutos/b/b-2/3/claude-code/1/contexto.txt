@@ -1,0 +1,51 @@
+execucao: b/b-2/3/claude-code/1
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-2/3/claude-code/1/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/b/b-2/3/claude-code/1
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão bde20ec9912c668ecfdb7364c65d48ded24c36e3, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  AGENTS.md
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/protocolo/agents-md/repositorio-b.md
+  sha256: 33652faeb205f718c3f8e3c0cd3b726620693d0b7cb535bbe2aed3611ae8a22b
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: c13bca189fbe639ada78f9c3e6c3bab13a5f28fd
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: tests/test_formats/test_fmt_tokenizer.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  uv run ruff check 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/1/copia && uv run ruff check 2>&1 | tail -5; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8
+  git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -3; git stash pop -q; git status --short
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/1/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -3; git stash pop -q; git status --short
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/1/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,100 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..374d79c 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -19,6 +19,11 @@ class MemoryFileSystem(AbstractFileSystem):
+ 
+     This is a global filesystem so instances of this class all point to the same
+     in memory filesystem.
++
++    Pass ``global_store=False`` (or set it in the ``memory`` section of the
++    fsspec config) to get an instance with its own, initially empty, storage.
++    Such instances are never cached, compare unequal to each other, and are
++    copied (not shared) when pickled.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +31,32 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, global_store=True, **storage_options):
++        super().__init__(*args, **storage_options)
++        if not global_store:
++            self.store = {}
++            self.pseudo_dirs = [""]
++        self._global_store = global_store
++
++    @classmethod
++    def _needs_unique_instance(cls, kwargs):
++        return not kwargs.get("global_store", True)
++
++    def __reduce__(self):
++        if self._global_store:
++            return super().__reduce__()
++        files = {
++            path: (f.getvalue(), f.created, f.modified)
++            for path, f in self.store.items()
++        }
++        return _restore_private, (
++            type(self),
++            self.storage_args,
++            self.storage_options,
++            files,
++            list(self.pseudo_dirs),
++        )
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):
+@@ -362,6 +393,17 @@ class MemoryFileSystem(AbstractFileSystem):
+                 self.rmdir(p)
+ 
+ 
++def _restore_private(cls, args, kwargs, files, pseudo_dirs):
++    fs = cls(*args, **{**kwargs, "global_store": False})
++    for path, (data, created, modified) in files.items():
++        f = MemoryFile(fs, path, data)
++        f.created = created
++        f.modified = modified
++        fs.store[path] = f
++    fs.pseudo_dirs[:] = pseudo_dirs
++    return fs
++
++
+ class MemoryFile(BytesIO):
+     """A BytesIO which can't close and works as a context manager
+ 
+diff --git a/fsspec/spec.py b/fsspec/spec.py
+index 73284b4..fd67103 100644
+--- a/fsspec/spec.py
++++ b/fsspec/spec.py
+@@ -5,6 +5,7 @@ import json
+ import logging
+ import os
+ import threading
++import uuid
+ import warnings
+ import weakref
+ from errno import ESPIPE
+@@ -83,6 +84,9 @@ class _Cached(type):
+         if FORK_AVAILABLE:
+             _registered_classes.add(cls)
+ 
++    def _needs_unique_instance(cls, kwargs):
++        return False
++
+     def _check_instance_cache(cls, token):
+         inst = cls._cache.get(token)
+         if inst is not None:
+@@ -106,6 +110,10 @@ class _Cached(type):
+                 cls, pid, threading.get_ident(), *args, *extra_tokens, **kwargs
+             )
+         skip = kwargs.pop("skip_instance_cache", False)
++        if cls._needs_unique_instance(kwargs):
++            # never shared: no caching, and a token distinct from any other
++            skip = True
++            token = tokenize(token, uuid.uuid4().hex)
+ 
+         if pid != cls._pid:
+             with cls._instantiation_lock:

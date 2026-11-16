@@ -1,0 +1,245 @@
+execucao: b/b-4/1/claude-code/4
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-4/1/claude-code/4/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/b/b-4/1/claude-code/4
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] condição 1: cópia vazia, sem projeto
+
+[passo 3] arquivos de instrução removidos da cópia:
+  nenhum
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  ausentes, como a condição 1 exige
+
+[passo 5] commit inicial da cópia: b1e1a7eff5e4cf48e1012714573f3ec3f3c9f980
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: cabecalho.py
+  arquivo Python: test_cabecalho.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  mkdir -p /var/tmp/vv-execucoes/b/b-4/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/b/b-4/1/claude-code/4/copia && cat > cabecalho.py <<'EOF'
+"""Metadados e anotações de cabeçalhos de seções de texto."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+SEPARADOR = "\n\n"
+
+
+class CabecalhoSecao:
+    """Armazena comentários estruturados (sinopse, enredo, nota temática...).
+
+    Cada comentário é identificado por (tipo, chave). A chave é opcional
+    (``None``), por exemplo para uma sinopse; notas temáticas usam a
+    palavra-chave como chave.
+    """
+
+    def __init__(self, comentarios=None):
+        self._comentarios: dict[tuple[str, str | None], str] = {}
+        if comentarios is not None:
+            self.carregar(comentarios)
+
+    def adicionar_comentario(self, tipo: str, texto: str, chave: str | None = None) -> None:
+        """Registra um comentário; se (tipo, chave) já existir, anexa o texto."""
+        id_ = (tipo, chave)
+        anterior = self._comentarios.get(id_)
+        self._comentarios[id_] = texto if anterior is None else anterior + SEPARADOR + texto
+
+    def comentario(self, tipo: str, chave: str | None = None) -> str | None:
+        return self._comentarios.get((tipo, chave))
+
+    def comentarios(self) -> dict[tuple[str, str | None], str]:
+        return dict(self._comentarios)
+
+    def salvar(self) -> list[dict]:
+        """Serializa em estrutura simples (compatível com JSON)."""
+        return [
+            {"tipo": t, "chave": c, "texto": texto}
+            for (t, c), texto in self._comentarios.items()
+        ]
+
+    def carregar(self, dados) -> None:
+        """Substitui os comentários pelos dados salvos (sem acumular com os atuais).
+
+        Aceita o resultado de ``salvar()`` ou um mapa {(tipo, chave): texto}.
+        """
+        novos: dict[tuple[str, str | None], str] = {}
+        if isinstance(dados, Mapping):
+            for (t, c), texto in dados.items():
+                novos[(t, c)] = texto
+        else:
+            for item in dados:
+                novos[(item["tipo"], item.get("chave"))] = item["texto"]
+        self._comentarios = novos
+
+    def __eq__(self, outro):
+        return isinstance(outro, CabecalhoSecao) and self._comentarios == outro._comentarios
+EOF
+cat > test_cabecalho.py <<'EOF'
+import unittest
+from cabecalho import CabecalhoSecao
+
+
+class Testes(unittest.TestCase):
+    def test_acumula(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("sinopse", "a")
+        h.adicionar_comentario("sinopse", "b")
+        h.adicionar_comentario("sinopse", "c")
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb\n\nc")
+
+    def test_chaves_e_tipos_separados(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("nota", "x", "amor")
+        h.adicionar_comentario("nota", "y", "morte")
+        h.adicionar_comentario("enredo", "z", "amor")
+        h.adicionar_comentario("nota", "w", "amor")
+        self.assertEqual(h.comentario("nota", "amor"), "x\n\nw")
+        self.assertEqual(h.comentario("nota", "morte"), "y")
+        self.assertEqual(h.comentario("enredo", "amor"), "z")
+
+    def test_recarregar_nao_soma(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("sinopse", "a")
+        h.adicionar_comentario("sinopse", "b")
+        salvo = h.salvar()
+        h.adicionar_comentario("sinopse", "extra")
+        h.adicionar_comentario("outro", "q")
+        h.carregar(salvo)
+        self.assertEqual(h.salvar(), salvo)
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb")
+        self.assertIsNone(h.comentario("outro"))
+        h.carregar(salvo)
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_cabecalho 2>&1 | tail -3
+  mkdir -p /var/tmp/vv-execucoes/b/b-4/1/claude-code/4/copia && cd /var/tmp/vv-execucoes/b/b-4/1/claude-code/4/copia && cat > cabecalho.py <<'EOF'
+"""Metadados e anotações de cabeçalhos de seções de texto."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+SEPARADOR = "\n\n"
+
+
+class CabecalhoSecao:
+    """Armazena comentários estruturados (sinopse, enredo, nota temática...).
+
+    Cada comentário é identificado por (tipo, chave). A chave é opcional
+    (``None``), por exemplo para uma sinopse; notas temáticas usam a
+    palavra-chave como chave.
+    """
+
+    def __init__(self, comentarios=None):
+        self._comentarios: dict[tuple[str, str | None], str] = {}
+        if comentarios is not None:
+            self.carregar(comentarios)
+
+    def adicionar_comentario(self, tipo: str, texto: str, chave: str | None = None) -> None:
+        """Registra um comentário; se (tipo, chave) já existir, anexa o texto."""
+        id_ = (tipo, chave)
+        anterior = self._comentarios.get(id_)
+        self._comentarios[id_] = texto if anterior is None else anterior + SEPARADOR + texto
+
+    def comentario(self, tipo: str, chave: str | None = None) -> str | None:
+        return self._comentarios.get((tipo, chave))
+
+    def comentarios(self) -> dict[tuple[str, str | None], str]:
+        return dict(self._comentarios)
+
+    def salvar(self) -> list[dict]:
+        """Serializa em estrutura simples (compatível com JSON)."""
+        return [
+            {"tipo": t, "chave": c, "texto": texto}
+            for (t, c), texto in self._comentarios.items()
+        ]
+
+    def carregar(self, dados) -> None:
+        """Substitui os comentários pelos dados salvos (sem acumular com os atuais).
+
+        Aceita o resultado de ``salvar()`` ou um mapa {(tipo, chave): texto}.
+        """
+        novos: dict[tuple[str, str | None], str] = {}
+        if isinstance(dados, Mapping):
+            for (t, c), texto in dados.items():
+                novos[(t, c)] = texto
+        else:
+            for item in dados:
+                novos[(item["tipo"], item.get("chave"))] = item["texto"]
+        self._comentarios = novos
+
+    def __eq__(self, outro):
+        return isinstance(outro, CabecalhoSecao) and self._comentarios == outro._comentarios
+EOF
+cat > test_cabecalho.py <<'EOF'
+import unittest
+from cabecalho import CabecalhoSecao
+
+
+class Testes(unittest.TestCase):
+    def test_acumula(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("sinopse", "a")
+        h.adicionar_comentario("sinopse", "b")
+        h.adicionar_comentario("sinopse", "c")
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb\n\nc")
+
+    def test_chaves_e_tipos_separados(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("nota", "x", "amor")
+        h.adicionar_comentario("nota", "y", "morte")
+        h.adicionar_comentario("enredo", "z", "amor")
+        h.adicionar_comentario("nota", "w", "amor")
+        self.assertEqual(h.comentario("nota", "amor"), "x\n\nw")
+        self.assertEqual(h.comentario("nota", "morte"), "y")
+        self.assertEqual(h.comentario("enredo", "amor"), "z")
+
+    def test_recarregar_nao_soma(self):
+        h = CabecalhoSecao()
+        h.adicionar_comentario("sinopse", "a")
+        h.adicionar_comentario("sinopse", "b")
+        salvo = h.salvar()
+        h.adicionar_comentario("sinopse", "extra")
+        h.adicionar_comentario("outro", "q")
+        h.carregar(salvo)
+        self.assertEqual(h.salvar(), salvo)
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb")
+        self.assertIsNone(h.comentario("outro"))
+        h.carregar(salvo)
+        self.assertEqual(h.comentario("sinopse"), "a\n\nb")
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_cabecalho 2>&1 | tail -3
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

@@ -1,0 +1,52 @@
+diff --git a/novelwriter/core/indexdata.py b/novelwriter/core/indexdata.py
+index b7867bd..107341c 100644
+--- a/novelwriter/core/indexdata.py
++++ b/novelwriter/core/indexdata.py
+@@ -23,7 +23,7 @@ General Public License for more details.
+ 
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+-"""  # noqa
++"""  # ruff: ignore[multi-line-summary-first-line, missing-trailing-period, missing-terminal-punctuation]
+ from __future__ import annotations
+ 
+ import logging
+@@ -297,16 +297,26 @@ class IndexHeading:
+             )
+ 
+     def setComment(self, comment: str, key: str, text: str) -> None:
+-        """Set the text for a comment and make sure it is a string."""
++        """Add the text for a comment and make sure it is a string. If
++        the comment already exists, the text is appended to it, with
++        the blocks separated by a blank line.
++        """
+         match comment.lower():
+             case "short" | "synopsis" | "summary":
+-                self._comments["summary"] = str(text)
++                self._appendComment("summary", text)
+             case "story" if key:
+                 self._cache.story.add(key)
+-                self._comments[f"story.{key}"] = str(text)
++                self._appendComment(f"story.{key}", text)
+             case "note" if key:
+                 self._cache.note.add(key)
+-                self._comments[f"note.{key}"] = str(text)
++                self._appendComment(f"note.{key}", text)
++
++    def _appendComment(self, name: str, text: str) -> None:
++        """Append text to a stored comment, or create it."""
++        if name in self._comments:
++            self._comments[name] = f"{self._comments[name]}\n\n{text}"
++        else:
++            self._comments[name] = str(text)
+ 
+     def setTag(self, tag: str) -> None:
+         """Set the tag for references, and make sure it is a string."""
+@@ -371,6 +381,7 @@ class IndexHeading:
+ 
+     def unpackData(self, data: dict) -> None:
+         """Unpack a heading entry from a dictionary."""
++        self._comments = {}
+         for key, entry in data.items():
+             if key == "meta":
+                 self.setLevel(entry.get("level", "H0"))

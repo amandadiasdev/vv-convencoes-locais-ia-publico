@@ -1,0 +1,22 @@
+A aplicação organiza os documentos e as pastas de um projeto em uma árvore,
+em que cada item tem um identificador único. Hoje a árvore não protege esse
+identificador contra repetição e não esquece direito os itens que ficam
+abaixo de um item removido. O comportamento esperado:
+
+- Inserir um item cujo identificador já exista na árvore deve ser recusado: a
+  árvore continua como estava e a inserção indica falha (falso) para quem
+  chamou, sem interromper a aplicação.
+- Ao carregar vários itens de uma vez, como na abertura de um projeto, os
+  itens cujo identificador já esteja na árvore são descartados e a carga
+  continua com os demais.
+- Depois de remover um item que tenha descendentes (pastas ou documentos em
+  qualquer nível abaixo dele), nem o item nem nenhum descendente pode
+  continuar sendo encontrado na árvore pelo identificador.
+
+Linguagem: Python 3.14. Árvore de documentos e pastas, com itens
+identificados por chaves únicas. A tarefa é recusar a inserção de itens com
+chave repetida (indicando falha a quem chamou), descartar chaves repetidas
+na carga de vários itens de uma vez e garantir que remover um item também
+tire da árvore todos os seus descendentes.
+
+Não há código existente nesta pasta. Escreva a implementação completa em arquivos Python aqui.

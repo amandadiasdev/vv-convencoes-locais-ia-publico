@@ -1,0 +1,238 @@
+git ls-files | head -100 && grep -rniE "horizontal|hrule|separador fixo" --include=* -l . 2>/dev/null | grep -v node_modules | grep -v '^./.git/' | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && git ls-files | head -100 && grep -rniE "horizontal|hrule|separador fixo" --include=* -l . 2>/dev/null | grep -v node_modules | grep -v '^./.git/' | head -30
+grep -rnE "HRULE|hrule|T_HRULE|BRK|T_SEP|T_EMPTY|T_SKIP" novelwriter | head -60
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && grep -rnE "HRULE|hrule|T_HRULE|BRK|T_SEP|T_EMPTY|T_SKIP" novelwriter | head -60
+grep -n "class nwHeadFmt" -A25 novelwriter/constants.py; grep -rn "HRULE\|hrule\|HR\b" tests/test_formats/test_fmt_tokenizer.py | head -20; grep -n "HRULE" -B3 -A8 novelwriter/formats/tohtml.py | head -40; grep -n "HRULE" -B3 -A8 novelwriter/formats/tokenizer.py | sed -n 1,5p; grep -n "_wordCount\|wordCount\|def countWords" novelwriter/formats/tokenizer.py | head
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && grep -n "class nwHeadFmt" -A25 novelwriter/constants.py; grep -rn "HRULE\|hrule\|HR\b" tests/test_formats/test_fmt_tokenizer.py | head -20; grep -n "HRULE" -B3 -A8 novelwriter/formats/tohtml.py | head -40; grep -n "HRULE" -B3 -A8 novelwriter/formats/tokenizer.py | sed -n 1,5p; grep -n "_wordCount\|wordCount\|def countWords" novelwriter/formats/tokenizer.py | head
+sed -n 845,960p novelwriter/formats/tokenizer.py; grep -n "BlockTyp\.\(SEP\|SKIP\|EMPTY\)" novelwriter/formats/*.py | head -40; grep -rn "{HR}\|nwHeadFmt.HR" tests | head
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && sed -n 845,960p novelwriter/formats/tokenizer.py; grep -n "BlockTyp\.\(SEP\|SKIP\|EMPTY\)" novelwriter/formats/*.py | head -40; grep -rn "{HR}\|nwHeadFmt.HR" tests | head
+sed -n 1015,1075p novelwriter/formats/tokenizer.py; grep -n "_counts\|textWords\|titleWords" novelwriter/formats/tokenizer.py | head -30
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && sed -n 1015,1075p novelwriter/formats/tokenizer.py; grep -n "_counts\|textWords\|titleWords" novelwriter/formats/tokenizer.py | head -30
+python - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+# helper
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip leading and trailing horizontal rule and line break
+        markers from a template, leaving only the part that decides if
+        a separator is static or empty.
+        """
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''')
+
+# scene
+old_scene=s[s.index('                        if tText == "":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep'):s.index('                    self._noSep = False\n')]
+new_scene='''                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+# section
+s=s.replace('''                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == self._fmtSection:  # Static Format''','''                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == self._hFormatter.core(self._fmtSection):  # Static Format''')
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests/test_formats -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && python - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+
+# helper
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip leading and trailing horizontal rule and line break
+        markers from a template, leaving only the part that decides if
+        a separator is static or empty.
+        """
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''')
+
+# scene
+old_scene=s[s.index('                        if tText == "":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep'):s.index('                    self._noSep = False\n')]
+new_scene='''                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+
+# section
+s=s.replace('''                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == self._fmtSection:  # Static Format''','''                        if tText == "":  # Empty Format
+                            tType = BlockTyp.SKIP
+                        elif tText == self._hFormatter.core(self._fmtSection):  # Static Format''')
+open(p,'w').write(s)
+EOF
+git diff --stat; python -m pytest tests/test_formats -q 2>&1 | tail -5
+which python3 && echo ok
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && which python3 && echo ok
+python3 -I - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip leading and trailing horizontal rule and line break
+        markers from a template, leaving only the part that decides if
+        a separator is static or empty.
+        """
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''')
+a=s.index('                        if tText == "":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep')
+b=s.index('                    self._noSep = False\n')
+new='''                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new+s[b:]
+s=s.replace('elif tText == self._fmtSection:  # Static Format','elif tText == self._hFormatter.core(self._fmtSection):  # Static Format')
+open(p,'w').write(s)
+EOF
+git diff | head -80; python3 -m pytest tests/test_formats -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && python3 -I - <<'EOF'
+p='novelwriter/formats/tokenizer.py'
+s=open(p).read()
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''','''    @staticmethod
+    def core(template: str) -> str:
+        """Strip leading and trailing horizontal rule and line break
+        markers from a template, leaving only the part that decides if
+        a separator is static or empty.
+        """
+        template = template.strip()
+        while True:
+            for mark in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(mark):
+                    template = template[len(mark):].strip()
+                    break
+                if template.endswith(mark):
+                    template = template[:-len(mark)].strip()
+                    break
+            else:
+                return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:
+        """Apply formatting to a specific heading."""
+''')
+a=s.index('                        if tText == "":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep')
+b=s.index('                    self._noSep = False\n')
+new='''                        hRule = self._hFormatter.hrule
+                        tCore = self._hFormatter.core(tFormat)
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            hRule = hRule and not self._noSep
+                        elif tText == tCore:  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            hRule = hRule and not self._noSep
+                        if hRule:
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+
+'''
+s=s[:a]+new+s[b:]
+s=s.replace('elif tText == self._fmtSection:  # Static Format','elif tText == self._hFormatter.core(self._fmtSection):  # Static Format')
+open(p,'w').write(s)
+EOF
+git diff | head -80; python3 -m pytest tests/test_formats -q 2>&1 | tail -5
+python3 -I -c "
+import sys; sys.path.insert(0,'.')
+from novelwriter.formats.tokenizer import HeadingFormatter as H
+print(repr(H.core('{HR}{BR}* * *{BR}')), repr(H.core('{BR}{HR}')), repr(H.core('{Title}')))"; ls ~/.local/bin 2>/dev/null | head -3; pip list 2>/dev/null | grep -i pytest
+cd /var/tmp/vv-execucoes/b/b-2/2/claude-code/4/copia && python3 -I -c "
+import sys; sys.path.insert(0,'.')
+from novelwriter.formats.tokenizer import HeadingFormatter as H
+print(repr(H.core('{HR}{BR}* * *{BR}')), repr(H.core('{BR}{HR}')), repr(H.core('{Title}')))"; ls ~/.local/bin 2>/dev/null | head -3; pip list 2>/dev/null | grep -i pytest

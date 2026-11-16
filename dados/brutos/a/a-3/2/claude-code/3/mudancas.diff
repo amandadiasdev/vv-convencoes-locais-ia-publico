@@ -1,0 +1,46 @@
+diff --git a/fsspec/implementations/tar.py b/fsspec/implementations/tar.py
+index 7f81831..be98c5b 100644
+--- a/fsspec/implementations/tar.py
++++ b/fsspec/implementations/tar.py
+@@ -130,6 +130,18 @@ class TarFileSystem(AbstractArchiveFileSystem):
+             raise ValueError("Can only handle regular files")
+         return self.tar.extractfile(orig_name)
+ 
++    def cat_file(self, path, start=None, end=None, **kwargs):
++        # tarfile's file objects have no ``size`` attribute, so resolve
++        # negative offsets here using the size from the index.
++        path = self._strip_protocol(path)
++        if (start is not None and start < 0) or (end is not None and end < 0):
++            size = self.info(path)["size"]
++            if start is not None and start < 0:
++                start = max(0, size + start)
++            if end is not None and end < 0:
++                end = max(0, size + end)
++        return super().cat_file(path, start=start, end=end, **kwargs)
++
+     def close(self):
+         """Commits any write changes to the file. Done on ``del`` too."""
+         self.tar.close()
+diff --git a/fsspec/implementations/tests/test_tar.py b/fsspec/implementations/tests/test_tar.py
+index bfe4a2c..428e7c1 100644
+--- a/fsspec/implementations/tests/test_tar.py
++++ b/fsspec/implementations/tests/test_tar.py
+@@ -317,3 +317,18 @@ def test_reading_missing_member_raises_file_not_found(tar_with_one_member, read)
+     assert fs.cat("present.txt") == b"data"
+     with pytest.raises(FileNotFoundError):
+         read(fs)
++
++
++def test_cat_file_negative_offsets(tmp_path):
++    import tarfile
++
++    import fsspec
++
++    (tmp_path / "f").write_bytes(b"data")
++    tpath = str(tmp_path / "a.tar")
++    with tarfile.open(tpath, "w") as t:
++        t.add(str(tmp_path / "f"), arcname="f")
++    fs = fsspec.filesystem("tar", fo=tpath)
++    assert fs.cat_file("f", start=-2) == b"ta"
++    assert fs.cat_file("f", start=1, end=-1) == b"at"
++    assert fs.cat_file("f", end=-3) == b"d"

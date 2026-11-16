@@ -1,0 +1,110 @@
+grep -rIl -i "subfs\|SubFS\|BasePathFs\|chroot" --exclude-dir=.git . | head -20
+grep -rIl -i "subfs\|SubFS\|BasePathFs\|chroot" --exclude-dir=.git . | head -20
+ls; git ls-files | head -50
+ls; git ls-files | head -50
+cat fsspec/implementations/dirfs.py
+cat fsspec/implementations/dirfs.py
+python - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    async def _ukey(self, path):
+        return await self.fs._ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    async def _ukey(self, path):
+        return await self.fs._ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    async def _ukey(self, path):
+        return await self.fs._ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 - <<'E'
+p='fsspec/implementations/dirfs.py'
+s=open(p).read()
+s=s.replace('''    def __repr__(self):''','''    def invalidate_cache(self, path=None):
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        return self.fs.ukey(self._join(path))
+
+    async def _ukey(self, path):
+        return await self.fs._ukey(self._join(path))
+
+    def checksum(self, path):
+        return self.fs.checksum(self._join(path))
+
+    def __repr__(self):''',1)
+open(p,'w').write(s)
+E
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+grep -n "invalidate_cache\|ukey\|checksum" fsspec/implementations/dirfs.py; git diff --stat; python3 - <<'E'
+from fsspec.implementations.dirfs import DirFileSystem
+from fsspec.implementations.memory import MemoryFileSystem
+from unittest import mock
+fs=mock.MagicMock(); fs.sep="/"; fs._strip_protocol=lambda p:p; fs.async_impl=False
+d=DirFileSystem("root",fs=fs)
+d.invalidate_cache("a"); d.invalidate_cache(); d.ukey("a"); d.checksum("a")
+print(fs.invalidate_cache.call_args_list, fs.ukey.call_args, fs.checksum.call_args)
+d=DirFileSystem("",fs=fs); d.invalidate_cache(); print(fs.invalidate_cache.call_args)
+E
+grep -n "invalidate_cache\|ukey\|checksum" fsspec/implementations/dirfs.py; git diff --stat; python3 - <<'E'
+from fsspec.implementations.dirfs import DirFileSystem
+from fsspec.implementations.memory import MemoryFileSystem
+from unittest import mock
+fs=mock.MagicMock(); fs.sep="/"; fs._strip_protocol=lambda p:p; fs.async_impl=False
+d=DirFileSystem("root",fs=fs)
+d.invalidate_cache("a"); d.invalidate_cache(); d.ukey("a"); d.checksum("a")
+print(fs.invalidate_cache.call_args_list, fs.ukey.call_args, fs.checksum.call_args)
+d=DirFileSystem("",fs=fs); d.invalidate_cache(); print(fs.invalidate_cache.call_args)
+E

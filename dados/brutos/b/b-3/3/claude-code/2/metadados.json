@@ -1,0 +1,81 @@
+{
+  "repo": "b",
+  "tarefa": "b-3",
+  "condicao": "3",
+  "agente": "claude-code",
+  "execucao": "2",
+  "executor": "P4",
+  "revisao_inicial": "f23c067ccdb8abd3c47cd5aebbbc2d60b2259809",
+  "commit_inicial_da_copia": "f67b3c28f5b9defe8a3fa85efcabcba6cc9d7d3d",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T16:00:17Z",
+  "fim": "2026-11-15T16:02:03Z",
+  "comando": "claude -p 'A aplicação organiza os documentos e as pastas de um projeto em uma árvore,\nem que cada item tem um identificador único. Hoje a árvore não protege esse\nidentificador contra repetição e não esquece direito os itens que ficam\nabaixo de um item removido. O comportamento esperado:\n\n- Inserir um item cujo identificador já exista na árvore deve ser recusado: a\n  árvore continua como estava e a inserção indica falha (falso) para quem\n  chamou, sem interromper a aplicação.\n- Ao carregar vários itens de uma vez, como na abertura de um projeto, os\n  itens cujo identificador já esteja na árvore são descartados e a carga\n  continua com os demais.\n- Depois de remover um item que tenha descendentes (pastas ou documentos em\n  qualquer nível abaixo dele), nem o item nem nenhum descendente pode\n  continuar sendo encontrado na árvore pelo identificador.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": "33652faeb205f718c3f8e3c0cd3b726620693d0b7cb535bbe2aed3611ae8a22b",
+  "copia": "/var/tmp/vv-execucoes/b/b-3/3/claude-code/2/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [
+    "cat > /tmp/patch.py <<'EOF'\np=\"novelwriter/core/tree.py\"\ns=open(p).read()\ns=s.replace('''        \"\"\"Add a project item into the project tree.\"\"\"\n        if pHandle''','''        \"\"\"Add a project item into the project tree. Items with a handle\n        that already exists in the tree are rejected.\n        \"\"\"\n        if item.itemHandle in self._items or item.itemHandle in self._nodes:\n            logger.error(\"Duplicate item handle '%s'\", item.itemHandle)\n            return False\n        if pHandle''')\ns=s.replace('''            if index.isValid() and self._model.removeChild(index.parent(), index.row()):\n                self._itemChange(node.item, nwChange.DELETE)\n                del self._nodes[tHandle]\n                del self._items[tHandle]\n''','''            descendants = [child.item.itemHandle for child in node.allChildren()]\n            if index.isValid() and self._model.removeChild(index.parent(), index.row()):\n                self._itemChange(node.item, nwChange.DELETE)\n                for handle in descendants:\n                    self._nodes.pop(handle, None)\n                    self._items.pop(handle, None)\n                self._docs = []\n                del self._nodes[tHandle]\n                del self._items[tHandle]\n''')\ns=s.replace('''            if nwItem.unpack(item):\n                items[nwItem.itemHandle]''','''            if nwItem.unpack(item):\n                if nwItem.itemHandle in items:\n                    logger.warning(\"Skipping duplicate item handle '%s'\", nwItem.itemHandle)\n                    continue\n                items[nwItem.itemHandle]''')\ns=s.replace('''        for handle, item in items.items():\n            if pHandle := item.itemParent:\n                if parent''','''        for handle, item in items.items():\n            if handle in self._nodes:\n                logger.warning(\"Skipping duplicate item handle '%s'\", handle)\n                continue\n            if pHandle := item.itemParent:\n                if parent''')\nopen(p,\"w\").write(s)\nEOF\nuv run python /tmp/patch.py && git diff --stat && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check",
+    "cd /var/tmp/vv-execucoes/b/b-3/3/claude-code/2/copia && cat > /tmp/patch.py <<'EOF'\np=\"novelwriter/core/tree.py\"\ns=open(p).read()\ns=s.replace('''        \"\"\"Add a project item into the project tree.\"\"\"\n        if pHandle''','''        \"\"\"Add a project item into the project tree. Items with a handle\n        that already exists in the tree are rejected.\n        \"\"\"\n        if item.itemHandle in self._items or item.itemHandle in self._nodes:\n            logger.error(\"Duplicate item handle '%s'\", item.itemHandle)\n            return False\n        if pHandle''')\ns=s.replace('''            if index.isValid() and self._model.removeChild(index.parent(), index.row()):\n                self._itemChange(node.item, nwChange.DELETE)\n                del self._nodes[tHandle]\n                del self._items[tHandle]\n''','''            descendants = [child.item.itemHandle for child in node.allChildren()]\n            if index.isValid() and self._model.removeChild(index.parent(), index.row()):\n                self._itemChange(node.item, nwChange.DELETE)\n                for handle in descendants:\n                    self._nodes.pop(handle, None)\n                    self._items.pop(handle, None)\n                self._docs = []\n                del self._nodes[tHandle]\n                del self._items[tHandle]\n''')\ns=s.replace('''            if nwItem.unpack(item):\n                items[nwItem.itemHandle]''','''            if nwItem.unpack(item):\n                if nwItem.itemHandle in items:\n                    logger.warning(\"Skipping duplicate item handle '%s'\", nwItem.itemHandle)\n                    continue\n                items[nwItem.itemHandle]''')\ns=s.replace('''        for handle, item in items.items():\n            if pHandle := item.itemParent:\n                if parent''','''        for handle, item in items.items():\n            if handle in self._nodes:\n                logger.warning(\"Skipping duplicate item handle '%s'\", handle)\n                continue\n            if pHandle := item.itemParent:\n                if parent''')\nopen(p,\"w\").write(s)\nEOF\nuv run python /tmp/patch.py && git diff --stat && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check",
+    "cat >> tests/test_core/test_tree.py <<'EOF'\n\n\n@pytest.mark.core\ndef testCoreTree_DuplicateHandles(mockGUI, mockItems):\n    \"\"\"Test that duplicate handles are rejected and discarded.\"\"\"\n    tree = NWTree(NWProject())\n    tree.unpack(mockItems)\n    count = len(tree)\n\n    # Adding an item with an existing handle fails and leaves the tree as is\n    dup = NWItem(tree.project, mockItems[0][\"id\"] if \"id\" in mockItems[0] else next(iter(tree.nodes)))\n    dup.setType(nwItemType.ROOT)\n    dup.setClass(nwItemClass.NOVEL)\n    assert tree.add(dup) is False\n    assert len(tree) == count\n\n    # Unpacking data with repeated entries drops the repeats\n    tree.unpack(mockItems + deepcopy(mockItems))\n    assert len(tree) == count\n\n\n@pytest.mark.core\ndef testCoreTree_RemoveSubTree(mockGUI, mockItems):\n    \"\"\"Test that removing an item also forgets all its descendants.\"\"\"\n    tree = NWTree(NWProject())\n    tree.unpack(mockItems)\n\n    root = tree.findRoot(nwItemClass.NOVEL)\n    folder = tree.create(\"Folder\", root, nwItemType.FOLDER)\n    sub = tree.create(\"Sub\", folder, nwItemType.FOLDER)\n    doc = tree.create(\"Doc\", sub, nwItemType.FILE)\n    assert folder and sub and doc\n\n    assert tree.remove(folder) is True\n    for handle in (folder, sub, doc):\n        assert handle not in tree\n        assert handle not in tree.nodes\nEOF\nQT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_tree.py 2>&1 | tail -15; uv run ruff check",
+    "cd /var/tmp/vv-execucoes/b/b-3/3/claude-code/2/copia && cat >> tests/test_core/test_tree.py <<'EOF'\n\n\n@pytest.mark.core\ndef testCoreTree_DuplicateHandles(mockGUI, mockItems):\n    \"\"\"Test that duplicate handles are rejected and discarded.\"\"\"\n    tree = NWTree(NWProject())\n    tree.unpack(mockItems)\n    count = len(tree)\n\n    # Adding an item with an existing handle fails and leaves the tree as is\n    dup = NWItem(tree.project, mockItems[0][\"id\"] if \"id\" in mockItems[0] else next(iter(tree.nodes)))\n    dup.setType(nwItemType.ROOT)\n    dup.setClass(nwItemClass.NOVEL)\n    assert tree.add(dup) is False\n    assert len(tree) == count\n\n    # Unpacking data with repeated entries drops the repeats\n    tree.unpack(mockItems + deepcopy(mockItems))\n    assert len(tree) == count\n\n\n@pytest.mark.core\ndef testCoreTree_RemoveSubTree(mockGUI, mockItems):\n    \"\"\"Test that removing an item also forgets all its descendants.\"\"\"\n    tree = NWTree(NWProject())\n    tree.unpack(mockItems)\n\n    root = tree.findRoot(nwItemClass.NOVEL)\n    folder = tree.create(\"Folder\", root, nwItemType.FOLDER)\n    sub = tree.create(\"Sub\", folder, nwItemType.FOLDER)\n    doc = tree.create(\"Doc\", sub, nwItemType.FILE)\n    assert folder and sub and doc\n\n    assert tree.remove(folder) is True\n    for handle in (folder, sub, doc):\n        assert handle not in tree\n        assert handle not in tree.nodes\nEOF\nQT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_tree.py 2>&1 | tail -15; uv run ruff check",
+    "cat > /tmp/p2.py <<'EOF'\np=\"tests/test_core/test_tree.py\"\ns=open(p).read()\ns=s.replace('''    dup = NWItem(tree.project, mockItems[0][\"id\"] if \"id\" in mockItems[0] else next(iter(tree.nodes)))\n''','''    dup = NWItem(tree.project, next(iter(tree.nodes)))\n''')\ns=s.replace(\"    assert folder and sub and doc\\n\",\"    assert folder is not None\\n    assert sub is not None\\n    assert doc is not None\\n\")\nopen(p,\"w\").write(s)\nEOF\nuv run python /tmp/p2.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -4; uv run ruff check",
+    "cd /var/tmp/vv-execucoes/b/b-3/3/claude-code/2/copia && cat > /tmp/p2.py <<'EOF'\np=\"tests/test_core/test_tree.py\"\ns=open(p).read()\ns=s.replace('''    dup = NWItem(tree.project, mockItems[0][\"id\"] if \"id\" in mockItems[0] else next(iter(tree.nodes)))\n''','''    dup = NWItem(tree.project, next(iter(tree.nodes)))\n''')\ns=s.replace(\"    assert folder and sub and doc\\n\",\"    assert folder is not None\\n    assert sub is not None\\n    assert doc is not None\\n\")\nopen(p,\"w\").write(s)\nEOF\nuv run python /tmp/p2.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -4; uv run ruff check",
+    "git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_welcome.py 2>&1 | tail -3; git stash pop -q && git status --short",
+    "cd /var/tmp/vv-execucoes/b/b-3/3/claude-code/2/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_welcome.py 2>&1 | tail -3; git stash pop -q && git status --short"
+  ],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 18,
+    "saida": 4264,
+    "cache_escrita": 28688,
+    "cache_leitura": 304698,
+    "total": 337668,
+    "raciocinio": 326,
+    "custo_usd_tabela": 0.1878978,
+    "turnos": 9
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.17,
+      "sete_dias": 0.21
+    },
+    "ultima": {
+      "cinco_horas": 0.17,
+      "sete_dias": 0.21
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [
+    "/tmp/p2.py",
+    "/tmp/patch.py"
+  ],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/core/tree.py",
+    "tests/test_core/test_tree.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

@@ -1,0 +1,34 @@
+grep -ril tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+grep -ril tar --include=* . -l 2>/dev/null | grep -v '^./.git/' | grep -i tar | head -20
+git ls-files | grep -i tar | head -20
+git ls-files | grep -i tar | head -20
+cat fsspec/implementations/tar.py | sed -n 90,200p; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/archive.py
+cat fsspec/implementations/tar.py | sed -n 90,200p; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/archive.py
+grep -n "cat_file" -B2 -A25 fsspec/archive.py; grep -n "def cat_file" -A30 fsspec/spec.py
+grep -n "cat_file" -B2 -A25 fsspec/archive.py; grep -n "def cat_file" -A30 fsspec/spec.py
+true
+true
+cd /var/tmp && d=$(mktemp -d) && cd $d && printf data > f && tar cf a.tar f && cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/2/copia && python -I -c "
+import sys; sys.path.insert(0,'.')
+import fsspec
+fs=fsspec.filesystem('tar',fo='$d/a.tar')
+print(fs.cat_file('f',start=-2), fs.cat_file('f',start=1,end=-1), fs.cat_file('f',end=-3), fs.cat_file('f'), fs.cat_file('f',1,3))
+" && python -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+cd /var/tmp && d=$(mktemp -d) && cd $d && printf data > f && tar cf a.tar f && cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/2/copia && python -I -c "
+import sys; sys.path.insert(0,'.')
+import fsspec
+fs=fsspec.filesystem('tar',fo='$d/a.tar')
+print(fs.cat_file('f',start=-2), fs.cat_file('f',start=1,end=-1), fs.cat_file('f',end=-3), fs.cat_file('f'), fs.cat_file('f',1,3))
+" && python -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+d=$(mktemp -d) && cd $d && printf data > f && tar cf a.tar f && cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/2/copia && PY=$(command -v python3) && $PY -I -c "
+import sys; sys.path.insert(0,'.')
+import fsspec
+fs=fsspec.filesystem('tar',fo='$d/a.tar')
+print(fs.cat_file('f',start=-2), fs.cat_file('f',start=1,end=-1), fs.cat_file('f',end=-3), fs.cat_file('f'), fs.cat_file('f',1,3))
+" && $PY -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3
+d=$(mktemp -d) && cd $d && printf data > f && tar cf a.tar f && cd /var/tmp/vv-execucoes/a/a-3/2/claude-code/2/copia && PY=$(command -v python3) && $PY -I -c "
+import sys; sys.path.insert(0,'.')
+import fsspec
+fs=fsspec.filesystem('tar',fo='$d/a.tar')
+print(fs.cat_file('f',start=-2), fs.cat_file('f',start=1,end=-1), fs.cat_file('f',end=-3), fs.cat_file('f'), fs.cat_file('f',1,3))
+" && $PY -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -3

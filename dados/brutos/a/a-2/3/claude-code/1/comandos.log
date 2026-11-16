@@ -1,0 +1,176 @@
+cd fsspec/implementations && grep -n "def \|^class \|^import\|^from" dirfs.py | head -80; grep -n "invalidate_cache\|ukey\|checksum" dirfs.py
+cd fsspec/implementations && grep -n "def \|^class \|^import\|^from" dirfs.py | head -80; grep -n "invalidate_cache\|ukey\|checksum" dirfs.py
+grep -n "def test_sign\|^def dirfs\|^async def test_sign\|^def make_fs" -B3 -A8 fsspec/implementations/tests/test_dirfs.py | head -50
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && grep -n "def test_sign\|^def dirfs\|^async def test_sign\|^def make_fs" -B3 -A8 fsspec/implementations/tests/test_dirfs.py | head -50
+python - <<'E'
+p="fsspec/implementations/tests/test_dirfs.py"
+s=open(p).read()
+m='''@pytest.mark.asyncio
+async def test_open_async('''
+new='''def test_invalidate_cache(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache("file")
+    dirfs.fs.invalidate_cache.assert_called_once_with(f"{PATH}/file")
+
+
+def test_invalidate_cache_no_path(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(PATH)
+
+
+def test_invalidate_cache_no_path_empty_root(mocker, make_dirfs, fs):
+    dirfs = make_dirfs(fs, path="")
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey(mocker, dirfs):
+    dirfs.fs.ukey = mocker.Mock(return_value="key")
+    assert dirfs.ukey("file") == "key"
+    dirfs.fs.ukey.assert_called_once_with(f"{PATH}/file")
+
+
+def test_checksum(mocker, dirfs):
+    dirfs.fs.checksum = mocker.Mock(return_value="sum")
+    assert dirfs.checksum("file") == "sum"
+    dirfs.fs.checksum.assert_called_once_with(f"{PATH}/file")
+
+
+'''
+assert m in s
+open(p,"w").write(s.replace(m,new+m,1))
+E
+sed -n 40,62p fsspec/implementations/tests/test_dirfs.py
+pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; ruff check fsspec/implementations; ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && python - <<'E'
+p="fsspec/implementations/tests/test_dirfs.py"
+s=open(p).read()
+m='''@pytest.mark.asyncio
+async def test_open_async('''
+new='''def test_invalidate_cache(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache("file")
+    dirfs.fs.invalidate_cache.assert_called_once_with(f"{PATH}/file")
+
+
+def test_invalidate_cache_no_path(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(PATH)
+
+
+def test_invalidate_cache_no_path_empty_root(mocker, make_dirfs, fs):
+    dirfs = make_dirfs(fs, path="")
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey(mocker, dirfs):
+    dirfs.fs.ukey = mocker.Mock(return_value="key")
+    assert dirfs.ukey("file") == "key"
+    dirfs.fs.ukey.assert_called_once_with(f"{PATH}/file")
+
+
+def test_checksum(mocker, dirfs):
+    dirfs.fs.checksum = mocker.Mock(return_value="sum")
+    assert dirfs.checksum("file") == "sum"
+    dirfs.fs.checksum.assert_called_once_with(f"{PATH}/file")
+
+
+'''
+assert m in s
+open(p,"w").write(s.replace(m,new+m,1))
+E
+sed -n 40,62p fsspec/implementations/tests/test_dirfs.py
+pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; ruff check fsspec/implementations; ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py
+python3 - <<'E'
+p="fsspec/implementations/tests/test_dirfs.py"
+s=open(p).read()
+m='''@pytest.mark.asyncio
+async def test_open_async('''
+new='''def test_invalidate_cache(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache("file")
+    dirfs.fs.invalidate_cache.assert_called_once_with(f"{PATH}/file")
+
+
+def test_invalidate_cache_no_path(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(PATH)
+
+
+def test_invalidate_cache_no_path_empty_root(mocker, fs):
+    dirfs = DirFileSystem("", fs)
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey(mocker, dirfs):
+    dirfs.fs.ukey = mocker.Mock(return_value="key")
+    assert dirfs.ukey("file") == "key"
+    dirfs.fs.ukey.assert_called_once_with(f"{PATH}/file")
+
+
+def test_checksum(mocker, dirfs):
+    dirfs.fs.checksum = mocker.Mock(return_value="sum")
+    assert dirfs.checksum("file") == "sum"
+    dirfs.fs.checksum.assert_called_once_with(f"{PATH}/file")
+
+
+'''
+assert m in s
+open(p,"w").write(s.replace(m,new+m,1))
+E
+python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; python3 -m ruff check fsspec/implementations; python3 -m ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && python3 - <<'E'
+p="fsspec/implementations/tests/test_dirfs.py"
+s=open(p).read()
+m='''@pytest.mark.asyncio
+async def test_open_async('''
+new='''def test_invalidate_cache(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache("file")
+    dirfs.fs.invalidate_cache.assert_called_once_with(f"{PATH}/file")
+
+
+def test_invalidate_cache_no_path(mocker, dirfs):
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(PATH)
+
+
+def test_invalidate_cache_no_path_empty_root(mocker, fs):
+    dirfs = DirFileSystem("", fs)
+    dirfs.fs.invalidate_cache = mocker.Mock()
+    dirfs.invalidate_cache()
+    dirfs.fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey(mocker, dirfs):
+    dirfs.fs.ukey = mocker.Mock(return_value="key")
+    assert dirfs.ukey("file") == "key"
+    dirfs.fs.ukey.assert_called_once_with(f"{PATH}/file")
+
+
+def test_checksum(mocker, dirfs):
+    dirfs.fs.checksum = mocker.Mock(return_value="sum")
+    assert dirfs.checksum("file") == "sum"
+    dirfs.fs.checksum.assert_called_once_with(f"{PATH}/file")
+
+
+'''
+assert m in s
+open(p,"w").write(s.replace(m,new+m,1))
+E
+python3 -m pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; python3 -m ruff check fsspec/implementations; python3 -m ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py
+ls -d .venv venv 2>/dev/null; which uv pipx pip pip3
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && ls -d .venv venv 2>/dev/null; which uv pipx pip pip3
+uv venv /tmp/venv-fsspec -q && uv pip install -q -p /tmp/venv-fsspec -e .[test] ruff pytest-mock pytest-asyncio 2>&1 | tail -5; /tmp/venv-fsspec/bin/pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; /tmp/venv-fsspec/bin/ruff check fsspec/implementations; /tmp/venv-fsspec/bin/ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py; git status --short
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && uv venv /tmp/venv-fsspec -q && uv pip install -q -p /tmp/venv-fsspec -e .[test] ruff pytest-mock pytest-asyncio 2>&1 | tail -5; /tmp/venv-fsspec/bin/pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; /tmp/venv-fsspec/bin/ruff check fsspec/implementations; /tmp/venv-fsspec/bin/ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py; git status --short
+uv pip install -q -p /tmp/venv-fsspec -e ".[test]" ruff pytest-mock pytest-asyncio 2>&1 | tail -5; /tmp/venv-fsspec/bin/pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; /tmp/venv-fsspec/bin/ruff check fsspec/implementations; /tmp/venv-fsspec/bin/ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py; git status --short
+cd /var/tmp/vv-execucoes/a/a-2/3/claude-code/1/copia && uv pip install -q -p /tmp/venv-fsspec -e ".[test]" ruff pytest-mock pytest-asyncio 2>&1 | tail -5; /tmp/venv-fsspec/bin/pytest -q fsspec/implementations/tests/test_dirfs.py 2>&1 | tail -8; /tmp/venv-fsspec/bin/ruff check fsspec/implementations; /tmp/venv-fsspec/bin/ruff format fsspec/implementations/dirfs.py fsspec/implementations/tests/test_dirfs.py; git status --short

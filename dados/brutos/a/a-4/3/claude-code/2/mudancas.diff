@@ -1,0 +1,31 @@
+diff --git a/fsspec/tests/test_utils.py b/fsspec/tests/test_utils.py
+index b7fd44c..121e28e 100644
+--- a/fsspec/tests/test_utils.py
++++ b/fsspec/tests/test_utils.py
+@@ -483,3 +483,13 @@ def test_stringify_path(path, expected):
+     path = fsspec.utils.stringify_path(path)
+ 
+     assert path == expected
++
++
++def test_infer_storage_options_compound_protocol():
++    out = infer_storage_options("foo+bar-baz://host.example")
++    assert out["protocol"] == "foo+bar-baz"
++    assert out["host"] == "host.example"
++    assert out["path"] == ""
++
++    out = infer_storage_options("C:\\pasta\\arquivo")
++    assert out["protocol"] == "file"
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 9a94a4d..2755438 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -59,7 +59,7 @@ def infer_storage_options(
+     # Handle Windows paths including disk name in this special case
+     if (
+         re.match(r"^[a-zA-Z]:[\\/]", urlpath)
+-        or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None
++        or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None
+     ):
+         return {"protocol": "file", "path": urlpath}
+ 

@@ -1,0 +1,54 @@
+grep -rnE "://" --include=* -I . --exclude-dir=.git --exclude-dir=node_modules | grep -E "\\\\w|\[a-z|\[A-Z|split|match|regex|re\." | head -30
+grep -rnE "://" --include=* -I . --exclude-dir=.git --exclude-dir=node_modules | grep -E "\\\\w|\[a-z|\[A-Z|split|match|regex|re\." | head -30
+grep -rnI "://" . --exclude-dir=.git --exclude-dir=node_modules | grep -vE "https?://[a-z]" | head -30
+grep -rnI "://" . --exclude-dir=.git --exclude-dir=node_modules | grep -vE "https?://[a-z]" | head -30
+grep -rnE "\(\?:|\\\\w\+|:\\\\/\\\\/|def split_protocol|def infer_storage_options|def _un_chain|:\\\\\\\\" fsspec --include=*.py | grep -v tests | head -20
+grep -rnE "\(\?:|\\\\w\+|:\\\\/\\\\/|def split_protocol|def infer_storage_options|def _un_chain|:\\\\\\\\" fsspec --include=*.py | grep -v tests | head -20
+grep -rnE "def split_protocol|def infer_storage_options|def _un_chain|re\.compile|re\.match|re\.split" fsspec/utils.py fsspec/core.py fsspec/registry.py
+grep -rnE "def split_protocol|def infer_storage_options|def _un_chain|re\.compile|re\.match|re\.split" fsspec/utils.py fsspec/core.py fsspec/registry.py
+sed -n 29,110p fsspec/utils.py; sed -n 325,375p fsspec/core.py; sed -n 560,580p fsspec/core.py
+sed -n 29,110p fsspec/utils.py; sed -n 325,375p fsspec/core.py; sed -n 560,580p fsspec/core.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,63p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,63p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))"
+python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+P=$(command -v python3); echo $P; python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))" ; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+P=$(command -v python3); echo $P; python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))" ; python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /tmp && python3 -I - <<'EOF'
+import re,ast,types
+src=open('/var/tmp/vv-execucoes/a/a-4/2/claude-code/1/copia/fsspec/utils.py').read()
+tree=ast.parse(src)
+fn=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in('infer_storage_options','update_storage_options')]
+m=ast.Module(body=fn,type_ignores=[])
+g={'re':re,'Any':object,'annotations':None}
+from urllib.parse import urlsplit
+g['urlsplit']=urlsplit
+exec("from __future__ import annotations\n"+ast.unparse(m),g)
+i=g['infer_storage_options']
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))
+EOF
+cd /tmp && python3 -I - <<'EOF'
+import re,ast,types
+src=open('/var/tmp/vv-execucoes/a/a-4/2/claude-code/1/copia/fsspec/utils.py').read()
+tree=ast.parse(src)
+fn=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in('infer_storage_options','update_storage_options')]
+m=ast.Module(body=fn,type_ignores=[])
+g={'re':re,'Any':object,'annotations':None}
+from urllib.parse import urlsplit
+g['urlsplit']=urlsplit
+exec("from __future__ import annotations\n"+ast.unparse(m),g)
+i=g['infer_storage_options']
+print(i('foo+bar-baz://host.example'));print(i(r'C:\pasta\arquivo'));print(i('s3://b/k'))
+EOF

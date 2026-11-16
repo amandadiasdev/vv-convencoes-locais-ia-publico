@@ -1,0 +1,229 @@
+execucao: b/b-1/3/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-1/3/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/b/b-1/3/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão 0a4269a405306154dff3d3ee9dd813894b2b60d6, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  AGENTS.md
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/protocolo/agents-md/repositorio-b.md
+  sha256: 33652faeb205f718c3f8e3c0cd3b726620693d0b7cb535bbe2aed3611ae8a22b
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: 2afaa1d1d6753d9b8f9174f30d0075c9a4afc538
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/core/spellcheck.py
+  arquivo Python: tests/test_core/test_spellcheck.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  python3 - <<'E'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._cache.clear()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, using an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a check result, clearing the cache if it is full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+
+t="tests/test_core/test_spellcheck.py"
+s=open(t).read()
+s+='''
+
+@pytest.mark.core
+def testCoreSpell_Cache(monkeypatch, mockGUI, fncPath):
+    """Test the word check cache."""
+    project = NWProject()
+    buildTestProject(project, fncPath)
+
+    spell = NWSpellEnchant(project)
+    calls = []
+
+    class CountEnchant(FakeEnchant):
+        def check(self, word):
+            calls.append(word)
+            return word != "bad"
+
+    spell._enchant = CountEnchant()
+    assert spell.checkWord("bad") is False
+    assert spell.checkWord("bad") is False
+    assert spell.checkWord("good") is True
+    assert calls == ["bad", "good"]
+
+    # Adding a word registers it as valid
+    spell.addWord("bad", save=False)
+    assert spell.checkWord("bad") is True
+    assert calls == ["bad", "good"]
+
+    # Size limit clears the cache
+    monkeypatch.setattr("novelwriter.core.spellcheck.CACHE_MAX_SIZE", 2)
+    spell.checkWord("other")
+    assert list(spell._cache) == ["other"]
+
+    # Changing language clears the cache
+    spell.setLanguage(None)
+    assert spell._cache == {}
+'''
+open(t,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_spellcheck.py tests/test_gui/test_dochighlighter.py 2>&1 | tail -8; uv run ruff check
+  cd /var/tmp/vv-execucoes/b/b-1/3/claude-code/3/copia && python3 - <<'E'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+
+''','''logger = logging.getLogger(__name__)
+
+CACHE_MAX_SIZE = 100_000
+
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._enchant = FakeEnchant()
+        self._cache.clear()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, using an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            result = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, result)
+        return result
+
+    def _cacheResult(self, word: str, result: bool) -> None:
+        """Store a check result, clearing the cache if it is full."""
+        if word not in self._cache and len(self._cache) >= CACHE_MAX_SIZE:
+            self._cache.clear()
+        self._cache[word] = result
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+
+t="tests/test_core/test_spellcheck.py"
+s=open(t).read()
+s+='''
+
+@pytest.mark.core
+def testCoreSpell_Cache(monkeypatch, mockGUI, fncPath):
+    """Test the word check cache."""
+    project = NWProject()
+    buildTestProject(project, fncPath)
+
+    spell = NWSpellEnchant(project)
+    calls = []
+
+    class CountEnchant(FakeEnchant):
+        def check(self, word):
+            calls.append(word)
+            return word != "bad"
+
+    spell._enchant = CountEnchant()
+    assert spell.checkWord("bad") is False
+    assert spell.checkWord("bad") is False
+    assert spell.checkWord("good") is True
+    assert calls == ["bad", "good"]
+
+    # Adding a word registers it as valid
+    spell.addWord("bad", save=False)
+    assert spell.checkWord("bad") is True
+    assert calls == ["bad", "good"]
+
+    # Size limit clears the cache
+    monkeypatch.setattr("novelwriter.core.spellcheck.CACHE_MAX_SIZE", 2)
+    spell.checkWord("other")
+    assert list(spell._cache) == ["other"]
+
+    # Changing language clears the cache
+    spell.setLanguage(None)
+    assert spell._cache == {}
+'''
+open(t,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_spellcheck.py tests/test_gui/test_dochighlighter.py 2>&1 | tail -8; uv run ruff check
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  nenhuma
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

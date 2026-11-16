@@ -1,0 +1,398 @@
+diff --git a/memfs.py b/memfs.py
+new file mode 100644
+index 0000000..65fa82d
+--- /dev/null
++++ b/memfs.py
+@@ -0,0 +1,286 @@
++"""Sistema de arquivos virtual em memória com armazenamento global ou independente.
++
++Por padrão todas as instâncias compartilham o armazenamento global
++(``MemoryFileSystem.store`` / ``MemoryFileSystem.pseudo_dirs``). Com
++``MemoryFileSystem(use_instance_store=True)`` a instância ganha armazenamento
++próprio, que começa vazio. O padrão também pode ser alterado por configuração::
++
++    memfs.conf["memory"] = {"use_instance_store": True}
++    # ou variável de ambiente MEMFS_USE_INSTANCE_STORE=1
++"""
++from __future__ import annotations
++
++import io
++import os
++import threading
++import uuid
++
++# Configuração global: conf["memory"]["use_instance_store"]
++conf: dict = {}
++
++_TRUE = {"1", "true", "yes", "on"}
++
++
++def _default_use_instance_store() -> bool:
++    cfg = conf.get("memory", {})
++    if "use_instance_store" in cfg:
++        return bool(cfg["use_instance_store"])
++    return os.environ.get("MEMFS_USE_INSTANCE_STORE", "").strip().lower() in _TRUE
++
++
++def _strip(path: str) -> str:
++    path = str(path)
++    if path.startswith("memory://"):
++        path = path[len("memory://"):]
++    return "/" + path.strip("/") if path.strip("/") else ""
++
++
++class MemoryFile(io.BytesIO):
++    """Arquivo em memória; grava no armazenamento ao fechar (ou ao confirmar a transação)."""
++
++    def __init__(self, fs, path, data=b"", append=False):
++        super().__init__(data)
++        self.fs, self.path = fs, path
++        if append:
++            self.seek(0, io.SEEK_END)
++
++    def commit(self):
++        self.fs._put(self.path, self.getvalue())
++
++    def discard(self):
++        pass
++
++    def close(self):
++        if not self.closed:
++            tx = self.fs._transaction
++            if tx is not None:
++                tx.files.append(self)
++                self._closed_by_tx = True
++            else:
++                self.commit()
++        super().close()
++
++    def getvalue(self):  # permite ler o conteúdo mesmo depois de fechado
++        if self.closed:
++            return self._final
++        return super().getvalue()
++
++    def _remember(self):
++        self._final = super().getvalue()
++
++
++class Transaction:
++    def __init__(self, fs):
++        self.fs, self.files = fs, []
++
++    def __enter__(self):
++        if self.fs._transaction is not None:
++            raise RuntimeError("transação já em andamento")
++        self.fs._transaction = self
++        return self
++
++    def __exit__(self, exc_type, exc, tb):
++        self.fs._transaction = None
++        for f in self.files:
++            f.discard() if exc_type else f.commit()
++        self.files = []
++        return False
++
++
++def _restore(cls, independent, state):
++    """Reconstrói uma instância a partir do pickle."""
++    if not independent:
++        return cls(use_instance_store=False)
++    fs = cls(use_instance_store=True)
++    store, dirs = state
++    fs.store.update(store)
++    fs.pseudo_dirs[:] = dirs
++    return fs
++
++
++class MemoryFileSystem:
++    # armazenamento global compartilhado
++    store: dict = {}
++    pseudo_dirs: list = [""]
++
++    def __init__(self, use_instance_store: bool | None = None):
++        if use_instance_store is None:
++            use_instance_store = _default_use_instance_store()
++        self.independent = bool(use_instance_store)
++        self._transaction = None
++        self._lock = threading.RLock()
++        if self.independent:
++            self.store = {}
++            self.pseudo_dirs = [""]
++            self._token = uuid.uuid4().hex
++        else:
++            # usa os atributos de classe (não são copiados)
++            self.store = type(self).store
++            self.pseudo_dirs = type(self).pseudo_dirs
++            self._token = "global"
++
++    # ---- identidade ----
++    def __eq__(self, other):
++        if not isinstance(other, MemoryFileSystem):
++            return NotImplemented
++        return self._token == other._token and type(self) is type(other)
++
++    def __hash__(self):
++        return hash((type(self).__name__, self._token))
++
++    def __dask_tokenize__(self):
++        return (type(self).__module__, type(self).__qualname__, self._token)
++
++    @property
++    def fsid(self):
++        return self._token
++
++    # ---- pickle ----
++    def __reduce__(self):
++        if not self.independent:
++            return (_restore, (type(self), False, None))
++        return (_restore, (type(self), True, (dict(self.store), list(self.pseudo_dirs))))
++
++    # ---- internos ----
++    def _put(self, path, data):
++        with self._lock:
++            self.store[path] = bytes(data)
++            parent = path.rsplit("/", 1)[0]
++            self._add_dirs(parent)
++
++    def _add_dirs(self, d):
++        while d and d not in self.pseudo_dirs:
++            self.pseudo_dirs.append(d)
++            d = d.rsplit("/", 1)[0]
++
++    # ---- API pública ----
++    def transaction(self):
++        return Transaction(self)
++
++    def open(self, path, mode="rb", encoding="utf-8", **kw):
++        p = _strip(path)
++        binary = "b" in mode
++        m = mode.replace("b", "").replace("t", "")
++        if m == "r":
++            if p not in self.store:
++                raise FileNotFoundError(path)
++            raw = io.BytesIO(self.store[p])
++            return raw if binary else io.TextIOWrapper(raw, encoding=encoding)
++        if m not in ("w", "a", "x"):
++            raise ValueError(f"modo inválido: {mode}")
++        if m == "x" and p in self.store:
++            raise FileExistsError(path)
++        if p in self.pseudo_dirs:
++            raise IsADirectoryError(path)
++        data = self.store.get(p, b"") if m == "a" else b""
++        f = _WritableFile(self, p, data, append=(m == "a"))
++        return f if binary else _TextWriter(f, encoding)
++
++    def pipe_file(self, path, value):
++        with self.open(path, "wb") as f:
++            f.write(value)
++
++    def cat_file(self, path):
++        with self.open(path, "rb") as f:
++            return f.read()
++
++    def exists(self, path):
++        p = _strip(path)
++        return p in self.store or p in self.pseudo_dirs
++
++    def isfile(self, path):
++        return _strip(path) in self.store
++
++    def isdir(self, path):
++        return _strip(path) in self.pseudo_dirs
++
++    def mkdir(self, path, create_parents=True):
++        p = _strip(path)
++        if p in self.store:
++            raise FileExistsError(path)
++        if not create_parents and p.rsplit("/", 1)[0] not in self.pseudo_dirs:
++            raise FileNotFoundError(path)
++        self._add_dirs(p)
++
++    def makedirs(self, path, exist_ok=False):
++        if self.isdir(path) and not exist_ok:
++            raise FileExistsError(path)
++        self.mkdir(path)
++
++    def ls(self, path="", detail=False):
++        p = _strip(path)
++        if p in self.store:
++            names = [p]
++        elif p in self.pseudo_dirs:
++            names = [n for n in list(self.store) + self.pseudo_dirs
++                     if n and n != p and n.rsplit("/", 1)[0] == p]
++        else:
++            raise FileNotFoundError(path)
++        names = sorted(set(names))
++        return [self.info(n) for n in names] if detail else names
++
++    def info(self, path):
++        p = _strip(path)
++        if p in self.store:
++            return {"name": p, "size": len(self.store[p]), "type": "file"}
++        if p in self.pseudo_dirs:
++            return {"name": p, "size": 0, "type": "directory"}
++        raise FileNotFoundError(path)
++
++    def find(self, path=""):
++        p = _strip(path)
++        return sorted(n for n in self.store if n == p or n.startswith(p + "/"))
++
++    def touch(self, path):
++        p = _strip(path)
++        if p not in self.store:
++            self._put(p, b"")
++
++    def rm_file(self, path):
++        p = _strip(path)
++        if p not in self.store:
++            raise FileNotFoundError(path)
++        del self.store[p]
++
++    def rmdir(self, path):
++        p = _strip(path)
++        if p not in self.pseudo_dirs:
++            raise FileNotFoundError(path)
++        if self.ls(p):
++            raise OSError(f"diretório não vazio: {path}")
++        if p:
++            self.pseudo_dirs.remove(p)
++
++    def rm(self, path, recursive=False):
++        p = _strip(path)
++        if not self.exists(path) and p != "":
++            raise FileNotFoundError(path)
++        if p in self.store:
++            del self.store[p]
++            return
++        if not recursive and self.ls(p):
++            raise OSError(f"diretório não vazio: {path}")
++        for n in [n for n in self.store if n.startswith(p + "/")]:
++            del self.store[n]
++        for d in [d for d in self.pseudo_dirs if d and d.startswith(p + "/")]:
++            self.pseudo_dirs.remove(d)
++        if p:
++            if p in self.pseudo_dirs:
++                self.pseudo_dirs.remove(p)
++
++    def clear(self):
++        """Remove todos os arquivos e diretórios (in-place, mantém a raiz)."""
++        self.store.clear()
++        self.pseudo_dirs[:] = [""]
++
++
++class _WritableFile(MemoryFile):
++    def close(self):
++        if not self.closed:
++            self._remember()
++        super().close()
++
++
++class _TextWriter(io.TextIOWrapper):
++    def __init__(self, raw, encoding):
++        super().__init__(raw, encoding=encoding, write_through=True)
+diff --git a/test_memfs.py b/test_memfs.py
+new file mode 100644
+index 0000000..8f45825
+--- /dev/null
++++ b/test_memfs.py
+@@ -0,0 +1,100 @@
++import pickle
++import pytest
++import memfs
++from memfs import MemoryFileSystem as M
++
++
++@pytest.fixture(autouse=True)
++def _clean():
++    memfs.conf.clear()
++    M.store.clear(); M.pseudo_dirs[:] = [""]
++    yield
++    memfs.conf.clear()
++    M.store.clear(); M.pseudo_dirs[:] = [""]
++
++
++def test_starts_empty_and_isolated():
++    M().pipe_file("/g", b"g")
++    a, b = M(use_instance_store=True), M(use_instance_store=True)
++    assert a.find("") == [] and not a.exists("/g")
++    a.pipe_file("/x/f", b"1")
++    assert not b.exists("/x/f") and not M().exists("/x/f")
++    assert a.cat_file("/x/f") == b"1"
++
++
++def test_clear_does_not_affect_others():
++    a, b = M(use_instance_store=True), M(use_instance_store=True)
++    a.pipe_file("/f", b"1"); b.pipe_file("/f", b"2")
++    M().pipe_file("/g", b"g")
++    a.clear()
++    assert a.find("") == [] and b.cat_file("/f") == b"2" and M().exists("/g")
++
++
++def test_equality_and_token():
++    from_dask = pytest.importorskip("dask.base").tokenize
++    a, b = M(use_instance_store=True), M(use_instance_store=True)
++    assert a != b and a.__dask_tokenize__() != b.__dask_tokenize__()
++    assert from_dask(a) != from_dask(b)
++    assert M() == M() and M().__dask_tokenize__() == M().__dask_tokenize__()
++
++
++def test_equality_no_dask():
++    a, b = M(use_instance_store=True), M(use_instance_store=True)
++    assert a != b and a.__dask_tokenize__() != b.__dask_tokenize__()
++    assert a == a and M() == M()
++
++
++def test_pickle_independent_copies():
++    a = M(use_instance_store=True)
++    a.pipe_file("/d/f", b"1")
++    c = pickle.loads(pickle.dumps(a))
++    assert c is not a and c != a
++    assert c.cat_file("/d/f") == b"1" and c.isdir("/d")
++    c.pipe_file("/new", b"2")
++    assert not a.exists("/new")
++    assert not M().exists("/d/f")
++
++
++def test_pickle_global_shares():
++    M().pipe_file("/g", b"g")
++    c = pickle.loads(pickle.dumps(M()))
++    assert c == M() and c.store is M.store and c.cat_file("/g") == b"g"
++    # mesmo com a config ativa, global continua global
++    memfs.conf["memory"] = {"use_instance_store": True}
++    g = M(use_instance_store=False)
++    assert pickle.loads(pickle.dumps(g)).store is M.store
++
++
++def test_config_and_env(monkeypatch):
++    memfs.conf["memory"] = {"use_instance_store": True}
++    a, b = M(), M()
++    a.pipe_file("/f", b"1")
++    assert a.store is not M.store and not b.exists("/f")
++    memfs.conf.clear()
++    monkeypatch.setenv("MEMFS_USE_INSTANCE_STORE", "1")
++    assert M().store is not M.store
++
++
++def test_transactions():
++    fs = M(use_instance_store=True)
++    with fs.transaction():
++        with fs.open("/t", "wb") as f:
++            f.write(b"x")
++        assert not fs.exists("/t")
++    assert fs.cat_file("/t") == b"x"
++    with pytest.raises(RuntimeError):
++        with fs.transaction():
++            with fs.open("/u", "wb") as f:
++                f.write(b"y")
++            raise RuntimeError
++    assert not fs.exists("/u")
++    assert not M().exists("/t")
++
++
++def test_text_and_append():
++    fs = M(use_instance_store=True)
++    with fs.open("/a.txt", "w") as f:
++        f.write("olá")
++    with fs.open("/a.txt", "a") as f:
++        f.write("!")
++    assert fs.open("/a.txt").read() == "olá!".encode()

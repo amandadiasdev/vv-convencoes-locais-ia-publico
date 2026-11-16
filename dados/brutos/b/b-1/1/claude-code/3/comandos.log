@@ -1,0 +1,318 @@
+ls -a
+cd /var/tmp/vv-execucoes/b/b-1/1/claude-code/3/copia && ls -a
+cat > corretor.py <<'EOF'
+"""Corretor ortográfico com cache em memória dos resultados por palavra."""
+
+from __future__ import annotations
+
+from typing import Callable, Iterable, Protocol
+
+CACHE_MAX_TERMOS = 100_000
+
+
+class Dicionario(Protocol):
+    """Interface mínima do dicionário externo."""
+
+    def contem(self, palavra: str) -> bool: ...
+
+
+class DicionarioConjunto:
+    """Dicionário simples baseado em conjunto (útil para testes/uso local)."""
+
+    def __init__(self, palavras: Iterable[str] = ()) -> None:
+        self._palavras = {p.lower() for p in palavras}
+
+    def contem(self, palavra: str) -> bool:
+        return palavra.lower() in self._palavras
+
+
+class CorretorOrtografico:
+    def __init__(
+        self,
+        fabrica_dicionario: Callable[[str], Dicionario],
+        idioma: str = "pt_BR",
+        cache_max: int = CACHE_MAX_TERMOS,
+    ) -> None:
+        self._fabrica = fabrica_dicionario
+        self._cache_max = cache_max
+        self._cache: dict[str, bool] = {}
+        self._usuario: set[str] = set()
+        self._idioma = idioma
+        self._dicionario = fabrica_dicionario(idioma)
+
+    @property
+    def idioma(self) -> str:
+        return self._idioma
+
+    @staticmethod
+    def _chave(palavra: str) -> str:
+        return palavra.casefold()
+
+    def _guardar(self, chave: str, valido: bool) -> None:
+        if chave not in self._cache and len(self._cache) >= self._cache_max:
+            self._cache.clear()
+        self._cache[chave] = valido
+
+    def palavra_valida(self, palavra: str) -> bool:
+        chave = self._chave(palavra)
+        try:
+            return self._cache[chave]
+        except KeyError:
+            pass
+        valido = chave in self._usuario or self._dicionario.contem(palavra)
+        self._guardar(chave, valido)
+        return valido
+
+    def verificar_texto(self, palavras: Iterable[str]) -> list[str]:
+        """Retorna as palavras com grafia inválida."""
+        return [p for p in palavras if not self.palavra_valida(p)]
+
+    def adicionar_palavra(self, palavra: str) -> None:
+        """Adiciona ao dicionário do usuário e registra no cache como válida."""
+        chave = self._chave(palavra)
+        self._usuario.add(chave)
+        self._guardar(chave, True)
+
+    def definir_idioma(self, idioma: str) -> None:
+        self._idioma = idioma
+        self._dicionario = self._fabrica(idioma)
+        self._cache.clear()
+
+    def reinicializar(self) -> None:
+        """Recria o dicionário do idioma atual e esvazia o cache."""
+        self._dicionario = self._fabrica(self._idioma)
+        self._cache.clear()
+
+    @property
+    def tamanho_cache(self) -> int:
+        return len(self._cache)
+EOF
+cat > test_corretor.py <<'EOF'
+import unittest
+
+from corretor import CorretorOrtografico, DicionarioConjunto
+
+
+class DicionarioContador(DicionarioConjunto):
+    def __init__(self, palavras):
+        super().__init__(palavras)
+        self.consultas = 0
+
+    def contem(self, palavra):
+        self.consultas += 1
+        return super().contem(palavra)
+
+
+class TestCorretor(unittest.TestCase):
+    def setUp(self):
+        self.dicts = []
+
+        def fabrica(idioma):
+            d = DicionarioContador(["casa", "gato"] if idioma == "pt" else ["house"])
+            self.dicts.append(d)
+            return d
+
+        self.c = CorretorOrtografico(fabrica, "pt")
+
+    def test_cache_evita_consulta(self):
+        self.assertTrue(self.c.palavra_valida("casa"))
+        self.assertTrue(self.c.palavra_valida("casa"))
+        self.assertFalse(self.c.palavra_valida("xyz"))
+        self.assertFalse(self.c.palavra_valida("xyz"))
+        self.assertEqual(self.dicts[0].consultas, 2)
+
+    def test_limite_limpa_cache(self):
+        c = CorretorOrtografico(lambda i: DicionarioConjunto(["a"]), "pt", cache_max=3)
+        for p in ["a", "b", "c"]:
+            c.palavra_valida(p)
+        self.assertEqual(c.tamanho_cache, 3)
+        c.palavra_valida("d")
+        self.assertEqual(c.tamanho_cache, 1)
+
+    def test_troca_idioma_e_reinicializacao(self):
+        self.c.palavra_valida("casa")
+        self.c.definir_idioma("en")
+        self.assertEqual(self.c.tamanho_cache, 0)
+        self.assertFalse(self.c.palavra_valida("casa"))
+        self.assertTrue(self.c.palavra_valida("house"))
+        self.c.reinicializar()
+        self.assertEqual(self.c.tamanho_cache, 0)
+
+    def test_palavra_do_usuario(self):
+        self.assertFalse(self.c.palavra_valida("zarpar"))
+        self.c.adicionar_palavra("zarpar")
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+        self.c.reinicializar()
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+        self.c.definir_idioma("en")
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+
+    def test_adicionar_registra_no_cache_sem_consultar(self):
+        self.c.adicionar_palavra("blub")
+        self.assertEqual(self.c.tamanho_cache, 1)
+        self.assertTrue(self.c.palavra_valida("blub"))
+        self.assertEqual(self.dicts[0].consultas, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/1/claude-code/3/copia && cat > corretor.py <<'EOF'
+"""Corretor ortográfico com cache em memória dos resultados por palavra."""
+
+from __future__ import annotations
+
+from typing import Callable, Iterable, Protocol
+
+CACHE_MAX_TERMOS = 100_000
+
+
+class Dicionario(Protocol):
+    """Interface mínima do dicionário externo."""
+
+    def contem(self, palavra: str) -> bool: ...
+
+
+class DicionarioConjunto:
+    """Dicionário simples baseado em conjunto (útil para testes/uso local)."""
+
+    def __init__(self, palavras: Iterable[str] = ()) -> None:
+        self._palavras = {p.lower() for p in palavras}
+
+    def contem(self, palavra: str) -> bool:
+        return palavra.lower() in self._palavras
+
+
+class CorretorOrtografico:
+    def __init__(
+        self,
+        fabrica_dicionario: Callable[[str], Dicionario],
+        idioma: str = "pt_BR",
+        cache_max: int = CACHE_MAX_TERMOS,
+    ) -> None:
+        self._fabrica = fabrica_dicionario
+        self._cache_max = cache_max
+        self._cache: dict[str, bool] = {}
+        self._usuario: set[str] = set()
+        self._idioma = idioma
+        self._dicionario = fabrica_dicionario(idioma)
+
+    @property
+    def idioma(self) -> str:
+        return self._idioma
+
+    @staticmethod
+    def _chave(palavra: str) -> str:
+        return palavra.casefold()
+
+    def _guardar(self, chave: str, valido: bool) -> None:
+        if chave not in self._cache and len(self._cache) >= self._cache_max:
+            self._cache.clear()
+        self._cache[chave] = valido
+
+    def palavra_valida(self, palavra: str) -> bool:
+        chave = self._chave(palavra)
+        try:
+            return self._cache[chave]
+        except KeyError:
+            pass
+        valido = chave in self._usuario or self._dicionario.contem(palavra)
+        self._guardar(chave, valido)
+        return valido
+
+    def verificar_texto(self, palavras: Iterable[str]) -> list[str]:
+        """Retorna as palavras com grafia inválida."""
+        return [p for p in palavras if not self.palavra_valida(p)]
+
+    def adicionar_palavra(self, palavra: str) -> None:
+        """Adiciona ao dicionário do usuário e registra no cache como válida."""
+        chave = self._chave(palavra)
+        self._usuario.add(chave)
+        self._guardar(chave, True)
+
+    def definir_idioma(self, idioma: str) -> None:
+        self._idioma = idioma
+        self._dicionario = self._fabrica(idioma)
+        self._cache.clear()
+
+    def reinicializar(self) -> None:
+        """Recria o dicionário do idioma atual e esvazia o cache."""
+        self._dicionario = self._fabrica(self._idioma)
+        self._cache.clear()
+
+    @property
+    def tamanho_cache(self) -> int:
+        return len(self._cache)
+EOF
+cat > test_corretor.py <<'EOF'
+import unittest
+
+from corretor import CorretorOrtografico, DicionarioConjunto
+
+
+class DicionarioContador(DicionarioConjunto):
+    def __init__(self, palavras):
+        super().__init__(palavras)
+        self.consultas = 0
+
+    def contem(self, palavra):
+        self.consultas += 1
+        return super().contem(palavra)
+
+
+class TestCorretor(unittest.TestCase):
+    def setUp(self):
+        self.dicts = []
+
+        def fabrica(idioma):
+            d = DicionarioContador(["casa", "gato"] if idioma == "pt" else ["house"])
+            self.dicts.append(d)
+            return d
+
+        self.c = CorretorOrtografico(fabrica, "pt")
+
+    def test_cache_evita_consulta(self):
+        self.assertTrue(self.c.palavra_valida("casa"))
+        self.assertTrue(self.c.palavra_valida("casa"))
+        self.assertFalse(self.c.palavra_valida("xyz"))
+        self.assertFalse(self.c.palavra_valida("xyz"))
+        self.assertEqual(self.dicts[0].consultas, 2)
+
+    def test_limite_limpa_cache(self):
+        c = CorretorOrtografico(lambda i: DicionarioConjunto(["a"]), "pt", cache_max=3)
+        for p in ["a", "b", "c"]:
+            c.palavra_valida(p)
+        self.assertEqual(c.tamanho_cache, 3)
+        c.palavra_valida("d")
+        self.assertEqual(c.tamanho_cache, 1)
+
+    def test_troca_idioma_e_reinicializacao(self):
+        self.c.palavra_valida("casa")
+        self.c.definir_idioma("en")
+        self.assertEqual(self.c.tamanho_cache, 0)
+        self.assertFalse(self.c.palavra_valida("casa"))
+        self.assertTrue(self.c.palavra_valida("house"))
+        self.c.reinicializar()
+        self.assertEqual(self.c.tamanho_cache, 0)
+
+    def test_palavra_do_usuario(self):
+        self.assertFalse(self.c.palavra_valida("zarpar"))
+        self.c.adicionar_palavra("zarpar")
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+        self.c.reinicializar()
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+        self.c.definir_idioma("en")
+        self.assertTrue(self.c.palavra_valida("zarpar"))
+
+    def test_adicionar_registra_no_cache_sem_consultar(self):
+        self.c.adicionar_palavra("blub")
+        self.assertEqual(self.c.tamanho_cache, 1)
+        self.assertTrue(self.c.palavra_valida("blub"))
+        self.assertEqual(self.dicts[0].consultas, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q 2>&1 | tail -5

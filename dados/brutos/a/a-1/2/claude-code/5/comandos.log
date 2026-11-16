@@ -1,0 +1,422 @@
+grep -rn "store" --include=*.py -il . | head -20; git ls-files | head -50
+grep -rn "store" --include=*.py -il . | head -20; git ls-files | head -50
+cat fsspec/implementations/memory.py; grep -n "memory\|MemoryFileSystem" -r fsspec/config.py fsspec/spec.py | head -20
+cat fsspec/implementations/memory.py; grep -n "memory\|MemoryFileSystem" -r fsspec/config.py fsspec/spec.py | head -20
+sed -n 40,135p fsspec/spec.py; grep -n "__reduce__\|def __eq__\|def __hash__\|_fs_token\|def __dask_tokenize__\|def _intrans\|def start_transaction\|def end_transaction" -A8 fsspec/spec.py | head -90; grep -n "def apply_config" -A30 fsspec/config.py
+sed -n 40,135p fsspec/spec.py; grep -n "__reduce__\|def __eq__\|def __hash__\|_fs_token\|def __dask_tokenize__\|def _intrans\|def start_transaction\|def end_transaction" -A8 fsspec/spec.py | head -90; grep -n "def apply_config" -A30 fsspec/config.py
+python - <<'E'
+import re
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+''')
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # instances with their own store are never shared through the cache
+        if not apply_config(cls, kwargs).get("global_store", True):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_private(cls, args, kwargs, files, pseudo_dirs):
+    fs = cls(*args, **kwargs)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created, f.modified = created, modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Passing ``global_store=False`` (or setting
+    it in the config, e.g. ``fsspec.config.conf["memory"] = {"global_store":
+    False}``) gives an instance with its own, initially empty, store.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        self.global_store = global_store
+        if not global_store:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._private_token = uuid.uuid4().hex
+
+    @property
+    def _fs_token(self):
+        if not self.global_store:
+            return self._private_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.global_store:
+            return super().__reduce__()
+        files = {
+            p: (f.getvalue(), f.created, f.modified) for p, f in self.store.items()
+        }
+        opts = dict(self.storage_options)
+        opts["global_store"] = False
+        return _restore_private, (
+            type(self),
+            self.storage_args,
+            opts,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace("import logging\n","import logging\nimport uuid\n",1)
+open(p,'w').write(s)
+E
+python - <<'E'
+import pickle,fsspec
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a.ls("/")==[] and a!=b and a._fs_token!=b._fs_token
+a.pipe("/x/f",b"hi");a.mkdir("/d")
+assert not b.exists("/x/f") and not M().exists("/x/f")
+c=pickle.loads(pickle.dumps(a));assert c.cat("/x/f")==b"hi" and c.isdir("/d") and c is not a
+c.rm("/x/f");assert a.exists("/x/f")
+g=pickle.loads(pickle.dumps(M()));assert g is M()
+a.rm("/x",recursive=True);assert not b.ls("/")
+try:
+    with a.transaction:
+        a.pipe("/t",b"1");raise ValueError
+except ValueError:pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"1")
+print(a.exists("/t"))
+fsspec.config.conf["memory"]={"global_store":False}
+print(M().store is M.store, M() is M())
+E
+python -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1|tail -3
+python - <<'E'
+import re
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+''')
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # instances with their own store are never shared through the cache
+        if not apply_config(cls, kwargs).get("global_store", True):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_private(cls, args, kwargs, files, pseudo_dirs):
+    fs = cls(*args, **kwargs)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created, f.modified = created, modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Passing ``global_store=False`` (or setting
+    it in the config, e.g. ``fsspec.config.conf["memory"] = {"global_store":
+    False}``) gives an instance with its own, initially empty, store.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        self.global_store = global_store
+        if not global_store:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._private_token = uuid.uuid4().hex
+
+    @property
+    def _fs_token(self):
+        if not self.global_store:
+            return self._private_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.global_store:
+            return super().__reduce__()
+        files = {
+            p: (f.getvalue(), f.created, f.modified) for p, f in self.store.items()
+        }
+        opts = dict(self.storage_options)
+        opts["global_store"] = False
+        return _restore_private, (
+            type(self),
+            self.storage_args,
+            opts,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace("import logging\n","import logging\nimport uuid\n",1)
+open(p,'w').write(s)
+E
+python - <<'E'
+import pickle,fsspec
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a.ls("/")==[] and a!=b and a._fs_token!=b._fs_token
+a.pipe("/x/f",b"hi");a.mkdir("/d")
+assert not b.exists("/x/f") and not M().exists("/x/f")
+c=pickle.loads(pickle.dumps(a));assert c.cat("/x/f")==b"hi" and c.isdir("/d") and c is not a
+c.rm("/x/f");assert a.exists("/x/f")
+g=pickle.loads(pickle.dumps(M()));assert g is M()
+a.rm("/x",recursive=True);assert not b.ls("/")
+try:
+    with a.transaction:
+        a.pipe("/t",b"1");raise ValueError
+except ValueError:pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"1")
+print(a.exists("/t"))
+fsspec.config.conf["memory"]={"global_store":False}
+print(M().store is M.store, M() is M())
+E
+python -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1|tail -3
+ls; which python3 pytest; git status --short
+ls; which python3 pytest; git status --short
+python3 - <<'E'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+''')
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # instances with their own store are never shared through the cache
+        if not apply_config(cls, kwargs).get("global_store", True):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_private(cls, args, kwargs, files, pseudo_dirs):
+    fs = cls(*args, **kwargs)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created, f.modified = created, modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Passing ``global_store=False`` (or setting
+    it in the config, e.g. ``fsspec.config.conf["memory"] = {"global_store":
+    False}``) gives an instance with its own, initially empty, store.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        self.global_store = global_store
+        if not global_store:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._private_token = uuid.uuid4().hex
+
+    @property
+    def _fs_token(self):
+        if not self.global_store:
+            return self._private_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.global_store:
+            return super().__reduce__()
+        files = {
+            p: (f.getvalue(), f.created, f.modified) for p, f in self.store.items()
+        }
+        opts = dict(self.storage_options)
+        opts["global_store"] = False
+        return _restore_private, (
+            type(self),
+            self.storage_args,
+            opts,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace("import logging\n","import logging\nimport uuid\n",1)
+open(p,'w').write(s)
+E
+python3 - <<'E'
+import pickle,fsspec
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a.ls("/")==[] and a!=b and a._fs_token!=b._fs_token
+a.pipe("/x/f",b"hi");a.mkdir("/d")
+assert not b.exists("/x/f") and not M().exists("/x/f")
+c=pickle.loads(pickle.dumps(a));assert c.cat("/x/f")==b"hi" and c.isdir("/d") and c is not a
+c.rm("/x/f");assert a.exists("/x/f")
+g=pickle.loads(pickle.dumps(M()));assert g is M()
+a.rm("/x",recursive=True);assert not b.ls("/")
+try:
+    with a.transaction:
+        a.pipe("/t",b"1");raise ValueError
+except ValueError:pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"1")
+print(a.exists("/t"))
+fsspec.config.conf["memory"]={"global_store":False}
+print(M().store is M.store, M() is M())
+E
+python3 -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1|tail -3
+python3 - <<'E'
+p='fsspec/implementations/memory.py'
+s=open(p).read()
+s=s.replace('''from fsspec import AbstractFileSystem
+''','''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.spec import _Cached
+''')
+s=s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''','''class _MemoryMeta(_Cached):
+    def __call__(cls, *args, **kwargs):
+        # instances with their own store are never shared through the cache
+        if not apply_config(cls, kwargs).get("global_store", True):
+            kwargs["skip_instance_cache"] = True
+        return super().__call__(*args, **kwargs)
+
+
+def _restore_private(cls, args, kwargs, files, pseudo_dirs):
+    fs = cls(*args, **kwargs)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created, f.modified = created, modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem so instances of this class all point
+    to the same in memory filesystem. Passing ``global_store=False`` (or setting
+    it in the config, e.g. ``fsspec.config.conf["memory"] = {"global_store":
+    False}``) gives an instance with its own, initially empty, store.
+    """
+''')
+s=s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol''','''    root_marker = "/"
+
+    def __init__(self, *args, global_store=True, **storage_options):
+        super().__init__(*args, **storage_options)
+        self.global_store = global_store
+        if not global_store:
+            self.store = {}
+            self.pseudo_dirs = [""]
+            self._private_token = uuid.uuid4().hex
+
+    @property
+    def _fs_token(self):
+        if not self.global_store:
+            return self._private_token
+        return self._fs_token_
+
+    def __reduce__(self):
+        if self.global_store:
+            return super().__reduce__()
+        files = {
+            p: (f.getvalue(), f.created, f.modified) for p, f in self.store.items()
+        }
+        opts = dict(self.storage_options)
+        opts["global_store"] = False
+        return _restore_private, (
+            type(self),
+            self.storage_args,
+            opts,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol''',1)
+s=s.replace("import logging\n","import logging\nimport uuid\n",1)
+open(p,'w').write(s)
+E
+python3 - <<'E'
+import pickle,fsspec
+from fsspec.implementations.memory import MemoryFileSystem as M
+a=M(global_store=False);b=M(global_store=False)
+assert a.ls("/")==[] and a!=b and a._fs_token!=b._fs_token
+a.pipe("/x/f",b"hi");a.mkdir("/d")
+assert not b.exists("/x/f") and not M().exists("/x/f")
+c=pickle.loads(pickle.dumps(a));assert c.cat("/x/f")==b"hi" and c.isdir("/d") and c is not a
+c.rm("/x/f");assert a.exists("/x/f")
+g=pickle.loads(pickle.dumps(M()));assert g is M()
+a.rm("/x",recursive=True);assert not b.ls("/")
+try:
+    with a.transaction:
+        a.pipe("/t",b"1");raise ValueError
+except ValueError:pass
+print(a.exists("/t"))
+with a.transaction: a.pipe("/t",b"1")
+print(a.exists("/t"))
+fsspec.config.conf["memory"]={"global_store":False}
+print(M().store is M.store, M() is M())
+E
+python3 -m pytest fsspec/implementations/tests/test_memory.py fsspec/tests/test_spec.py -q 2>&1|tail -3

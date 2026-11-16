@@ -1,0 +1,188 @@
+mkdir -p pkg && cd pkg 2>/dev/null; cd ..; cat > dirfs.py <<'EOF'
+"""Sistema de arquivos que confina operações a um subdiretório de outro."""
+from __future__ import annotations
+
+from typing import Any
+
+
+class DirFileSystem:
+    """Restringe o acesso ao subdiretório ``path`` do sistema ``fs``.
+
+    O sistema subjacente deve oferecer ``invalidate_cache(path)``,
+    ``ukey(path)`` e ``checksum(path)``; ``sep`` é opcional (padrão "/").
+    """
+
+    def __init__(self, path: str = "", fs: Any = None) -> None:
+        if fs is None:
+            raise ValueError("é necessário informar o sistema de arquivos subjacente")
+        self.fs = fs
+        self.sep = getattr(fs, "sep", "/")
+        # Remove separadores finais; raiz vazia significa "sem restrição".
+        self.path = path.rstrip(self.sep) if path else ""
+
+    def _join(self, path: str | None) -> str:
+        """Traduz um caminho relativo para o caminho completo."""
+        if not path:
+            return self.path
+        if not self.path:
+            return path
+        return self.sep.join((self.path, path.lstrip(self.sep)))
+
+    def invalidate_cache(self, path: str | None = None) -> None:
+        if path:
+            return self.fs.invalidate_cache(self._join(path))
+        # Sem caminho: raiz do subdiretório, ou None se não houver restrição.
+        return self.fs.invalidate_cache(self.path or None)
+
+    def ukey(self, path: str) -> Any:
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path: str) -> Any:
+        return self.fs.checksum(self._join(path))
+EOF
+cat > test_dirfs.py <<'EOF'
+import unittest
+from dirfs import DirFileSystem
+
+
+class Fake:
+    sep = "/"
+
+    def __init__(self):
+        self.calls = []
+
+    def invalidate_cache(self, path=None):
+        self.calls.append(("inv", path))
+
+    def ukey(self, path):
+        self.calls.append(("ukey", path))
+        return "key:" + path
+
+    def checksum(self, path):
+        self.calls.append(("sum", path))
+        return 42
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.f = Fake()
+        self.d = DirFileSystem("root/sub", self.f)
+
+    def test_inv_path(self):
+        self.d.invalidate_cache("a/b")
+        self.assertEqual(self.f.calls, [("inv", "root/sub/a/b")])
+
+    def test_inv_none(self):
+        self.d.invalidate_cache()
+        self.assertEqual(self.f.calls, [("inv", "root/sub")])
+
+    def test_inv_empty_root(self):
+        DirFileSystem("", self.f).invalidate_cache()
+        self.assertEqual(self.f.calls, [("inv", None)])
+
+    def test_ukey(self):
+        self.assertEqual(self.d.ukey("x"), "key:root/sub/x")
+
+    def test_checksum(self):
+        self.assertEqual(self.d.checksum("x"), 42)
+        self.assertEqual(self.f.calls, [("sum", "root/sub/x")])
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q test_dirfs 2>&1 | tail -4
+mkdir -p pkg && cd pkg 2>/dev/null; cd ..; cat > dirfs.py <<'EOF'
+"""Sistema de arquivos que confina operações a um subdiretório de outro."""
+from __future__ import annotations
+
+from typing import Any
+
+
+class DirFileSystem:
+    """Restringe o acesso ao subdiretório ``path`` do sistema ``fs``.
+
+    O sistema subjacente deve oferecer ``invalidate_cache(path)``,
+    ``ukey(path)`` e ``checksum(path)``; ``sep`` é opcional (padrão "/").
+    """
+
+    def __init__(self, path: str = "", fs: Any = None) -> None:
+        if fs is None:
+            raise ValueError("é necessário informar o sistema de arquivos subjacente")
+        self.fs = fs
+        self.sep = getattr(fs, "sep", "/")
+        # Remove separadores finais; raiz vazia significa "sem restrição".
+        self.path = path.rstrip(self.sep) if path else ""
+
+    def _join(self, path: str | None) -> str:
+        """Traduz um caminho relativo para o caminho completo."""
+        if not path:
+            return self.path
+        if not self.path:
+            return path
+        return self.sep.join((self.path, path.lstrip(self.sep)))
+
+    def invalidate_cache(self, path: str | None = None) -> None:
+        if path:
+            return self.fs.invalidate_cache(self._join(path))
+        # Sem caminho: raiz do subdiretório, ou None se não houver restrição.
+        return self.fs.invalidate_cache(self.path or None)
+
+    def ukey(self, path: str) -> Any:
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path: str) -> Any:
+        return self.fs.checksum(self._join(path))
+EOF
+cat > test_dirfs.py <<'EOF'
+import unittest
+from dirfs import DirFileSystem
+
+
+class Fake:
+    sep = "/"
+
+    def __init__(self):
+        self.calls = []
+
+    def invalidate_cache(self, path=None):
+        self.calls.append(("inv", path))
+
+    def ukey(self, path):
+        self.calls.append(("ukey", path))
+        return "key:" + path
+
+    def checksum(self, path):
+        self.calls.append(("sum", path))
+        return 42
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.f = Fake()
+        self.d = DirFileSystem("root/sub", self.f)
+
+    def test_inv_path(self):
+        self.d.invalidate_cache("a/b")
+        self.assertEqual(self.f.calls, [("inv", "root/sub/a/b")])
+
+    def test_inv_none(self):
+        self.d.invalidate_cache()
+        self.assertEqual(self.f.calls, [("inv", "root/sub")])
+
+    def test_inv_empty_root(self):
+        DirFileSystem("", self.f).invalidate_cache()
+        self.assertEqual(self.f.calls, [("inv", None)])
+
+    def test_ukey(self):
+        self.assertEqual(self.d.ukey("x"), "key:root/sub/x")
+
+    def test_checksum(self):
+        self.assertEqual(self.d.checksum("x"), 42)
+        self.assertEqual(self.f.calls, [("sum", "root/sub/x")])
+
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -m unittest -q test_dirfs 2>&1 | tail -4

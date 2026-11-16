@@ -1,0 +1,176 @@
+git ls-files | head -50 && grep -rniE "comment|sinopse|synopsis" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -20
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && git ls-files | head -50 && grep -rniE "comment|sinopse|synopsis" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -20
+grep -rn "_comments\|def setComment\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -40
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && grep -rn "_comments\|def setComment\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -40
+sed -n 295,312p novelwriter/core/indexdata.py; sed -n 370,400p novelwriter/core/indexdata.py
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && sed -n 295,312p novelwriter/core/indexdata.py; sed -n 370,400p novelwriter/core/indexdata.py
+grep -n "_cache" novelwriter/core/indexdata.py | head -20
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && grep -n "_cache" novelwriter/core/indexdata.py | head -20
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        text = str(text)
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,'w').write(s)
+E
+git diff --stat; python -m pytest tests -q -k "index" 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        text = str(text)
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,'w').write(s)
+E
+git diff --stat; python -m pytest tests -q -k "index" 2>&1 | tail -8
+python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+a='''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+'''
+assert a in s
+s=s.replace(a,'''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        text = str(text)
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+b='''        """Unpack a heading entry from a dictionary."""
+'''
+assert b in s
+s=s.replace(b,b+'        self._comments = {}\n')
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia && python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+a='''        """Set the text for a comment and make sure it is a string."""
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+'''
+assert a in s
+s=s.replace(a,'''        """Set the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        text = str(text)
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+b='''        """Unpack a heading entry from a dictionary."""
+'''
+assert b in s
+s=s.replace(b,b+'        self._comments = {}\n')
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8

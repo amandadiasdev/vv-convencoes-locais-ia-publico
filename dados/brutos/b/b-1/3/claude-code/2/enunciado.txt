@@ -1,0 +1,19 @@
+A verificação ortográfica da aplicação consulta o dicionário a cada palavra
+verificada, o que degrada o desempenho ao processar
+textos longos com repetição frequente de termos. Deve ser implementado um
+mecanismo de cache em memória para armazenar o resultado da verificação das
+palavras:
+
+- Ao verificar uma palavra pela primeira vez, o resultado (se a grafia é
+  válida ou inválida) deve ser guardado em um cache interno.
+- Em consultas posteriores para a mesma palavra, o resultado deve ser retornado
+  diretamente do cache, sem consultar o dicionário de novo.
+- O cache deve possuir um teto máximo de termos armazenados (100.000 palavras)
+  para evitar crescimento descontrolado do uso de memória. Quando o limite for
+  atingido, o cache deve ser limpo antes de armazenar novos termos.
+- Ao trocar o idioma de verificação ou reinicializar o corretor ortográfico,
+  o cache deve ser completamente esvaziado.
+- Ao adicionar uma nova palavra ao dicionário do usuário, ela também deve ser
+  registrada no cache como termo válido.
+- Palavras presentes no dicionário personalizado do usuário continuam sendo
+  validadas corretamente.

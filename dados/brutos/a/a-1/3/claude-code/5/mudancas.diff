@@ -1,0 +1,184 @@
+diff --git a/fsspec/implementations/memory.py b/fsspec/implementations/memory.py
+index 39deadb..cb71a6d 100644
+--- a/fsspec/implementations/memory.py
++++ b/fsspec/implementations/memory.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import uuid
+ from datetime import datetime, timezone
+ from errno import ENOTEMPTY
+ from io import BytesIO
+@@ -8,17 +9,49 @@ from pathlib import PurePath, PureWindowsPath
+ from typing import Any, ClassVar
+ 
+ from fsspec import AbstractFileSystem
++from fsspec.config import apply_config
+ from fsspec.implementations.local import LocalFileSystem
+-from fsspec.utils import stringify_path
++from fsspec.spec import _Cached
++from fsspec.utils import stringify_path, tokenize
+ 
+ logger = logging.getLogger("fsspec.memoryfs")
+ 
+ 
+-class MemoryFileSystem(AbstractFileSystem):
++class _MemoryMeta(_Cached):
++    """Metaclass giving each ``isolated=True`` instance its own identity
++
++    Isolated instances are never taken from, nor stored in, the instance cache,
++    and each one gets a unique token, so that no two are equal.
++    """
++
++    def __call__(cls, *args, **kwargs):
++        kwargs = apply_config(cls, kwargs)
++        if not kwargs.get("isolated"):
++            return super().__call__(*args, **kwargs)
++        kwargs["skip_instance_cache"] = True
++        obj = super().__call__(*args, **kwargs)
++        obj._fs_token_ = tokenize(obj._fs_token_, uuid.uuid4().hex)
++        return obj
++
++
++def _restore_isolated(storage_args, storage_options, files, pseudo_dirs):
++    fs = MemoryFileSystem(*storage_args, **storage_options)
++    for path, (data, created, modified) in files.items():
++        f = MemoryFile(fs, path, data)
++        f.created = created
++        f.modified = modified
++        fs.store[path] = f
++    fs.pseudo_dirs[:] = pseudo_dirs
++    return fs
++
++
++class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+     """A filesystem based on a dict of BytesIO objects
+ 
+-    This is a global filesystem so instances of this class all point to the same
+-    in memory filesystem.
++    By default this is a global filesystem, so instances of this class all point
++    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
++    ``memory`` section of the config) to get an instance with its own, initially
++    empty, storage; such instances are never cached nor equal to each other.
+     """
+ 
+     store: ClassVar[dict[str, Any]] = {}  # global, do not overwrite!
+@@ -26,6 +59,29 @@ class MemoryFileSystem(AbstractFileSystem):
+     protocol = "memory"
+     root_marker = "/"
+ 
++    def __init__(self, *args, isolated=False, **storage_options):
++        if self._cached:
++            return
++        super().__init__(*args, **storage_options)
++        self.isolated = bool(isolated)
++        if self.isolated:
++            self.store = {}
++            self.pseudo_dirs = [""]
++
++    def __reduce__(self):
++        if not self.isolated:
++            return super().__reduce__()
++        files = {
++            path: (f.getvalue(), f.created, f.modified)
++            for path, f in tuple(self.store.items())
++        }
++        return _restore_isolated, (
++            self.storage_args,
++            self.storage_options,
++            files,
++            list(self.pseudo_dirs),
++        )
++
+     @classmethod
+     def _strip_protocol(cls, path):
+         if isinstance(path, PurePath):
+diff --git a/fsspec/implementations/reference.py b/fsspec/implementations/reference.py
+index 1ca72ca..512568c 100644
+--- a/fsspec/implementations/reference.py
++++ b/fsspec/implementations/reference.py
+@@ -1063,8 +1063,8 @@ class ReferenceFileSystem(AsyncFileSystem):
+             if "{{" in v:
+                 import jinja2.sandbox
+ 
+-                self.templates[k] = (
+-                    lambda temp=v, **kwargs: jinja2.sandbox.SandboxedEnvironment()
++                self.templates[k] = lambda temp=v, **kwargs: (
++                    jinja2.sandbox.SandboxedEnvironment()
+                     .from_string(temp)
+                     .render(**kwargs)
+                 )
+diff --git a/fsspec/implementations/tests/test_memory.py b/fsspec/implementations/tests/test_memory.py
+index f88709f..5fea9e2 100644
+--- a/fsspec/implementations/tests/test_memory.py
++++ b/fsspec/implementations/tests/test_memory.py
+@@ -527,3 +527,68 @@ def test_mapper_delitem_missing_key_raises_keyerror(m):
+     del mapper["present"]
+     with pytest.raises(KeyError):
+         del mapper["missing"]
++
++
++def test_isolated_independent():
++    a = MemoryFileSystem(isolated=True)
++    b = MemoryFileSystem(isolated=True)
++    assert a.ls("/", detail=False) == []
++    a.pipe("/f", b"x")
++    a.mkdir("/d")
++    assert b.ls("/", detail=False) == []
++    assert not MemoryFileSystem().exists("/f")
++    assert a != b
++    assert a._fs_token != b._fs_token
++    assert a.__dask_tokenize__() != b.__dask_tokenize__()
++    b.pipe("/g", b"y")
++    a.rm("/", recursive=True)
++    assert b.cat("/g") == b"y"
++
++
++def test_isolated_pickle():
++    import pickle
++
++    a = MemoryFileSystem(isolated=True)
++    a.pipe("/f", b"x")
++    a.mkdir("/d")
++    c = pickle.loads(pickle.dumps(a))
++    assert c is not a
++    assert c.cat("/f") == b"x"
++    assert c.isdir("/d")
++    c.pipe("/h", b"z")
++    assert not a.exists("/h")
++
++
++def test_global_pickle(m):
++    import pickle
++
++    m.pipe("/gf", b"1")
++    c = pickle.loads(pickle.dumps(m))
++    assert c.store is MemoryFileSystem.store
++    assert c.cat("/gf") == b"1"
++
++
++def test_isolated_config():
++    from fsspec.config import conf
++
++    conf["memory"] = {"isolated": True}
++    try:
++        a = MemoryFileSystem()
++        b = MemoryFileSystem()
++        a.pipe("/f", b"x")
++        assert not b.exists("/f")
++        assert a != b
++    finally:
++        del conf["memory"]
++
++
++def test_isolated_transaction():
++    a = MemoryFileSystem(isolated=True)
++    with a.transaction:
++        a.pipe("/ok", b"1")
++    assert a.cat("/ok") == b"1"
++    with pytest.raises(RuntimeError):
++        with a.transaction:
++            a.pipe("/bad", b"2")
++            raise RuntimeError
++    assert not a.exists("/bad")

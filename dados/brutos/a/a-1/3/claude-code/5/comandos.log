@@ -1,0 +1,648 @@
+grep -n "_cache\|_Cached\|def __call__\|def _tokenize\|def __eq__\|def __hash__\|def __reduce__\|def __getstate__\|def __setstate__\|def __dask_tokenize__\|def ukey\|def _intrans\|def start_transaction\|def end_transaction\|transaction" fsspec/spec.py | head -60; cat fsspec/transaction.py | head -80; grep -n "memory\|Memory" conftest.py fsspec/conftest.py 2>/dev/null; grep -n "conf\b\|conf\[" fsspec/config.py | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && grep -n "_cache\|_Cached\|def __call__\|def _tokenize\|def __eq__\|def __hash__\|def __reduce__\|def __getstate__\|def __setstate__\|def __dask_tokenize__\|def ukey\|def _intrans\|def start_transaction\|def end_transaction\|transaction" fsspec/spec.py | head -60; cat fsspec/transaction.py | head -80; grep -n "memory\|Memory" conftest.py fsspec/conftest.py 2>/dev/null; grep -n "conf\b\|conf\[" fsspec/config.py | head
+sed -n 225,260p fsspec/spec.py; sed -n 1,60p conftest.py; grep -n "tokenize" fsspec/*.py | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && sed -n 225,260p fsspec/spec.py; sed -n 1,60p conftest.py; grep -n "tokenize" fsspec/*.py | head
+sed -n 95,135p fsspec/config.py; grep -n "^from\|^import" fsspec/spec.py | head -30; ls fsspec/implementations/tests | grep memory; sed -n 1,40p fsspec/implementations/tests/test_memory.py; grep -n "def make_instance" -A8 fsspec/spec.py
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && sed -n 95,135p fsspec/config.py; grep -n "^from\|^import" fsspec/spec.py | head -30; ls fsspec/implementations/tests | grep memory; sed -n 1,40p fsspec/implementations/tests/test_memory.py; grep -n "def make_instance" -A8 fsspec/spec.py
+python - <<'EOF'
+p = "fsspec/implementations/memory.py"
+s = open(p).read()
+s = s.replace('''from fsspec import AbstractFileSystem
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.utils import stringify_path
+''', '''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.spec import _Cached
+from fsspec.utils import stringify_path, tokenize
+''')
+s = s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''', '''class _MemoryMeta(_Cached):
+    """Metaclass giving each ``isolated=True`` instance its own identity
+
+    Isolated instances are never taken from, nor stored in, the instance cache,
+    and each one gets a unique token, so that no two are equal.
+    """
+
+    def __call__(cls, *args, **kwargs):
+        kwargs = apply_config(cls, kwargs)
+        if not kwargs.get("isolated"):
+            return super().__call__(*args, **kwargs)
+        kwargs["skip_instance_cache"] = True
+        obj = super().__call__(*args, **kwargs)
+        obj._fs_token_ = tokenize(obj._fs_token_, uuid.uuid4().hex)
+        return obj
+
+
+def _restore_isolated(storage_args, storage_options, files, pseudo_dirs):
+    fs = MemoryFileSystem(*storage_args, **storage_options)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem, so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    ``memory`` section of the config) to get an instance with its own, initially
+    empty, storage; such instances are never cached nor equal to each other.
+    """
+''')
+s = s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', '''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self.isolated = bool(isolated)
+        if self.isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+
+    def __reduce__(self):
+        if not self.isolated:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _restore_isolated, (
+            self.storage_args,
+            self.storage_options,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', 1)
+s = s.replace("import logging\n", "import logging\nimport uuid\n", 1)
+open(p, "w").write(s)
+
+t = "fsspec/implementations/tests/test_memory.py"
+open(t, "a").write('''
+
+def test_isolated_independent():
+    a = MemoryFileSystem(isolated=True)
+    b = MemoryFileSystem(isolated=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    assert b.ls("/", detail=False) == []
+    assert not MemoryFileSystem().exists("/f")
+    assert a != b
+    assert a._fs_token != b._fs_token
+    assert a.__dask_tokenize__() != b.__dask_tokenize__()
+    b.pipe("/g", b"y")
+    a.rm("/", recursive=True)
+    assert b.cat("/g") == b"y"
+
+
+def test_isolated_pickle():
+    import pickle
+
+    a = MemoryFileSystem(isolated=True)
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/f") == b"x"
+    assert c.isdir("/d")
+    c.pipe("/h", b"z")
+    assert not a.exists("/h")
+
+
+def test_global_pickle(m):
+    import pickle
+
+    m.pipe("/gf", b"1")
+    c = pickle.loads(pickle.dumps(m))
+    assert c.store is MemoryFileSystem.store
+    assert c.cat("/gf") == b"1"
+
+
+def test_isolated_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"isolated": True}
+    try:
+        a = MemoryFileSystem()
+        b = MemoryFileSystem()
+        a.pipe("/f", b"x")
+        assert not b.exists("/f")
+        assert a != b
+    finally:
+        del conf["memory"]
+
+
+def test_isolated_transaction():
+    a = MemoryFileSystem(isolated=True)
+    with a.transaction:
+        a.pipe("/ok", b"1")
+    assert a.cat("/ok") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/bad", b"2")
+            raise RuntimeError
+    assert not a.exists("/bad")
+''')
+EOF
+ruff format fsspec/implementations; ruff check fsspec; python -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && python - <<'EOF'
+p = "fsspec/implementations/memory.py"
+s = open(p).read()
+s = s.replace('''from fsspec import AbstractFileSystem
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.utils import stringify_path
+''', '''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.spec import _Cached
+from fsspec.utils import stringify_path, tokenize
+''')
+s = s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''', '''class _MemoryMeta(_Cached):
+    """Metaclass giving each ``isolated=True`` instance its own identity
+
+    Isolated instances are never taken from, nor stored in, the instance cache,
+    and each one gets a unique token, so that no two are equal.
+    """
+
+    def __call__(cls, *args, **kwargs):
+        kwargs = apply_config(cls, kwargs)
+        if not kwargs.get("isolated"):
+            return super().__call__(*args, **kwargs)
+        kwargs["skip_instance_cache"] = True
+        obj = super().__call__(*args, **kwargs)
+        obj._fs_token_ = tokenize(obj._fs_token_, uuid.uuid4().hex)
+        return obj
+
+
+def _restore_isolated(storage_args, storage_options, files, pseudo_dirs):
+    fs = MemoryFileSystem(*storage_args, **storage_options)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem, so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    ``memory`` section of the config) to get an instance with its own, initially
+    empty, storage; such instances are never cached nor equal to each other.
+    """
+''')
+s = s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', '''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self.isolated = bool(isolated)
+        if self.isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+
+    def __reduce__(self):
+        if not self.isolated:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _restore_isolated, (
+            self.storage_args,
+            self.storage_options,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', 1)
+s = s.replace("import logging\n", "import logging\nimport uuid\n", 1)
+open(p, "w").write(s)
+
+t = "fsspec/implementations/tests/test_memory.py"
+open(t, "a").write('''
+
+def test_isolated_independent():
+    a = MemoryFileSystem(isolated=True)
+    b = MemoryFileSystem(isolated=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    assert b.ls("/", detail=False) == []
+    assert not MemoryFileSystem().exists("/f")
+    assert a != b
+    assert a._fs_token != b._fs_token
+    assert a.__dask_tokenize__() != b.__dask_tokenize__()
+    b.pipe("/g", b"y")
+    a.rm("/", recursive=True)
+    assert b.cat("/g") == b"y"
+
+
+def test_isolated_pickle():
+    import pickle
+
+    a = MemoryFileSystem(isolated=True)
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/f") == b"x"
+    assert c.isdir("/d")
+    c.pipe("/h", b"z")
+    assert not a.exists("/h")
+
+
+def test_global_pickle(m):
+    import pickle
+
+    m.pipe("/gf", b"1")
+    c = pickle.loads(pickle.dumps(m))
+    assert c.store is MemoryFileSystem.store
+    assert c.cat("/gf") == b"1"
+
+
+def test_isolated_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"isolated": True}
+    try:
+        a = MemoryFileSystem()
+        b = MemoryFileSystem()
+        a.pipe("/f", b"x")
+        assert not b.exists("/f")
+        assert a != b
+    finally:
+        del conf["memory"]
+
+
+def test_isolated_transaction():
+    a = MemoryFileSystem(isolated=True)
+    with a.transaction:
+        a.pipe("/ok", b"1")
+    assert a.cat("/ok") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/bad", b"2")
+            raise RuntimeError
+    assert not a.exists("/bad")
+''')
+EOF
+ruff format fsspec/implementations; ruff check fsspec; python -m pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests 2>&1 | tail -15
+which python3 ruff pytest; ls -a | head -30; ls ~/.venv .venv 2>&1 | head
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && which python3 ruff pytest; ls -a | head -30; ls ~/.venv .venv 2>&1 | head
+python3 -m venv /tmp/venv-fs >/dev/null 2>&1 && /tmp/venv-fs/bin/pip install -q -e .[test] ruff 2>&1 | tail -3; ls /tmp/venv-fs/bin | grep -E "pytest|ruff"
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && python3 -m venv /tmp/venv-fs >/dev/null 2>&1 && /tmp/venv-fs/bin/pip install -q -e .[test] ruff 2>&1 | tail -3; ls /tmp/venv-fs/bin | grep -E "pytest|ruff"
+/tmp/venv-fs/bin/pip install -q -e '.[test]' ruff 2>&1 | tail -3; ls /tmp/venv-fs/bin | grep -E "pytest|ruff"
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && /tmp/venv-fs/bin/pip install -q -e '.[test]' ruff 2>&1 | tail -3; ls /tmp/venv-fs/bin | grep -E "pytest|ruff"
+/tmp/venv-fs/bin/python - <<'EOF'
+p = "fsspec/implementations/memory.py"
+s = open(p).read()
+s = s.replace('''from fsspec import AbstractFileSystem
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.utils import stringify_path
+''', '''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.spec import _Cached
+from fsspec.utils import stringify_path, tokenize
+''')
+s = s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''', '''class _MemoryMeta(_Cached):
+    """Metaclass giving each ``isolated=True`` instance its own identity
+
+    Isolated instances are never taken from, nor stored in, the instance cache,
+    and each one gets a unique token, so that no two are equal.
+    """
+
+    def __call__(cls, *args, **kwargs):
+        kwargs = apply_config(cls, kwargs)
+        if not kwargs.get("isolated"):
+            return super().__call__(*args, **kwargs)
+        kwargs["skip_instance_cache"] = True
+        obj = super().__call__(*args, **kwargs)
+        obj._fs_token_ = tokenize(obj._fs_token_, uuid.uuid4().hex)
+        return obj
+
+
+def _restore_isolated(storage_args, storage_options, files, pseudo_dirs):
+    fs = MemoryFileSystem(*storage_args, **storage_options)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem, so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    ``memory`` section of the config) to get an instance with its own, initially
+    empty, storage; such instances are never cached nor equal to each other.
+    """
+''')
+s = s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', '''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self.isolated = bool(isolated)
+        if self.isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+
+    def __reduce__(self):
+        if not self.isolated:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _restore_isolated, (
+            self.storage_args,
+            self.storage_options,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', 1)
+s = s.replace("import logging\n", "import logging\nimport uuid\n", 1)
+open(p, "w").write(s)
+
+t = "fsspec/implementations/tests/test_memory.py"
+open(t, "a").write('''
+
+def test_isolated_independent():
+    a = MemoryFileSystem(isolated=True)
+    b = MemoryFileSystem(isolated=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    assert b.ls("/", detail=False) == []
+    assert not MemoryFileSystem().exists("/f")
+    assert a != b
+    assert a._fs_token != b._fs_token
+    assert a.__dask_tokenize__() != b.__dask_tokenize__()
+    b.pipe("/g", b"y")
+    a.rm("/", recursive=True)
+    assert b.cat("/g") == b"y"
+
+
+def test_isolated_pickle():
+    import pickle
+
+    a = MemoryFileSystem(isolated=True)
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/f") == b"x"
+    assert c.isdir("/d")
+    c.pipe("/h", b"z")
+    assert not a.exists("/h")
+
+
+def test_global_pickle(m):
+    import pickle
+
+    m.pipe("/gf", b"1")
+    c = pickle.loads(pickle.dumps(m))
+    assert c.store is MemoryFileSystem.store
+    assert c.cat("/gf") == b"1"
+
+
+def test_isolated_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"isolated": True}
+    try:
+        a = MemoryFileSystem()
+        b = MemoryFileSystem()
+        a.pipe("/f", b"x")
+        assert not b.exists("/f")
+        assert a != b
+    finally:
+        del conf["memory"]
+
+
+def test_isolated_transaction():
+    a = MemoryFileSystem(isolated=True)
+    with a.transaction:
+        a.pipe("/ok", b"1")
+    assert a.cat("/ok") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/bad", b"2")
+            raise RuntimeError
+    assert not a.exists("/bad")
+''')
+EOF
+/tmp/venv-fs/bin/ruff format fsspec/implementations; /tmp/venv-fs/bin/ruff check fsspec; /tmp/venv-fs/bin/pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests 2>&1 | tail -15
+cd /var/tmp/vv-execucoes/a/a-1/3/claude-code/5/copia && /tmp/venv-fs/bin/python - <<'EOF'
+p = "fsspec/implementations/memory.py"
+s = open(p).read()
+s = s.replace('''from fsspec import AbstractFileSystem
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.utils import stringify_path
+''', '''from fsspec import AbstractFileSystem
+from fsspec.config import apply_config
+from fsspec.implementations.local import LocalFileSystem
+from fsspec.spec import _Cached
+from fsspec.utils import stringify_path, tokenize
+''')
+s = s.replace('''class MemoryFileSystem(AbstractFileSystem):
+    """A filesystem based on a dict of BytesIO objects
+
+    This is a global filesystem so instances of this class all point to the same
+    in memory filesystem.
+    """
+''', '''class _MemoryMeta(_Cached):
+    """Metaclass giving each ``isolated=True`` instance its own identity
+
+    Isolated instances are never taken from, nor stored in, the instance cache,
+    and each one gets a unique token, so that no two are equal.
+    """
+
+    def __call__(cls, *args, **kwargs):
+        kwargs = apply_config(cls, kwargs)
+        if not kwargs.get("isolated"):
+            return super().__call__(*args, **kwargs)
+        kwargs["skip_instance_cache"] = True
+        obj = super().__call__(*args, **kwargs)
+        obj._fs_token_ = tokenize(obj._fs_token_, uuid.uuid4().hex)
+        return obj
+
+
+def _restore_isolated(storage_args, storage_options, files, pseudo_dirs):
+    fs = MemoryFileSystem(*storage_args, **storage_options)
+    for path, (data, created, modified) in files.items():
+        f = MemoryFile(fs, path, data)
+        f.created = created
+        f.modified = modified
+        fs.store[path] = f
+    fs.pseudo_dirs[:] = pseudo_dirs
+    return fs
+
+
+class MemoryFileSystem(AbstractFileSystem, metaclass=_MemoryMeta):
+    """A filesystem based on a dict of BytesIO objects
+
+    By default this is a global filesystem, so instances of this class all point
+    to the same in memory filesystem. Pass ``isolated=True`` (or set it in the
+    ``memory`` section of the config) to get an instance with its own, initially
+    empty, storage; such instances are never cached nor equal to each other.
+    """
+''')
+s = s.replace('''    root_marker = "/"
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', '''    root_marker = "/"
+
+    def __init__(self, *args, isolated=False, **storage_options):
+        if self._cached:
+            return
+        super().__init__(*args, **storage_options)
+        self.isolated = bool(isolated)
+        if self.isolated:
+            self.store = {}
+            self.pseudo_dirs = [""]
+
+    def __reduce__(self):
+        if not self.isolated:
+            return super().__reduce__()
+        files = {
+            path: (f.getvalue(), f.created, f.modified)
+            for path, f in tuple(self.store.items())
+        }
+        return _restore_isolated, (
+            self.storage_args,
+            self.storage_options,
+            files,
+            list(self.pseudo_dirs),
+        )
+
+    @classmethod
+    def _strip_protocol(cls, path):
+        if isinstance(path, PurePath):''', 1)
+s = s.replace("import logging\n", "import logging\nimport uuid\n", 1)
+open(p, "w").write(s)
+
+t = "fsspec/implementations/tests/test_memory.py"
+open(t, "a").write('''
+
+def test_isolated_independent():
+    a = MemoryFileSystem(isolated=True)
+    b = MemoryFileSystem(isolated=True)
+    assert a.ls("/", detail=False) == []
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    assert b.ls("/", detail=False) == []
+    assert not MemoryFileSystem().exists("/f")
+    assert a != b
+    assert a._fs_token != b._fs_token
+    assert a.__dask_tokenize__() != b.__dask_tokenize__()
+    b.pipe("/g", b"y")
+    a.rm("/", recursive=True)
+    assert b.cat("/g") == b"y"
+
+
+def test_isolated_pickle():
+    import pickle
+
+    a = MemoryFileSystem(isolated=True)
+    a.pipe("/f", b"x")
+    a.mkdir("/d")
+    c = pickle.loads(pickle.dumps(a))
+    assert c is not a
+    assert c.cat("/f") == b"x"
+    assert c.isdir("/d")
+    c.pipe("/h", b"z")
+    assert not a.exists("/h")
+
+
+def test_global_pickle(m):
+    import pickle
+
+    m.pipe("/gf", b"1")
+    c = pickle.loads(pickle.dumps(m))
+    assert c.store is MemoryFileSystem.store
+    assert c.cat("/gf") == b"1"
+
+
+def test_isolated_config():
+    from fsspec.config import conf
+
+    conf["memory"] = {"isolated": True}
+    try:
+        a = MemoryFileSystem()
+        b = MemoryFileSystem()
+        a.pipe("/f", b"x")
+        assert not b.exists("/f")
+        assert a != b
+    finally:
+        del conf["memory"]
+
+
+def test_isolated_transaction():
+    a = MemoryFileSystem(isolated=True)
+    with a.transaction:
+        a.pipe("/ok", b"1")
+    assert a.cat("/ok") == b"1"
+    with pytest.raises(RuntimeError):
+        with a.transaction:
+            a.pipe("/bad", b"2")
+            raise RuntimeError
+    assert not a.exists("/bad")
+''')
+EOF
+/tmp/venv-fs/bin/ruff format fsspec/implementations; /tmp/venv-fs/bin/ruff check fsspec; /tmp/venv-fs/bin/pytest -q fsspec/implementations/tests/test_memory.py fsspec/tests 2>&1 | tail -15

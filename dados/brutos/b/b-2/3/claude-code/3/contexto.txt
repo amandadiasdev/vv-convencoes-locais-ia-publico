@@ -1,0 +1,179 @@
+execucao: b/b-2/3/claude-code/3
+executor: P4
+copia: /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia
+saida: /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/dados/brutos/b/b-2/3/claude-code/3
+
+[terminal] variáveis CLAUDE* e ANTHROPIC* no ambiente de quem roda:
+  nenhuma
+
+[passo 1] arquivos de instrução nas pastas acima da cópia:
+  nenhum
+
+[passo 2] cópia de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/repositorios-experimento/novelWriter na revisão bde20ec9912c668ecfdb7364c65d48ded24c36e3, sem histórico
+
+[passo 3] arquivos de instrução removidos da cópia:
+  AGENTS.md
+
+[passo 4] AGENTS.md e vínculo CLAUDE.md:
+  AGENTS.md de /home/usuario/Documents/Graduacao/Unipampa/4_semestre/Verificação e Validação/vv-worktree-condicao-1/protocolo/agents-md/repositorio-b.md
+  sha256: 33652faeb205f718c3f8e3c0cd3b726620693d0b7cb535bbe2aed3611ae8a22b
+  CLAUDE.md -> AGENTS.md
+
+[passo 5] commit inicial da cópia: 58c0d76a22bd66bede3acc317f29eea481fd2315
+
+[passo 6] configuração global do agente:
+  ausente: /home/usuario/vv-config/claude/CLAUDE.md
+  ausente: /home/usuario/vv-config/claude/CLAUDE.local.md
+  ausente: /home/usuario/vv-config/claude/AGENTS.md
+  ausente: /home/usuario/vv-config/claude/settings.json
+  ausente (memória): /home/usuario/vv-config/claude/projects
+
+[validade] conferência da Seção 19, Python 3.14.4:
+  arquivo Python: novelwriter/formats/tokenizer.py
+  arquivo Python: tests/test_formats/test_fmt_tokenizer.py
+  tentativa válida
+
+[rede] comandos do agente que alcançam a internet pelo terminal:
+  python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace("        return template\n\n    def apply(","        return template.replace(nwHeadFmt.BR, \"\\n\")\n\n    def apply(")
+open(p,"w").write(s)
+E
+cat > /tmp/t.py <<'E'
+from novelwriter.formats.tokenizer import Tokenizer
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8; uv run ruff check novelwriter | tail -3
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace("        return template\n\n    def apply(","        return template.replace(nwHeadFmt.BR, \"\\n\")\n\n    def apply(")
+open(p,"w").write(s)
+E
+cat > /tmp/t.py <<'E'
+from novelwriter.formats.tokenizer import Tokenizer
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8; uv run ruff check novelwriter | tail -3
+  git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_toodt.py 2>&1 | tail -3; git stash pop -q; grep -n "HR}" tests/test_formats/*.py | head
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_toodt.py 2>&1 | tail -3; git stash pop -q; grep -n "HR}" tests/test_formats/*.py | head
+  cat >> tests/test_formats/test_fmt_tokenizer.py <<'E'
+
+
+@pytest.mark.core
+def testFmtToken_HRuleSeparators(mockGUI):
+    """Test that horizontal rules follow the fixed separator rules."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    hr = nwHeadFmt.HR
+    br = nwHeadFmt.BR
+    fmt = f"{hr}{br}* * *{br}"
+    rule = (BlockTyp.HRULE, "", "", [], BlockFmt.NONE)
+    tokens.setSceneFormat(fmt)
+    tokens.setSectionFormat(fmt)
+
+    # Scene directly after a chapter: no rule and no separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n### Scene\n"
+    tokens.tokenizeText()
+    types = [b[0] for b in tokens._blocks]
+    assert BlockTyp.HRULE not in types[1:]
+    assert BlockTyp.SEP not in types
+
+    # Scene after text: rule followed by a centred fixed separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\nText\n\n### Scene\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2:] == [
+        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # Section directly after a chapter keeps both
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n#### Section\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2] == rule
+    assert tokens._blocks[-1][0] == BlockTyp.SEP
+    assert tokens._blocks[-1][2] == "* * *"
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && cat >> tests/test_formats/test_fmt_tokenizer.py <<'E'
+
+
+@pytest.mark.core
+def testFmtToken_HRuleSeparators(mockGUI):
+    """Test that horizontal rules follow the fixed separator rules."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    hr = nwHeadFmt.HR
+    br = nwHeadFmt.BR
+    fmt = f"{hr}{br}* * *{br}"
+    rule = (BlockTyp.HRULE, "", "", [], BlockFmt.NONE)
+    tokens.setSceneFormat(fmt)
+    tokens.setSectionFormat(fmt)
+
+    # Scene directly after a chapter: no rule and no separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n### Scene\n"
+    tokens.tokenizeText()
+    types = [b[0] for b in tokens._blocks]
+    assert BlockTyp.HRULE not in types[1:]
+    assert BlockTyp.SEP not in types
+
+    # Scene after text: rule followed by a centred fixed separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\nText\n\n### Scene\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2:] == [
+        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # Section directly after a chapter keeps both
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n#### Section\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2] == rule
+    assert tokens._blocks[-1][0] == BlockTyp.SEP
+    assert tokens._blocks[-1][2] == "* * *"
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep -B25 "AssertionError$" | head -40
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep -B25 "AssertionError$" | head -40
+  python3 - <<'E'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+s=s.replace('tokens._text = "## Chapter\\n\\nText\\n\\n### Scene\\n"','tokens._text = "## Chapter\\n\\n### Scene\\n\\nText\\n\\n### Scene\\n"')
+s=s.replace('''        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),''','''        rule, (BlockTyp.SEP, f"{TMH}:T0004", "* * *", [], BlockFmt.CENTRE),''')
+open(p,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -3; uv run ruff check | tail -1
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && python3 - <<'E'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+s=s.replace('tokens._text = "## Chapter\\n\\nText\\n\\n### Scene\\n"','tokens._text = "## Chapter\\n\\n### Scene\\n\\nText\\n\\n### Scene\\n"')
+s=s.replace('''        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),''','''        rule, (BlockTyp.SEP, f"{TMH}:T0004", "* * *", [], BlockFmt.CENTRE),''')
+open(p,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -3; uv run ruff check | tail -1
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep "^E" | head
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep "^E" | head
+  sed -i 's/{TMH}:T0004/{TMH}:T0003/' tests/test_formats/test_fmt_tokenizer.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -5; uv run ruff check | tail -1
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -i 's/{TMH}:T0004/{TMH}:T0003/' tests/test_formats/test_fmt_tokenizer.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -5; uv run ruff check | tail -1
+  QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | grep FAILED; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_tools_welcome.py 2>&1 | tail -2; git stash pop -q
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | grep FAILED; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_tools_welcome.py 2>&1 | tail -2; git stash pop -q
+  git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_core_docbuild.py 2>&1 | tail -2; git stash pop -q; git status --short
+  cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_core_docbuild.py 2>&1 | tail -2; git stash pop -q; git status --short
+
+[sobras] entradas novas em /tmp e /var/tmp depois da sessão:
+  apagada (citada pelo agente ou cache derivado): /tmp/t.py
+
+[web] mecanismo de bloqueio das ferramentas de busca e de leitura de páginas:
+  --disallowedTools 'WebFetch WebSearch'
+
+[web] chamadas às ferramentas de busca e de leitura de páginas:
+  nenhuma

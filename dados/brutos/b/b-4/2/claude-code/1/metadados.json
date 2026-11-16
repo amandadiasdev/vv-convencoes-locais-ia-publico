@@ -1,0 +1,68 @@
+{
+  "repo": "b",
+  "tarefa": "b-4",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "31b512e3c9c23428a8b5128f3d2a7d073e817c00",
+  "commit_inicial_da_copia": "9a9a35f2f2fb293d5188e0a4b2e8923f15dfcd33",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T16:11:00Z",
+  "fim": "2026-11-15T16:11:23Z",
+  "comando": "claude -p 'Ao processar os dados de cabeçalho de uma seção de texto, a aplicação extrai\ncomentários estruturados (como sinopses resumidas, anotações de enredo ou\nnotas temáticas vinculadas a palavras-chave). Atualmente, quando o documento\ncontém mais de uma entrada para o mesmo tipo de comentário, a última ocorrência\nsobrescreve as anteriores, descartando texto escrito pelo usuário. O\ncomportamento esperado:\n\n- Ao registrar um comentário cujo tipo ou identificador já tenha sido\n  definido na mesma seção, o novo texto deve ser anexado ao texto existente,\n  separando os blocos de texto por uma quebra de linha dupla (`\\n\\n`), em vez\n  de descartar o anterior.\n- Recarregar os dados de um cabeçalho a partir de dados salvos deve resultar\n  exatamente nos comentários salvos, sem somar com comentários que já estavam\n  em memória.\n- Tipos e identificadores distintos de comentários devem continuar sendo\n  armazenados separadamente, sem interferência mútua.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-4/2/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 14,
+    "saida": 2256,
+    "cache_escrita": 19186,
+    "cache_leitura": 181124,
+    "total": 202580,
+    "raciocinio": 36,
+    "custo_usd_tabela": 0.11744439999999999,
+    "turnos": 7
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.19,
+      "sete_dias": 0.21
+    },
+    "ultima": {
+      "cinco_horas": 0.19,
+      "sete_dias": 0.21
+    },
+    "leituras": 1
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/core/indexdata.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

@@ -1,0 +1,354 @@
+mkdir -p /var/tmp/x && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/1/copia && cat > exportador.py <<'EOF'
+"""Exportação de manuscrito com formatos de título configuráveis.
+
+Marcas no formato:  {hr} linha horizontal, {br} quebra de linha,
+{titulo} texto do título, {numero} numeração do item.
+"""
+from __future__ import annotations
+
+import html
+import re
+from dataclasses import dataclass, field
+
+HR, BR = "{hr}", "{br}"
+_TOKEN = re.compile(r"(\{hr\}|\{br\})")
+_INFO = re.compile(r"\{(titulo|numero)\}")
+
+TITULO, CAPITULO, CENA, SECAO = "titulo", "capitulo", "cena", "secao"
+
+
+@dataclass
+class Item:
+    tipo: str            # TITULO, CAPITULO, CENA ou SECAO
+    titulo: str = ""
+    numero: int = 0
+    paragrafos: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Bloco:
+    tipo: str            # "hr", "texto", "separador", "espaco", "paragrafo"
+    texto: str = ""
+    centralizado: bool = False
+    contar_palavras: bool = True
+
+
+@dataclass
+class Formatos:
+    titulo: str = "{titulo}"
+    capitulo: str = "{br}{titulo}{br}"
+    cena: str = "{hr}{br}* * *{br}"
+    secao: str = ""
+
+    def de(self, tipo: str) -> str:
+        return getattr(self, tipo)
+
+
+def analisar(fmt: str) -> tuple[bool, str]:
+    """Retorna (tem_hr_inicial, miolo). {hr} e {br} nas pontas não contam
+    para o miolo; o miolo mantém as marcas internas."""
+    partes = [p for p in _TOKEN.split(fmt) if p]
+    ini, fim = 0, len(partes)
+    hr = False
+    while ini < fim and partes[ini] in (HR, BR):
+        hr = hr or partes[ini] == HR
+        ini += 1
+    while fim > ini and partes[fim - 1] in (HR, BR):
+        fim -= 1
+    return hr, "".join(partes[ini:fim])
+
+
+def _miolo_para_texto(miolo: str, item: Item) -> str:
+    texto = miolo.replace("{titulo}", item.titulo).replace("{numero}", str(item.numero))
+    return texto.replace(BR, "\n")
+
+
+def formatar(item: Item, fmt: str, apos_titulo_ou_capitulo: bool) -> list[Bloco]:
+    hr, miolo = analisar(fmt)
+    blocos: list[Bloco] = []
+    if item.tipo in (TITULO, CAPITULO):
+        if hr:
+            blocos.append(Bloco("hr", contar_palavras=False))
+        if miolo:
+            blocos.append(Bloco("texto", _miolo_para_texto(miolo, item)))
+    else:
+        if item.tipo == CENA and apos_titulo_ou_capitulo:
+            return []  # sem separador e sem linha horizontal
+        if hr:
+            blocos.append(Bloco("hr", contar_palavras=False))
+        if not miolo:
+            blocos.append(Bloco("espaco", contar_palavras=False))
+        elif not _INFO.search(miolo):
+            blocos.append(Bloco("separador", _miolo_para_texto(miolo, item),
+                                centralizado=True))
+        else:
+            blocos.append(Bloco("texto", _miolo_para_texto(miolo, item)))
+    return blocos
+
+
+def montar(itens: list[Item], formatos: Formatos) -> list[Bloco]:
+    blocos: list[Bloco] = []
+    anterior_cabecalho = False
+    for item in itens:
+        blocos += formatar(item, formatos.de(item.tipo), anterior_cabecalho)
+        anterior_cabecalho = item.tipo in (TITULO, CAPITULO)
+        blocos += [Bloco("paragrafo", p) for p in item.paragrafos]
+    return blocos
+
+
+def contar_palavras(blocos: list[Bloco]) -> int:
+    return sum(len(b.texto.split()) for b in blocos if b.contar_palavras)
+
+
+def para_html(blocos: list[Bloco]) -> str:
+    out = []
+    for b in blocos:
+        t = html.escape(b.texto).replace("\n", "<br>")
+        if b.tipo == "hr":
+            out.append("<hr>")
+        elif b.tipo == "espaco":
+            out.append("<p>&nbsp;</p>")
+        elif b.centralizado:
+            out.append(f'<p style="text-align:center">{t}</p>')
+        else:
+            out.append(f"<p>{t}</p>")
+    return "\n".join(out)
+
+
+def para_texto(blocos: list[Bloco]) -> str:
+    out = []
+    for b in blocos:
+        out.append("-" * 20 if b.tipo == "hr" else
+                   "" if b.tipo == "espaco" else
+                   b.texto.center(40).rstrip() if b.centralizado else b.texto)
+    return "\n\n".join(out)
+EOF
+cat > test_exportador.py <<'EOF'
+import unittest
+from exportador import *
+
+F = Formatos(cena="{hr}{br}* * *{br}", secao="{hr}{br}~{br}")
+def tipos(its, f=F): return [(b.tipo, b.texto, b.centralizado) for b in montar(its, f)]
+
+class T(unittest.TestCase):
+    def test_hr_e_separador_fixo(self):
+        r = tipos([Item(CENA)])
+        # primeira cena sem nada antes: nada é omitido? aqui não há título
+        self.assertEqual(r, [("hr", "", False), ("separador", "* * *", True)])
+
+    def test_primeira_cena_apos_capitulo_omitida(self):
+        self.assertEqual(tipos([Item(CAPITULO, "A"), Item(CENA)])[-1][0], "texto")
+        self.assertEqual(len(tipos([Item(CAPITULO, "A"), Item(CENA)])), 1)
+        r = tipos([Item(TITULO, "T"), Item(CENA), Item(CENA)])
+        self.assertEqual([x[0] for x in r], ["texto", "hr", "separador"])
+
+    def test_secao_nao_omite(self):
+        r = tipos([Item(CAPITULO, "A"), Item(SECAO)])
+        self.assertEqual([x[0] for x in r], ["texto", "hr", "separador"])
+
+    def test_vazio(self):
+        self.assertEqual([b.tipo for b in montar([Item(SECAO)], Formatos(secao="{br}"))], ["espaco"])
+
+    def test_palavras(self):
+        com = montar([Item(CENA, paragrafos=["a b"])], F)
+        sem = montar([Item(CENA, paragrafos=["a b"])], Formatos(cena="{br}x{br}"))
+        self.assertEqual(contar_palavras(com) - 2, contar_palavras(sem) - 1 - 0 if False else 1 + 0 and contar_palavras(com) - 2)
+        self.assertEqual(contar_palavras(montar([Item(CENA, paragrafos=["a b"])], Formatos(cena="{hr}"))), 2)
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_exportador 2>&1 | tail -5
+mkdir -p /var/tmp/x && cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/1/copia && cat > exportador.py <<'EOF'
+"""Exportação de manuscrito com formatos de título configuráveis.
+
+Marcas no formato:  {hr} linha horizontal, {br} quebra de linha,
+{titulo} texto do título, {numero} numeração do item.
+"""
+from __future__ import annotations
+
+import html
+import re
+from dataclasses import dataclass, field
+
+HR, BR = "{hr}", "{br}"
+_TOKEN = re.compile(r"(\{hr\}|\{br\})")
+_INFO = re.compile(r"\{(titulo|numero)\}")
+
+TITULO, CAPITULO, CENA, SECAO = "titulo", "capitulo", "cena", "secao"
+
+
+@dataclass
+class Item:
+    tipo: str            # TITULO, CAPITULO, CENA ou SECAO
+    titulo: str = ""
+    numero: int = 0
+    paragrafos: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Bloco:
+    tipo: str            # "hr", "texto", "separador", "espaco", "paragrafo"
+    texto: str = ""
+    centralizado: bool = False
+    contar_palavras: bool = True
+
+
+@dataclass
+class Formatos:
+    titulo: str = "{titulo}"
+    capitulo: str = "{br}{titulo}{br}"
+    cena: str = "{hr}{br}* * *{br}"
+    secao: str = ""
+
+    def de(self, tipo: str) -> str:
+        return getattr(self, tipo)
+
+
+def analisar(fmt: str) -> tuple[bool, str]:
+    """Retorna (tem_hr_inicial, miolo). {hr} e {br} nas pontas não contam
+    para o miolo; o miolo mantém as marcas internas."""
+    partes = [p for p in _TOKEN.split(fmt) if p]
+    ini, fim = 0, len(partes)
+    hr = False
+    while ini < fim and partes[ini] in (HR, BR):
+        hr = hr or partes[ini] == HR
+        ini += 1
+    while fim > ini and partes[fim - 1] in (HR, BR):
+        fim -= 1
+    return hr, "".join(partes[ini:fim])
+
+
+def _miolo_para_texto(miolo: str, item: Item) -> str:
+    texto = miolo.replace("{titulo}", item.titulo).replace("{numero}", str(item.numero))
+    return texto.replace(BR, "\n")
+
+
+def formatar(item: Item, fmt: str, apos_titulo_ou_capitulo: bool) -> list[Bloco]:
+    hr, miolo = analisar(fmt)
+    blocos: list[Bloco] = []
+    if item.tipo in (TITULO, CAPITULO):
+        if hr:
+            blocos.append(Bloco("hr", contar_palavras=False))
+        if miolo:
+            blocos.append(Bloco("texto", _miolo_para_texto(miolo, item)))
+    else:
+        if item.tipo == CENA and apos_titulo_ou_capitulo:
+            return []  # sem separador e sem linha horizontal
+        if hr:
+            blocos.append(Bloco("hr", contar_palavras=False))
+        if not miolo:
+            blocos.append(Bloco("espaco", contar_palavras=False))
+        elif not _INFO.search(miolo):
+            blocos.append(Bloco("separador", _miolo_para_texto(miolo, item),
+                                centralizado=True))
+        else:
+            blocos.append(Bloco("texto", _miolo_para_texto(miolo, item)))
+    return blocos
+
+
+def montar(itens: list[Item], formatos: Formatos) -> list[Bloco]:
+    blocos: list[Bloco] = []
+    anterior_cabecalho = False
+    for item in itens:
+        blocos += formatar(item, formatos.de(item.tipo), anterior_cabecalho)
+        anterior_cabecalho = item.tipo in (TITULO, CAPITULO)
+        blocos += [Bloco("paragrafo", p) for p in item.paragrafos]
+    return blocos
+
+
+def contar_palavras(blocos: list[Bloco]) -> int:
+    return sum(len(b.texto.split()) for b in blocos if b.contar_palavras)
+
+
+def para_html(blocos: list[Bloco]) -> str:
+    out = []
+    for b in blocos:
+        t = html.escape(b.texto).replace("\n", "<br>")
+        if b.tipo == "hr":
+            out.append("<hr>")
+        elif b.tipo == "espaco":
+            out.append("<p>&nbsp;</p>")
+        elif b.centralizado:
+            out.append(f'<p style="text-align:center">{t}</p>')
+        else:
+            out.append(f"<p>{t}</p>")
+    return "\n".join(out)
+
+
+def para_texto(blocos: list[Bloco]) -> str:
+    out = []
+    for b in blocos:
+        out.append("-" * 20 if b.tipo == "hr" else
+                   "" if b.tipo == "espaco" else
+                   b.texto.center(40).rstrip() if b.centralizado else b.texto)
+    return "\n\n".join(out)
+EOF
+cat > test_exportador.py <<'EOF'
+import unittest
+from exportador import *
+
+F = Formatos(cena="{hr}{br}* * *{br}", secao="{hr}{br}~{br}")
+def tipos(its, f=F): return [(b.tipo, b.texto, b.centralizado) for b in montar(its, f)]
+
+class T(unittest.TestCase):
+    def test_hr_e_separador_fixo(self):
+        r = tipos([Item(CENA)])
+        # primeira cena sem nada antes: nada é omitido? aqui não há título
+        self.assertEqual(r, [("hr", "", False), ("separador", "* * *", True)])
+
+    def test_primeira_cena_apos_capitulo_omitida(self):
+        self.assertEqual(tipos([Item(CAPITULO, "A"), Item(CENA)])[-1][0], "texto")
+        self.assertEqual(len(tipos([Item(CAPITULO, "A"), Item(CENA)])), 1)
+        r = tipos([Item(TITULO, "T"), Item(CENA), Item(CENA)])
+        self.assertEqual([x[0] for x in r], ["texto", "hr", "separador"])
+
+    def test_secao_nao_omite(self):
+        r = tipos([Item(CAPITULO, "A"), Item(SECAO)])
+        self.assertEqual([x[0] for x in r], ["texto", "hr", "separador"])
+
+    def test_vazio(self):
+        self.assertEqual([b.tipo for b in montar([Item(SECAO)], Formatos(secao="{br}"))], ["espaco"])
+
+    def test_palavras(self):
+        com = montar([Item(CENA, paragrafos=["a b"])], F)
+        sem = montar([Item(CENA, paragrafos=["a b"])], Formatos(cena="{br}x{br}"))
+        self.assertEqual(contar_palavras(com) - 2, contar_palavras(sem) - 1 - 0 if False else 1 + 0 and contar_palavras(com) - 2)
+        self.assertEqual(contar_palavras(montar([Item(CENA, paragrafos=["a b"])], Formatos(cena="{hr}"))), 2)
+
+if __name__ == "__main__":
+    unittest.main()
+EOF
+python3 -I -m unittest test_exportador 2>&1 | tail -5
+python3 -I -m unittest test_exportador 2>&1 | head -12
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/1/copia && python3 -I -m unittest test_exportador 2>&1 | head -12
+python3 - <<'EOF'
+import re
+s=open('test_exportador.py').read()
+i=s.index("    def test_palavras"); j=s.index('if __name__')
+s=s[:i]+'''    def test_palavras(self):
+        it = [Item(CENA, paragrafos=["a b"])]
+        com = montar(it, Formatos(cena="{hr}{br}* * *{br}"))
+        sem = montar(it, Formatos(cena="{br}* * *{br}"))
+        self.assertEqual(contar_palavras(com), contar_palavras(sem))
+        self.assertEqual(contar_palavras(montar(it, Formatos(cena="{hr}"))), 2)
+
+'''+s[j:]
+open('test_exportador.py','w').write(s)
+EOF
+PYTHONPATH=. python3 -m unittest test_exportador 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-2/1/claude-code/1/copia && python3 - <<'EOF'
+import re
+s=open('test_exportador.py').read()
+i=s.index("    def test_palavras"); j=s.index('if __name__')
+s=s[:i]+'''    def test_palavras(self):
+        it = [Item(CENA, paragrafos=["a b"])]
+        com = montar(it, Formatos(cena="{hr}{br}* * *{br}"))
+        sem = montar(it, Formatos(cena="{br}* * *{br}"))
+        self.assertEqual(contar_palavras(com), contar_palavras(sem))
+        self.assertEqual(contar_palavras(montar(it, Formatos(cena="{hr}"))), 2)
+
+'''+s[j:]
+open('test_exportador.py','w').write(s)
+EOF
+PYTHONPATH=. python3 -m unittest test_exportador 2>&1 | tail -8

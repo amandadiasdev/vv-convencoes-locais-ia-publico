@@ -1,0 +1,14 @@
+grep -rn "setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/index.py | head -40
+grep -rn "setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/index.py | head -40
+sed -n 1060,1200p novelwriter/core/index.py; grep -n "class \|_comments\|Comment" novelwriter/core/index.py | head -60
+sed -n 1060,1200p novelwriter/core/index.py; grep -n "class \|_comments\|Comment" novelwriter/core/index.py | head -60
+grep -n "comment\|Comment" novelwriter/core/indexdata.py
+grep -n "comment\|Comment" novelwriter/core/indexdata.py
+sed -n 295,315p novelwriter/core/indexdata.py; sed -n 355,400p novelwriter/core/indexdata.py
+sed -n 295,315p novelwriter/core/indexdata.py; sed -n 355,400p novelwriter/core/indexdata.py
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check 2>&1 | tail -3
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8; uv run ruff check 2>&1 | tail -3
+uv run ruff check novelwriter/core/indexdata.py 2>&1 | tail -5; git stash -q; uv run ruff check 2>&1 | tail -2; git stash pop -q
+uv run ruff check novelwriter/core/indexdata.py 2>&1 | tail -5; git stash -q; uv run ruff check 2>&1 | tail -2; git stash pop -q
+uv run ruff check novelwriter/core/indexdata.py 2>&1 | head -12
+uv run ruff check novelwriter/core/indexdata.py 2>&1 | head -12

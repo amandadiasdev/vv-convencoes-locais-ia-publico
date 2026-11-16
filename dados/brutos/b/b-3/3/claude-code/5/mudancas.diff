@@ -1,0 +1,90 @@
+diff --git a/novelwriter/core/tree.py b/novelwriter/core/tree.py
+index 2d20bff..520480b 100644
+--- a/novelwriter/core/tree.py
++++ b/novelwriter/core/tree.py
+@@ -143,7 +143,12 @@ class NWTree:
+         del oldModel
+ 
+     def add(self, item: NWItem, pos: int = -1) -> bool:
+-        """Add a project item into the project tree."""
++        """Add a project item into the project tree. Returns False if the
++        item handle already exists or the item cannot be placed.
++        """
++        if item.itemHandle in self._items or item.itemHandle in self._nodes:
++            logger.error("Duplicate item handle '%s'", item.itemHandle)
++            return False
+         if pHandle := item.itemParent:
+             if parent := self._nodes.get(pHandle):
+                 node = ProjectNode(item)
+@@ -170,10 +175,13 @@ class NWTree:
+         """Remove an item from the project tree."""
+         if (node := self._nodes.get(tHandle)) and tHandle in self._items:
+             index = self._model.indexFromNode(node)
++            descendants = [n.item.itemHandle for n in node.allChildren()]
+             if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                 self._itemChange(node.item, nwChange.DELETE)
+-                del self._nodes[tHandle]
+-                del self._items[tHandle]
++                for handle in [tHandle, *descendants]:
++                    self._nodes.pop(handle, None)
++                    self._items.pop(handle, None)
++                self._docs = []
+                 return True
+         return False
+ 
+@@ -251,6 +259,9 @@ class NWTree:
+         for item in data:
+             nwItem = NWItem(self._project, "")
+             if nwItem.unpack(item):
++                if nwItem.itemHandle in items:
++                    logger.warning("Skipping duplicate item handle '%s'", nwItem.itemHandle)
++                    continue
+                 items[nwItem.itemHandle] = nwItem
+ 
+         later = items
+diff --git a/tests/test_core/test_tree.py b/tests/test_core/test_tree.py
+index cecc674..d018436 100644
+--- a/tests/test_core/test_tree.py
++++ b/tests/test_core/test_tree.py
+@@ -731,3 +731,41 @@ def testCoreTree_ToCFile(monkeypatch, fncPath, mockGUI, mockItems):
+         "content/000000000000e.nwd  NOVEL      DOCUMENT  New Chapter\n"
+         "content/000000000000f.nwd  NOVEL      DOCUMENT  New Scene\n"
+     )
++
++
++@pytest.mark.core
++def testCoreTree_DuplicateAndRemoveSubtree(mockGUI):
++    """Test duplicate handle rejection and subtree removal."""
++    project = NWProject()
++    tree = NWTree(project)
++    root = tree.create("Novel", None, nwItemType.ROOT, nwItemClass.NOVEL)
++    folder = tree.create("Folder", root, nwItemType.FOLDER)
++    sub = tree.create("Sub", folder, nwItemType.FOLDER)
++    doc = tree.create("Doc", sub, nwItemType.FILE)
++    assert root
++    assert folder
++    assert sub
++    assert doc
++
++    # Duplicate insert is refused and leaves the tree unchanged
++    count = len(tree)
++    dup = NWItem(project, doc)
++    dup.setParent(root)
++    dup.setType(nwItemType.FILE)
++    assert tree.add(dup) is False
++    assert len(tree) == count
++    assert tree[doc] is not dup
++
++    # Removing a folder forgets all descendants
++    assert tree.remove(folder) is True
++    for handle in (folder, sub, doc):
++        assert handle not in tree
++        assert handle not in tree.nodes
++
++
++@pytest.mark.core
++def testCoreTree_UnpackDuplicates(mockGUI, mockItems):
++    """Test that duplicate handles are skipped when unpacking."""
++    tree = NWTree(NWProject())
++    tree.unpack(mockItems + deepcopy(mockItems))
++    assert len(tree) == len(mockItems) + 1  # Includes the auto-created trash

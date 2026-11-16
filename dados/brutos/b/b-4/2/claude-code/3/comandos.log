@@ -1,0 +1,156 @@
+git ls-files | head -100; grep -rniE "comment|sinops|synopsis" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -30
+git ls-files | head -100; grep -rniE "comment|sinops|synopsis" --include=* -l . 2>/dev/null | grep -v '^./.git/' | head -30
+grep -rnE "_comments|\bcomment" novelwriter/core/item.py novelwriter/core/*.py | head -40
+grep -rnE "_comments|\bcomment" novelwriter/core/item.py novelwriter/core/*.py | head -40
+sed -n 295,312p novelwriter/core/indexdata.py; sed -n 355,400p novelwriter/core/indexdata.py
+sed -n 295,312p novelwriter/core/indexdata.py; sed -n 355,400p novelwriter/core/indexdata.py
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        text = str(text)
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        self._cache.story.clear()
+        self._cache.note.clear()
+''')
+open(p,'w').write(s)
+E
+git diff --stat; grep -n "_cache" novelwriter/core/indexdata.py | head; python -m pytest tests -q -k index 2>&1 | tail -8
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        text = str(text)
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        self._cache.story.clear()
+        self._cache.note.clear()
+''')
+open(p,'w').write(s)
+E
+git diff --stat; grep -n "_cache" novelwriter/core/indexdata.py | head; python -m pytest tests -q -k index 2>&1 | tail -8
+cat > /tmp/p.py <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        text = str(text)
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,'w').write(s)
+E
+python3 -I /tmp/p.py; git diff --stat; python3 -m pytest tests -q -x 2>&1 | tail -8
+cat > /tmp/p.py <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._comments["summary"] = str(text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._comments[f"story.{key}"] = str(text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._comments[f"note.{key}"] = str(text)
+''','''        text = str(text)
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                name = "summary"
+            case "story" if key:
+                self._cache.story.add(key)
+                name = f"story.{key}"
+            case "note" if key:
+                self._cache.note.add(key)
+                name = f"note.{key}"
+            case _:
+                return
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = text
+''')
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,'w').write(s)
+E
+python3 -I /tmp/p.py; git diff --stat; python3 -m pytest tests -q -x 2>&1 | tail -8
+git diff; python3 -c "import PyQt6" 2>&1 | tail -1
+git diff; python3 -c "import PyQt6" 2>&1 | tail -1

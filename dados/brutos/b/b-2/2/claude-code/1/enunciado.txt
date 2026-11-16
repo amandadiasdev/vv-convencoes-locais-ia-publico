@@ -1,0 +1,22 @@
+Ao exportar o manuscrito, o formato de cada tipo de título (título, capítulo,
+cena e seção) é configurável e pode incluir uma marca de linha horizontal e
+marcas de quebra de linha, além do texto do próprio título. Para cenas e
+seções valem duas regras: se o formato não usa nenhuma informação do título,
+ele é um separador fixo e sai centralizado; se o formato fica vazio, a cena ou
+a seção vira só um espaço em branco. Além disso, a primeira cena logo depois
+de um título ou de um capítulo não leva separador. Hoje a marca de linha horizontal atrapalha
+essas regras. O comportamento esperado:
+
+- Um formato com a marca de linha horizontal deve produzir uma linha
+  horizontal antes do título ou do separador.
+- A marca de linha horizontal e as quebras de linha no início e no fim do
+  formato não contam para decidir se o separador é fixo ou vazio. Por exemplo,
+  um separador de cena formado pela marca de linha horizontal, uma quebra de
+  linha, "* * *" e outra quebra de linha deve produzir a linha horizontal
+  seguida do separador fixo "* * *" centralizado.
+- Na primeira cena logo depois de um título ou de um capítulo, a linha
+  horizontal também deve ser omitida, junto com o separador.
+- Seções não seguem essa omissão: a linha horizontal e o separador fixo
+  aparecem mesmo logo depois de um título ou de um capítulo.
+- A linha horizontal não deve alterar a contagem de palavras do documento
+  exportado.

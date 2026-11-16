@@ -1,0 +1,31 @@
+diff --git a/fsspec/tests/test_utils.py b/fsspec/tests/test_utils.py
+index b7fd44c..f47a7e9 100644
+--- a/fsspec/tests/test_utils.py
++++ b/fsspec/tests/test_utils.py
+@@ -223,6 +223,13 @@ def test_infer_simple():
+     assert out.get("host", None) is None
+ 
+ 
++def test_infer_compound_protocol():
++    out = infer_storage_options("foo+bar-baz://host.example")
++    assert out["protocol"] == "foo+bar-baz"
++    assert out["host"] == "host.example"
++    assert out["path"] == ""
++
++
+ @pytest.mark.parametrize(
+     "urlpath, expected_path",
+     (
+diff --git a/fsspec/utils.py b/fsspec/utils.py
+index 9a94a4d..fc80b70 100644
+--- a/fsspec/utils.py
++++ b/fsspec/utils.py
+@@ -59,7 +59,7 @@ def infer_storage_options(
+     # Handle Windows paths including disk name in this special case
+     if (
+         re.match(r"^[a-zA-Z]:[\\/]", urlpath)
+-        or re.match(r"^[a-zA-Z0-9]+://", urlpath) is None
++        or re.match(r"^[a-zA-Z][a-zA-Z0-9+.\-]*://", urlpath) is None
+     ):
+         return {"protocol": "file", "path": urlpath}
+ 

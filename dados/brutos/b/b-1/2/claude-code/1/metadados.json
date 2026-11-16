@@ -1,0 +1,68 @@
+{
+  "repo": "b",
+  "tarefa": "b-1",
+  "condicao": "2",
+  "agente": "claude-code",
+  "execucao": "1",
+  "executor": "P4",
+  "revisao_inicial": "0a4269a405306154dff3d3ee9dd813894b2b60d6",
+  "commit_inicial_da_copia": "8fe054a2ee921816feecfcbf4fa7fc15abcaeaf9",
+  "modelo": "claude-sonnet-5-5",
+  "modelo_informado_pela_ferramenta": "claude-sonnet-5-5",
+  "versao_cli": "2.1.323 (Claude Code)",
+  "inicio": "2026-11-15T15:34:22Z",
+  "fim": "2026-11-15T15:34:42Z",
+  "comando": "claude -p 'A verificação ortográfica da aplicação consulta o dicionário a cada palavra\nverificada, o que degrada o desempenho ao processar\ntextos longos com repetição frequente de termos. Deve ser implementado um\nmecanismo de cache em memória para armazenar o resultado da verificação das\npalavras:\n\n- Ao verificar uma palavra pela primeira vez, o resultado (se a grafia é\n  válida ou inválida) deve ser guardado em um cache interno.\n- Em consultas posteriores para a mesma palavra, o resultado deve ser retornado\n  diretamente do cache, sem consultar o dicionário de novo.\n- O cache deve possuir um teto máximo de termos armazenados (100.000 palavras)\n  para evitar crescimento descontrolado do uso de memória. Quando o limite for\n  atingido, o cache deve ser limpo antes de armazenar novos termos.\n- Ao trocar o idioma de verificação ou reinicializar o corretor ortográfico,\n  o cache deve ser completamente esvaziado.\n- Ao adicionar uma nova palavra ao dicionário do usuário, ela também deve ser\n  registrada no cache como termo válido.\n- Palavras presentes no dicionário personalizado do usuário continuam sendo\n  validadas corretamente.\n' --model claude-sonnet-5-5 --effort medium --output-format stream-json --verbose --no-session-persistence --dangerously-skip-permissions --disallowedTools 'WebFetch WebSearch'",
+  "limite_de_tempo_min": 30.0,
+  "modo_de_permissao": "--dangerously-skip-permissions",
+  "ferramentas": {
+    "habilitadas": [
+      "padrao-da-cli"
+    ],
+    "desabilitadas": [
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "acesso_web": false,
+  "ferramentas_de_web_ligadas": [],
+  "mecanismo_de_bloqueio_web": "--disallowedTools 'WebFetch WebSearch'",
+  "sha256_agents_md": null,
+  "copia": "/var/tmp/vv-execucoes/b/b-1/2/claude-code/1/copia",
+  "copia_removida": true,
+  "comandos_de_rede": [],
+  "chamadas_de_web": [],
+  "consumo": {
+    "entrada": 10,
+    "saida": 2126,
+    "cache_escrita": 20811,
+    "cache_leitura": 122214,
+    "total": 145161,
+    "raciocinio": 119,
+    "custo_usd_tabela": 0.1167454,
+    "turnos": 5
+  },
+  "cota": {
+    "primeira": {
+      "cinco_horas": 0.1,
+      "sete_dias": 0.2
+    },
+    "ultima": {
+      "cinco_horas": 0.11,
+      "sete_dias": 0.2
+    },
+    "leituras": 2
+  },
+  "sobras_apagadas": [],
+  "sobras_fora_da_copia": [],
+  "codigo_de_saida": 0,
+  "status": "concluida",
+  "valida": true,
+  "motivo_invalida": null,
+  "arquivos_python_alterados": [
+    "novelwriter/core/spellcheck.py"
+  ],
+  "erros_de_sintaxe": [],
+  "versao_python_conferencia": "3.14.4",
+  "tentativas_invalidas_anteriores": 0
+}

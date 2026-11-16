@@ -1,0 +1,13 @@
+A biblioteca possui uma função que analisa uma URL ou caminho e
+devolve informações como o protocolo, o host e o caminho. Atualmente, essa
+função só reconhece protocolos simples (uma única palavra antes de "://").
+Protocolos compostos, formados por letras, dígitos, "+", "." ou "-" (como
+definido na RFC 3986, seção 3.1), não são reconhecidos, e a função os trata
+incorretamente como caminhos de arquivo local. O comportamento esperado:
+
+- Uma URL com protocolo composto (por exemplo, "foo+bar-baz://host.example")
+  deve ter o protocolo reconhecido como "foo+bar-baz", o host como
+  "host.example" e o caminho como vazio.
+- Caminhos de arquivo local no Windows (por exemplo, "C:\pasta\arquivo") devem
+  continuar sendo reconhecidos como protocolo "file".
+- URLs com protocolo simples devem continuar funcionando como antes.

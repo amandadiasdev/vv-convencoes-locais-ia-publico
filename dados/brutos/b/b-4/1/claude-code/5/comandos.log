@@ -1,0 +1,8 @@
+python -m pytest -q 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-4/1/claude-code/5/copia && python -m pytest -q 2>&1 | tail -5
+(python3 -m pytest -q 2>&1 || python3 -c "
+import test_cabecalho as t
+[getattr(t,n)() for n in dir(t) if n.startswith('test_')]; print('ok')") | tail -5
+cd /var/tmp/vv-execucoes/b/b-4/1/claude-code/5/copia && (python3 -m pytest -q 2>&1 || python3 -c "
+import test_cabecalho as t
+[getattr(t,n)() for n in dir(t) if n.startswith('test_')]; print('ok')") | tail -5

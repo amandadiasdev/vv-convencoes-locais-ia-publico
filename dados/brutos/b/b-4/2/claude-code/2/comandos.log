@@ -1,0 +1,100 @@
+git ls-files | head -100 && grep -rniE "comment|sinopse|synopsis" --include=* -l . 2>/dev/null | grep -v "^./.git/" | head -30
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && git ls-files | head -100 && grep -rniE "comment|sinopse|synopsis" --include=* -l . 2>/dev/null | grep -v "^./.git/" | head -30
+grep -rn "class NWComment\|setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -40; ls
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && grep -rn "class NWComment\|setComment\|_comments\|def unpack\|def pack" novelwriter/core/item.py novelwriter/core/*.py | head -40; ls
+sed -n 295,315p novelwriter/core/indexdata.py; sed -n 370,400p novelwriter/core/indexdata.py
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && sed -n 295,315p novelwriter/core/indexdata.py; sed -n 370,400p novelwriter/core/indexdata.py
+python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''                self._comments["summary"] = str(text)
+''','''                self._appendComment("summary", text)
+''').replace('''                self._comments[f"story.{key}"] = str(text)''','''                self._appendComment(f"story.{key}", text)''').replace('''                self._comments[f"note.{key}"] = str(text)''','''                self._appendComment(f"note.{key}", text)''')
+s=s.replace('''    def setTag(self, tag: str) -> None:''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to an existing comment, separated by a blank line."""
+        text = str(text)
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setTag(self, tag: str) -> None:''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        self._cache.story.clear()
+        self._cache.note.clear()
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; grep -n "story\b.*=\|note\b.*=" novelwriter/core/indexdata.py | head; python -m pytest tests -q -x -k "index" 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && python - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''                self._comments["summary"] = str(text)
+''','''                self._appendComment("summary", text)
+''').replace('''                self._comments[f"story.{key}"] = str(text)''','''                self._appendComment(f"story.{key}", text)''').replace('''                self._comments[f"note.{key}"] = str(text)''','''                self._appendComment(f"note.{key}", text)''')
+s=s.replace('''    def setTag(self, tag: str) -> None:''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to an existing comment, separated by a blank line."""
+        text = str(text)
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setTag(self, tag: str) -> None:''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+        self._cache.story.clear()
+        self._cache.note.clear()
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; grep -n "story\b.*=\|note\b.*=" novelwriter/core/indexdata.py | head; python -m pytest tests -q -x -k "index" 2>&1 | tail -8
+which python3; sed -n 195,225p novelwriter/core/indexdata.py
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && which python3; sed -n 195,225p novelwriter/core/indexdata.py
+python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''                self._comments["summary"] = str(text)
+''','''                self._appendComment("summary", text)
+''').replace('''                self._comments[f"story.{key}"] = str(text)''','''                self._appendComment(f"story.{key}", text)''').replace('''                self._comments[f"note.{key}"] = str(text)''','''                self._appendComment(f"note.{key}", text)''')
+s=s.replace('''    def setTag(self, tag: str) -> None:''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to an existing comment, separated by a blank line."""
+        text = str(text)
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setTag(self, tag: str) -> None:''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/2/claude-code/2/copia && python3 - <<'E'
+p='novelwriter/core/indexdata.py'
+s=open(p).read()
+s=s.replace('''                self._comments["summary"] = str(text)
+''','''                self._appendComment("summary", text)
+''').replace('''                self._comments[f"story.{key}"] = str(text)''','''                self._appendComment(f"story.{key}", text)''').replace('''                self._comments[f"note.{key}"] = str(text)''','''                self._appendComment(f"note.{key}", text)''')
+s=s.replace('''    def setTag(self, tag: str) -> None:''','''    def _appendComment(self, key: str, text: str) -> None:
+        """Append text to an existing comment, separated by a blank line."""
+        text = str(text)
+        if key in self._comments:
+            self._comments[key] = f"{self._comments[key]}\\n\\n{text}"
+        else:
+            self._comments[key] = text
+
+    def setTag(self, tag: str) -> None:''',1)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''',1)
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests -q -k "index" 2>&1 | tail -8

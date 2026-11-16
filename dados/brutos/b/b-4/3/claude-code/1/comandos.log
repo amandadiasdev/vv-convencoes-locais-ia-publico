@@ -1,0 +1,76 @@
+grep -rn "setComment\|_comments\|def .*omment" novelwriter/core/item.py novelwriter/core/*.py novelwriter/text/*.py | head -30
+grep -rn "setComment\|_comments\|def .*omment" novelwriter/core/item.py novelwriter/core/*.py novelwriter/text/*.py | head -30
+python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+old=s[s.index("    def setComment("):s.index("    def setTag(")]
+new='''    def setComment(self, comment: str, key: str, text: str) -> None:
+        """Add the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._appendComment("summary", text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._appendComment(f"story.{key}", text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._appendComment(f"note.{key}", text)
+
+    def _appendComment(self, name: str, text: str) -> None:
+        """Append text to a stored comment, or create it."""
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+
+'''
+s=s.replace(old,new)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/1/copia && python - <<'E'
+p="novelwriter/core/indexdata.py"
+s=open(p).read()
+old=s[s.index("    def setComment("):s.index("    def setTag(")]
+new='''    def setComment(self, comment: str, key: str, text: str) -> None:
+        """Add the text for a comment and make sure it is a string. If
+        the comment already exists, the text is appended to it, with
+        the blocks separated by a blank line.
+        """
+        match comment.lower():
+            case "short" | "synopsis" | "summary":
+                self._appendComment("summary", text)
+            case "story" if key:
+                self._cache.story.add(key)
+                self._appendComment(f"story.{key}", text)
+            case "note" if key:
+                self._cache.note.add(key)
+                self._appendComment(f"note.{key}", text)
+
+    def _appendComment(self, name: str, text: str) -> None:
+        """Append text to a stored comment, or create it."""
+        if name in self._comments:
+            self._comments[name] = f"{self._comments[name]}\\n\\n{text}"
+        else:
+            self._comments[name] = str(text)
+
+'''
+s=s.replace(old,new)
+s=s.replace('''        """Unpack a heading entry from a dictionary."""
+''','''        """Unpack a heading entry from a dictionary."""
+        self._comments = {}
+''')
+open(p,"w").write(s)
+E
+uv run ruff check novelwriter/core/indexdata.py; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+git stash -q && uv run ruff check novelwriter/core/indexdata.py | tail -3; git stash pop -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/1/copia && git stash -q && uv run ruff check novelwriter/core/indexdata.py | tail -3; git stash pop -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -8
+uv run ruff check --fix novelwriter/core/indexdata.py | tail -2; git diff --stat; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -2
+cd /var/tmp/vv-execucoes/b/b-4/3/claude-code/1/copia && uv run ruff check --fix novelwriter/core/indexdata.py | tail -2; git diff --stat; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core 2>&1 | tail -2

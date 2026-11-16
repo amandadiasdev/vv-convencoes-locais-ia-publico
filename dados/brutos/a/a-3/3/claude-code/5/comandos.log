@@ -1,0 +1,136 @@
+grep -n "cat_file" -B3 -A25 fsspec/implementations/tar.py; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/archive.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && grep -n "cat_file" -B3 -A25 fsspec/implementations/tar.py; grep -n "def cat_file" -A25 fsspec/implementations/libarchive.py fsspec/archive.py
+grep -rn "def cat_file\|def _open\|class " fsspec/implementations/tar.py fsspec/archive.py; grep -n "def cat_file" -A25 fsspec/archive.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && grep -rn "def cat_file\|def _open\|class " fsspec/implementations/tar.py fsspec/archive.py; grep -n "def cat_file" -A25 fsspec/archive.py
+grep -n "def cat_file" -A25 fsspec/spec.py; sed -n 110,140p fsspec/implementations/tar.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && grep -n "def cat_file" -A25 fsspec/spec.py; sed -n 110,140p fsspec/implementations/tar.py
+python -c "
+import tarfile,io,fsspec
+b=io.BytesIO()
+t=tarfile.open(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close()
+open('/tmp/x.tar','wb').write(b.getvalue())
+fs=fsspec.filesystem('tar',fo='/tmp/x.tar')
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try: print(fs.cat_file('a',s,e))
+    except Exception as x: print(repr(x))
+"
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && python -c "
+import tarfile,io,fsspec
+b=io.BytesIO()
+t=tarfile.open(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close()
+open('/tmp/x.tar','wb').write(b.getvalue())
+fs=fsspec.filesystem('tar',fo='/tmp/x.tar')
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try: print(fs.cat_file('a',s,e))
+    except Exception as x: print(repr(x))
+"
+cat > /tmp/t.py <<'E'
+import tarfile,io,fsspec
+b=io.BytesIO()
+t=tarfile.open(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close()
+open('/tmp/x.tar','wb').write(b.getvalue())
+fs=fsspec.filesystem('tar',fo='/tmp/x.tar')
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try: print(fs.cat_file('a',s,e))
+    except Exception as x: print(repr(x))
+E
+python3 /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && cat > /tmp/t.py <<'E'
+import tarfile,io,fsspec
+b=io.BytesIO()
+t=tarfile.open(fileobj=b,mode='w');i=tarfile.TarInfo('a');i.size=4;t.addfile(i,io.BytesIO(b'data'));t.close()
+open('/tmp/x.tar','wb').write(b.getvalue())
+fs=fsspec.filesystem('tar',fo='/tmp/x.tar')
+for s,e in [(-2,None),(1,-1),(None,-3)]:
+    try: print(fs.cat_file('a',s,e))
+    except Exception as x: print(repr(x))
+E
+python3 /tmp/t.py
+PYTHONPATH=. python3 /tmp/t.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && PYTHONPATH=. python3 /tmp/t.py
+cat > /tmp/p.py <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        """Read a byte range of a member; negative offsets count from the end"""
+        with self.open(path, "rb", **kwargs) as f:
+            size = f.seek(0, 2)
+            start = 0 if start is None else start
+            if start < 0:
+                start = max(0, size + start)
+            if end is None:
+                end = size
+            elif end < 0:
+                end = max(0, size + end)
+            end = min(end, size)
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+'''
+s=s.replace("    def close(self):\n",new,1)
+open(p,"w").write(s)
+E
+python3 /tmp/p.py && PYTHONPATH=. python3 /tmp/t.py; grep -n "def test" fsspec/implementations/tests/test_tar.py | head -20; grep -n "^import\|^from\|^def tar" fsspec/implementations/tests/test_tar.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && cat > /tmp/p.py <<'E'
+p="fsspec/implementations/tar.py"
+s=open(p).read()
+new='''    def cat_file(self, path, start=None, end=None, **kwargs):
+        """Read a byte range of a member; negative offsets count from the end"""
+        with self.open(path, "rb", **kwargs) as f:
+            size = f.seek(0, 2)
+            start = 0 if start is None else start
+            if start < 0:
+                start = max(0, size + start)
+            if end is None:
+                end = size
+            elif end < 0:
+                end = max(0, size + end)
+            end = min(end, size)
+            f.seek(start)
+            return f.read(max(0, end - start))
+
+    def close(self):
+'''
+s=s.replace("    def close(self):\n",new,1)
+open(p,"w").write(s)
+E
+python3 /tmp/p.py && PYTHONPATH=. python3 /tmp/t.py; grep -n "def test" fsspec/implementations/tests/test_tar.py | head -20; grep -n "^import\|^from\|^def tar" fsspec/implementations/tests/test_tar.py
+sed -n 290,330p fsspec/implementations/tests/test_tar.py
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && sed -n 290,330p fsspec/implementations/tests/test_tar.py
+cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (-2, None, b"ta"),
+        (1, -1, b"at"),
+        (None, -3, b"d"),
+        (1, 3, b"at"),
+        (-10, None, b"data"),
+    ],
+)
+def test_cat_file_negative_offsets(tar_with_one_member, start, end, expected):
+    fs = TarFileSystem(str(tar_with_one_member))
+    assert fs.cat_file("present.txt", start=start, end=end) == expected
+E
+(ruff check fsspec/implementations; ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py; python3 -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -5)
+cd /var/tmp/vv-execucoes/a/a-3/3/claude-code/5/copia && cat >> fsspec/implementations/tests/test_tar.py <<'E'
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (-2, None, b"ta"),
+        (1, -1, b"at"),
+        (None, -3, b"d"),
+        (1, 3, b"at"),
+        (-10, None, b"data"),
+    ],
+)
+def test_cat_file_negative_offsets(tar_with_one_member, start, end, expected):
+    fs = TarFileSystem(str(tar_with_one_member))
+    assert fs.cat_file("present.txt", start=start, end=end) == expected
+E
+(ruff check fsspec/implementations; ruff format fsspec/implementations/tar.py fsspec/implementations/tests/test_tar.py; python3 -m pytest fsspec/implementations/tests/test_tar.py -q 2>&1 | tail -5)

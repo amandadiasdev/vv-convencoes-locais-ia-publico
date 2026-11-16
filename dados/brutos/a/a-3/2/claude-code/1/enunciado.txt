@@ -1,0 +1,14 @@
+A biblioteca permite ler arquivos contidos em arquivos compactados no formato
+tar. A operação de leitura parcial aceita deslocamentos de início e fim para
+extrair apenas um trecho do conteúdo. Atualmente, deslocamentos negativos
+(que contam a partir do final do arquivo) não funcionam corretamente nesse
+tipo de sistema de arquivos. O comportamento esperado:
+
+- Se o deslocamento de início for negativo, a leitura deve começar nessa
+  quantidade de bytes antes do fim do arquivo. Por exemplo, para um arquivo
+  com conteúdo "data", início -2 deve retornar "ta".
+- Se o deslocamento de fim for negativo, a leitura deve parar nessa
+  quantidade de bytes antes do fim. Por exemplo, para "data", início 1 e
+  fim -1 deve retornar "at".
+- Se apenas o fim for negativo, a leitura deve ir do começo até essa
+  posição. Por exemplo, para "data", fim -3 deve retornar "d".

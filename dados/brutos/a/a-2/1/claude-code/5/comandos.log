@@ -1,0 +1,178 @@
+mkdir -p dirfs tests && cat > dirfs/__init__.py <<'EOF'
+from .dirfs import DirFileSystem
+
+__all__ = ["DirFileSystem"]
+EOF
+cat > dirfs/dirfs.py <<'EOF'
+"""Sistema de arquivos que confina operações a um subdiretório de outro."""
+
+
+class DirFileSystem:
+    sep = "/"
+
+    def __init__(self, path="", fs=None):
+        self.path = (path or "").rstrip(self.sep) if path != self.sep else path
+        self.fs = fs
+
+    def _join(self, path):
+        """Converte um caminho relativo em caminho completo no sistema subjacente."""
+        if not path:
+            return self.path
+        if not self.path:
+            return path
+        return self.path + self.sep + path.lstrip(self.sep)
+
+    def invalidate_cache(self, path=None):
+        """Invalida o cache do sistema subjacente.
+
+        Com ``path``: repassa o caminho completo. Sem ``path``: repassa o
+        subdiretório raiz, ou ``None`` se ele for vazio (sem restrição).
+        """
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        """Chave única do arquivo, calculada pelo sistema subjacente."""
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        """Checksum do arquivo, calculado pelo sistema subjacente."""
+        return self.fs.checksum(self._join(path))
+EOF
+cat > tests/test_dirfs.py <<'EOF'
+from unittest.mock import MagicMock
+
+from dirfs import DirFileSystem
+
+
+def make(root="root"):
+    fs = MagicMock()
+    return fs, DirFileSystem(root, fs)
+
+
+def test_invalidate_cache_with_path():
+    fs, d = make()
+    d.invalidate_cache("a/b")
+    fs.invalidate_cache.assert_called_once_with("root/a/b")
+
+
+def test_invalidate_cache_without_path():
+    fs, d = make()
+    d.invalidate_cache()
+    fs.invalidate_cache.assert_called_once_with("root")
+
+
+def test_invalidate_cache_empty_root():
+    fs, d = make("")
+    d.invalidate_cache()
+    fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey():
+    fs, d = make()
+    assert d.ukey("f") == fs.ukey.return_value
+    fs.ukey.assert_called_once_with("root/f")
+
+
+def test_checksum():
+    fs, d = make()
+    assert d.checksum("f") == fs.checksum.return_value
+    fs.checksum.assert_called_once_with("root/f")
+EOF
+python -m pytest -q tests 2>&1 | tail -3
+mkdir -p dirfs tests && cat > dirfs/__init__.py <<'EOF'
+from .dirfs import DirFileSystem
+
+__all__ = ["DirFileSystem"]
+EOF
+cat > dirfs/dirfs.py <<'EOF'
+"""Sistema de arquivos que confina operações a um subdiretório de outro."""
+
+
+class DirFileSystem:
+    sep = "/"
+
+    def __init__(self, path="", fs=None):
+        self.path = (path or "").rstrip(self.sep) if path != self.sep else path
+        self.fs = fs
+
+    def _join(self, path):
+        """Converte um caminho relativo em caminho completo no sistema subjacente."""
+        if not path:
+            return self.path
+        if not self.path:
+            return path
+        return self.path + self.sep + path.lstrip(self.sep)
+
+    def invalidate_cache(self, path=None):
+        """Invalida o cache do sistema subjacente.
+
+        Com ``path``: repassa o caminho completo. Sem ``path``: repassa o
+        subdiretório raiz, ou ``None`` se ele for vazio (sem restrição).
+        """
+        if path is None:
+            return self.fs.invalidate_cache(self.path or None)
+        return self.fs.invalidate_cache(self._join(path))
+
+    def ukey(self, path):
+        """Chave única do arquivo, calculada pelo sistema subjacente."""
+        return self.fs.ukey(self._join(path))
+
+    def checksum(self, path):
+        """Checksum do arquivo, calculado pelo sistema subjacente."""
+        return self.fs.checksum(self._join(path))
+EOF
+cat > tests/test_dirfs.py <<'EOF'
+from unittest.mock import MagicMock
+
+from dirfs import DirFileSystem
+
+
+def make(root="root"):
+    fs = MagicMock()
+    return fs, DirFileSystem(root, fs)
+
+
+def test_invalidate_cache_with_path():
+    fs, d = make()
+    d.invalidate_cache("a/b")
+    fs.invalidate_cache.assert_called_once_with("root/a/b")
+
+
+def test_invalidate_cache_without_path():
+    fs, d = make()
+    d.invalidate_cache()
+    fs.invalidate_cache.assert_called_once_with("root")
+
+
+def test_invalidate_cache_empty_root():
+    fs, d = make("")
+    d.invalidate_cache()
+    fs.invalidate_cache.assert_called_once_with(None)
+
+
+def test_ukey():
+    fs, d = make()
+    assert d.ukey("f") == fs.ukey.return_value
+    fs.ukey.assert_called_once_with("root/f")
+
+
+def test_checksum():
+    fs, d = make()
+    assert d.checksum("f") == fs.checksum.return_value
+    fs.checksum.assert_called_once_with("root/f")
+EOF
+python -m pytest -q tests 2>&1 | tail -3
+(python3 -m pytest -q tests 2>&1 || python3 -m unittest -v 2>&1) | tail -5
+(python3 -m pytest -q tests 2>&1 || python3 -m unittest -v 2>&1) | tail -5
+python3 -m pytest -q tests 2>&1 | tail -3; python3 -c "
+import sys; sys.path.insert(0,'.')
+import tests.test_dirfs as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"
+python3 -m pytest -q tests 2>&1 | tail -3; python3 -c "
+import sys; sys.path.insert(0,'.')
+import tests.test_dirfs as t
+for n in dir(t):
+    if n.startswith('test_'): getattr(t,n)(); print('ok',n)"

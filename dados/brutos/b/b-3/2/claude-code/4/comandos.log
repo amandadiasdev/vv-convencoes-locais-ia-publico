@@ -1,0 +1,170 @@
+git ls-files | head -50; grep -rIl -i "arvore\|tree" --exclude-dir=.git --exclude-dir=node_modules . | head
+git ls-files | head -50; grep -rIl -i "arvore\|tree" --exclude-dir=.git --exclude-dir=node_modules . | head
+cat novelwriter/core/tree.py | head -400; git ls-files | grep -i test | grep -i tree
+cat novelwriter/core/tree.py | head -400; git ls-files | grep -i test | grep -i tree
+sed -n 400,600p novelwriter/core/tree.py; grep -n "def removeChild\|def insertChild\|def allChildren\|def clear" -A25 novelwriter/core/itemmodel.py | head -150
+sed -n 400,600p novelwriter/core/tree.py; grep -n "def removeChild\|def insertChild\|def allChildren\|def clear" -A25 novelwriter/core/itemmodel.py | head -150
+python - <<'E'
+p='novelwriter/core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Returns False if
+        the handle already exists or the item cannot be placed.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            handles = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *handles]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[''')
+s=s.replace('''        for handle, item in items.items():
+            if pHandle := item.itemParent:''','''        for handle, item in items.items():
+            if handle in self._nodes:
+                logger.warning("Skipping duplicate item '%s'", handle)
+                continue
+            if pHandle := item.itemParent:''')
+open(p,'w').write(s)
+E
+python -m pytest tests/test_core -q -x 2>&1 | tail -8
+python - <<'E'
+p='novelwriter/core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Returns False if
+        the handle already exists or the item cannot be placed.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            handles = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *handles]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[''')
+s=s.replace('''        for handle, item in items.items():
+            if pHandle := item.itemParent:''','''        for handle, item in items.items():
+            if handle in self._nodes:
+                logger.warning("Skipping duplicate item '%s'", handle)
+                continue
+            if pHandle := item.itemParent:''')
+open(p,'w').write(s)
+E
+python -m pytest tests/test_core -q -x 2>&1 | tail -8
+which python3 pytest; ls -a | head -30
+which python3 pytest; ls -a | head -30
+python3 - <<'E'
+p='novelwriter/core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Returns False if
+        the handle already exists or the item cannot be placed.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            handles = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *handles]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[''')
+s=s.replace('''        for handle, item in items.items():
+            if pHandle := item.itemParent:''','''        for handle, item in items.items():
+            if handle in self._nodes:
+                logger.warning("Skipping duplicate item '%s'", handle)
+                continue
+            if pHandle := item.itemParent:''')
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests/test_core/test_tree.py -q -x 2>&1 | tail -8
+python3 - <<'E'
+p='novelwriter/core/tree.py'
+s=open(p).read()
+s=s.replace('''        """Add a project item into the project tree."""
+        if pHandle''','''        """Add a project item into the project tree. Returns False if
+        the handle already exists or the item cannot be placed.
+        """
+        if item.itemHandle in self._items or item.itemHandle in self._nodes:
+            logger.error("Duplicate item handle '%s'", item.itemHandle)
+            return False
+        if pHandle''')
+s=s.replace('''            index = self._model.indexFromNode(node)
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                del self._nodes[tHandle]
+                del self._items[tHandle]
+                return True''','''            index = self._model.indexFromNode(node)
+            handles = [n.item.itemHandle for n in node.allChildren()]
+            if index.isValid() and self._model.removeChild(index.parent(), index.row()):
+                self._itemChange(node.item, nwChange.DELETE)
+                for handle in [tHandle, *handles]:
+                    self._nodes.pop(handle, None)
+                    self._items.pop(handle, None)
+                self._docs = []
+                return True''')
+s=s.replace('''            if nwItem.unpack(item):
+                items[''','''            if nwItem.unpack(item):
+                if nwItem.itemHandle in items:
+                    logger.warning("Skipping duplicate item '%s'", nwItem.itemHandle)
+                    continue
+                items[''')
+s=s.replace('''        for handle, item in items.items():
+            if pHandle := item.itemParent:''','''        for handle, item in items.items():
+            if handle in self._nodes:
+                logger.warning("Skipping duplicate item '%s'", handle)
+                continue
+            if pHandle := item.itemParent:''')
+open(p,'w').write(s)
+E
+git diff --stat; python3 -m pytest tests/test_core/test_tree.py -q -x 2>&1 | tail -8
+python3 -c "import PyQt6" 2>&1; ls .venv 2>&1 | head -2; which uv
+python3 -c "import PyQt6" 2>&1; ls .venv 2>&1 | head -2; which uv

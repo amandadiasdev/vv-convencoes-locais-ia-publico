@@ -1,0 +1,72 @@
+diff --git a/tarfs.py b/tarfs.py
+new file mode 100644
+index 0000000..5f5f53f
+--- /dev/null
++++ b/tarfs.py
+@@ -0,0 +1,66 @@
++"""Sistema de arquivos somente leitura sobre arquivos tar."""
++import io
++import tarfile
++
++
++def _normalize_range(start, end, size):
++    """Converte início/fim (possivelmente negativos ou None) em [start, end) válidos."""
++    if start is None:
++        start = 0
++    elif start < 0:
++        start = max(size + start, 0)
++    if end is None:
++        end = size
++    elif end < 0:
++        end = size + end
++    start = min(start, size)
++    end = min(max(end, 0), size)
++    return start, max(end, start)
++
++
++class TarFileSystem:
++    def __init__(self, fileobj_or_path):
++        if isinstance(fileobj_or_path, (str, bytes)) or hasattr(fileobj_or_path, "__fspath__"):
++            self._tar = tarfile.open(fileobj_or_path)
++        else:
++            self._tar = tarfile.open(fileobj=fileobj_or_path)
++        self._members = {m.name.lstrip("./").rstrip("/"): m for m in self._tar.getmembers()}
++
++    def _member(self, path):
++        key = path.lstrip("/").lstrip("./").rstrip("/")
++        member = self._members.get(key)
++        if member is None:
++            raise FileNotFoundError(path)
++        if not member.isfile():
++            raise IsADirectoryError(path)
++        return member
++
++    def cat_file(self, path, start=None, end=None):
++        """Lê o conteúdo de `path`; start/end negativos contam a partir do fim."""
++        member = self._member(path)
++        start, end = _normalize_range(start, end, member.size)
++        f = self._tar.extractfile(member)
++        f.seek(start)
++        return f.read(end - start)
++
++    def cat(self, path):
++        return self.cat_file(path)
++
++    def close(self):
++        self._tar.close()
++
++
++if __name__ == "__main__":
++    buf = io.BytesIO()
++    with tarfile.open(fileobj=buf, mode="w") as t:
++        info = tarfile.TarInfo("a.txt")
++        info.size = 4
++        t.addfile(info, io.BytesIO(b"data"))
++    buf.seek(0)
++    fs = TarFileSystem(buf)
++    assert fs.cat_file("a.txt", -2) == b"ta"
++    assert fs.cat_file("a.txt", 1, -1) == b"at"
++    assert fs.cat_file("a.txt", end=-3) == b"d"
++    assert fs.cat_file("a.txt", 0, 2) == b"da"
++    assert fs.cat_file("a.txt", -10) == b"data"
++    print("ok")

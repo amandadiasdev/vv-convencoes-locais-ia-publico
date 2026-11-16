@@ -1,0 +1,230 @@
+git ls-files | head -100 && grep -rIil "spell" --exclude-dir=.git --exclude-dir=node_modules . | head -20
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && git ls-files | head -100 && grep -rIil "spell" --exclude-dir=.git --exclude-dir=node_modules . | head -20
+ls novelwriter/text; grep -rn "spell\|Spell" novelwriter --include=*.py -il; ls novelwriter/text/ 2>/dev/null
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && ls novelwriter/text; grep -rn "spell\|Spell" novelwriter --include=*.py -il; ls novelwriter/text/ 2>/dev/null
+grep -rli "spell" novelwriter tests | head -20
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && grep -rli "spell" novelwriter tests | head -20
+cat novelwriter/core/spellcheck.py
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && cat novelwriter/core/spellcheck.py
+python - <<'EOF'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+''','''logger = logging.getLogger(__name__)
+
+MAX_CACHE_SIZE = 100_000
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready: NWSpellEnchant")''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready: NWSpellEnchant")''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._cache.clear()
+        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, with an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            valid = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, valid)
+        return valid
+
+    def _cacheResult(self, word: str, valid: bool) -> None:
+        """Store a result, clearing the cache first if it is full."""
+        if word not in self._cache and len(self._cache) >= MAX_CACHE_SIZE:
+            self._cache.clear()
+        self._cache[word] = valid
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+EOF
+python -m pytest tests -q -k "spell" 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && python - <<'EOF'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+''','''logger = logging.getLogger(__name__)
+
+MAX_CACHE_SIZE = 100_000
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready: NWSpellEnchant")''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready: NWSpellEnchant")''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._cache.clear()
+        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, with an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            valid = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, valid)
+        return valid
+
+    def _cacheResult(self, word: str, valid: bool) -> None:
+        """Store a result, clearing the cache first if it is full."""
+        if word not in self._cache and len(self._cache) >= MAX_CACHE_SIZE:
+            self._cache.clear()
+        self._cache[word] = valid
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+EOF
+python -m pytest tests -q -k "spell" 2>&1 | tail -5
+python3 - <<'EOF'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+''','''logger = logging.getLogger(__name__)
+
+MAX_CACHE_SIZE = 100_000
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready: NWSpellEnchant")''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready: NWSpellEnchant")''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._cache.clear()
+        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, with an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            valid = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, valid)
+        return valid
+
+    def _cacheResult(self, word: str, valid: bool) -> None:
+        """Store a result, clearing the cache first if it is full."""
+        if word not in self._cache and len(self._cache) >= MAX_CACHE_SIZE:
+            self._cache.clear()
+        self._cache[word] = valid
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+EOF
+git diff --stat; python3 -m pytest tests -q -k "spell" 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && python3 - <<'EOF'
+p="novelwriter/core/spellcheck.py"
+s=open(p).read()
+s=s.replace('''logger = logging.getLogger(__name__)
+''','''logger = logging.getLogger(__name__)
+
+MAX_CACHE_SIZE = 100_000
+''',1)
+s=s.replace('''        self._broker = None
+        logger.debug("Ready: NWSpellEnchant")''','''        self._broker = None
+        self._cache: dict[str, bool] = {}
+        logger.debug("Ready: NWSpellEnchant")''',1)
+s=s.replace('''        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''','''        self._cache.clear()
+        self._enchant = FakeEnchant()
+        self._broker = None
+        self._language = None
+        self._requested''',1)
+s=s.replace('''        """Forward check to pyenchant."""
+        try:
+            return bool(self._enchant.check(word))
+        except Exception:
+            return True
+''','''        """Forward check to pyenchant, with an in-memory result cache."""
+        if (cached := self._cache.get(word)) is not None:
+            return cached
+        try:
+            valid = bool(self._enchant.check(word))
+        except Exception:
+            return True
+        self._cacheResult(word, valid)
+        return valid
+
+    def _cacheResult(self, word: str, valid: bool) -> None:
+        """Store a result, clearing the cache first if it is full."""
+        if word not in self._cache and len(self._cache) >= MAX_CACHE_SIZE:
+            self._cache.clear()
+        self._cache[word] = valid
+''',1)
+s=s.replace('''            except Exception:
+                return
+            if save and''','''            except Exception:
+                return
+            self._cacheResult(word, True)
+            if save and''',1)
+open(p,"w").write(s)
+EOF
+git diff --stat; python3 -m pytest tests -q -k "spell" 2>&1 | tail -5
+git diff | head -80; python3 -c "
+import novelwriter.core.spellcheck as m
+class P: pass
+s=m.NWSpellEnchant(P()); n=[0]
+orig=s._enchant.check
+def c(w): n[0]+=1; return False
+s._enchant.check=c
+s.checkWord('a'); s.checkWord('a'); print(n, s._cache)
+s.addWord('a',save=False); print(s.checkWord('a'))
+m.MAX_CACHE_SIZE=2; s.checkWord('b'); s.checkWord('c'); print(s._cache)
+" 2>&1 | tail -5
+cd /var/tmp/vv-execucoes/b/b-1/2/claude-code/3/copia && git diff | head -80; python3 -c "
+import novelwriter.core.spellcheck as m
+class P: pass
+s=m.NWSpellEnchant(P()); n=[0]
+orig=s._enchant.check
+def c(w): n[0]+=1; return False
+s._enchant.check=c
+s.checkWord('a'); s.checkWord('a'); print(n, s._cache)
+s.addWord('a',save=False); print(s.checkWord('a'))
+m.MAX_CACHE_SIZE=2; s.checkWord('b'); s.checkWord('c'); print(s._cache)
+" 2>&1 | tail -5

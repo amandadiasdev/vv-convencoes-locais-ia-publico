@@ -1,0 +1,12 @@
+grep -rIl -i "subfs\|SubFS\|sub_fs\|subdirectory" --exclude-dir=.git . | head -20
+grep -rIl -i "subfs\|SubFS\|sub_fs\|subdirectory" --exclude-dir=.git . | head -20
+git ls-files | head -50; grep -rIn -i "chroot\|prefix" --include=* --exclude-dir=.git -l . | head
+git ls-files | head -50; grep -rIn -i "chroot\|prefix" --include=* --exclude-dir=.git -l . | head
+cat fsspec/implementations/dirfs.py
+cat fsspec/implementations/dirfs.py
+grep -n "_ukey\|def ukey\|def checksum" fsspec/spec.py fsspec/asyn.py
+grep -n "_ukey\|def ukey\|def checksum" fsspec/spec.py fsspec/asyn.py
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3
+python3 -m pytest fsspec/implementations/tests/test_dirfs.py -q 2>&1 | tail -3

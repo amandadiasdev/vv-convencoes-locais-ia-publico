@@ -1,0 +1,236 @@
+grep -rn -i "hrule\|T_SEP\|T_SKIP\|fmtSep\|fmtScene\|fmtSection" novelwriter --include=*.py | head -80; grep -n "line-length" pyproject.toml
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && grep -rn -i "hrule\|T_SEP\|T_SKIP\|fmtSep\|fmtScene\|fmtSection" novelwriter --include=*.py | head -80; grep -n "line-length" pyproject.toml
+grep -rn -i "hrule\|fmtScene\|fmtSection\|T_SEP\|T_SKIP" novelwriter | head -80
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && grep -rn -i "hrule\|fmtScene\|fmtSection\|T_SEP\|T_SKIP" novelwriter | head -80
+sed -n 270,300p novelwriter/formats/tokenizer.py; sed -n 630,830p novelwriter/formats/tokenizer.py; sed -n 1215,1300p novelwriter/formats/tokenizer.py; grep -n "class nwHeadFmt" -A25 novelwriter/constants.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -n 270,300p novelwriter/formats/tokenizer.py; sed -n 630,830p novelwriter/formats/tokenizer.py; sed -n 1215,1300p novelwriter/formats/tokenizer.py; grep -n "class nwHeadFmt" -A25 novelwriter/constants.py
+sed -n 1300,1320p novelwriter/formats/tokenizer.py; grep -n "HR}" -B3 -A12 tests/test_formats/test_fmt_tokenizer.py | head -120; grep -n "_noSep\|BlockTyp.SEP\|BlockTyp.SKIP\|BlockTyp.EMPTY" novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -n 1300,1320p novelwriter/formats/tokenizer.py; grep -n "HR}" -B3 -A12 tests/test_formats/test_fmt_tokenizer.py | head -120; grep -n "_noSep\|BlockTyp.SEP\|BlockTyp.SKIP\|BlockTyp.EMPTY" novelwriter/formats/tokenizer.py
+sed -n 840,900p novelwriter/formats/tokenizer.py; grep -n "_wordCount\|_countWords\|textStats\|def countStats" novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -n 840,900p novelwriter/formats/tokenizer.py; grep -n "_wordCount\|_countWords\|textStats\|def countStats" novelwriter/formats/tokenizer.py
+sed -n 995,1075p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -n 995,1075p novelwriter/formats/tokenizer.py
+python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False")]
+new_scene='''                        isFixed = False
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            isFixed = True
+                        elif tText == self._hFormatter.core(tFormat):  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            isFixed = True
+                        if self._hFormatter.hrule and not (isFixed and self._noSep):
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+                        elif self._hFormatter.hrule:
+                            tType = BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+s=s.replace("elif tText == self._fmtSection:  # Static Format","elif tText == self._hFormatter.core(self._fmtSection):  # Static Format")
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:''','''    @staticmethod
+    def core(template: str) -> str:
+        """Return a template without leading and trailing HR and BR codes."""
+        template = template.strip()
+        stripped = True
+        while stripped:
+            stripped = False
+            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(code):
+                    template = template[len(code):].strip()
+                    stripped = True
+                if template.endswith(code):
+                    template = template[:-len(code)].strip()
+                    stripped = True
+        return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:''')
+open(p,"w").write(s)
+E
+git diff --stat; sed -n 1285,1300p novelwriter/formats/tokenizer.py
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+old_scene=s[s.index("                        if tText == \"\":  # Empty Format\n                            tType = BlockTyp.EMPTY if self._noSep"):s.index("                    self._noSep = False")]
+new_scene='''                        isFixed = False
+                        if tText == "":  # Empty Format
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SKIP
+                            isFixed = True
+                        elif tText == self._hFormatter.core(tFormat):  # Static Format
+                            tText = "" if self._noSep else tText
+                            tType = BlockTyp.EMPTY if self._noSep else BlockTyp.SEP
+                            tStyle |= BlockFmt.NONE if self._noSep else BlockFmt.CENTRE
+                            isFixed = True
+                        if self._hFormatter.hrule and not (isFixed and self._noSep):
+                            tBlocks.append((
+                                BlockTyp.HRULE, "", "", [], BlockFmt.NONE
+                            ))
+                            tType = tType if tText else BlockTyp.EMPTY
+                        elif self._hFormatter.hrule:
+                            tType = BlockTyp.EMPTY
+
+'''
+s=s.replace(old_scene,new_scene)
+s=s.replace("elif tText == self._fmtSection:  # Static Format","elif tText == self._hFormatter.core(self._fmtSection):  # Static Format")
+s=s.replace('''    def apply(self, template: str, text: str, nHead: int) -> str:''','''    @staticmethod
+    def core(template: str) -> str:
+        """Return a template without leading and trailing HR and BR codes."""
+        template = template.strip()
+        stripped = True
+        while stripped:
+            stripped = False
+            for code in (nwHeadFmt.HR, nwHeadFmt.BR):
+                if template.startswith(code):
+                    template = template[len(code):].strip()
+                    stripped = True
+                if template.endswith(code):
+                    template = template[:-len(code)].strip()
+                    stripped = True
+        return template
+
+    def apply(self, template: str, text: str, nHead: int) -> str:''')
+open(p,"w").write(s)
+E
+git diff --stat; sed -n 1285,1300p novelwriter/formats/tokenizer.py
+python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace("        return template\n\n    def apply(","        return template.replace(nwHeadFmt.BR, \"\\n\")\n\n    def apply(")
+open(p,"w").write(s)
+E
+cat > /tmp/t.py <<'E'
+from novelwriter.formats.tokenizer import Tokenizer
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8; uv run ruff check novelwriter | tail -3
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && python3 - <<'E'
+p="novelwriter/formats/tokenizer.py"
+s=open(p).read()
+s=s.replace("        return template\n\n    def apply(","        return template.replace(nwHeadFmt.BR, \"\\n\")\n\n    def apply(")
+open(p,"w").write(s)
+E
+cat > /tmp/t.py <<'E'
+from novelwriter.formats.tokenizer import Tokenizer
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats 2>&1 | tail -8; uv run ruff check novelwriter | tail -3
+git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_toodt.py 2>&1 | tail -3; git stash pop -q; grep -n "HR}" tests/test_formats/*.py | head
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && git stash -q && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_toodt.py 2>&1 | tail -3; git stash pop -q; grep -n "HR}" tests/test_formats/*.py | head
+grep -n "setSceneFormat\|^def test.*Head\|^def test.*Sep" tests/test_formats/test_fmt_tokenizer.py | head; grep -n "def testFmtToken_HeaderFormat" -A40 tests/test_formats/test_fmt_tokenizer.py | head -70
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && grep -n "setSceneFormat\|^def test.*Head\|^def test.*Sep" tests/test_formats/test_fmt_tokenizer.py | head; grep -n "def testFmtToken_HeaderFormat" -A40 tests/test_formats/test_fmt_tokenizer.py | head -70
+cat >> tests/test_formats/test_fmt_tokenizer.py <<'E'
+
+
+@pytest.mark.core
+def testFmtToken_HRuleSeparators(mockGUI):
+    """Test that horizontal rules follow the fixed separator rules."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    hr = nwHeadFmt.HR
+    br = nwHeadFmt.BR
+    fmt = f"{hr}{br}* * *{br}"
+    rule = (BlockTyp.HRULE, "", "", [], BlockFmt.NONE)
+    tokens.setSceneFormat(fmt)
+    tokens.setSectionFormat(fmt)
+
+    # Scene directly after a chapter: no rule and no separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n### Scene\n"
+    tokens.tokenizeText()
+    types = [b[0] for b in tokens._blocks]
+    assert BlockTyp.HRULE not in types[1:]
+    assert BlockTyp.SEP not in types
+
+    # Scene after text: rule followed by a centred fixed separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\nText\n\n### Scene\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2:] == [
+        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # Section directly after a chapter keeps both
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n#### Section\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2] == rule
+    assert tokens._blocks[-1][0] == BlockTyp.SEP
+    assert tokens._blocks[-1][2] == "* * *"
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && cat >> tests/test_formats/test_fmt_tokenizer.py <<'E'
+
+
+@pytest.mark.core
+def testFmtToken_HRuleSeparators(mockGUI):
+    """Test that horizontal rules follow the fixed separator rules."""
+    project = NWProject()
+    tokens = BareTokenizer(project)
+    tokens._handle = TMH
+    tokens._isNovel = True
+
+    hr = nwHeadFmt.HR
+    br = nwHeadFmt.BR
+    fmt = f"{hr}{br}* * *{br}"
+    rule = (BlockTyp.HRULE, "", "", [], BlockFmt.NONE)
+    tokens.setSceneFormat(fmt)
+    tokens.setSectionFormat(fmt)
+
+    # Scene directly after a chapter: no rule and no separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n### Scene\n"
+    tokens.tokenizeText()
+    types = [b[0] for b in tokens._blocks]
+    assert BlockTyp.HRULE not in types[1:]
+    assert BlockTyp.SEP not in types
+
+    # Scene after text: rule followed by a centred fixed separator
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\nText\n\n### Scene\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2:] == [
+        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),
+    ]
+
+    # Section directly after a chapter keeps both
+    tokens._isFirst = True
+    tokens._text = "## Chapter\n\n#### Section\n"
+    tokens.tokenizeText()
+    assert tokens._blocks[-2] == rule
+    assert tokens._blocks[-1][0] == BlockTyp.SEP
+    assert tokens._blocks[-1][2] == "* * *"
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -15; uv run ruff check | tail -3
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep -B25 "AssertionError$" | head -40
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep -B25 "AssertionError$" | head -40
+python3 - <<'E'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+s=s.replace('tokens._text = "## Chapter\\n\\nText\\n\\n### Scene\\n"','tokens._text = "## Chapter\\n\\n### Scene\\n\\nText\\n\\n### Scene\\n"')
+s=s.replace('''        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),''','''        rule, (BlockTyp.SEP, f"{TMH}:T0004", "* * *", [], BlockFmt.CENTRE),''')
+open(p,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -3; uv run ruff check | tail -1
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && python3 - <<'E'
+p="tests/test_formats/test_fmt_tokenizer.py"
+s=open(p).read()
+s=s.replace('tokens._text = "## Chapter\\n\\nText\\n\\n### Scene\\n"','tokens._text = "## Chapter\\n\\n### Scene\\n\\nText\\n\\n### Scene\\n"')
+s=s.replace('''        rule, (BlockTyp.SEP, f"{TM1[:-5]}:T0003", "* * *", [], BlockFmt.CENTRE),''','''        rule, (BlockTyp.SEP, f"{TMH}:T0004", "* * *", [], BlockFmt.CENTRE),''')
+open(p,"w").write(s)
+E
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | tail -3; uv run ruff check | tail -1
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep "^E" | head
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_formats/test_fmt_tokenizer.py 2>&1 | grep "^E" | head
+sed -i 's/{TMH}:T0004/{TMH}:T0003/' tests/test_formats/test_fmt_tokenizer.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -5; uv run ruff check | tail -1
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && sed -i 's/{TMH}:T0004/{TMH}:T0003/' tests/test_formats/test_fmt_tokenizer.py && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | tail -5; uv run ruff check | tail -1
+QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | grep FAILED; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_tools_welcome.py 2>&1 | tail -2; git stash pop -q
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests 2>&1 | grep FAILED; git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_tools/test_tools_welcome.py 2>&1 | tail -2; git stash pop -q
+git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_core_docbuild.py 2>&1 | tail -2; git stash pop -q; git status --short
+cd /var/tmp/vv-execucoes/b/b-2/3/claude-code/3/copia && git stash -q; QT_QPA_PLATFORM=offscreen uv run pytest -q --timeout=60 tests/test_core/test_core_docbuild.py 2>&1 | tail -2; git stash pop -q; git status --short

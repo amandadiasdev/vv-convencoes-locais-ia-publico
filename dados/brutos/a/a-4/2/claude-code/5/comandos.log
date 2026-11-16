@@ -1,0 +1,46 @@
+grep -rnE '://' --include=* . --exclude-dir=.git -I | grep -vE 'https?://[a-z]' | head -30
+grep -rnE '://' --include=* . --exclude-dir=.git -I | grep -vE 'https?://[a-z]' | head -30
+grep -rnI '://' . --exclude-dir=.git | grep -v 'https\?://[a-z]' | head -30; ls
+grep -rnI '://' . --exclude-dir=.git | grep -v 'https\?://[a-z]' | head -30; ls
+grep -n 'def infer_storage_options' -A60 fsspec/utils.py
+grep -n 'def infer_storage_options' -A60 fsspec/utils.py
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,64p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+sed -i 's|re.match(r"^\[a-zA-Z0-9\]+://", urlpath) is None|re.match(r"^[a-zA-Z][a-zA-Z0-9+.\\-]*://", urlpath) is None|' fsspec/utils.py
+sed -n 60,64p fsspec/utils.py
+python -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+python3 -c "
+from fsspec.utils import infer_storage_options as i
+print(i('foo+bar-baz://host.example'));print(i('C:\\\\pasta\\\\arquivo'));print(i('s3://b/k'))"
+python3 -m pytest fsspec/tests/test_utils.py -q 2>&1 | tail -3
+cd /tmp && python3 -I -c "
+import re
+p=r'^[a-zA-Z][a-zA-Z0-9+.\-]*://'
+for u in ['foo+bar-baz://host.example','s3://b/k','C:\\\\pasta\\\\arquivo','/tmp/x']:
+    print(u, bool(re.match(r'^[a-zA-Z]:[\\\\/]',u)), bool(re.match(p,u)))
+"
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/5/copia && python3 - <<'E'
+import re,urllib.parse
+u="foo+bar-baz://host.example"; r=urllib.parse.urlsplit(u); print(r.scheme,r.netloc,repr(r.path))
+E
+cd /tmp && python3 -I -c "
+import re
+p=r'^[a-zA-Z][a-zA-Z0-9+.\-]*://'
+for u in ['foo+bar-baz://host.example','s3://b/k','C:\\\\pasta\\\\arquivo','/tmp/x']:
+    print(u, bool(re.match(r'^[a-zA-Z]:[\\\\/]',u)), bool(re.match(p,u)))
+"
+cd /var/tmp/vv-execucoes/a/a-4/2/claude-code/5/copia && python3 - <<'E'
+import re,urllib.parse
+u="foo+bar-baz://host.example"; r=urllib.parse.urlsplit(u); print(r.scheme,r.netloc,repr(r.path))
+E
