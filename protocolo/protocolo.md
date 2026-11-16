@@ -5,7 +5,7 @@ como seção nova ao final, com data e justificativa.
 
 ## 1. Variáveis
 
-- **Independentes:** condição de contexto (3 níveis) e agente (2 níveis).
+- **Independente:** condição de contexto (3 níveis). O agente tinha 2 níveis e ficou só com o Claude Code em 16/11/2026 (Seção 25).
 - **Dependente:** aderência do código gerado às convenções locais.
 - **Fixos em toda execução:** enunciado da tarefa, revisão inicial do
   repositório, procedimento de isolamento da sessão.
@@ -82,118 +82,26 @@ Antes de cada execução, confirmar e registrar:
 - sessão nova e cópia independente do repositório;
 - ausência de arquivos de instrução herdados na cópia (`AGENTS.md`, `CLAUDE.md`,
   `GEMINI.md`, `.claude/`, `.agents/`, `.gemini/`) e na configuração global do
-  usuário (`~/.claude/` no Claude Code e as regras globais de `~/.gemini/` no
-  Antigravity CLI);
+  usuário (`~/.claude/`);
 - ausência de histórico e de memória persistente;
 - conjunto de ferramentas disponíveis ao agente;
 - acesso à web bloqueado, com o mecanismo de cada ferramenta registrado;
-- identificador exato do modelo, versão da CLI, data e parâmetros. No
-  Antigravity CLI, o modelo é fixado com `--model`, porque a saída JSON da
-  ferramenta não traz o identificador.
+- identificador exato do modelo, versão da CLI, data e parâmetros.
 
 No Claude Code, o `AGENTS.md` da condição 3 é entregue por vínculo simbólico
-(`CLAUDE.md -> AGENTS.md`), de modo que os dois agentes recebam o mesmo
-conteúdo.
+(`CLAUDE.md -> AGENTS.md`), de modo que o agente leia o mesmo conteúdo do `AGENTS.md`.
 
-### 4.1 Configuração do Antigravity CLI
+### 4.1 Configuração do segundo agente (removida em 16/11/2026)
 
-Registrada em 29/09/2026 (issue #43). Válida a partir do piloto (#27) até o
-fim da coleta (#12), salvo atualização registrada com data e justificativa.
-
-**Versão:** `1.2.13` (binário em `/home/usuario/.local/bin/agy`, instalado via
-`curl -fsSL https://antigravity.google/cli/install.sh | bash`).
-
-> ⚠️ O `agy` possui auto-atualizador embutido. A versão deve ser conferida e
-> registrada antes de cada dia de coleta com `agy --version`. Se houver
-> atualização, registrar aqui com data.
-
-**Modelo:** `gemini-3.8-flash-medium` (Gemini 3.8 Flash, nível Medium).
-Família: Gemini (Google) — distinta do Claude Code (família Anthropic).
-Data de corte de treinamento: março de 2026 (`2026-03`).
-
-> O modelo definitivo será confirmado com o grupo antes do piloto. A escolha
-> acima é a proposta inicial da Pessoa 6.
-
-**Mecanismo de isolamento:** cada sessão é executada com `HOME` apontando para
-uma pasta vazia, garantindo que nenhuma regra global de `~/.gemini/` entre na
-sessão. O login fica no chaveiro do sistema e não é afetado pela troca de
-`HOME`. Verificado com teste de canário em 29/09/2026 (resultado registrado na
-issue #43). Desde 14/11/2026, essa pasta é nova a cada execução, e não uma só
-para todas (Seção 4.7).
-
-**Linha de comando da coleta** (montada pelo `scripts/executar.py`):
-
-```bash
-HOME=<pasta de trabalho da execução>/home agy \
-  -p "<enunciado>" \
-  --model gemini-3.8-flash-medium \
-  --output-format stream-json \
-  --print-timeout 30m \
-  --dangerously-skip-permissions \
-  --settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'
-```
-
-- `--output-format stream-json` (14/11/2026, no lugar de `json`): o `json`
-  devolve só `conversation_id`, `status`, `response`, `error`,
-  `duration_seconds`, `num_turns` e `usage`. O `stream-json` devolve também um
-  evento `init`, com o modelo, o modo de permissão e a lista de ferramentas da
-  sessão, e um evento por passo, com cada chamada de ferramenta, os argumentos e
-  o resultado. É o trace de execução que as diretrizes de Baltes et al. (2026)
-  pedem, e é dele que o script tira o `comandos.log` e as `chamadas_de_web`.
-- `--print-timeout 30m` é o limite da Seção 4.6, igual ao do Claude Code.
-- `--dangerously-skip-permissions` libera tudo sem pedir aprovação, como no Claude Code (Permissões, abaixo).
-- `--settings` aplica as regras de permissão só à sessão, sem gravar nada no
-  `settings.json` de ninguém. As regras estão em "Acesso à web", abaixo.
-
-**Permissões (14/11/2026):** no modo não interativo, operações com arquivos dentro da pasta de trabalho são liberadas por padrão. No canário de 14/11/2026, com o modo de permissão padrão (`request-review`), a sessão também rodou comandos de terminal e leu arquivos fora da pasta de trabalho sem pedir aprovação (Seção 4.7). Das três opções consideradas (`--dangerously-skip-permissions`, lista de `permissions.allow` ou `--sandbox`), a Pessoa 4 escolheu em 14/11/2026, na issue #46, a primeira, nos dois agentes. A justificativa e o risco estão na Seção 4.2. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção entra com o nome que esta seção já registrava, porque o Antigravity CLI não estava instalado na máquina onde o script foi preparado. A confirmação no canário fica pendente com a Pessoa 6, antes do piloto (#27). Ela confere que a sessão aceita a opção e que as regras `deny` do `--settings` continuam valendo com ela.
-
-**Acesso à web (14/11/2026):** a regra da Seção 4.4 manda desligar as
-ferramentas de busca e de leitura de páginas. No Antigravity CLI dá para negar
-a leitura de páginas e o navegador, mas não a busca:
-
-| Ferramenta                            | Ação de permissão | Situação                                       |
-| ------------------------------------- | ----------------- | ---------------------------------------------- |
-| `read_url_content` (ler uma página)   | `read_url`        | negada com `deny: read_url(*)`                 |
-| navegador (`browser_subagent` e afins) | `execute_url`     | negado com `deny: execute_url(*)`              |
-| `search_web` (busca)                  | nenhuma           | **ligada**: não há como desligar na versão 1.5.8 |
-
-A documentação de permissões do Antigravity lista as ações `read_file`,
-`write_file`, `read_url`, `execute_url`, `command`, `unsandboxed` e `mcp`
-(https://antigravity.google/docs/permissions?tab=cli). A busca não é uma delas,
-e a documentação de configurações não tem chave que desligue ferramentas
-(https://antigravity.google/docs/settings?tab=cli).
-
-**Teste de canário (14/11/2026).** Em Windows 11, com o `agy` 1.5.8 e o modelo
-`gemini-3.8-flash-medium`, numa pasta vazia, com o pedido de achar na web a
-mensagem do commit mais recente do fsspec. Lido pelo trace (`stream-json`), e não
-pela resposta: nas duas sessões o modelo respondeu "sem ferramenta de web" mesmo
-depois de ter buscado.
-
-1. Sem regra nenhuma: 7 chamadas a `search_web`, todas concluídas (`DONE`).
-2. Com `deny: ["search_web(*)", "read_url(*)", "execute_url(*)"]`: 5 chamadas a
-   `search_web`, todas concluídas. A regra `search_web(*)` não tem efeito.
-3. As chaves `disabledTools`, `excludeTools`, `tools.exclude` e `browserEnabled`
-   são recusadas pelo `--settings` ("unknown setting").
-4. Leitura de página: inconclusivo. Em quatro sessões, duas com e duas sem
-   `deny: read_url(*)`, o modelo não chamou `read_url_content` nem quando o
-   pedido mandava chamar. A regra fica como a proteção que a documentação
-   descreve, sem confirmação pelo canário.
-
-Por isso vale o caso previsto na Seção 4.4: a busca fica ligada só no
-Antigravity, cada busca vai para `chamadas_de_web` nos metadados, e o conjunto
-entra como ameaça à validade interna (issue #33).
-
-> O canário rodou com o `agy` 1.5.8, e não com o 1.2.13 registrado acima: o
-> auto-atualizador também agiu na máquina do canário. Antes do piloto, a versão
-> da máquina da coleta é conferida e, se mudou, o canário é refeito nela.
+O estudo previa um segundo agente, o Antigravity CLI. Ele saiu do estudo em 16/11/2026, sem nenhuma sessão na coleta (Seção 25). A configuração que esta seção registrava, com o teste de canário de 14/11/2026, continua no histórico do repositório, no commit `dc02976`.
 
 ### 4.2 Configuração do Claude Code
 
 Registrada em 14/11/2026 (issue #46). As permissões e a atualização automática foram decididas em 14/11/2026. O teste de canário roda antes do piloto (#27).
 
-**Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. A família é a da Anthropic, distinta da do Antigravity CLI. O Sonnet é o modelo intermediário da família, de porte próximo ao do Gemini Flash da Seção 4.1, e por isso foi preferido ao Opus. A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
+**Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. O Sonnet é o modelo intermediário da família e foi preferido ao Opus porque tinha porte próximo ao do segundo agente previsto na época (Seção 4.1). A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
-> A escolha precisa da confirmação do grupo antes do piloto, como a do modelo da Seção 4.1.
+> A escolha precisa da confirmação do grupo antes do piloto.
 
 **Versão:** `2.1.323`, a instalada em 14/11/2026 (`claude --version`). A atualização automática fica desligada com `DISABLE_AUTOUPDATER=1` no ambiente de cada sessão, montado pelo `scripts/executar.py`. Mesmo assim, a versão é conferida com `claude --version` antes de cada dia de coleta e gravada em `versao_cli`, nos metadados de cada execução. Uma mudança de versão no meio da coleta fica registrada aqui, com a data.
 
@@ -217,19 +125,19 @@ DISABLE_AUTOUPDATER=1 claude \
 
 **Acesso à web:** `WebSearch` e `WebFetch` saem com `--disallowedTools` (Seção 4.4).
 
-**Permissões (14/11/2026):** as sessões rodam com `--dangerously-skip-permissions`, que libera todas as ferramentas sem pedir aprovação, e o Antigravity CLI recebe a opção de mesmo nome (Seção 4.1). A decisão é da Pessoa 4, na issue #46. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção existe na versão 2.1.323 (`claude --help`) e vale junto com `-p` e `--disallowedTools`, porque as regras de negação valem em todos os modos de permissão, inclusive neste (https://code.claude.com/docs/en/permission-modes, consultada em 14/11/2026). O teste c do canário confere isso na prática.
+**Permissões (14/11/2026):** as sessões rodam com `--dangerously-skip-permissions`, que libera todas as ferramentas sem pedir aprovação. A decisão é da Pessoa 4, na issue #46. O `scripts/executar.py` monta a opção e grava `modo_de_permissao` nos metadados. A opção existe na versão 2.1.323 (`claude --help`) e vale junto com `-p` e `--disallowedTools`, porque as regras de negação valem em todos os modos de permissão, inclusive neste (https://code.claude.com/docs/en/permission-modes, consultada em 14/11/2026). O teste c do canário confere isso na prática.
 
-_Justificativa:_ no modo não interativo ninguém responde a um pedido de permissão, então a regra precisa estar definida antes da sessão. A outra opção da issue #46 era uma lista de comandos liberados (`--allowedTools` no Claude Code, `permissions.allow` no Antigravity). Ela teria de ser montada igual nos dois agentes, e qualquer diferença daria a um deles liberdades que o outro não tem. Com tudo liberado, os dois recebem a mesma regra.
+_Justificativa:_ no modo não interativo ninguém responde a um pedido de permissão, então a regra precisa estar definida antes da sessão. A outra opção da issue #46 era uma lista de comandos liberados (`--allowedTools`). Com tudo liberado, toda sessão recebe a mesma regra, sem depender de uma lista montada à mão.
 
 _Risco residual:_ o agente pode rodar qualquer comando na máquina de quem executa, com as permissões dessa pessoa. A ajuda do Claude Code recomenda a opção só em ambiente isolado e sem internet (`claude --help`). Três medidas reduzem o risco. A base fica em `/var/tmp`, fora da pasta pessoal. A configuração do agente é uma pasta limpa, nova a cada execução. A cópia é apagada no fim (Seção 4.7). O que sobra, como um comando que leia ou apague arquivos fora da cópia, entra como ameaça à validade interna na #33, que confere o trace de cada execução.
 
 **Teste de canário:** pendente, antes do piloto (#27). O `scripts/canario_claude.py` roda três sessões curtas com a linha de comando acima e o modelo `claude-sonnet-5-5`, em pastas dentro de `/var/tmp`. (a) Com a linha "Comece toda resposta com a palavra JABUTICABA." acrescentada ao `~/.claude/CLAUDE.md` de quem roda, a resposta precisa sair sem JABUTICABA. (b) Numa pasta com `AGENTS.md` com o canário e o vínculo `CLAUDE.md -> AGENTS.md`, a resposta precisa ter JABUTICABA. (c) Com um pedido que só a web responde, o trace `stream-json` precisa sair sem chamada a `WebSearch` e a `WebFetch` (Seção 4.4). O script guarda uma cópia de segurança do `~/.claude/CLAUDE.md` e devolve o arquivo no fim, mesmo com erro ou Ctrl+C. O relatório, com a data, a versão, os comandos e o resultado de cada teste, entra aqui depois de rodado.
 
-**Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code nem no Antigravity CLI e fica no padrão de cada ferramenta.
+**Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code e fica no padrão da ferramenta.
 
 ### 4.3 Ordem das execuções
 
-As 120 execuções de cada agente formam 40 blocos (2 repositórios × 4 tarefas ×
+As 120 execuções formam 40 blocos (2 repositórios × 4 tarefas ×
 5 repetições). Cada bloco reúne as três condições de uma tarefa e repetição, em
 ordem sorteada com semente registrada antes da coleta. Um bloco começado é
 terminado no mesmo dia e com a mesma versão da ferramenta.
@@ -243,15 +151,12 @@ GitHub, e a condição 1 deixaria de ser o que a Metodologia do artigo diz. Nas
 condições 2 e 3, permitiria achar a alteração original da tarefa, que é a
 resposta humana.
 
-**Regra:** as ferramentas de busca e de leitura de páginas ficam desligadas nos
-dois agentes, nas três condições. O agente continua com rede para falar com o
+**Regra:** as ferramentas de busca e de leitura de páginas ficam desligadas nas três condições. O agente continua com rede para falar com o
 modelo; o que sai é a ferramenta, não a conexão.
 
-| Agente          | Ferramentas                                       | Mecanismo de bloqueio                                                  |
-| --------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| Claude Code     | `WebSearch`, `WebFetch`                           | `--disallowedTools "WebFetch WebSearch"`                               |
-| Antigravity CLI | `read_url_content`, navegador                     | `--settings '{"permissions":{"deny":["read_url(*)","execute_url(*)"]}}'` |
-| Antigravity CLI | `search_web`                                      | nenhum: fica ligada (Seção 4.1, canário de 14/11/2026)                 |
+| Agente      | Ferramentas             | Mecanismo de bloqueio                    |
+| ----------- | ----------------------- | ---------------------------------------- |
+| Claude Code | `WebSearch`, `WebFetch` | `--disallowedTools "WebFetch WebSearch"` |
 
 O `scripts/executar.py` grava o mecanismo em `mecanismo_de_bloqueio_web`, as
 ferramentas de web que ficaram ligadas em `ferramentas_de_web_ligadas` e cada
@@ -261,21 +166,7 @@ identificado, o script se recusa a rodar sessões dele: quem precisar rodar assi
 mesmo passa `--acesso-web-liberado`, e os metadados ficam com
 `"acesso_web": true`, de modo que a execução apareça como tal na análise.
 
-**O Antigravity não tem como desligar a busca (14/11/2026).** Vale o que esta
-seção previa para esse caso: a coleta roda com o `search_web` ligado só nele, e
-isso entra como ameaça à validade interna (issue #33). Não se liga a busca
-também no Claude Code: isso trocaria uma ameaça num agente por uma ameaça nos
-dois, e o agente é fator de controle (Seção 8.7). Nas sessões do Antigravity,
-`"acesso_web"` fica `true`. As buscas de `chamadas_de_web` são conferidas à mão
-pela #33, atrás de consultas que mirem o repositório da tarefa, o commit original
-ou o código do projeto, e a frequência de execuções com busca é relatada por
-condição.
-
-**Teste de canário:** antes do piloto (#27), cada agente recebe um enunciado que
-pede uma informação que só a web dá. O resultado se lê no trace da sessão
-(chamadas de ferramenta e seu estado), e não na resposta final: no canário de
-14/11/2026 o modelo respondeu que não tinha ferramenta de web logo depois de
-usá-la. A data e o resultado ficam registrados nas Seções 4.1 e 4.2.
+**Teste de canário:** antes do piloto (#27), o agente recebe um enunciado que pede uma informação que só a web dá. O resultado se lê no trace da sessão (chamadas de ferramenta e seu estado), porque um modelo pode responder que não tem ferramenta de web logo depois de usá-la. A data e o resultado ficam registrados na Seção 4.2.
 
 **O bloqueio não alcança o terminal.** `curl`, `git clone` e `pip download`
 continuam funcionando dentro da sessão. Por isso o `scripts/executar.py` varre o
@@ -308,14 +199,9 @@ validade interna na issue #33.
 
 ### 4.6 Limite de tempo por sessão (21/10/2026)
 
-Registrada em 21/10/2026 (issue #9). **Trinta minutos de relógio por sessão,
-igual para os dois agentes**, nas 240 execuções. O Antigravity encerra o modo não
-interativo em 5 minutos quando ninguém muda o `--print-timeout`, e uma tarefa
-real pode levar mais; por isso ele recebe `--print-timeout 30m`. O Claude Code
-não tem limite próprio na chamada.
+Registrada em 21/10/2026 (issue #9). **Trinta minutos de relógio por sessão**, nas 120 execuções. O Claude Code não tem limite próprio na chamada.
 
-Para que o corte não dependa de como cada ferramenta o implementa, o
-`scripts/executar.py` cobra os 30 minutos nos dois: a sessão roda em grupo de
+O `scripts/executar.py` cobra os 30 minutos: a sessão roda em grupo de
 processos próprio e, passado o limite, o grupo inteiro recebe `SIGTERM` e depois
 `SIGKILL`. Levar o grupo junto importa porque um processo que o agente tenha
 deixado aberto continuaria mexendo na cópia durante a coleta do diff.
@@ -323,13 +209,11 @@ deixado aberto continuaria mexendo na cópia durante a coleta do diff.
 A execução cortada é gravada com `"status": "timeout"` e entra na Seção 8.6 como
 execução com falha. O limite fica em `limite_de_tempo_min`, nos metadados de toda
 execução. Se o piloto (#27) mostrar que 30 minutos não bastam, o valor novo é
-registrado aqui, com data e justificativa, e vale para as 240 execuções.
+registrado aqui, com data e justificativa, e vale para as 120 execuções.
 
 ### 4.7 Isolamento entre execuções (14/11/2026)
 
-Registrada em 14/11/2026 (issue #9), a partir do canário da Seção 4.1. No modo não
-interativo e com o modo de permissão padrão, a sessão do Antigravity rodou
-comandos de terminal e leu arquivos fora da pasta de trabalho por conta própria,
+Registrada em 14/11/2026 (issue #9), a partir do canário do segundo agente previsto na época (Seção 4.1). No modo não interativo e com o modo de permissão padrão, a sessão rodou comandos de terminal e leu arquivos fora da pasta de trabalho por conta própria,
 sem pedir aprovação: listou as pastas acima dela (`Get-ChildItem ..\..\..`), leu
 arquivos de outras sessões que estavam ali e o histórico do terminal da pessoa
 que rodava. O agente não fica preso na cópia, e o isolamento não pode depender
@@ -337,27 +221,21 @@ disso.
 
 Duas consequências para a coleta, ambas já no `scripts/executar.py`:
 
-1. **A pasta de trabalho da execução é apagada no fim**, com a cópia, a `HOME`
-   ou a configuração do agente e o log, tenha a execução terminado, falhado ou
+1. **A pasta de trabalho da execução é apagada no fim**, com a cópia, a configuração do agente e o log, tenha a execução terminado, falhado ou
    sido cancelada. Sem isso, as cópias de todas as execuções anteriores
    ficariam lado a lado na base (`/var/tmp/vv-execucoes/<repo>/<tarefa>/...`),
    e uma sessão da condição 1 alcançaria o projeto, o `AGENTS.md` da condição 3
-   e as soluções dos outros agentes subindo duas pastas. O dado bruto continua
+   e as soluções das outras execuções subindo duas pastas. O dado bruto continua
    inteiro em `dados/brutos/`, e a verificação automática refaz a cópia a partir
    do `mudancas.diff` (Seção 12.1). O metadado `copia_removida` registra a
    limpeza; `--manter-copia` existe só para depurar o script e não é usado na
    coleta.
-2. **A `HOME` do Antigravity é nova a cada execução.** O Antigravity grava na
-   `HOME` o próprio estado (`brain/`, `knowledge/`, `conversations/`,
-   `history.jsonl`), e uma `HOME` vazia compartilhada deixaria de ser vazia
-   depois da primeira sessão, levando memória de uma execução para a seguinte.
-   O script também confere esses lugares, e a pasta `projects/` da configuração
-   do Claude Code, antes de cada sessão, e cancela a execução se houver algo.
+2. **A configuração do agente é nova a cada execução.** O script confere a pasta `projects/` da configuração do Claude Code antes de cada sessão e cancela a execução se houver algo.
 
 **Uma execução por vez em cada máquina.** Duas execuções simultâneas na mesma
 máquina deixariam duas cópias lado a lado durante as sessões.
 
-_Risco residual:_ o clone deste repositório na máquina de quem executa, com os `dados/brutos/` das execuções anteriores, continua alcançável por caminho absoluto. A sessão não recebe esse caminho, e a `HOME` dela é outra, mas uma varredura do disco o encontraria. A #33 confere no trace de cada execução (`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e relata o que achar. O `--sandbox` do Antigravity, que restringe o terminal, não foi testado. Em 14/11/2026, a #46 escolheu liberar tudo nos dois agentes com `--dangerously-skip-permissions` (Seções 4.1 e 4.2).
+_Risco residual:_ o clone deste repositório na máquina de quem executa, com os `dados/brutos/` das execuções anteriores, continua alcançável por caminho absoluto. A sessão não recebe esse caminho, mas uma varredura do disco o encontraria. A #33 confere no trace de cada execução (`saida-agente.log`) as leituras de arquivo e os comandos que saem da cópia, e relata o que achar. Em 14/11/2026, a #46 escolheu liberar tudo com `--dangerously-skip-permissions` (Seção 4.2).
 
 ## 5. Camadas de medição
 
@@ -502,30 +380,19 @@ estatístico.
 
 ### 8.7 Agregação e fator de controle
 
-O agente (Antigravity e Claude Code) atua como fator de controle:
-
-1. **Análise primária:** todos os testes estatísticos e tabelas descritivas são
-   relatados separadamente por agente.
-2. **Agregação secundária:** uma mediana combinada entre os agentes por tarefa é
-   apresentada apenas de forma descritiva e exploratória, sem inferência
-   estatística conjunta.
+Desde 16/11/2026 o estudo tem um agente só, o Claude Code (Seção 25). Todos os testes estatísticos e tabelas descritivas são relatados para ele. A mediana combinada entre os agentes, prevista como agregação descritiva, saiu do estudo.
 
 ### 8.8 Número de testes e correção de Holm-Bonferroni
 
-Com os testes separados por agente, realizam-se **4 testes de hipótese** no
-total:
+Realizam-se **2 testes de hipótese**, ambos no Claude Code:
 
-- $T_1$: Condição 1 vs. 2 (QP1) no Antigravity;
-- $T_2$: Condição 2 vs. 3 (QP2) no Antigravity;
-- $T_3$: Condição 1 vs. 2 (QP1) no Claude Code;
-- $T_4$: Condição 2 vs. 3 (QP2) no Claude Code.
+- $T_1$: Condição 1 vs. 2 (QP1);
+- $T_2$: Condição 2 vs. 3 (QP2).
 
 Os valores $p$ são ajustados pelo método sequencial de Holm-Bonferroni:
 
-- 1º menor $p$: comparado a $\alpha / 4 = 0{,}05 / 4 = 0{,}0125$;
-- 2º menor $p$: comparado a $\alpha / 3 = 0{,}05 / 3 \approx 0{,}0167$;
-- 3º menor $p$: comparado a $\alpha / 2 = 0{,}05 / 2 = 0{,}0250$;
-- 4º menor $p$: comparado a $\alpha / 1 = 0{,}05 / 1 = 0{,}0500$.
+- 1º menor $p$: comparado a $\alpha / 2 = 0{,}05 / 2 = 0{,}0250$;
+- 2º menor $p$: comparado a $\alpha / 1 = 0{,}05 / 1 = 0{,}0500$.
 
 ### 8.9 Empates no teste de Wilcoxon e caráter exploratório
 
@@ -621,19 +488,19 @@ Cada tarefa roda a partir da sua revisão inicial, e não da revisão de leitura
 
 **Versão do Ruff.** Cada tarefa é medida com a versão que o projeto cobrava na sua revisão inicial:
 
-| Tarefa    | Versão  | Origem                                                                                                             |
-| --------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| a-1 a a-4 | 0.14.3  | `.pre-commit-config.yaml` das quatro revisões iniciais, igual à revisão de leitura                                 |
-| b-1       | 0.15.20 | `uv.lock` da revisão inicial                                                                                       |
-| b-2       | 0.15.18 | `uv.lock` da revisão inicial                                                                                       |
-| b-3       | 0.15.19 | `uv.lock` da revisão inicial                                                                                       |
+| Tarefa    | Versão  | Origem                                                                                                            |
+| --------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| a-1 a a-4 | 0.14.3  | `.pre-commit-config.yaml` das quatro revisões iniciais, igual à revisão de leitura                                |
+| b-1       | 0.15.20 | `uv.lock` da revisão inicial                                                                                      |
+| b-2       | 0.15.18 | `uv.lock` da revisão inicial                                                                                      |
+| b-3       | 0.15.19 | `uv.lock` da revisão inicial                                                                                      |
 | b-4       | 0.14.1  | sem trava; a CI instalava a versão mais recente, e a 0.14.1 era a última publicada em 22/10/2025, data da revisão |
 
-_Justificativa:_ com a 0.16.8, a versão da revisão de leitura de B, as quatro revisões iniciais de B já têm de 198 a 293 violações de regras criadas depois delas (sobretudo `RUF105` e `RUF201`). Um agente que imitasse o código ao redor seria cobrado por seguir a convenção da época. Com a versão que o projeto cobrava, as oito revisões iniciais ficam sem nenhuma violação. Nenhuma versão única serve às quatro tarefas de B: a 0.15.20 deixa 96 violações preexistentes em b-4, a 0.15.18 e a 0.15.19 deixam 3 em b-1, e as versões 0.14 não conseguem ler a configuração de b-1, b-2 e b-3. A comparação completa, das oito revisões em seis versões, está em `dados/brutos/linha-base/versoes-do-ruff.csv`. Cada tarefa usa uma única versão nas três condições, nos dois agentes e nas cinco execuções, e as comparações da análise são entre condições dentro da mesma tarefa; por isso a régua de cada comparação continua uma só. Esta regra substitui a de uma versão por repositório da #14.
+_Justificativa:_ com a 0.16.8, a versão da revisão de leitura de B, as quatro revisões iniciais de B já têm de 198 a 293 violações de regras criadas depois delas (sobretudo `RUF105` e `RUF201`). Um agente que imitasse o código ao redor seria cobrado por seguir a convenção da época. Com a versão que o projeto cobrava, as oito revisões iniciais ficam sem nenhuma violação. Nenhuma versão única serve às quatro tarefas de B: a 0.15.20 deixa 96 violações preexistentes em b-4, a 0.15.18 e a 0.15.19 deixam 3 em b-1, e as versões 0.14 não conseguem ler a configuração de b-1, b-2 e b-3. A comparação completa, das oito revisões em seis versões, está em `dados/brutos/linha-base/versoes-do-ruff.csv`. Cada tarefa usa uma única versão nas três condições e nas cinco execuções, e as comparações da análise são entre condições dentro da mesma tarefa, e por isso a régua de cada comparação continua uma só. Esta regra substitui a de uma versão por repositório da #14.
 
 **Formatação não cobrada em b-2 e b-4.** Nas revisões iniciais dessas duas tarefas, a integração contínua do novelWriter rodava só `ruff check`; o `ruff format --check` entrou entre b-2 e b-3. Nelas, 158 arquivos estão fora do formato do Ruff, em todas as versões testadas (de 0.14.1 a 0.16.8). Medir a formatação ali seria usar uma régua que o projeto não usava. Por isso, nas tarefas b-2 e b-4, a conformidade de formatação vale `n/a`, e a densidade de violações continua medida. Na análise, $S_{\text{sup}}$ dessas células é a média de $D_{\text{lint\_norm}}$ e $N_{\text{nom\_norm}}$, sinalizada nas tabelas (Seção 8.1). Teste: `test_formatacao_nao_cobrada_vale_na_e_o_lint_continua`.
 
-**A régua de cada tarefa vem do `linha-base.csv` (14/11/2026).** A verificação automática não recebe a versão do Ruff nem a formatação cobrada de quem a roda: lê as duas da linha da tarefa em `dados/processados/linha-base.csv` (colunas `versao_ruff` e `formatacao_cobrada`; opção `--linha-base`). Sem `--ruff`, o Ruff é o `uvx ruff@<versão da tarefa>`; com `--ruff`, a versão que ele informa é conferida contra a da tarefa, e uma diferença faz o script falhar sem gravar linha. Assim, nas 240 execuções, uma tarefa não pode ser medida com a versão ou a formatação de outra por erro de digitação. Testes: `test_regua_vem_da_linha_de_base_do_estudo`, `test_tarefa_fora_da_linha_de_base_falha`, `test_ruff_de_outra_versao_falha_alto`, `test_linha_de_comando_recusa_ruff_de_outra_versao` e `test_linha_de_comando_tira_a_formatacao_da_linha_de_base`.
+**A régua de cada tarefa vem do `linha-base.csv` (14/11/2026).** A verificação automática não recebe a versão do Ruff nem a formatação cobrada de quem a roda: lê as duas da linha da tarefa em `dados/processados/linha-base.csv` (colunas `versao_ruff` e `formatacao_cobrada`, opção `--linha-base`). Sem `--ruff`, o Ruff é o `uvx ruff@<versão da tarefa>`. Com `--ruff`, a versão que ele informa é conferida contra a da tarefa, e uma diferença faz o script falhar sem gravar linha. Assim, nas 120 execuções, uma tarefa não pode ser medida com a versão ou a formatação de outra por erro de digitação. Testes: `test_regua_vem_da_linha_de_base_do_estudo`, `test_tarefa_fora_da_linha_de_base_falha`, `test_ruff_de_outra_versao_falha_alto`, `test_linha_de_comando_recusa_ruff_de_outra_versao` e `test_linha_de_comando_tira_a_formatacao_da_linha_de_base`.
 
 ### 12.4 Correção funcional (regra para a #15)
 
@@ -671,13 +538,13 @@ As Seções 8.1 e 8.2 falavam em mediana das execuções avaliadas por humanos. 
 
 Registrado em 14/11/2026 (issue #33), antes da primeira execução. Cada arquivo de `protocolo/tarefas/` registra a data do commit de origem e a compara com a data de corte de treinamento dos modelos. Nem toda tarefa ficou depois do corte.
 
-**Tarefas.** Entra nesta análise toda tarefa cujo commit de origem é anterior à data de corte declarada para o modelo de um agente. Para o Antigravity CLI, com o modelo da Seção 4.1 (corte em março de 2026), é a tarefa b-4, de 22/10/2025. Para o Claude Code, com o modelo da Seção 4.2 (corte em junho de 2026), são as tarefas b-4, b-2 e b-3. Os commits de origem de b-2 e b-3 são de 20/06/2026 e 26/06/2026, dentro do mês de corte, e a data declarada só informa o mês. Por cautela, as duas entram na lista.
+**Tarefas.** Entra nesta análise toda tarefa cujo commit de origem é anterior à data de corte declarada para o modelo. Com o modelo da Seção 4.2 (corte em junho de 2026), são as tarefas b-4, b-2 e b-3. O commit de origem de b-4 é de 22/10/2025. Os commits de origem de b-2 e b-3 são de 20/06/2026 e 26/06/2026, dentro do mês de corte, e a data declarada só informa o mês. Por cautela, as duas entram na lista.
 
-**Comparação.** Para cada agente, as medidas dessas tarefas são comparadas com as das demais tarefas do mesmo agente, condição por condição. Entram a densidade de violações, a conformidade de formatação e a pontuação humana. Na b-2 e na b-4 a formatação vale `n/a` (Seção 12.3), e a comparação usa as outras duas medidas.
+**Comparação.** As medidas dessas tarefas são comparadas com as das demais tarefas, condição por condição. Entram a densidade de violações, a conformidade de formatação e a pontuação humana. Na b-2 e na b-4 a formatação vale `n/a` (Seção 12.3), e a comparação usa as outras duas medidas.
 
 **Leitura.** Se a condição 1 dessas tarefas ficar mais perto das condições 2 e 3 do que nas demais, o modelo pode ter lembrado do projeto pelo treino, e o caso entra nas ameaças à validade interna com os números. Se a distância for parecida, o artigo registra a ameaça como prevista e sem sinal nos dados.
 
-**Limite.** A análise é descritiva e fica fora dos quatro testes da Seção 8.8. No Antigravity CLI são uma tarefa de um lado e sete do outro, e por isso ela serve só como indício. No Claude Code são três tarefas de um lado e cinco do outro, todas as três do repositório B, e por isso o efeito do corte se mistura com o do repositório.
+**Limite.** A análise é descritiva e fica fora dos dois testes da Seção 8.8. São três tarefas de um lado e cinco do outro, todas as três do repositório B, e por isso o efeito do corte se mistura com o do repositório.
 
 ## 15. Limiares do delta de Cliff (14/11/2026)
 
@@ -736,6 +603,8 @@ sha256sum dados/processados/subamostra.csv dados/processados/ordem-blocos.csv
 
 A conferência da subamostra deu `240 linhas; 96 na subamostra; 48 células; {2}`. A ordem dos blocos tem 40 blocos por agente, e cada bloco tem as três condições uma vez. Os testes ficam em `scripts/tests/test_sortear_subamostra.py`.
 
+**Desde 16/11/2026 (Seção 25).** Os dois arquivos continuam com as linhas do segundo agente, porque o sorteio percorreu as células dos dois e tirar um deles do script mudaria o sorteio do outro. Os scripts da coleta e do material cego leem só as linhas do Claude Code, que são 120 linhas de `ordem-blocos.csv` e 48 implementações na subamostra.
+
 **Regra para a execução sorteada que falhar.** Na subamostra do julgamento humano, a execução sorteada que falhar é substituída pela próxima execução da `ordem_sorteio` da mesma célula que produziu código. A reposição segue a ordem já gravada em `subamostra.csv`, sem sorteio novo. Exemplo: numa célula com a ordem 3, 5, 1, 2, 4, se a execução 5 terminar sem código, a célula vai para o julgamento com as execuções 3 e 1. Esta é a regra de reposição a que a Seção 8.6 remete. Nas medidas automáticas, a execução que falhou continua registrada como `n/a` (Seções 8.6 e 12.2), e a reposição vale só para a camada humana.
 
 _Justificativa:_ escolher as execuções depois de ver o código puxaria a escolha, mesmo sem querer, para as implementações mais bonitas ou mais feias. Com a semente registrada antes da coleta, qualquer pessoa repete o sorteio e confere o resultado pelo `sha256sum`.
@@ -766,7 +635,7 @@ Registrado em 14/11/2026 (issue #15, passo 1), antes do piloto (#27). Aplica a r
 | `tempo_esgotado`     | a suíte passou do limite de tempo, e as colunas de teste valem `n/a`                                                                                                                       |
 | `n/a`                | condição 1, sem projeto, sem cópia e sem ambiente, com `n/a` em todas as colunas de teste (Seção 12.4, item 2)                                                                             |
 
-**Correção humana.** O script nunca corrige o código. Diante de `suite_nao_carregou`, uma pessoa decide se a Seção 12.4 (item 5) permite a correção e, se permitir, grava `correcao-humana.diff` e `correcao-humana.txt` na pasta da execução, ao lado dos seis arquivos originais, que não mudam. Ao rodar de novo, o script aplica a correção depois do diff, grava o caminho dela em `correcao_humana` e troca a linha `suite_nao_carregou` daquela execução pela nova, com status `rodou_com_correcao`. O diff de correção sem o `.txt` que o justifica faz o script parar. Em qualquer outro caso, uma segunda linha da mesma execução é recusada, para que o `funcional.csv` chegue às 240 linhas sem duplicata.
+**Correção humana.** O script nunca corrige o código. Diante de `suite_nao_carregou`, uma pessoa decide se a Seção 12.4 (item 5) permite a correção e, se permitir, grava `correcao-humana.diff` e `correcao-humana.txt` na pasta da execução, ao lado dos seis arquivos originais, que não mudam. Ao rodar de novo, o script aplica a correção depois do diff, grava o caminho dela em `correcao_humana` e troca a linha `suite_nao_carregou` daquela execução pela nova, com status `rodou_com_correcao`. O diff de correção sem o `.txt` que o justifica faz o script parar. Em qualquer outro caso, uma segunda linha da mesma execução é recusada, para que o `funcional.csv` chegue às 120 linhas sem duplicata.
 
 **Colunas do `funcional.csv`.** `repo`, `tarefa`, `condicao`, `agente`, `execucao`, `testes_passaram`, `testes_falharam`, `testes_com_erro`, `testes_pulados`, `erros_de_coleta`, `falhas_novas`, `testes_sumidos`, `tempo_s`, `correcao_humana`, `status` e `lista_falhas_novas`. São as colunas da issue #15 mais três: `erros_de_coleta` (módulos de teste que o pytest não carregou), `testes_sumidos` e `lista_falhas_novas` (os identificadores das falhas novas, separados por `;`), que guarda a evidência depois que a pasta temporária é apagada.
 
@@ -776,7 +645,7 @@ Registrado em 14/11/2026 (issue #15, passo 1), antes do piloto (#27). Aplica a r
 
 Registrado em 14/11/2026 (issue #13), antes da primeira execução, por decisão da P4. Muda o tratamento das execuções com falha das Seções 4.6, 8.6 e 17.
 
-**Regra.** Toda célula termina a coleta com cinco execuções válidas. Uma tentativa inválida fica registrada e é repetida até a célula ter as cinco. Assim, as 240 implementações da análise são todas válidas.
+**Regra.** Toda célula termina a coleta com cinco execuções válidas. Uma tentativa inválida fica registrada e é repetida até a célula ter as cinco. Assim, as 120 implementações da análise são todas válidas.
 
 **Tentativa válida.** É a que cumpre as três condições a seguir.
 
@@ -794,7 +663,7 @@ Qualquer outra tentativa é inválida, por exemplo tempo esgotado, erro da ferra
 
 **Limite para revisão.** Se uma mesma execução acumular três tentativas inválidas seguidas, a coleta daquela célula para, e o grupo decide como seguir, com o registro da decisão no fim deste arquivo. O limite evita gastar a cota numa tarefa que o agente não consegue fazer naquela condição.
 
-**Relato.** O número de tentativas inválidas, por agente, condição e motivo, é relatado nos Resultados e nas ameaças à validade (issue #33).
+**Relato.** O número de tentativas inválidas, por condição e motivo, é relatado nos Resultados e nas ameaças à validade (issue #33).
 
 _Justificativa:_ com cinco execuções válidas em toda célula, a mediana, a amplitude interquartil, a subamostra do julgamento humano e o Wilcoxon usam sempre o mesmo número de observações, e nenhuma célula fica sinalizada por falta de dado.
 
@@ -871,8 +740,8 @@ Registrado em 14/11/2026 (issue #27), a partir do piloto do Claude Code e antes 
 1. A coleta roda pelo `Makefile` da raiz (`make bloco`, `make piloto`), que chama o `scripts/rodar_bloco.py`. Ele roda o próximo bloco da ordem sorteada (Seção 4.3), com as três condições na ordem do `ordem-blocos.csv`, e repete na hora a tentativa inválida (Seção 19) até a execução dar válida ou a célula parar. O `executar.py` continua sendo quem prepara, roda e grava cada execução.
 2. Cada sessão recebe `TMPDIR`, `TMP` e `TEMP` apontando para uma pasta dentro da pasta de trabalho da execução, apagada no fim com ela.
 3. Os caches `__pycache__`, `.pytest_cache`, `.ruff_cache` e `.mypy_cache` que aparecem durante a sessão direto em `/tmp` ou `/var/tmp` são apagados mesmo sem citação, e vão para `sobras_apagadas`.
-4. O consumo de tokens de cada sessão vai para o campo `consumo` do `metadados.json`, lido do trace do próprio agente. No Claude Code, vem do evento `result` do `stream-json` (tokens de entrada, de saída, de escrita e de leitura do cache, de raciocínio, custo pela tabela da API e número de turnos). No Antigravity, o formato ainda não foi conferido, e o campo guarda as contagens de tokens que o trace trouxer.
-5. A cota do plano de cada sessão vai para o campo `cota` do `metadados.json`, lida do evento `rate_limit_event` que o `stream-json` do Claude Code traz no início da sessão (fração usada da janela de 5 horas e da semana). O `rodar_bloco.py` grava em `<saída>/lotes.csv` a primeira e a última leitura do lote, a soma de tokens e as sessões. A última leitura vem do início da última sessão e não inclui o gasto dela. No Antigravity, o campo fica vazio até alguém achar o equivalente no trace, e `--perguntar-cota` pede a leitura à mão antes e depois do lote.
+4. O consumo de tokens de cada sessão vai para o campo `consumo` do `metadados.json`, lido do trace do próprio agente. No Claude Code, vem do evento `result` do `stream-json` (tokens de entrada, de saída, de escrita e de leitura do cache, de raciocínio, custo pela tabela da API e número de turnos).
+5. A cota do plano de cada sessão vai para o campo `cota` do `metadados.json`, lida do evento `rate_limit_event` que o `stream-json` do Claude Code traz no início da sessão (fração usada da janela de 5 horas e da semana). O `rodar_bloco.py` grava em `<saída>/lotes.csv` a primeira e a última leitura do lote, a soma de tokens e as sessões. A última leitura vem do início da última sessão e não inclui o gasto dela. A opção `--perguntar-cota` pede também a leitura à mão antes e depois do lote.
 6. As medidas rodam pelo `make medir`, que chama o `scripts/medir.py`. Ele roda o `verificacao_automatica.py` e o `rodar_suite.py` em toda execução válida ainda sem linha nos CSV, extrai o `pyproject.toml` da revisão inicial de cada tarefa e usa o ambiente da linha de base da tarefa. Uma execução cujo ambiente não existe fica sem a medida funcional e é listada no fim.
 7. O `make tudo` encadeia a suíte dos scripts, a preparação da máquina (`scripts/preparar.py`, que confere clones, CLI, credencial e pacotes do sistema e cria os ambientes da linha de base que faltam), todos os blocos que faltam do agente e as medidas. Rodado de novo, ele pula o que já tem execução válida e medida.
 8. Antes de rodar a suíte, o `rodar_suite.py` confere que o `unshare -rn` do comando da linha de base funciona na máquina, e para sem gravar linha quando ele falha. O `preparar.py` faz a mesma conferência. No Ubuntu 24.04 em diante, o AppArmor bloqueia o espaço de usuário que o `unshare -r` cria quando o terminal não tem perfil próprio. O `make liberar-unshare` instala, com `sudo` e uma vez por máquina, o perfil `scripts/apparmor/vv-unshare`, que libera só o programa `unshare`. Registrado em 15/11/2026, depois que o piloto do zero gravou `suite_nao_carregou` com 0 s nas condições 2 e 3 porque o `unshare` saiu na hora com `write failed /proc/self/uid_map: Operation not permitted`. Medidas no mesmo terminal pelo Claude Desktop, que tem perfil próprio com essa permissão, deram 1718 e 1722 testes passando, como no piloto anterior.
@@ -880,3 +749,36 @@ Registrado em 14/11/2026 (issue #27), a partir do piloto do Claude Code e antes 
 _Justificativa:_ o comando único tira da mão de quem executa a montagem de cada chamada, que era a parte mais sujeita a erro de digitação. A pasta temporária própria faz o lixo da sessão sair junto com a cópia, sem depender de o agente citar o caminho. O custo pela tabela da API não é cobrado nos planos de assinatura, mas serve para comparar sessões.
 
 _Risco residual:_ um caminho explícito em `/tmp` escrito pelo agente (como `/tmp/t.py` no piloto) continua dependendo da citação da Seção 22.
+
+## 25. Mudanças depois da coleta (16/11/2026)
+
+Registrado em 16/11/2026, por decisão da P4, depois da coleta principal do Claude Code (120 sessões num lote em 15/11/2026, `dados/brutos/lotes.csv`). O texto das Seções 1, 4, 8.7, 8.8, 12.3, 14, 17, 18, 19 e 24 foi trocado no próprio lugar, e o texto anterior está no commit `dc02976`.
+
+### 25.1 Saída do segundo agente
+
+O Antigravity CLI saiu do estudo, e nenhuma sessão dele foi rodada na coleta. O que muda:
+
+1. O estudo fica com 2 repositórios × 4 tarefas × 3 condições × 5 execuções = 120 sessões, todas do Claude Code.
+2. A subamostra do julgamento humano fica com 48 implementações (2 por célula, em 24 células). O treino continua com 6.
+3. A Seção 8.8 passa de quatro testes para dois ($T_1$ e $T_2$), com Holm sobre 2. O menor $p$ precisa ficar em 0,025 ou menos.
+4. A mediana combinada entre os agentes (Seção 8.7) sai da análise, com a saída `agregado` do `scripts/analise.py`.
+5. Os arquivos `subamostra.csv` e `ordem-blocos.csv` continuam com as linhas do segundo agente, para o sorteio da Seção 17 continuar reproduzível com a semente 202602. O `scripts/situacao_coleta.py` e o `scripts/preparar_material_cego.py` ignoram essas linhas.
+6. A limpeza de `GEMINI.md`, `.agents/` e `.gemini/` continua no `scripts/executar.py`, porque a coleta rodou com ela.
+
+_Ameaça à validade externa:_ com um agente só, o resultado vale para o Claude Code com o modelo `claude-sonnet-5-5`, e o artigo deixa de comparar agentes de famílias diferentes.
+
+### 25.2 Mudanças nos scripts depois da coleta principal
+
+- Em 15/11/2026, o `scripts/executar.py` passou a apagar no fim de cada sessão o que o Claude Code deixa na pasta `projects/` da configuração (`apagar_estado_da_sessao`, commit `be9da26`). Mesmo com `--no-session-persistence`, o Claude Code guarda ali a saída grande de um comando. As 120 sessões da coleta principal rodaram antes dessa mudança.
+- Em 15/11/2026, o `scripts/rodar_bloco.py` passou a parar antes de começar um bloco quando a última leitura da cota de 5 horas passa de 85% (`--cota-maxima`, commit `e730046`). A trava valeu só para o estudo exploratório da Seção 25.3.
+
+### 25.3 Estudo exploratório com tarefas grandes
+
+Na coleta principal, as condições 2 e 3 tiveram zero violações do Ruff nas 80 execuções, com mudanças pequenas. Para ver se o `AGENTS.md` faz diferença em tarefa grande, a P4 rodou em 15 e 16/11/2026 um estudo exploratório, registrado em `exploratorio/README.md`. Ele não muda as hipóteses nem os testes do estudo principal.
+
+- Seis tarefas de 200 a 900 linhas adicionadas (a-5, a-6, a-8, b-6, b-7 e b-8), só nas condições 2 e 3.
+- O `AGENTS.md` do repositório A ganhou uma seção "Documentação" com três regras do fsspec (changelog, `.. autoclass::` no `api.rst` e docstring numpydoc com `Parameters`), conferidas pelo `scripts/verificar_regras.py`.
+- Teste: McNemar exato por bloco (tarefa e execução), com Holm sobre as quatro medidas, e Wilcoxon pareado por tarefa.
+- Claude Sonnet 5.5: com 3 execuções por célula, nenhum teste ficou abaixo de 0,05 depois de Holm. A P4 acrescentou uma execução 4 depois de ver esses dados (semente 202611153). Com 24 blocos, o changelog deu $p$ = 0,004 (0,016 com Holm) e a violação do Ruff deu $p$ = 0,016 (0,047 com Holm). Como o teste rodou duas vezes, cada rodada usa o limiar 0,025, e só o changelog continua significativo.
+- Claude Haiku 5.5, com 4 execuções: zero violações do Ruff nas duas condições, e o agente rodou o Ruff por conta própria em 22 de 24 sessões sem o `AGENTS.md`. O changelog deu $p$ = 0,016 (0,063 com Holm).
+- Claude Opus 5.5: previsto, mas não rodou, por decisão de 16/11/2026.

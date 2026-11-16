@@ -1,6 +1,6 @@
 # Teste exploratório: tarefas grandes e regras só do AGENTS.md
 
-Este teste fica fora do protocolo. Ele só entra no `protocolo/protocolo.md` se mostrar diferença entre as condições, e cada tentativa, com ou sem diferença, fica registrada na seção "Tentativas" abaixo.
+Este teste é exploratório e está resumido na Seção 25.3 do `protocolo/protocolo.md`. Cada tentativa, com ou sem diferença, fica registrada na seção "Tentativas" abaixo.
 
 ## Por que existe
 
@@ -28,7 +28,7 @@ O `agents-md/repositorio-b.md` é o do estudo com a pasta dos testes corrigida p
 
 ## Outros modelos da família
 
-A mesma bateria (6 tarefas, condições 2 e 3, 4 execuções, mesma ordem sorteada) roda também com o Claude Haiku 5.5 e o Claude Opus 5.5, para ver se o efeito do `AGENTS.md` muda com o porte do modelo. Os três modelos têm data de corte de treinamento em junho de 2026, segundo a tabela de https://platform.claude.com/docs/en/models/overview (consultada em 15/11/2026), e todas as tarefas são de julho a outubro de 2026. O esforço continua fixo em `medium`, como no Sonnet.
+A mesma bateria (6 tarefas, condições 2 e 3, 4 execuções, mesma ordem sorteada) roda também com o Claude Haiku 5.5 e o Claude Opus 5.5, para ver se o efeito do `AGENTS.md` muda com o porte do modelo. Os três modelos têm data de corte de treinamento em junho de 2026, segundo a tabela de https://platform.claude.com/docs/en/models/overview (consultada em 15/11/2026), e todas as tarefas são de julho a outubro de 2026. O esforço continua fixo em `medium`, como no Sonnet. O Opus não rodou, por decisão de 16/11/2026, e o alvo dele fica no `Makefile` sem dados.
 
 | Modelo            | Comando                   | Pasta dos dados                   |
 | ----------------- | ------------------------- | --------------------------------- |
