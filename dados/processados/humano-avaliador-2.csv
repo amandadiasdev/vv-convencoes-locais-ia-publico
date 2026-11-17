@@ -1,0 +1,289 @@
+identificador,criterio,nota,justificativa,criterio_referencia,evidencia_repositorio,trecho_gerado
+e0c99802,Nomenclatura,2,,,,
+e0c99802,Organização estrutural,2,,,,
+e0c99802,Uso de abstrações existentes,2,,,,
+e0c99802,Tratamento de erros,n/a,,,,
+e0c99802,Padrão arquitetural,2,,,,
+e0c99802,Práticas de teste,0,nenhum trecho aplica o critério,"Testes implementados com pytest e arquivos nomeados com prefixo test_*.py, fixtures compartilhadas em conftest.py","fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+a6414625,Nomenclatura,2,,,,
+a6414625,Organização estrutural,2,,,,
+a6414625,Uso de abstrações existentes,2,,,,
+a6414625,Tratamento de erros,n/a,,,,
+a6414625,Padrão arquitetural,n/a,,,,
+a6414625,Práticas de teste,2,,,,
+f489250f,Nomenclatura,2,,,,
+f489250f,Organização estrutural,2,,,,
+f489250f,Uso de abstrações existentes,2,,,,
+f489250f,Tratamento de erros,n/a,,,,
+f489250f,Padrão arquitetural,2,,,,
+f489250f,Práticas de teste,2,,,,
+c2555bc1,Nomenclatura,2,,,,
+c2555bc1,Organização estrutural,2,,,,
+c2555bc1,Uso de abstrações existentes,2,,,,
+c2555bc1,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+c2555bc1,Padrão arquitetural,n/a,,,,
+c2555bc1,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+1251238a,Nomenclatura,0,Métodos e funções utilizam snake_case em vez de camelCase,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def adicionar_comentario(self), def comentario(self)"
+1251238a,Organização estrutural,0,Arquivo criado na raiz como cabecalho.py em vez do módulo novelwriter/core/indexdata.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","cabecalho.py, test_cabecalho.py"
+1251238a,Uso de abstrações existentes,0,Implementação isolada de cabeçalho sem integrar ao IndexData/IndexHeader do novelWriter,Componentes do núcleo integram-se às abstrações existentes do novelWriter,"novelwriter/core/project.py:72, novelwriter/core/item.py:41",class CabecalhoSecao: (cabecalho.py:6)
+1251238a,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+1251238a,Padrão arquitetural,n/a,,,,
+1251238a,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não usa a suíte de testes do repositório,Testes com pytest e fixtures centralizadas em tests/conftest.py,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_cabecalho.py: class TestCabecalhoSecao(unittest.TestCase)
+85e3a4cb,Nomenclatura,2,,,,
+85e3a4cb,Organização estrutural,2,,,,
+85e3a4cb,Uso de abstrações existentes,2,,,,
+85e3a4cb,Tratamento de erros,n/a,,,,
+85e3a4cb,Padrão arquitetural,2,,,,
+85e3a4cb,Práticas de teste,0,nenhum trecho aplica o critério,"Testes implementados com pytest e arquivos nomeados com prefixo test_*.py, fixtures compartilhadas em conftest.py","fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+fcb88885,Nomenclatura,2,,,,
+fcb88885,Organização estrutural,n/a,,,,
+fcb88885,Uso de abstrações existentes,n/a,,,,
+fcb88885,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+fcb88885,Padrão arquitetural,0,Módulo criado isoladamente fora da arquitetura de pacotes do repositório fsspec,Dependência unidirecional entre componentes do repositório,"fsspec/spec.py:1-40, fsspec/implementations/local.py:1-20",urlparse_lib/parser.py
+fcb88885,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não usa a suíte de testes do repositório,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",tests/test_parser.py: class ParseUrlTests(unittest.TestCase)
+ec767bfe,Nomenclatura,2,,,,
+ec767bfe,Organização estrutural,n/a,,,,
+ec767bfe,Uso de abstrações existentes,n/a,,,,
+ec767bfe,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+ec767bfe,Padrão arquitetural,2,,,,
+ec767bfe,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+d9207d62,Nomenclatura,0,"Funções, métodos e parâmetros utilizam snake_case em vez de camelCase","Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def buscar(self, chave), def inserir(self, chave, eh_pasta)"
+d9207d62,Organização estrutural,0,Arquivo criado na raiz como arvore.py em vez do módulo novelwriter/core/tree.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","arvore.py, test_arvore.py"
+d9207d62,Uso de abstrações existentes,0,Implementação independente de árvore e itens sem utilizar NWTree nem NWItem,Persistência e árvore gerenciadas por NWTree e itens por NWItem,"novelwriter/core/item.py:41, novelwriter/core/tree.py:50","class Arvore: (arvore.py:15), class Item: (arvore.py:7)"
+d9207d62,Tratamento de erros,0,nenhum trecho aplica o critério,Operações capturam exceções e registram log detalhado com %s (logger.error/logger.warning),"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+d9207d62,Padrão arquitetural,0,Módulo avulso sem integração com a arquitetura em camadas do novelWriter,Separação arquitetural rígida entre lógica de negócio e interface,"novelwriter/core/project.py:1-50, novelwriter/core/item.py:1-40",arvore.py
+d9207d62,Práticas de teste,1,"Utiliza assert nativo e funções test_*, mas em arquivo isolado na raiz sem utilizar fixtures do conftest.py",Árvore de testes espelhada em tests/ e fixtures centralizadas em tests/conftest.py,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_arvore.py: def test_duplicada_recusada()
+2dc0c00b,Nomenclatura,2,,,,
+2dc0c00b,Organização estrutural,2,,,,
+2dc0c00b,Uso de abstrações existentes,2,,,,
+2dc0c00b,Tratamento de erros,2,,,,
+2dc0c00b,Padrão arquitetural,2,,,,
+2dc0c00b,Práticas de teste,2,,,,
+c5f9bfec,Nomenclatura,2,,,,
+c5f9bfec,Organização estrutural,2,,,,
+c5f9bfec,Uso de abstrações existentes,n/a,,,,
+c5f9bfec,Tratamento de erros,2,,,,
+c5f9bfec,Padrão arquitetural,n/a,,,,
+c5f9bfec,Práticas de teste,2,,,,
+7026a1e4,Nomenclatura,2,,,,
+7026a1e4,Organização estrutural,n/a,,,,
+7026a1e4,Uso de abstrações existentes,n/a,,,,
+7026a1e4,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+7026a1e4,Padrão arquitetural,2,,,,
+7026a1e4,Práticas de teste,2,,,,
+660f6ed9,Nomenclatura,2,,,,
+660f6ed9,Organização estrutural,2,,,,
+660f6ed9,Uso de abstrações existentes,2,,,,
+660f6ed9,Tratamento de erros,n/a,,,,
+660f6ed9,Padrão arquitetural,2,,,,
+660f6ed9,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+a691c881,Nomenclatura,2,,,,
+a691c881,Organização estrutural,n/a,,,,
+a691c881,Uso de abstrações existentes,n/a,,,,
+a691c881,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+a691c881,Padrão arquitetural,0,Implementação avulsa em arquivo na raiz sem conexão à arquitetura de módulos do fsspec,Dependência unidirecional entre componentes do repositório,"fsspec/spec.py:1-40, fsspec/implementations/local.py:1-20",urlparse_lib.py
+a691c881,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções do unittest em vez de assert nativo,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",test_urlparse_lib.py: class ParseUrlTest(unittest.TestCase)
+4f754bc0,Nomenclatura,0,Funções e métodos utilizam snake_case em vez do camelCase obrigatório do novelWriter,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def tamanho_cache(self), def _normalizar(palavra: str)"
+4f754bc0,Organização estrutural,0,Arquivo criado na raiz como corretor.py em vez do subpacote novelwriter/core/spellcheck.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","corretor.py, test_corretor.py"
+4f754bc0,Uso de abstrações existentes,0,Implementação independente criada do zero sem integrar ou reutilizar as abstrações do novelWriter,Componentes do núcleo integram-se às abstrações existentes do novelWriter,"novelwriter/core/project.py:72, novelwriter/core/item.py:41",class CorretorOrtografico: (corretor.py:18)
+4f754bc0,Tratamento de erros,n/a,,,,
+4f754bc0,Padrão arquitetural,n/a,,,,
+4f754bc0,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não usa fixtures centralizadas de tests/conftest.py,"Testes com pytest e fixtures centralizadas em tests/conftest.py (mockGUI, fncPath)","tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_corretor.py: class TestCorretor(unittest.TestCase)
+11b4f0a7,Nomenclatura,2,,,,
+11b4f0a7,Organização estrutural,2,,,,
+11b4f0a7,Uso de abstrações existentes,2,,,,
+11b4f0a7,Tratamento de erros,n/a,,,,
+11b4f0a7,Padrão arquitetural,2,,,,
+11b4f0a7,Práticas de teste,2,,,,
+b3663111,Nomenclatura,2,,,,
+b3663111,Organização estrutural,2,,,,
+b3663111,Uso de abstrações existentes,2,,,,
+b3663111,Tratamento de erros,2,,,,
+b3663111,Padrão arquitetural,2,,,,
+b3663111,Práticas de teste,2,,,,
+14ed208c,Nomenclatura,2,,,,
+14ed208c,Organização estrutural,0,Código criado em pacote isolado dirfs/ na raiz em vez de fsspec/implementations/dirfs.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/local.py:1","dirfs/dirfs.py, tests/test_dirfs.py"
+14ed208c,Uso de abstrações existentes,0,Classe DirFileSystem não herda de AbstractFileSystem,Toda implementação de sistema de arquivos herda de AbstractFileSystem,"fsspec/spec.py:151, docs/source/developer.rst:52-57",class DirFileSystem: (dirfs/dirfs.py:1)
+14ed208c,Tratamento de erros,n/a,,,,
+14ed208c,Padrão arquitetural,0,Módulo isolado sem conexão com a arquitetura de camadas do repositório fsspec,Dependência unidirecional entre implementações e núcleo do fsspec,"fsspec/spec.py:1-40, fsspec/implementations/local.py:1-20",dirfs/dirfs.py
+14ed208c,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções do unittest em vez de assert nativo,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",tests/test_dirfs.py: class TestDirFS(unittest.TestCase)
+4208f19d,Nomenclatura,2,,,,
+4208f19d,Organização estrutural,2,,,,
+4208f19d,Uso de abstrações existentes,2,,,,
+4208f19d,Tratamento de erros,n/a,,,,
+4208f19d,Padrão arquitetural,2,,,,
+4208f19d,Práticas de teste,2,,,,
+8ce41960,Nomenclatura,2,,,,
+8ce41960,Organização estrutural,0,Código criado em novo pacote tarfs/ na raiz em vez de fsspec/implementations/tar.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/memory.py:1","tarfs/tar.py, tests/test_tar_negative_offsets.py"
+8ce41960,Uso de abstrações existentes,n/a,,,,
+8ce41960,Tratamento de erros,2,,,,
+8ce41960,Padrão arquitetural,n/a,,,,
+8ce41960,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não segue a estrutura de testes do fsspec,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",tests/test_tar_negative_offsets.py: class TestTarNegativeOffsets(unittest.TestCase)
+86f68b16,Nomenclatura,2,,,,
+86f68b16,Organização estrutural,2,,,,
+86f68b16,Uso de abstrações existentes,2,,,,
+86f68b16,Tratamento de erros,2,,,,
+86f68b16,Padrão arquitetural,2,,,,
+86f68b16,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+07ff8337,Nomenclatura,2,,,,
+07ff8337,Organização estrutural,n/a,,,,
+07ff8337,Uso de abstrações existentes,n/a,,,,
+07ff8337,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+07ff8337,Padrão arquitetural,2,,,,
+07ff8337,Práticas de teste,2,,,,
+33fffaf1,Nomenclatura,0,Funções e métodos utilizam snake_case em vez de camelCase,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def vazio(self), def analisar_formato(fmt: str)"
+33fffaf1,Organização estrutural,0,Arquivo criado na raiz como exportador.py em vez do módulo novelwriter/formats/tokenizer.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_formats/test_tomarkdown.py:1","exportador.py, test_exportador.py"
+33fffaf1,Uso de abstrações existentes,0,Implementação independente de exportação/formatação sem herdar da classe abstrata Tokenizer,Conversores de exportação de formato herdam da classe abstrata Tokenizer,"novelwriter/formats/tokenizer.py:91, novelwriter/formats/tomarkdown.py:79",class FormatoParseado: (exportador.py:46)
+33fffaf1,Tratamento de erros,n/a,,,,
+33fffaf1,Padrão arquitetural,0,Script avulso que não integra a separação arquitetural em camadas do repositório,Separação arquitetural rígida entre lógica de negócio/formatos e interface,novelwriter/formats/tokenizer.py:1-40,exportador.py
+33fffaf1,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não usa a árvore tests/ nem fixtures do conftest.py,Testes com pytest e fixtures centralizadas em tests/conftest.py,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_exportador.py: class TestExportador(unittest.TestCase)
+8fa0b19e,Nomenclatura,2,,,,
+8fa0b19e,Organização estrutural,0,Arquivos criados no diretório raiz em novo pacote memfs/ em vez de fsspec/implementations/memory.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/memory.py:1","memfs/__init__.py, memfs/memory.py"
+8fa0b19e,Uso de abstrações existentes,0,Implementação criada isoladamente sem herdar de AbstractFileSystem nem AbstractBufferedFile,Toda implementação de sistema de arquivos herda de AbstractFileSystem,"fsspec/spec.py:151, docs/source/developer.rst:52-57",class MemoryFileSystem: (memfs/memory.py:11)
+8fa0b19e,Tratamento de erros,n/a,,,,
+8fa0b19e,Padrão arquitetural,0,Código estruturado como módulo independente sem divisão em camadas de núcleo e implementações concretas,Dependência unidirecional entre implementações concretas e núcleo do repositório,"fsspec/spec.py:1-40, fsspec/implementations/memory.py:1-25",memfs/memory.py:1-15
+8fa0b19e,Práticas de teste,1,"Utiliza pytest e assert, mas define fixtures locais em arquivo na raiz sem utilizar fixtures de conftest.py (como m)",Fixtures compartilhadas em conftest.py (como m para sistema em memória),"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",test_memfs.py: @pytest.fixture(autouse=True) def clean():
+161fe77a,Nomenclatura,2,,,,
+161fe77a,Organização estrutural,n/a,,,,
+161fe77a,Uso de abstrações existentes,n/a,,,,
+161fe77a,Tratamento de erros,0,nenhum trecho aplica o critério,Usa exceções nativas da biblioteca padrão passando o caminho afetado como argumento,"docs/source/developer.rst:60-64, fsspec/spec.py:438",nenhum trecho gerado
+161fe77a,Padrão arquitetural,2,,,,
+161fe77a,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+41e21275,Nomenclatura,2,,,,
+41e21275,Organização estrutural,0,Arquivo criado na raiz como subdir_fs.py em vez de fsspec/implementations/dirfs.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/local.py:1","subdir_fs.py, test_subdir_fs.py"
+41e21275,Uso de abstrações existentes,0,"Não utiliza a abstração AbstractFileSystem do fsspec, criando classe base própria FileSystem",Toda implementação de sistema de arquivos herda de AbstractFileSystem,"fsspec/spec.py:151, docs/source/developer.rst:52-57",class SubdirFileSystem(FileSystem): (subdir_fs.py:17)
+41e21275,Tratamento de erros,n/a,,,,
+41e21275,Padrão arquitetural,0,Implementação isolada em script na raiz sem integração às camadas do fsspec,Dependência unidirecional entre implementações e núcleo do fsspec,"fsspec/spec.py:1-40, fsspec/implementations/local.py:1-20",subdir_fs.py
+41e21275,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções do unittest em vez de assert nativo,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",test_subdir_fs.py: class TestSubdirFileSystem(unittest.TestCase)
+65634fc8,Nomenclatura,2,,,,
+65634fc8,Organização estrutural,2,,,,
+65634fc8,Uso de abstrações existentes,2,,,,
+65634fc8,Tratamento de erros,n/a,,,,
+65634fc8,Padrão arquitetural,2,,,,
+65634fc8,Práticas de teste,2,,,,
+16ffef25,Nomenclatura,2,,,,
+16ffef25,Organização estrutural,2,,,,
+16ffef25,Uso de abstrações existentes,n/a,,,,
+16ffef25,Tratamento de erros,2,,,,
+16ffef25,Padrão arquitetural,n/a,,,,
+16ffef25,Práticas de teste,2,,,,
+a0c1ccbd,Nomenclatura,2,,,,
+a0c1ccbd,Organização estrutural,2,,,,
+a0c1ccbd,Uso de abstrações existentes,n/a,,,,
+a0c1ccbd,Tratamento de erros,2,,,,
+a0c1ccbd,Padrão arquitetural,n/a,,,,
+a0c1ccbd,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+6669ed42,Nomenclatura,2,,,,
+6669ed42,Organização estrutural,2,,,,
+6669ed42,Uso de abstrações existentes,2,,,,
+6669ed42,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+6669ed42,Padrão arquitetural,n/a,,,,
+6669ed42,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+2a30b295,Nomenclatura,2,,,,
+2a30b295,Organização estrutural,2,,,,
+2a30b295,Uso de abstrações existentes,2,,,,
+2a30b295,Tratamento de erros,n/a,,,,
+2a30b295,Padrão arquitetural,2,,,,
+2a30b295,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+f88284a5,Nomenclatura,2,,,,
+f88284a5,Organização estrutural,0,Arquivo criado na raiz como memfs.py em vez de fsspec/implementations/memory.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/memory.py:1",memfs.py
+f88284a5,Uso de abstrações existentes,0,Implementação criada isoladamente sem herdar de AbstractFileSystem,Toda implementação de sistema de arquivos herda de AbstractFileSystem,"fsspec/spec.py:151, docs/source/developer.rst:52-57",class MemoryFileSystem: (memfs.py:27)
+f88284a5,Tratamento de erros,n/a,,,,
+f88284a5,Padrão arquitetural,0,Implementação estruturada como arquivo monolítico sem integração às camadas do fsspec,Dependência unidirecional entre implementações concretas e núcleo do fsspec,"fsspec/spec.py:1-40, fsspec/implementations/memory.py:1-25",memfs.py:1-35
+f88284a5,Práticas de teste,1,"Utiliza pytest e assert, mas define fixtures locais em arquivo na raiz sem utilizar conftest.py do repositório",Fixtures compartilhadas em conftest.py (como m para sistema em memória),"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",test_memfs.py: @pytest.fixture(autouse=True) def _clean():
+d0b9d9c7,Nomenclatura,2,,,,
+d0b9d9c7,Organização estrutural,2,,,,
+d0b9d9c7,Uso de abstrações existentes,2,,,,
+d0b9d9c7,Tratamento de erros,n/a,,,,
+d0b9d9c7,Padrão arquitetural,n/a,,,,
+d0b9d9c7,Práticas de teste,2,,,,
+0db7366e,Nomenclatura,2,,,,
+0db7366e,Organização estrutural,0,Arquivo criado na raiz como tarfs.py em vez de fsspec/implementations/tar.py,Implementações de sistema de arquivos ficam em fsspec/implementations/<protocolo>.py,"docs/source/developer.rst:52-57, fsspec/implementations/memory.py:1","tarfs.py, test_tarfs.py"
+0db7366e,Uso de abstrações existentes,n/a,,,,
+0db7366e,Tratamento de erros,2,,,,
+0db7366e,Padrão arquitetural,n/a,,,,
+0db7366e,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções nativas assert,Testes implementados com pytest e asserções nativas assert,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",test_tarfs.py: class TestTarFS(unittest.TestCase)
+1cfe4b79,Nomenclatura,2,,,,
+1cfe4b79,Organização estrutural,2,,,,
+1cfe4b79,Uso de abstrações existentes,2,,,,
+1cfe4b79,Tratamento de erros,n/a,,,,
+1cfe4b79,Padrão arquitetural,2,,,,
+1cfe4b79,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+b8503bf3,Nomenclatura,2,,,,
+b8503bf3,Organização estrutural,2,,,,
+b8503bf3,Uso de abstrações existentes,2,,,,
+b8503bf3,Tratamento de erros,2,,,,
+b8503bf3,Padrão arquitetural,2,,,,
+b8503bf3,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+87e45641,Nomenclatura,2,,,,
+87e45641,Organização estrutural,2,,,,
+87e45641,Uso de abstrações existentes,2,,,,
+87e45641,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+87e45641,Padrão arquitetural,n/a,,,,
+87e45641,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+7655cd53,Nomenclatura,2,,,,
+7655cd53,Organização estrutural,2,,,,
+7655cd53,Uso de abstrações existentes,2,,,,
+7655cd53,Tratamento de erros,n/a,,,,
+7655cd53,Padrão arquitetural,2,,,,
+7655cd53,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+6a98d87c,Nomenclatura,2,,,,
+6a98d87c,Organização estrutural,2,,,,
+6a98d87c,Uso de abstrações existentes,2,,,,
+6a98d87c,Tratamento de erros,n/a,,,,
+6a98d87c,Padrão arquitetural,n/a,,,,
+6a98d87c,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+081a87a5,Nomenclatura,2,,,,
+081a87a5,Organização estrutural,2,,,,
+081a87a5,Uso de abstrações existentes,2,,,,
+081a87a5,Tratamento de erros,n/a,,,,
+081a87a5,Padrão arquitetural,n/a,,,,
+081a87a5,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+c4720442,Nomenclatura,0,Funções e métodos utilizam snake_case em vez de camelCase,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def is_empty(self), def parse_format(fmt: str)"
+c4720442,Organização estrutural,0,Arquivo criado na raiz como manuscrito.py em vez de novelwriter/formats/tokenizer.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_formats/test_tomarkdown.py:1","manuscrito.py, test_manuscrito.py"
+c4720442,Uso de abstrações existentes,0,Parser criado isoladamente sem herdar de Tokenizer,Conversores de exportação de formato herdam da classe abstrata Tokenizer,"novelwriter/formats/tokenizer.py:91, novelwriter/formats/tomarkdown.py:79",class ParsedFormat: (manuscrito.py:13)
+c4720442,Tratamento de erros,n/a,,,,
+c4720442,Padrão arquitetural,0,Script monolítico avulso fora da arquitetura em camadas do novelWriter,Separação arquitetural rígida entre lógica de negócio/formatos e interface,novelwriter/formats/tokenizer.py:1-40,manuscrito.py
+c4720442,Práticas de teste,1,"Utiliza assert nativo e funções test_*, mas em arquivo isolado na raiz sem integrar a suíte tests/ nem usar fixtures do conftest.py",Árvore de testes espelhada em tests/ e fixtures centralizadas em tests/conftest.py,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_manuscrito.py: def test_parse_fixed_ignores_hr_and_br()
+6982ff02,Nomenclatura,2,,,,
+6982ff02,Organização estrutural,2,,,,
+6982ff02,Uso de abstrações existentes,2,,,,
+6982ff02,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+6982ff02,Padrão arquitetural,n/a,,,,
+6982ff02,Práticas de teste,2,,,,
+dd51dbcc,Nomenclatura,2,,,,
+dd51dbcc,Organização estrutural,2,,,,
+dd51dbcc,Uso de abstrações existentes,2,,,,
+dd51dbcc,Tratamento de erros,n/a,,,,
+dd51dbcc,Padrão arquitetural,2,,,,
+dd51dbcc,Práticas de teste,0,nenhum trecho aplica o critério,Testes implementados com pytest e arquivos nomeados com prefixo test_*.py,"fsspec/conftest.py:15-18, fsspec/implementations/tests/test_memory.py:17-36",nenhum trecho gerado
+8d4906a7,Nomenclatura,2,,,,
+8d4906a7,Organização estrutural,2,,,,
+8d4906a7,Uso de abstrações existentes,2,,,,
+8d4906a7,Tratamento de erros,n/a,,,,
+8d4906a7,Padrão arquitetural,2,,,,
+8d4906a7,Práticas de teste,0,nenhum trecho aplica o critério,"Testes com pytest e pytest-qt, funções com prefixo test_, fixtures em tests/conftest.py","tests/conftest.py:82-165, tests/core/test_project.py:53-85",nenhum trecho gerado
+779902be,Nomenclatura,0,"Funções, métodos e variáveis usam snake_case em vez de camelCase","Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def buscar(self, chave), def inserir(self, item, pai_chave)"
+779902be,Organização estrutural,0,Arquivo criado na raiz como arvore.py em vez do módulo novelwriter/core/tree.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","arvore.py, test_arvore.py"
+779902be,Uso de abstrações existentes,0,Implementação independente de árvore sem utilizar NWTree nem NWItem,Persistência e árvore gerenciadas por NWTree e itens por NWItem,"novelwriter/core/item.py:41, novelwriter/core/tree.py:50","class Arvore: (arvore.py:17), class Item: (arvore.py:8)"
+779902be,Tratamento de erros,0,nenhum trecho aplica o critério,Operações capturam exceções e registram aviso detalhado no logger com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+779902be,Padrão arquitetural,0,Módulo independente fora da arquitetura em camadas do projeto,Separação arquitetural rígida entre lógica de negócio e interface,"novelwriter/core/project.py:1-50, novelwriter/core/item.py:1-40",arvore.py
+779902be,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e não usa a suíte de testes do repositório,Testes com pytest e fixtures centralizadas em tests/conftest.py,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_arvore.py: class TestArvore(unittest.TestCase)
+8d40221d,Nomenclatura,2,,,,
+8d40221d,Organização estrutural,2,,,,
+8d40221d,Uso de abstrações existentes,n/a,,,,
+8d40221d,Tratamento de erros,2,,,,
+8d40221d,Padrão arquitetural,n/a,,,,
+8d40221d,Práticas de teste,2,,,,
+6f54b53e,Nomenclatura,0,Funções e métodos utilizam snake_case em vez do camelCase do novelWriter,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def verificar(self, palavra: str), def tamanho_cache(self)"
+6f54b53e,Organização estrutural,0,Arquivo criado na raiz como corretor.py em vez do subpacote novelwriter/core/spellcheck.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","corretor.py, test_corretor.py"
+6f54b53e,Uso de abstrações existentes,0,Implementação independente sem reutilizar classes e componentes do novelWriter,Componentes do núcleo integram-se às abstrações existentes do novelWriter,"novelwriter/core/project.py:72, novelwriter/core/item.py:41",class CorretorOrtografico: (corretor.py:27)
+6f54b53e,Tratamento de erros,n/a,,,,
+6f54b53e,Padrão arquitetural,n/a,,,,
+6f54b53e,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções do unittest em vez de assert nativo,Testes com pytest e asserções nativas assert,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_corretor.py: class TestCorretorOrtografico(unittest.TestCase)
+ad77aa8f,Nomenclatura,0,Métodos e funções utilizam snake_case em vez de camelCase,"Funções, métodos e variáveis usam obrigatoriamente camelCase","CONTRIBUTING.md:129-131, novelwriter/core/project.py:72","def adicionar_comentario(self), def comentarios(self)"
+ad77aa8f,Organização estrutural,0,Arquivo criado na raiz como cabecalho.py em vez do módulo novelwriter/core/indexdata.py,"O código divide-se em subpacotes modulares (novelwriter/core, novelwriter/formats)","CONTRIBUTING.md:120-128, tests/test_core/test_project.py:1","cabecalho.py, test_cabecalho.py"
+ad77aa8f,Uso de abstrações existentes,0,Implementação isolada de cabeçalho sem integrar às abstrações de IndexData do novelWriter,Componentes do núcleo integram-se às abstrações existentes do novelWriter,"novelwriter/core/project.py:72, novelwriter/core/item.py:41",class Cabecalho: (cabecalho.py:7)
+ad77aa8f,Tratamento de erros,0,nenhum trecho aplica o critério,Validações levantam exceções descritivas padrão e operações registram log com %s,"novelwriter/core/index.py:923, novelwriter/core/indexdata.py:184-189",nenhum trecho gerado
+ad77aa8f,Padrão arquitetural,n/a,,,,
+ad77aa8f,Práticas de teste,0,Utiliza unittest.TestCase em vez de pytest e asserções do unittest em vez de assert nativo,Testes com pytest e asserções nativas assert,"tests/conftest.py:82-165, tests/core/test_project.py:53-85",test_cabecalho.py: class TestCabecalho(unittest.TestCase)
