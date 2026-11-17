@@ -1,6 +1,6 @@
-# Resultados parciais em 16/11/2026
+# Resultados parciais em 17/11/2026
 
-Este arquivo reúne o que já foi medido no estudo principal e no teste exploratório, com a fonte de cada número, para quem escreve Resultados (#30), Discussão (#31), Conclusão (#32), ameaças à validade (#33) e o resumo (#29). A camada humana ainda não existe, então os testes T1 e T2 ainda não têm valor p. Os números foram contados pela P4 em 16/11/2026 a partir dos arquivos citados, e qualquer pessoa pode recontá-los.
+Este arquivo reúne o que já foi medido no estudo principal e no teste exploratório, com a fonte de cada número, para quem escreve Resultados (#30), Discussão (#31), Conclusão (#32), ameaças à validade (#33) e o resumo (#29). As camadas automática, funcional e humana estão medidas, e os testes T1 e T2 já têm valor p. Os números foram contados pela P4 em 16/11/2026 e completados em 17/11/2026 com a camada humana, a partir dos arquivos citados, e qualquer pessoa pode recontá-los. As notas da camada humana ainda podem mudar, porque a P2 não respondeu à revisão de 20 notas pedida no PR #71 (seção "Concordância entre P1 e P2").
 
 ## O que existe e o que falta
 
@@ -9,10 +9,14 @@ Este arquivo reúne o que já foi medido no estudo principal e no teste explorat
 | Coleta, 120 sessões                                    | completa             | `dados/brutos/<repo>/<tarefa>/<condição>/claude-code/<execução>/` |
 | Camada automática (Ruff)                               | completa             | `dados/processados/automatico.csv`                                |
 | Correção funcional                                     | completa             | `dados/processados/funcional.csv`                                 |
-| Material cego e avaliação humana das 48 implementações | pendente (#16 a #19) | ainda sem arquivo                                                 |
-| Kappa, T1, T2, tabelas e figura da análise             | pendente (#20 a #22) | ainda sem arquivo                                                 |
+| Material cego e avaliação humana das 48 implementações | completa (#16 a #18) | `humano-avaliador-1.csv`, `humano-avaliador-2.csv`                |
+| Média das notas de P1 e P2 (Seção 25.4)                | completa             | `humano-conciliado.csv`, gerado por `scripts/media_notas.py`      |
+| Kappa (#20)                                            | completa             | `concordancia.csv`                                                |
+| T1, T2, células e tarefas anteriores ao corte (#21)    | completa             | `resultados.csv`, `testes.csv`, `corte.csv`                       |
+| Tentativas inválidas por condição (Seção 19)           | completa             | `tentativas-invalidas.csv`, `invalidas-por-condicao.csv`          |
+| Tabelas e figura (#22)                                 | pendente (P6)        | ainda sem arquivo                                                 |
 
-O T1 (QP1) usa a pontuação de superfície, que inclui a nomenclatura dada pelas avaliadoras. O T2 (QP2) usa a pontuação humana. Por isso nenhum dos dois pode rodar antes do fim das #17 a #19.
+Para refazer todos os arquivos, rode na raiz `uv run scripts/concordancia.py`, `python3 scripts/media_notas.py`, `python3 scripts/situacao_coleta.py --csv` e `uv run scripts/analise.py`, nessa ordem. Em 17/11/2026, rodar a sequência duas vezes deu arquivos com o mesmo SHA-256.
 
 ## Coleta
 
@@ -46,7 +50,51 @@ Fonte: `dados/processados/automatico.csv`. A densidade é o número de violaçõ
 
 ### Componentes automáticos da pontuação de superfície
 
-O lint normalizado ($D_{lint\_norm}$, Seção 13.1) põe a densidade mediana na faixa das 16 células das condições 1 e 2, de 0 (b-2 c1, 35,89) a 35,89. Ele vale 1,00 nas 8 células da condição 2 e, na condição 1, 0,95 em a-1, 1,00 em a-2, 1,00 em a-3, 0,96 em a-4, 0,13 em b-1, 0,00 em b-2, 0,29 em b-3 e 0,56 em b-4. Nas 8 tarefas, a condição 2 fica igual ou acima da condição 1 nos dois componentes automáticos (formatação e lint). O terceiro componente, a nomenclatura, depende das avaliadoras, e a direção final de cada tarefa no T1 só se conhece depois dela.
+O lint normalizado ($D_{lint\_norm}$, Seção 13.1) põe a densidade mediana na faixa das 16 células das condições 1 e 2, de 0 (b-2 c1, 35,89) a 35,89. Ele vale 1,00 nas 8 células da condição 2 e, na condição 1, 0,95 em a-1, 1,00 em a-2, 1,00 em a-3, 0,96 em a-4, 0,13 em b-1, 0,00 em b-2, 0,29 em b-3 e 0,56 em b-4. Nas 8 tarefas, a condição 2 fica igual ou acima da condição 1 nos dois componentes automáticos (formatação e lint). O terceiro componente seria a nomenclatura, que saiu da análise pelo kappa (seção "Concordância entre P1 e P2"). Pela Seção 20, a pontuação de superfície virou a média de formatação e lint, e em b-2 e b-4, que não cobram formatação, ela é só o lint.
+
+## Concordância entre P1 e P2
+
+Fonte: `dados/processados/concordancia.csv`, gerado por `scripts/concordancia.py` sobre as notas originais de `humano-avaliador-1.csv` e `humano-avaliador-2.csv`. O kappa é o de Cohen com pesos lineares, e a Seção 16 tira da análise o critério com kappa abaixo de 0,667.
+
+| Critério                     | Pares | Kappa | Divergências | Leitura    |
+| ---------------------------- | ----- | ----- | ------------ | ---------- |
+| Nomenclatura                 | 48    | 0,63  | 8 (16,7%)    | descartado |
+| Organização estrutural       | 42    | 1,00  | 0            | confiável  |
+| Padrão arquitetural          | 30    | 0,84  | 4 (13,3%)    | confiável  |
+| Práticas de teste            | 48    | 0,93  | 3 (6,3%)     | confiável  |
+| Tratamento de erros          | 24    | 0,65  | 5 (20,8%)    | descartado |
+| Uso de abstrações existentes | 36    | 1,00  | 0            | confiável  |
+| Todos os critérios           | 228   | 0,89  | 20 (8,8%)    | confiável  |
+
+- Nenhum par teve `n/a` de um lado só. Os pares a menos que 48 são os critérios marcados `n/a` antes da avaliação.
+- As 8 divergências da nomenclatura têm a mesma direção, nota 1 da P1 e nota 0 da P2. São as 8 implementações do repositório B que o PR #71 pediu para a P2 rever (`1251238a`, `33fffaf1`, `4f754bc0`, `6f54b53e`, `779902be`, `ad77aa8f`, `c4720442` e `d9207d62`).
+- No tratamento de erros, 3 divergências são 0 contra 2 e 2 são 1 contra 0.
+- Se a P2 mudar alguma nota, todos os arquivos desta página precisam ser refeitos, e o descarte da nomenclatura pode deixar de valer.
+
+## Pontuação humana e testes T1 e T2
+
+Fonte: `dados/processados/resultados.csv` (medida `humano` e `s_sup`) e `dados/processados/testes.csv`. A nota de cada critério é a média das notas de P1 e P2 (Seção 25.4), e a pontuação humana é a soma das notas dividida pela soma máxima dos critérios aplicáveis, sem a nomenclatura e o tratamento de erros. Cada célula humana tem 2 execuções, e o valor da tarefa é a média das duas.
+
+| Tarefa | $S_{sup}$ c1 | $S_{sup}$ c2 | Humano c2 | Humano c3 |
+| ------ | ------------ | ------------ | --------- | --------- |
+| a-1    | 0,47         | 1,00         | 0,75      | 1,00      |
+| a-2    | 0,70         | 1,00         | 0,75      | 0,75      |
+| a-3    | 0,50         | 1,00         | 0,75      | 1,00      |
+| a-4    | 0,48         | 1,00         | 0,50      | 1,00      |
+| b-1    | 0,16         | 1,00         | 0,67      | 0,96      |
+| b-2    | 0,00         | 1,00         | 0,75      | 1,00      |
+| b-3    | 0,15         | 1,00         | 0,75      | 1,00      |
+| b-4    | 0,56         | 1,00         | 0,67      | 0,79      |
+
+| Teste | Questão | Comparação         | Tarefas sem empate  | p bruto | p com Holm | Delta de Cliff | Medianas    |
+| ----- | ------- | ------------------ | ------------------- | ------- | ---------- | -------------- | ----------- |
+| T1    | QP1     | $S_{sup}$, c1 e c2 | 8 de 8              | 0,0078  | 0,0156     | 1,00 (grande)  | 0,48 e 1,00 |
+| T2    | QP2     | humano, c2 e c3    | 7 de 8 (a-2 empata) | 0,0156  | 0,0156     | 0,92 (grande)  | 0,75 e 1,00 |
+
+- Os dois testes rejeitam a hipótese nula depois da correção de Holm sobre 2 testes. Com 8 tarefas, o menor p bilateral possível é 0,0078, e o T1 chegou nele.
+- O teste é o Wilcoxon pareado (`zero_method='wilcox'`, `method='auto'`), com SciPy 1.16.3 e statsmodels 0.14.6.
+- Na condição 2, a pontuação de superfície vale 1,00 em todas as tarefas porque formatação e lint estão perfeitos ali (seção "Camada automática"). O T1 mede, então, só a parte automática da superfície.
+- A coluna `sinalizacao` do `resultados.csv` marca as células da condição 1 com `avaliacoes_faltantes`. A marca vem do descarte da nomenclatura, que deixou a condição 1 sem critério humano, e não de ficha faltando.
 
 ## O agente rodou o Ruff?
 
@@ -66,7 +114,9 @@ Fonte: campos `chamadas_de_web`, `comandos_de_rede` e `sobras_fora_da_copia` dos
 
 ## Tarefas anteriores à data de corte do modelo
 
-Fonte: `automatico.csv` (Seção 14 do protocolo). Na camada automática, a densidade mediana da condição 1 nas tarefas b-2, b-3 e b-4 foi de 35,89, 25,45 e 15,89, e na b-1, a outra tarefa do mesmo repositório, foi de 31,37. Nas três tarefas antigas, a condição 1 fica tão longe das condições 2 e 3 (densidade 0) quanto na b-1. Nesta camada, então, não aparece sinal de que o modelo lembrasse o projeto. As três tarefas são do repositório B, e o efeito do corte se mistura com o do repositório. A camada humana dessas tarefas ainda falta.
+Fonte: `automatico.csv` (Seção 14 do protocolo). Na camada automática, a densidade mediana da condição 1 nas tarefas b-2, b-3 e b-4 foi de 35,89, 25,45 e 15,89, e na b-1, a outra tarefa do mesmo repositório, foi de 31,37. Nas três tarefas antigas, a condição 1 fica tão longe das condições 2 e 3 (densidade 0) quanto na b-1. Nesta camada, então, não aparece sinal de que o modelo lembrasse o projeto. As três tarefas são do repositório B, e o efeito do corte se mistura com o do repositório.
+
+Na camada humana (`corte.csv`), a mediana da pontuação foi de 0,75 na condição 2 e 1,00 na condição 3, tanto em b-2, b-3 e b-4 quanto nas outras cinco tarefas. A condição 1 não tem pontuação humana, porque o único critério humano dela era a nomenclatura. Também nesta camada não aparece sinal de que o modelo lembrasse o projeto.
 
 ## Teste exploratório
 
