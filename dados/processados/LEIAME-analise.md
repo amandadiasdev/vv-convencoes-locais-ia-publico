@@ -2,7 +2,18 @@
 
 Este guia explica cada arquivo que a análise grava, para quem escreve Resultados (#30), Discussão (#31), Conclusão (#32) e ameaças à validade (#33) sem abrir o código. Os arquivos saem de três scripts, `scripts/concordancia.py` (#20), `scripts/analise.py` (#21) e `scripts/tabelas.py` (#22). As regras vêm de `protocolo/protocolo.md`, e cada seção abaixo aponta a seção do protocolo que define o cálculo.
 
-Antes da coleta nenhum desses arquivos existe. As frases marcadas como **Exemplo (dados sintéticos)** usam os números dos testes (`scripts/tests/dados_sinteticos.py` e `scripts/tests/test_analise.py`). Elas mostram a forma do relato, e os números do artigo virão dos dados reais.
+Em 17/11/2026 os arquivos de `concordancia.py` e `analise.py` já existem com os dados reais da coleta de 15/11/2026, e os números já contados estão em `resultados-parciais.md`, nesta pasta. As tabelas e a figura do `tabelas.py` ainda faltam (#22). As frases marcadas como **Exemplo (dados sintéticos)** usam os números dos testes (`scripts/tests/dados_sinteticos.py` e `scripts/tests/test_analise.py`). Elas mostram a forma do relato, e os números do artigo vêm dos dados reais. A forma de escrever o texto do artigo está na seção "Escrita" do `AGENTS.md` da raiz.
+
+## O que os dados reais mudaram em 17/11/2026
+
+As seções abaixo descrevem a regra geral de cada arquivo. Quatro resultados da coleta mudam a leitura delas.
+
+- Nomenclatura (kappa 0,63) e Tratamento de erros (0,65) ficaram abaixo de 0,667 e saíram da análise (Seções 16 e 20). As medidas `nomenclatura` e `nomenclatura_norm` ficaram com `n/a` em todas as células.
+- O `s_sup` passou a ser a média de `formatacao` e `lint_norm` (`n_componentes = 2`), e só o `lint_norm` em b-2 e b-4 (`n_componentes = 1`).
+- A condição 1 ficou sem pontuação humana, porque o único critério humano dela era a nomenclatura. A medida `humano` vale `n/a` na condição 1, com a marca `avaliacoes_faltantes`, e nenhuma ficha falta.
+- A nota de cada critério é a média das notas de P1 e P2. A conciliação saiu (Seção 25.4), e o arquivo manteve o nome `humano-conciliado.csv`.
+
+As notas humanas ainda podem mudar, porque a P2 não respondeu à revisão de 20 notas pedida no PR #71. Se uma nota mudar, rode os scripts de novo e confira cada número de kappa, pontuação humana, T1 e T2.
 
 ## Como gerar
 
@@ -40,7 +51,7 @@ Bibliotecas usadas, com a versão que o protocolo pede para registrar (Seções 
 
 ## `concordancia.csv`: concordância entre X e Y (#20)
 
-Uma linha por critério da ficha e uma linha `geral`, com todos os pares juntos. O cálculo usa as notas originais, antes da conciliação (Seção 7), com kappa de Cohen de pesos lineares na escala 0, 1 e 2.
+Uma linha por critério da ficha e uma linha `geral`, com todos os pares juntos. O cálculo usa as notas originais de cada avaliadora, antes da média das duas (Seções 7 e 25.4), com kappa de Cohen de pesos lineares na escala 0, 1 e 2.
 
 | Coluna             | Significado                                                                                       |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
@@ -179,4 +190,4 @@ Um painel por agente. Cada coluna é uma célula (rótulo `tarefa cN`), cada pon
 
 ## O que ainda não está aqui
 
-A tabela de correção funcional depende do formato do `funcional.csv`, que a #15 define. Ela entra no `tabelas.py` depois que esse arquivo existir, e fica à parte da aderência (Seção 5).
+O `funcional.csv` já existe, e a tabela de correção funcional ainda falta no `tabelas.py`. Ela é parte da #22 e fica à parte da aderência (Seção 5).
