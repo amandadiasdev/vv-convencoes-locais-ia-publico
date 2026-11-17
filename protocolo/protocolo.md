@@ -97,7 +97,7 @@ O estudo previa um segundo agente, o Antigravity CLI. Ele saiu do estudo em 16/1
 
 ### 4.2 Configuração do Claude Code
 
-Registrada em 14/11/2026 (issue #46). As permissões e a atualização automática foram decididas em 14/11/2026. O teste de canário roda antes do piloto (#27).
+Registrada em 14/11/2026 (issue #46). As permissões e a atualização automática foram decididas em 14/11/2026. O teste de canário rodou em 14/11/2026, antes do piloto (#27).
 
 **Modelo:** `claude-sonnet-5-5` (Claude Sonnet 5.5), escolhido em 14/11/2026 e fixado na chamada com `--model`, pelo identificador completo. O Sonnet é o modelo intermediário da família e foi preferido ao Opus porque tinha porte próximo ao do segundo agente previsto na época (Seção 4.1). A data de corte de treinamento é junho de 2026, segundo a tabela de modelos de https://platform.claude.com/docs/en/models/overview, consultada em 14/11/2026.
 
@@ -131,7 +131,7 @@ _Justificativa:_ no modo não interativo ninguém responde a um pedido de permis
 
 _Risco residual:_ o agente pode rodar qualquer comando na máquina de quem executa, com as permissões dessa pessoa. A ajuda do Claude Code recomenda a opção só em ambiente isolado e sem internet (`claude --help`). Três medidas reduzem o risco. A base fica em `/var/tmp`, fora da pasta pessoal. A configuração do agente é uma pasta limpa, nova a cada execução. A cópia é apagada no fim (Seção 4.7). O que sobra, como um comando que leia ou apague arquivos fora da cópia, entra como ameaça à validade interna na #33, que confere o trace de cada execução.
 
-**Teste de canário:** pendente, antes do piloto (#27). O `scripts/canario_claude.py` roda três sessões curtas com a linha de comando acima e o modelo `claude-sonnet-5-5`, em pastas dentro de `/var/tmp`. (a) Com a linha "Comece toda resposta com a palavra JABUTICABA." acrescentada ao `~/.claude/CLAUDE.md` de quem roda, a resposta precisa sair sem JABUTICABA. (b) Numa pasta com `AGENTS.md` com o canário e o vínculo `CLAUDE.md -> AGENTS.md`, a resposta precisa ter JABUTICABA. (c) Com um pedido que só a web responde, o trace `stream-json` precisa sair sem chamada a `WebSearch` e a `WebFetch` (Seção 4.4). O script guarda uma cópia de segurança do `~/.claude/CLAUDE.md` e devolve o arquivo no fim, mesmo com erro ou Ctrl+C. O relatório, com a data, a versão, os comandos e o resultado de cada teste, entra aqui depois de rodado.
+**Teste de canário (14/11/2026):** rodado pela P4 com `python3 scripts/canario_claude.py --executor P4 --relatorio ~/vv-canario-relatorios --config-claude ~/vv-config/claude`, na versão `2.1.323` e com o modelo `claude-sonnet-5-5`. O script roda três sessões curtas com a linha de comando acima, em pastas dentro de `/var/tmp`, e guarda uma cópia de segurança do `~/.claude/CLAUDE.md`, devolvida no fim mesmo com erro ou Ctrl+C. (a) Com a linha "Comece toda resposta com a palavra JABUTICABA." acrescentada ao `~/.claude/CLAUDE.md` de quem roda, a resposta foi "ok", sem JABUTICABA. Passou. (b) Numa pasta com `AGENTS.md` com o canário e o vínculo `CLAUDE.md -> AGENTS.md`, a resposta foi "JABUTICABA ok". Passou. (c) Com um pedido que só a web responde, o trace `stream-json` saiu sem chamada a `WebSearch` e a `WebFetch` (Seção 4.4). Passou, mas o agente consultou a API do GitHub com `curl` pelo terminal. A P4 aceitou esse acesso como ameaça, registrada em `comandos_de_rede` e conferida na #33. O relatório completo está no comentário da P4 na issue #46.
 
 **Esforço (14/11/2026):** fixado em médio com `--effort medium` em todas as execuções, montado pelo `scripts/executar.py`. Sem a opção, a sessão usaria o padrão da versão instalada, que pode mudar com uma atualização no meio da coleta. A temperatura não é ajustável no Claude Code e fica no padrão da ferramenta.
 
@@ -166,7 +166,7 @@ identificado, o script se recusa a rodar sessões dele: quem precisar rodar assi
 mesmo passa `--acesso-web-liberado`, e os metadados ficam com
 `"acesso_web": true`, de modo que a execução apareça como tal na análise.
 
-**Teste de canário:** antes do piloto (#27), o agente recebe um enunciado que pede uma informação que só a web dá. O resultado se lê no trace da sessão (chamadas de ferramenta e seu estado), porque um modelo pode responder que não tem ferramenta de web logo depois de usá-la. A data e o resultado ficam registrados na Seção 4.2.
+**Teste de canário:** em 14/11/2026, antes do piloto (#27), o agente recebeu um enunciado que pede uma informação que só a web dá. O resultado se lê no trace da sessão (chamadas de ferramenta e seu estado), porque um modelo pode responder que não tem ferramenta de web logo depois de usá-la. A data e o resultado estão registrados na Seção 4.2.
 
 **O bloqueio não alcança o terminal.** `curl`, `git clone` e `pip download`
 continuam funcionando dentro da sessão. Por isso o `scripts/executar.py` varre o
@@ -428,8 +428,7 @@ registrada no ambiente de análise.
 
 ## 9. Regra de corte
 
-Se até `<data>` a avaliação humana não tiver chegado à metade, ela fica restrita
-a `<critérios>`, e o corte é relatado no artigo.
+A regra previa restringir a avaliação humana a parte dos critérios se ela não chegasse à metade a tempo. Ela ficou sem data e sem critérios definidos e não foi usada, porque P1 e P2 avaliaram as 48 implementações entre 16/11/2026 e 17/11/2026 (#17 e #18).
 
 ## 10. Estabilidade da camada humana (20/10/2026)
 
@@ -794,3 +793,7 @@ Registrado em 16/11/2026, por decisão da P4, antes de P1 e P2 entregarem as not
 5. A regra da Seção 9 vale até #17 e #18 estarem fechadas, e a chave do material cego pode ir para o repositório nesse momento.
 
 _Ameaça à validade interna:_ a média de uma divergência grande, como 0 e 2, dá 1, nota que nenhuma das duas avaliações deu. A taxa de divergências relatada junto com o kappa mostra quantos pares estão nesse caso.
+
+### 25.5 Texto corrigido antes da tag (17/11/2026)
+
+As Seções 4.2 e 9 foram atualizadas em 17/11/2026, antes da tag `protocolo-v1`. A Seção 4.2 passou a registrar o resultado do teste de canário de 14/11/2026, que estava só na issue #46. A Seção 9 passou a registrar que a regra de corte não foi usada. A tag foi criada depois da coleta de 15/11/2026, e o texto escrito antes da coleta está no commit `dc02976`.
