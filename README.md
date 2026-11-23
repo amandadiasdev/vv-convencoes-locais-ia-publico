@@ -259,3 +259,7 @@ o rótulo `pessoa-1` a `pessoa-6` e o marco (_milestone_) da fase.
 
 A Pessoa 4 escreve o `AGENTS.md` e, por isso, não pode avaliar (exigência da
 Seção de julgamento humano do artigo).
+
+## Licença
+
+O código, os dados e os documentos deste repositório estão sob a licença MIT, descrita no arquivo `LICENSE`. Os trechos dos projetos fsspec e novelWriter que aparecem nos dados mantêm as licenças dos projetos de origem.
