@@ -27,13 +27,13 @@ uv run scripts/analise.py        # depois da média e do mapeamento cego (#16)
 uv run scripts/tabelas.py
 ```
 
-| Script               | Lê                                                                                                                                 | Grava                                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `situacao_coleta.py` | `dados/brutos/` e `ordem-blocos.csv`                                                                                               | `tentativas-invalidas.csv`                                                                |
-| `concordancia.py`    | `humano-avaliador-1.csv` (X), `humano-avaliador-2.csv` (Y)                                                                         | `concordancia.csv`                                                                        |
-| `media_notas.py`     | `humano-avaliador-1.csv`, `humano-avaliador-2.csv`                                                                                 | `humano-conciliado.csv`                                                                   |
-| `analise.py`         | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv`, `tentativas-invalidas.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `invalidas-por-condicao.csv`                 |
-| `tabelas.py`         | `resultados.csv`, `testes.csv`, `concordancia.csv`, `automatico.csv`, `invalidas-por-condicao.csv`                                 | `dados/processados/tabelas/*.csv`, `artigo/tabelas/*.tex`, `artigo/figuras/dispersao.pdf` |
+| Script               | Lê                                                                                                                                 | Grava                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `situacao_coleta.py` | `dados/brutos/` e `ordem-blocos.csv`                                                                                               | `tentativas-invalidas.csv`                                                                                          |
+| `concordancia.py`    | `humano-avaliador-1.csv` (X), `humano-avaliador-2.csv` (Y)                                                                         | `concordancia.csv`                                                                                                  |
+| `media_notas.py`     | `humano-avaliador-1.csv`, `humano-avaliador-2.csv`                                                                                 | `humano-conciliado.csv`                                                                                             |
+| `analise.py`         | `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv`, `tentativas-invalidas.csv` | `resultados.csv`, `testes.csv`, `corte.csv`, `invalidas-por-condicao.csv`                                           |
+| `tabelas.py`         | `resultados.csv`, `testes.csv`, `concordancia.csv`, `automatico.csv`, `invalidas-por-condicao.csv`                                 | `dados/processados/tabelas/*.csv`, `dados/processados/tabelas-tex/*.tex`, `dados/processados/figuras/dispersao.pdf` |
 
 Os arquivos sem pasta indicada ficam em `dados/processados/`.
 
@@ -167,7 +167,7 @@ Uma linha por agente, condição e motivo, e mais uma linha `todos` por agente e
 
 ## Tabelas para o artigo (#22)
 
-O `tabelas.py` grava cada tabela duas vezes, com o mesmo nome. O CSV em `dados/processados/tabelas/` guarda os números sem arredondar. O `.tex` em `artigo/tabelas/` tem só o miolo `tabular`, no padrão `booktabs`. A legenda e o rótulo ficam escritos à mão no `sigconf.tex`, e o miolo entra com `\input{tabelas/<nome>.tex}`. A coluna `Sinal` usa `f` (formatação não cobrada), `e` (execuções faltantes) e `a` (avaliação faltante), e a legenda da tabela precisa explicar as letras que aparecerem.
+O `tabelas.py` grava cada tabela duas vezes, com o mesmo nome. O CSV em `dados/processados/tabelas/` guarda os números sem arredondar. O `.tex` em `dados/processados/tabelas-tex/` tem só o miolo `tabular`, no padrão `booktabs`. A legenda e o rótulo ficam escritos à mão no `sigconf.tex`, e o miolo entra com `\input{tabelas/<nome>.tex}`. A coluna `Sinal` usa `f` (formatação não cobrada), `e` (execuções faltantes) e `a` (avaliação faltante), e a legenda da tabela precisa explicar as letras que aparecerem.
 
 | Arquivo                | Colunas                                                                                                         | Origem                       | Seção do artigo                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------- |

@@ -39,14 +39,12 @@ protocolo/                 protocolo congelado antes da coleta
   avaliacao/               ficha de julgamento humano e regra de cegamento
   agents-md/               AGENTS.md experimental de cada repositório (condição 3)
 scripts/                   seleção, execução isolada, verificação automática, análise
-dados/brutos/              saídas completas das 120 execuções, sem edição
+dados/brutos/              saídas completas das 120 execuções
   selecao/                 busca e verificações locais da seleção dos repositórios
 dados/processados/         tabelas derivadas e resultados da análise
-artigo/                    cópia de leitura do artigo do Overleaf
-AGENTS.md                  regras para agentes de IA neste repositório
 ```
 
-O artigo (LaTeX, formato sigconf da ACM) é editado no Overleaf do Squad 04. A pasta `artigo/` guarda uma cópia de leitura, explicada em `artigo/LEIAME.md`, e o `AGENTS.md` da raiz manda todo agente de IA ler essa cópia antes de escrever uma parte do artigo.
+O artigo (LaTeX, formato sigconf da ACM) é editado no Overleaf do Squad 04 e fica fora deste repositório. O material do teste exploratório com tarefas grandes (protocolo, Seção 25.3) também fica fora.
 
 ## Rodar a coleta com um comando
 
@@ -223,7 +221,7 @@ uv run scripts/tabelas.py        # #22: tabelas em CSV e LaTeX e a figura de dis
 
 - `concordancia.py` lê `humano-avaliador-1.csv` (X) e `humano-avaliador-2.csv` (Y) e grava `concordancia.csv`.
 - `analise.py` lê `automatico.csv`, `humano-conciliado.csv`, `mapeamento-cego.csv`, `linha-base.csv`, `concordancia.csv` e `tentativas-invalidas.csv` (gravado por `python3 scripts/situacao_coleta.py --csv`) e grava `resultados.csv`, `testes.csv`, `corte.csv` e `invalidas-por-condicao.csv`.
-- `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `artigo/tabelas/` e `dispersao.pdf` em `artigo/figuras/`.
+- `tabelas.py` grava o CSV de cada tabela em `dados/processados/tabelas/`, o miolo LaTeX em `dados/processados/tabelas-tex/` e `dispersao.pdf` em `dados/processados/figuras/`.
 
 O que cada arquivo de saída contém, como ler cada coluna e onde ele entra no artigo está em `dados/processados/LEIAME-analise.md`.
 

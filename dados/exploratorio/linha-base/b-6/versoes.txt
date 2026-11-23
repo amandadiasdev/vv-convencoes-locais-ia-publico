@@ -1,5 +1,0 @@
-revisao: dd40e6d9169fe2d6d5c07d4eeab4a36a3b362954
-ruff: ruff 0.16.10
-python: Python 3.14.4
-pytest: pytest 9.1.1
-suite: QT_QPA_PLATFORM=offscreen unshare -rn sh -c "ip link set lo up && coverage run -m pytest -v --timeout=60 -p no:cacheprovider --junitxml={junit}"

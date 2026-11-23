@@ -13,8 +13,8 @@
 
 Uso:
     uv run scripts/tabelas.py [--dados dados/processados] \\
-        [--tabelas-csv dados/processados/tabelas] [--tabelas-tex artigo/tabelas] \\
-        [--figuras artigo/figuras]
+        [--tabelas-csv dados/processados/tabelas] [--tabelas-tex dados/processados/tabelas-tex] \\
+        [--figuras dados/processados/figuras]
 
 Lê `resultados.csv`, `testes.csv` e `invalidas-por-condicao.csv` (#21),
 `concordancia.csv` (#20) e `automatico.csv` (#14). Cada tabela sai duas vezes, com o mesmo nome. O CSV guarda
@@ -272,8 +272,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dados", type=Path, default=Path("dados/processados"))
     parser.add_argument("--tabelas-csv", type=Path, default=Path("dados/processados/tabelas"))
-    parser.add_argument("--tabelas-tex", type=Path, default=Path("artigo/tabelas"))
-    parser.add_argument("--figuras", type=Path, default=Path("artigo/figuras"))
+    parser.add_argument("--tabelas-tex", type=Path, default=Path("dados/processados/tabelas-tex"))
+    parser.add_argument("--figuras", type=Path, default=Path("dados/processados/figuras"))
     args = parser.parse_args(argv)
     nomes = gerar(args.dados, args.tabelas_csv, args.tabelas_tex, args.figuras)
     print(f"pandas {pd.__version__}, matplotlib {matplotlib.__version__}: {len(nomes)} tabelas e dispersao.pdf")
