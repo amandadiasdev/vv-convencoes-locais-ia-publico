@@ -1,8 +1,8 @@
 # Convenções de codificação locais e IA generativa
 
-Repositório de trabalho do Squad 04 (AL0342, Verificação e Validação, Unipampa)
-para o estudo sobre aderência de agentes de codificação às convenções locais de
-um repositório.
+Protocolo, dados e _scripts_ do estudo sobre aderência de agentes de codificação às convenções locais de um repositório.
+
+Esta é uma cópia pública do repositório de trabalho, que continua privado. Os números de _issue_ (#N) e os _hashes_ de _commit_ citados no protocolo e nos arquivos se referem a esse repositório de trabalho. As pessoas aparecem só pelo papel (P1 a P6).
 
 ## Questões de pesquisa
 
