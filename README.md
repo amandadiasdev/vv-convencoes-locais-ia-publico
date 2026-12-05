@@ -4,6 +4,8 @@ Protocolo, dados e _scripts_ do estudo sobre aderência de agentes de codificaç
 
 Esta é uma cópia pública do repositório de trabalho, que continua privado. Os números de _issue_ (#N) e os _hashes_ de _commit_ citados no protocolo e nos arquivos se referem a esse repositório de trabalho. As pessoas aparecem só pelo papel (P1 a P6).
 
+A versão citada no artigo é a _tag_ `v1.0.0`, arquivada no Zenodo com o DOI [10.5281/zenodo.24869907](https://doi.org/10.5281/zenodo.24869907). O DOI [10.5281/zenodo.24869906](https://doi.org/10.5281/zenodo.24869906) aponta sempre para a versão mais recente.
+
 ## Questões de pesquisa
 
 - **QP1:** ao gerar código para um projeto existente, a IA generativa aplica as
