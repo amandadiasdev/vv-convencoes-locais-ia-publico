@@ -44,7 +44,7 @@ dados/brutos/              saídas completas das 120 execuções
 dados/processados/         tabelas derivadas e resultados da análise
 ```
 
-O artigo (LaTeX, formato sigconf da ACM) é editado no Overleaf do Squad 04 e fica fora deste repositório. O material do teste exploratório com tarefas grandes (protocolo, Seção 25.3) também fica fora.
+O artigo (LaTeX, formato sigconf da ACM) é editado no Overleaf e fica fora deste repositório. O material do teste exploratório com tarefas grandes (protocolo, Seção 25.3) também fica fora.
 
 Nos arquivos de `dados/brutos/`, o nome de usuário e o nome da máquina de quem rodou as sessões foram trocados em 22/11/2026 por `usuario` e `maquina`. O restante de cada arquivo está como a execução gravou.
 

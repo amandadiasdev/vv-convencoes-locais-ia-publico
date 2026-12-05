@@ -13,7 +13,7 @@ As seções abaixo descrevem a regra geral de cada arquivo. Quatro resultados da
 - A condição 1 ficou sem pontuação humana, porque o único critério humano dela era a nomenclatura. A medida `humano` vale `n/a` na condição 1, com a marca `avaliacoes_faltantes`, e nenhuma ficha falta.
 - A nota de cada critério é a média das notas de P1 e P2. A conciliação saiu (Seção 25.4), e o arquivo manteve o nome `humano-conciliado.csv`.
 
-As notas humanas ainda podem mudar, porque a P2 não respondeu à revisão de 20 notas pedida no PR #71. Se uma nota mudar, rode os scripts de novo e confira cada número de kappa, pontuação humana, T1 e T2.
+A P2 não respondeu à revisão de 20 notas pedida no PR #71, e nenhuma nota mudou. Os arquivos desta pasta usam as notas originais de P1 e P2.
 
 ## Como gerar
 

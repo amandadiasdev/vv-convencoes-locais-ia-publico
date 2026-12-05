@@ -1,5 +1,7 @@
 # Resultados parciais em 17/11/2026
 
+> Retrato de 17/11/2026, mantido como estava. Depois dessa data, as tabelas e a figura entraram no artigo, e o `scripts/tabelas.py` as refaz a partir dos CSVs desta pasta (#22, fechada em 23/11/2026). A P2 não respondeu à revisão de 20 notas pedida no PR #71, e nenhuma nota mudou.
+
 Este arquivo reúne o que já foi medido no estudo principal e no teste exploratório, com a fonte de cada número, para quem escreve Resultados (#30), Discussão (#31), Conclusão (#32), ameaças à validade (#33) e o resumo (#29). As camadas automática, funcional e humana estão medidas, e os testes T1 e T2 já têm valor p. Os números foram contados pela P4 em 16/11/2026 e completados em 17/11/2026 com a camada humana, a partir dos arquivos citados, e qualquer pessoa pode recontá-los. As notas da camada humana ainda podem mudar, porque a P2 não respondeu à revisão de 20 notas pedida no PR #71 (seção "Concordância entre P1 e P2").
 
 ## O que existe e o que falta
