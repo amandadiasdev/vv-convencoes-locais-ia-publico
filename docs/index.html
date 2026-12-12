@@ -27,6 +27,7 @@
         --serif: Georgia, "Times New Roman", serif;
         --r: 16px;
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
         color-scheme: dark;
         --bg: #1f1f22;
         --bg2: #28282c;
@@ -188,8 +189,8 @@
       }
       .ink.go {
         transition:
-          left 0.3s var(--ease),
-          width 0.3s var(--ease);
+          left 0.45s var(--spring),
+          width 0.45s var(--spring);
       }
       .tools {
         display: flex;
@@ -395,6 +396,24 @@
         from {
           opacity: 0;
           transform: translateY(6px);
+        }
+      }
+      .js main[data-dir="fwd"] .page.active {
+        animation: page-fwd 0.42s var(--spring) both;
+      }
+      .js main[data-dir="back"] .page.active {
+        animation: page-back 0.42s var(--spring) both;
+      }
+      @keyframes page-fwd {
+        from {
+          opacity: 0;
+          transform: translateX(22px);
+        }
+      }
+      @keyframes page-back {
+        from {
+          opacity: 0;
+          transform: translateX(-22px);
         }
       }
       h1,
@@ -1165,6 +1184,386 @@
           padding: 28px 0 30px;
         }
       }
+      /* árvore animada do experimento */
+      .lab {
+        margin: 6px 0 60px;
+        padding: 18px;
+        border-radius: 24px;
+        background: var(--bg2);
+      }
+      .lab-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 6px 24px;
+        margin: 4px 4px 16px;
+      }
+      .lab-intro h2 {
+        margin: 0;
+        font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+      }
+      .lab-intro p {
+        margin: 0;
+        max-width: 34em;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .lab-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 18px;
+        margin-bottom: 12px;
+      }
+      .lab-tasks {
+        position: relative;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-radius: 999px;
+        background: var(--bg);
+      }
+      .lab-tasks button {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        height: 30px;
+        padding: 0 11px;
+        white-space: nowrap;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--faint);
+        font: 500 0.84rem var(--font);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+      .lab-tasks button:hover,
+      .lab-tasks button[aria-pressed="true"] {
+        color: var(--fg);
+      }
+      .lab-tink {
+        position: absolute;
+        top: 3px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--sel);
+        transition:
+          left 0.45s var(--spring),
+          width 0.45s var(--spring);
+      }
+      .lab-count {
+        display: flex;
+        gap: 22px;
+        margin-left: auto;
+        color: var(--faint);
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+      .lab-count b {
+        display: block;
+        color: var(--fg);
+        font-size: 1.45rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .lab-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 12px;
+      }
+      .lab-tree {
+        position: relative;
+        display: grid;
+        gap: 14px;
+        padding: 20px 18px 20px 132px;
+        border-radius: 18px;
+        background: var(--bg);
+      }
+      .lab-wires {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .lab-wires path {
+        fill: none;
+        stroke: var(--line2);
+        stroke-width: 1.5;
+        transition: stroke 0.2s;
+      }
+      .lab-wires path.done {
+        stroke: var(--cc);
+        stroke-opacity: 0.55;
+      }
+      .lab-wires path.on {
+        stroke: var(--cc);
+        stroke-width: 2.25;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: wire 0.38s var(--ease) forwards;
+      }
+      @keyframes wire {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .lab-hub {
+        position: absolute;
+        top: 50%;
+        left: 18px;
+        z-index: 1;
+        display: grid;
+        place-content: center;
+        width: 92px;
+        height: 92px;
+        border-radius: 22px;
+        background: var(--bg3);
+        text-align: center;
+        transform: translateY(-50%);
+      }
+      .lab-hub b {
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+      .lab-hub small {
+        color: var(--faint);
+        font-size: 0.74rem;
+      }
+      .lab-hub.pop {
+        animation: pop 0.45s var(--spring);
+      }
+      @keyframes pop {
+        from {
+          transform: translateY(-50%) scale(0.88);
+        }
+      }
+      .lab-row {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 38px repeat(5, minmax(0, 1fr));
+        align-items: center;
+        gap: 12px;
+      }
+      .lab-row[data-c="0"] {
+        --cc: var(--c1);
+        --cc-soft: var(--c1-soft);
+      }
+      .lab-row[data-c="1"] {
+        --cc: var(--c2);
+        --cc-soft: var(--c2-soft);
+      }
+      .lab-row[data-c="2"] {
+        --cc: var(--c3);
+        --cc-soft: var(--c3-soft);
+      }
+      .lab-c {
+        color: var(--cc);
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-align: center;
+      }
+      .lab-chip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 6px 8px;
+        border: 1.5px solid transparent;
+        border-radius: 12px;
+        background: var(--bg2);
+        color: var(--faint);
+        font-size: 0.78rem;
+        line-height: 1.25;
+        text-align: center;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          border-color 0.2s,
+          transform 0.45s var(--spring);
+      }
+      .lab-chip .s {
+        display: none;
+      }
+      .lab-chip.done {
+        background: var(--cc-soft);
+        color: var(--fg);
+      }
+      .lab-chip.now {
+        border-color: var(--cc);
+        background: var(--cc-soft);
+        color: var(--fg);
+        font-weight: 600;
+        transform: scale(1.07);
+      }
+      .lab-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 250px;
+        padding: 20px;
+        border-radius: 18px;
+        background: var(--bg);
+      }
+      .lab-card .k {
+        color: var(--cc, var(--faint));
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .lab-card h3 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+      .lab-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+      .lab-card .in {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: swap 0.3s var(--ease);
+      }
+      @keyframes swap {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .lab-seg {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        margin-top: auto;
+        padding-top: 10px;
+      }
+      .lab-seg i {
+        height: 4px;
+        border-radius: 4px;
+        background: var(--line2);
+        transition: background 0.2s;
+      }
+      .lab-seg i.on {
+        background: var(--cc, var(--fill));
+      }
+      .lab-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .lab-foot button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 500 0.84rem var(--font);
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .lab-foot button:hover {
+        background: var(--bg3);
+      }
+      .lab-foot svg {
+        width: 14px;
+        height: 14px;
+      }
+      .lab-track {
+        flex: 1;
+        height: 4px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: var(--line);
+      }
+      .lab-track i {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--fill);
+        transition: width 0.4s var(--ease);
+      }
+      .lab-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      @media (max-width: 760px) {
+        .lab {
+          padding: 12px;
+          border-radius: 20px;
+        }
+        .lab-body {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lab-count {
+          margin-left: 0;
+        }
+        .lab-tree {
+          padding: 12px 10px 14px;
+          gap: 10px;
+        }
+        .lab-hub {
+          position: static;
+          display: flex;
+          gap: 8px;
+          align-items: baseline;
+          justify-content: center;
+          width: auto;
+          height: auto;
+          padding: 8px;
+          border-radius: 12px;
+          transform: none;
+        }
+        @keyframes pop {
+          from {
+            transform: scale(0.94);
+          }
+        }
+        .lab-row {
+          grid-template-columns: 26px repeat(5, minmax(0, 1fr));
+          gap: 5px;
+        }
+        .lab-c {
+          font-size: 0.74rem;
+        }
+        .lab-chip {
+          min-height: 44px;
+          padding: 4px 3px;
+          border-radius: 10px;
+          font-size: 0.7rem;
+        }
+        .lab-chip .l {
+          display: none;
+        }
+        .lab-chip .s {
+          display: inline;
+        }
+        .lab-card {
+          min-height: 0;
+        }
+      }
+
       @media (hover: none) {
         .keys {
           display: none;
@@ -1247,6 +1646,32 @@
               <span class="keys"><kbd>←</kbd> <kbd>→</kbd> trocam de página</span>
               <span class="keys"><kbd>/</kbd> abre a busca</span>
               <span>Passe o mouse ou toque nos termos pontilhados para ver a definição</span>
+            </div>
+          </div>
+          <div class="lab" id="lab">
+            <div class="lab-intro">
+              <h2>O caminho de cada tarefa</h2>
+              <p>Cada uma das oito tarefas passa pelas três condições, roda cinco vezes e recebe nota da ferramenta e de pessoas. Clique em uma tarefa para pular até ela.</p>
+            </div>
+            <p class="lab-sr">Animação do experimento. Oito tarefas, três condições de contexto, cinco execuções por célula, 120 implementações conferidas pelo Ruff e 48 avaliadas por duas pessoas.</p>
+            <div class="lab-top">
+              <div class="lab-tasks" id="labTasks" aria-label="Tarefas"><i class="lab-tink"></i></div>
+              <div class="lab-count">
+                <span><b id="labImpl">0</b>implementações</span>
+                <span><b id="labHum">0</b>com nota humana</span>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-tree" id="labTree" aria-hidden="true">
+                <svg class="lab-wires" id="labWires"></svg>
+                <div class="lab-hub" id="labHub"><b>a-1</b><small>fsspec</small></div>
+              </div>
+              <div class="lab-card" id="labCard"></div>
+            </div>
+            <div class="lab-foot">
+              <button type="button" id="labPlay"></button>
+              <button type="button" id="labNext">Próximo passo</button>
+              <div class="lab-track"><i id="labBar"></i></div>
             </div>
           </div>
           <h2>O estudo em quatro passos</h2>
@@ -2361,7 +2786,7 @@
           }
           return dict[s] || dict[lowerFirst(s)] || null;
         }
-        var SKIP = "h1,h2,h3,summary,a,button,code,script,style,.term,.frac,.toc,#gloss";
+        var SKIP = "h1,h2,h3,summary,a,button,code,script,style,.term,.frac,.toc,#gloss,.lab-tree,.lab-card,.lab-tasks";
         function annotate(page) {
           if (page.dataset.ok) return;
           page.dataset.ok = "1";
@@ -2390,7 +2815,7 @@
             }
           });
           $$("code", page).forEach(function (c) {
-            if (lookup(c.textContent) && !c.closest("h1,h2,h3,summary,a,#gloss")) {
+            if (lookup(c.textContent) && !c.closest("h1,h2,h3,summary,a,#gloss,.lab-tree,.lab-card")) {
               c.classList.add("term");
               c.tabIndex = 0;
             }
@@ -2468,6 +2893,7 @@
         function show(i) {
           var f = flat[i];
           var same = cur >= 0 && flat[cur].tab === f.tab;
+          $("main").dataset.dir = cur < 0 || cur === i ? "" : i > cur ? "fwd" : "back";
           cur = i;
           hideTip();
           flat.forEach(function (x) {
@@ -2544,6 +2970,221 @@
           if (io) io.observe(b);
           else b.classList.add("in");
         }
+
+        /* árvore animada do experimento */
+        (function () {
+          var box = $("#lab");
+          if (!box) return;
+          var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var TASKS = ["a-1", "a-2", "a-3", "a-4", "b-1", "b-2", "b-3", "b-4"];
+          var CONDS = [
+            { id: "C1", l: ["Pasta vazia", "Vazia"], title: "Pasta vazia", text: "Sem contexto. O agente trabalha em uma pasta vazia, sem o repositório. Esta condição é a linha de base." },
+            { id: "C2", l: ["Repositório", "Repo"], title: "Cópia do repositório", text: "O agente recebe uma cópia do REPO no commit anterior à alteração original. Nenhuma convenção é descrita a ele." },
+            { id: "C3", l: ["+ AGENTS.md", "+ AGENTS"], title: "Repositório e AGENTS.md", text: "Igual à C2, mais um AGENTS.md escrito pelos autores com as convenções do projeto." },
+          ];
+          var STEPS = [
+            { l: ["Enunciado", "Tarefa"], title: "O enunciado", text: "O agente recebe o pedido da tarefa TASK, com linguagem, versão e comportamento esperado." },
+            null,
+            { l: ["5 execuções", "5×"], title: "Cinco execuções", text: "O Claude Code, com o modelo Claude Sonnet 5.5, roda a mesma célula cinco vezes, em ordem sorteada e sem acesso à web." },
+            { l: ["Ruff", "Ruff"], title: "Camada de ferramenta", text: "O Ruff confere formatação e regras de estilo em todas as implementações da célula." },
+            { l: ["Nota humana", "Nota"], title: "Camada humana", text: "Duas das cinco execuções são sorteadas. P1 e P2 dão nota sem saber a condição." },
+          ];
+          var NS = "http://www.w3.org/2000/svg";
+          var tree = $("#labTree"),
+            wires = $("#labWires"),
+            hub = $("#labHub"),
+            card = $("#labCard"),
+            tasksEl = $("#labTasks"),
+            tink = $(".lab-tink", tasksEl),
+            playBtn = $("#labPlay");
+          var rows = CONDS.map(function (c, ci) {
+            var row = el("div", "lab-row");
+            row.dataset.c = ci;
+            var label = el("span", "lab-c", c.id);
+            row.appendChild(label);
+            var chips = STEPS.map(function (s) {
+              var txt = s ? s.l : c.l;
+              var ch = el("span", "lab-chip");
+              ch.appendChild(el("span", "l", txt[0]));
+              ch.appendChild(el("span", "s", txt[1]));
+              row.appendChild(ch);
+              return ch;
+            });
+            tree.appendChild(row);
+            var paths = [0, 1, 2, 3, 4, 5].map(function () {
+              var p = doc.createElementNS(NS, "path");
+              p.setAttribute("pathLength", "1");
+              p.style.setProperty("--cc", "var(--c" + (ci + 1) + ")");
+              wires.appendChild(p);
+              return p;
+            });
+            return { row: row, label: label, chips: chips, paths: paths };
+          });
+          var btns = TASKS.map(function (t, ti) {
+            var b = el("button", "", t);
+            b.type = "button";
+            b.addEventListener("click", function () {
+              st = { t: ti, c: 0, s: 0, end: false };
+              render();
+              loop();
+            });
+            tasksEl.insertBefore(b, tink);
+            return b;
+          });
+          var st = { t: 0, c: 0, s: 0, end: false };
+          var playing = !calm;
+          var seen = false;
+          var timer = null;
+          var lastT = -1;
+
+          function geom() {
+            var W = tree.clientWidth,
+              Hh = tree.clientHeight;
+            if (!W) return;
+            wires.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+            var R = tree.getBoundingClientRect(),
+              H = hub.getBoundingClientRect();
+            var side = H.right - R.left < rows[0].row.offsetLeft + rows[0].label.offsetLeft;
+            rows.forEach(function (r) {
+              var pts = [r.label].concat(r.chips).map(function (e) {
+                return { l: r.row.offsetLeft + e.offsetLeft, r: r.row.offsetLeft + e.offsetLeft + e.offsetWidth, y: r.row.offsetTop + e.offsetTop + e.offsetHeight / 2 };
+              });
+              if (side) {
+                var x0 = H.right - R.left,
+                  y0 = H.top + H.height / 2 - R.top,
+                  x1 = pts[0].l + 2,
+                  mx = (x0 + x1) / 2;
+                r.paths[0].setAttribute("d", "M" + x0 + " " + y0 + " C" + mx + " " + y0 + " " + mx + " " + pts[0].y + " " + x1 + " " + pts[0].y);
+              }
+              r.paths[0].style.display = side ? "" : "none";
+              for (var k = 1; k < 6; k++) r.paths[k].setAttribute("d", "M" + (pts[k - 1].r + 2) + " " + pts[k].y + " L" + (pts[k].l - 2) + " " + pts[k].y);
+            });
+          }
+          function tween(e, to) {
+            var from = +e.textContent || 0;
+            if (from === to) return;
+            if (calm) {
+              e.textContent = to;
+              return;
+            }
+            var t0 = performance.now();
+            (function f(now) {
+              var k = Math.min(1, (now - t0) / 380);
+              e.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+              if (k < 1) requestAnimationFrame(f);
+            })(t0);
+          }
+          function fill(k, title, texts) {
+            var inn = el("div", "in");
+            inn.appendChild(el("span", "k", k));
+            inn.appendChild(el("h3", "", title));
+            texts.forEach(function (t) {
+              inn.appendChild(el("p", "", t));
+            });
+            card.textContent = "";
+            card.appendChild(inn);
+            var seg = el("div", "lab-seg");
+            for (var i = 0; i < 5; i++) seg.appendChild(el("i", st.end || i <= st.s ? "on" : ""));
+            card.appendChild(seg);
+          }
+          function render() {
+            var T = TASKS[st.t],
+              repo = st.t < 4 ? "fsspec" : "novelWriter";
+            btns.forEach(function (b, i) {
+              b.setAttribute("aria-pressed", i === st.t && !st.end ? "true" : "false");
+            });
+            var a = btns[st.t];
+            tink.style.left = a.offsetLeft + "px";
+            tink.style.width = a.offsetWidth + "px";
+            tink.style.opacity = st.end ? "0" : "1";
+            tasksEl.scrollLeft = a.offsetLeft - tasksEl.clientWidth / 2 + a.offsetWidth / 2;
+            if (st.t !== lastT) {
+              hub.textContent = "";
+              hub.appendChild(el("b", "", T));
+              hub.appendChild(el("small", "", repo));
+              hub.classList.remove("pop");
+              void hub.offsetWidth;
+              hub.classList.add("pop");
+              lastT = st.t;
+            }
+            rows.forEach(function (r, ci) {
+              r.chips.forEach(function (ch, si) {
+                ch.classList.toggle("done", st.end || ci < st.c || (ci === st.c && si < st.s));
+                ch.classList.toggle("now", !st.end && ci === st.c && si === st.s);
+              });
+              r.paths.forEach(function (p, k) {
+                var past = st.end || ci < st.c;
+                var lit = ci === st.c && !st.end && st.s >= Math.max(0, k - 1);
+                p.classList.toggle("done", past);
+                p.classList.toggle("on", lit);
+              });
+            });
+            geom();
+            var cells = st.t * 3 + st.c;
+            tween($("#labImpl"), st.end ? 120 : cells * 5 + (st.s >= 2 ? 5 : 0));
+            tween($("#labHum"), st.end ? 48 : cells * 2 + (st.s >= 4 ? 2 : 0));
+            $("#labBar").style.width = (st.end ? 100 : ((cells * 5 + st.s + 1) / 120) * 100) + "%";
+            if (st.end) {
+              card.style.setProperty("--cc", "var(--good)");
+              fill("Resultado", "O que o contexto mudou", [
+                "QP1. Com o repositório, a mediana da pontuação de superfície subiu de 0,48 para 1,00.",
+                "QP2. O AGENTS.md levou a mediana da pontuação humana de 0,75 para 1,00, com o ganho concentrado nas práticas de teste.",
+              ]);
+              return;
+            }
+            var c = CONDS[st.c],
+              step = STEPS[st.s];
+            card.style.setProperty("--cc", "var(--c" + (st.c + 1) + ")");
+            fill("Tarefa " + T + " / " + c.id + " / passo " + (st.s + 1) + " de 5", step ? step.title : c.title, [(step ? step.text : c.text).replace("TASK", T).replace("REPO", repo)]);
+          }
+          function next() {
+            if (st.end) st = { t: 0, c: 0, s: 0, end: false };
+            else if (st.s < 4) st.s++;
+            else if (st.c < 2) st = { t: st.t, c: st.c + 1, s: 0, end: false };
+            else if (st.t < 7) st = { t: st.t + 1, c: 0, s: 0, end: false };
+            else st.end = true;
+            render();
+          }
+          function delay() {
+            return st.end ? 8000 : st.t === 0 ? 2600 : 900;
+          }
+          function loop() {
+            clearTimeout(timer);
+            if (playing && seen)
+              timer = setTimeout(function () {
+                next();
+                loop();
+              }, delay());
+          }
+          var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
+          var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+          function setBtn() {
+            playBtn.innerHTML = (playing ? ICON_PAUSE : ICON_PLAY) + (playing ? "Pausar" : "Reproduzir");
+          }
+          playBtn.addEventListener("click", function () {
+            playing = !playing;
+            setBtn();
+            loop();
+          });
+          $("#labNext").addEventListener("click", function () {
+            next();
+            loop();
+          });
+          if ("IntersectionObserver" in window)
+            new IntersectionObserver(
+              function (es) {
+                seen = es[0].isIntersecting;
+                if (seen) render();
+                loop();
+              },
+              { threshold: 0.2 },
+            ).observe(tree);
+          else seen = true;
+          window.addEventListener("resize", geom);
+          setBtn();
+          render();
+          loop();
+        })();
 
         /* busca */
         var busca = $("#busca");
