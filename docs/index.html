@@ -22,7 +22,7 @@
     </script>
     <style>
       :root {
-        --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --font: system-ui, -apple-system, "Segoe UI", sans-serif;
         --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
         --serif: Georgia, "Times New Roman", serif;
         --r: 16px;
@@ -110,9 +110,7 @@
         position: sticky;
         top: 0;
         z-index: 20;
-        background: color-mix(in srgb, var(--bg) 86%, transparent);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
+        background: var(--bg);
         border-bottom: 1px solid var(--line);
       }
       .top-in {
@@ -916,20 +914,12 @@
         padding: 56px 0 44px;
       }
       .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
+        display: inline-block;
         border-radius: 999px;
         padding: 5px 14px;
         font-size: 0.84rem;
         color: var(--muted);
         background: var(--bg2);
-      }
-      .pill i {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--fill);
       }
       h1 {
         font-size: clamp(2.3rem, 6vw, 4rem);
@@ -1245,7 +1235,7 @@
 
         <section class="page active" id="p-inicio-visao">
           <div class="hero">
-            <span class="pill"><i></i>Experimento controlado com 120 execuções</span>
+            <span class="pill">Experimento controlado com 120 execuções</span>
             <h1>O que um agente de codificação <span class="grad">aprende</span> com o repositório?</h1>
             <p class="lead">Um guia didático do artigo que testou o Claude Code em três níveis de contexto. Cada aba trata de uma etapa do estudo, e cada página cabe em uma leitura curta.</p>
             <div class="cta">
@@ -1666,7 +1656,7 @@
             <summary>Conta do delta de Cliff da QP2 (0,92)</summary>
             <div class="body">
               <ol class="steps">
-                <li>Listar as 8 médias de cada condição.<div class="calc">C2: 0,75 · 0,75 · 0,75 · 0,50 · 0,67 · 0,75 · 0,75 · 0,67<br />C3: 1,00 · 0,75 · 1,00 · 1,00 · 0,96 · 1,00 · 1,00 · 0,79</div></li>
+                <li>Listar as 8 médias de cada condição.<div class="calc">C2: 0,75; 0,75; 0,75; 0,50; 0,67; 0,75; 0,75; 0,67<br />C3: 1,00; 0,75; 1,00; 1,00; 0,96; 1,00; 1,00; 0,79</div></li>
                 <li>Formar todos os pares possíveis.<div class="calc">8 × 8 = 64 pares</div></li>
                 <li>Sete valores da C3 superam todos os da C2.<div class="calc">7 × 8 = 56 pares com C3 maior</div></li>
                 <li>O valor 0,75 da C3 (a-2) supera três valores da C2 e empata com cinco.<div class="calc">3 pares com C3 maior, 5 empates, 0 com C2 maior</div></li>
@@ -2471,7 +2461,7 @@
         function pagerLink(f, cls, label) {
           var a = el("a", cls);
           a.href = href(f);
-          a.appendChild(el("small", "", label + " · " + f.tab.label));
+          a.appendChild(el("small", "", label + " / " + f.tab.label));
           a.appendChild(doc.createTextNode(f.page.title));
           return a;
         }
