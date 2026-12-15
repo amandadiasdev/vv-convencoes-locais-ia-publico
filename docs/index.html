@@ -25,56 +25,64 @@
         --font: system-ui, -apple-system, "Segoe UI", sans-serif;
         --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
         --serif: Georgia, "Times New Roman", serif;
-        --r: 16px;
+        --head: "Iowan Old Style", Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+        --r: 14px;
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
         --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
         color-scheme: dark;
-        --bg: #1f1f22;
-        --bg2: #28282c;
-        --bg3: #323237;
-        --fg: #e8eaec;
-        --muted: #b9bdc2;
-        --faint: #959aa1;
-        --line: rgba(242, 244, 246, 0.1);
-        --line2: rgba(242, 244, 246, 0.2);
-        --sel: rgba(223, 226, 229, 0.14);
-        --accent: #78aeff;
-        --fill: #2a6fdf;
+        --bg: #18191c;
+        --bg2: #212226;
+        --bg3: #2b2c31;
+        --fg: #efebe2;
+        --muted: #c2bdb3;
+        --faint: #9d988f;
+        --line: rgba(239, 235, 226, 0.12);
+        --line2: rgba(239, 235, 226, 0.24);
+        --sel: rgba(239, 235, 226, 0.1);
+        --accent: #93acff;
+        --fill: #3d5fe0;
         --on-fill: #ffffff;
-        --tint: #1b2536;
-        --good: #62d39b;
-        --good-soft: rgba(98, 211, 155, 0.14);
-        --c1: #6aa5ff;
-        --c1-soft: rgba(106, 165, 255, 0.16);
-        --c2: #3ecfbf;
-        --c2-soft: rgba(62, 207, 191, 0.14);
-        --c3: #b49bff;
-        --c3-soft: rgba(180, 155, 255, 0.16);
+        --tint: #1f2540;
+        --hl: rgba(255, 212, 71, 0.3);
+        --note: #3a3420;
+        --note-fg: #f6ecc4;
+        --good: #6ad6a0;
+        --good-soft: rgba(106, 214, 160, 0.14);
+        --c1: #7fb0ff;
+        --c1-soft: rgba(127, 176, 255, 0.16);
+        --c2: #47cfbf;
+        --c2-soft: rgba(71, 207, 191, 0.14);
+        --c3: #c0a6ff;
+        --c3-soft: rgba(192, 166, 255, 0.16);
         --warn: #f5bd62;
         --warn-soft: rgba(245, 189, 98, 0.14);
         --bad: #ff8b7b;
         --bad-soft: rgba(255, 139, 123, 0.14);
+        --hard: rgba(0, 0, 0, 0.45);
         --shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.7);
       }
       :root[data-theme="light"] {
         color-scheme: light;
-        --bg: #ffffff;
-        --bg2: #f4f5f7;
-        --bg3: #e8eaed;
-        --fg: #17181a;
-        --muted: #474b51;
-        --faint: #62676e;
-        --line: rgba(21, 17, 12, 0.1);
-        --line2: rgba(21, 17, 12, 0.2);
-        --sel: rgba(21, 17, 12, 0.07);
-        --accent: #1558d6;
-        --fill: #1f6feb;
+        --bg: #f5f0e6;
+        --bg2: #fffdf8;
+        --bg3: #ede6d8;
+        --fg: #1c1a17;
+        --muted: #4a453e;
+        --faint: #69635a;
+        --line: rgba(28, 26, 23, 0.13);
+        --line2: rgba(28, 26, 23, 0.26);
+        --sel: rgba(28, 26, 23, 0.07);
+        --accent: #2446c4;
+        --fill: #2446c4;
         --on-fill: #ffffff;
-        --tint: #e8f0fe;
+        --tint: #e6ebfb;
+        --hl: #ffe27a;
+        --note: #fff1a8;
+        --note-fg: #2b2611;
         --good: #17753f;
         --good-soft: rgba(23, 117, 63, 0.1);
-        --c1: #1558d6;
-        --c1-soft: rgba(21, 88, 214, 0.1);
+        --c1: #2446c4;
+        --c1-soft: rgba(36, 70, 196, 0.1);
         --c2: #0a6f67;
         --c2-soft: rgba(10, 111, 103, 0.1);
         --c3: #6a3fd0;
@@ -83,7 +91,8 @@
         --warn-soft: rgba(214, 140, 0, 0.14);
         --bad: #b93524;
         --bad-soft: rgba(185, 53, 36, 0.09);
-        --shadow: 0 16px 36px -20px rgba(21, 17, 12, 0.3);
+        --hard: rgba(28, 26, 23, 0.12);
+        --shadow: 0 16px 36px -20px rgba(28, 26, 23, 0.3);
       }
       * {
         box-sizing: border-box;
@@ -1185,13 +1194,13 @@
         }
       }
       /* árvore animada do experimento */
-      .lab {
+      .xp {
         margin: 6px 0 60px;
         padding: 18px;
         border-radius: 24px;
         background: var(--bg2);
       }
-      .lab-intro {
+      .xp-intro {
         display: flex;
         flex-wrap: wrap;
         align-items: end;
@@ -1199,24 +1208,24 @@
         gap: 6px 24px;
         margin: 4px 4px 16px;
       }
-      .lab-intro h2 {
+      .xp-intro h2 {
         margin: 0;
         font-size: clamp(1.35rem, 2.6vw, 1.7rem);
       }
-      .lab-intro p {
+      .xp-intro p {
         margin: 0;
         max-width: 34em;
         color: var(--muted);
         font-size: 0.92rem;
       }
-      .lab-top {
+      .xp-top {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 12px 18px;
         margin-bottom: 12px;
       }
-      .lab-tasks {
+      .xp-tasks {
         position: relative;
         display: flex;
         gap: 2px;
@@ -1227,7 +1236,7 @@
         border-radius: 999px;
         background: var(--bg);
       }
-      .lab-tasks button {
+      .xp-tasks button {
         position: relative;
         z-index: 1;
         flex: none;
@@ -1243,11 +1252,11 @@
         cursor: pointer;
         transition: color 0.2s;
       }
-      .lab-tasks button:hover,
-      .lab-tasks button[aria-pressed="true"] {
+      .xp-tasks button:hover,
+      .xp-tasks button[aria-pressed="true"] {
         color: var(--fg);
       }
-      .lab-tink {
+      .xp-tink {
         position: absolute;
         top: 3px;
         height: 30px;
@@ -1257,7 +1266,7 @@
           left 0.45s var(--spring),
           width 0.45s var(--spring);
       }
-      .lab-count {
+      .xp-count {
         display: flex;
         gap: 22px;
         margin-left: auto;
@@ -1265,7 +1274,7 @@
         font-size: 0.8rem;
         line-height: 1.3;
       }
-      .lab-count b {
+      .xp-count b {
         display: block;
         color: var(--fg);
         font-size: 1.45rem;
@@ -1273,12 +1282,12 @@
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.02em;
       }
-      .lab-body {
+      .xp-body {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 260px;
         gap: 12px;
       }
-      .lab-tree {
+      .xp-tree {
         position: relative;
         display: grid;
         gap: 14px;
@@ -1286,7 +1295,7 @@
         border-radius: 18px;
         background: var(--bg);
       }
-      .lab-wires {
+      .xp-wires {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -1294,17 +1303,17 @@
         overflow: visible;
         pointer-events: none;
       }
-      .lab-wires path {
+      .xp-wires path {
         fill: none;
         stroke: var(--line2);
         stroke-width: 1.5;
         transition: stroke 0.2s;
       }
-      .lab-wires path.done {
+      .xp-wires path.done {
         stroke: var(--cc);
         stroke-opacity: 0.55;
       }
-      .lab-wires path.on {
+      .xp-wires path.on {
         stroke: var(--cc);
         stroke-width: 2.25;
         stroke-dasharray: 1;
@@ -1316,7 +1325,7 @@
           stroke-dashoffset: 0;
         }
       }
-      .lab-hub {
+      .xp-hub {
         position: absolute;
         top: 50%;
         left: 18px;
@@ -1330,17 +1339,17 @@
         text-align: center;
         transform: translateY(-50%);
       }
-      .lab-hub b {
+      .xp-hub b {
         font-size: 1.45rem;
         font-weight: 600;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
       }
-      .lab-hub small {
+      .xp-hub small {
         color: var(--faint);
         font-size: 0.74rem;
       }
-      .lab-hub.pop {
+      .xp-hub.pop {
         animation: pop 0.45s var(--spring);
       }
       @keyframes pop {
@@ -1348,7 +1357,7 @@
           transform: translateY(-50%) scale(0.88);
         }
       }
-      .lab-row {
+      .xp-row {
         position: relative;
         z-index: 1;
         display: grid;
@@ -1356,25 +1365,25 @@
         align-items: center;
         gap: 12px;
       }
-      .lab-row[data-c="0"] {
+      .xp-row[data-c="0"] {
         --cc: var(--c1);
         --cc-soft: var(--c1-soft);
       }
-      .lab-row[data-c="1"] {
+      .xp-row[data-c="1"] {
         --cc: var(--c2);
         --cc-soft: var(--c2-soft);
       }
-      .lab-row[data-c="2"] {
+      .xp-row[data-c="2"] {
         --cc: var(--c3);
         --cc-soft: var(--c3-soft);
       }
-      .lab-c {
+      .xp-c {
         color: var(--cc);
         font-size: 0.88rem;
         font-weight: 600;
         text-align: center;
       }
-      .lab-chip {
+      .xp-chip {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1393,21 +1402,21 @@
           border-color 0.2s,
           transform 0.45s var(--spring);
       }
-      .lab-chip .s {
+      .xp-chip .s {
         display: none;
       }
-      .lab-chip.done {
+      .xp-chip.done {
         background: var(--cc-soft);
         color: var(--fg);
       }
-      .lab-chip.now {
+      .xp-chip.now {
         border-color: var(--cc);
         background: var(--cc-soft);
         color: var(--fg);
         font-weight: 600;
         transform: scale(1.07);
       }
-      .lab-card {
+      .xp-card {
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -1416,22 +1425,22 @@
         border-radius: 18px;
         background: var(--bg);
       }
-      .lab-card .k {
+      .xp-card .k {
         color: var(--cc, var(--faint));
         font-size: 0.82rem;
         font-weight: 600;
       }
-      .lab-card h3 {
+      .xp-card h3 {
         margin: 0;
         font-size: 1.2rem;
       }
-      .lab-card p {
+      .xp-card p {
         margin: 0;
         color: var(--muted);
         font-size: 0.92rem;
         line-height: 1.55;
       }
-      .lab-card .in {
+      .xp-card .in {
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -1443,29 +1452,29 @@
           transform: translateY(6px);
         }
       }
-      .lab-seg {
+      .xp-seg {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
         gap: 4px;
         margin-top: auto;
         padding-top: 10px;
       }
-      .lab-seg i {
+      .xp-seg i {
         height: 4px;
         border-radius: 4px;
         background: var(--line2);
         transition: background 0.2s;
       }
-      .lab-seg i.on {
+      .xp-seg i.on {
         background: var(--cc, var(--fill));
       }
-      .lab-foot {
+      .xp-foot {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-top: 12px;
       }
-      .lab-foot button {
+      .xp-foot button {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -1479,21 +1488,21 @@
         cursor: pointer;
         transition: background 0.2s;
       }
-      .lab-foot button:hover {
+      .xp-foot button:hover {
         background: var(--bg3);
       }
-      .lab-foot svg {
+      .xp-foot svg {
         width: 14px;
         height: 14px;
       }
-      .lab-track {
+      .xp-track {
         flex: 1;
         height: 4px;
         overflow: hidden;
         border-radius: 4px;
         background: var(--line);
       }
-      .lab-track i {
+      .xp-track i {
         display: block;
         width: 0;
         height: 100%;
@@ -1501,7 +1510,7 @@
         background: var(--fill);
         transition: width 0.4s var(--ease);
       }
-      .lab-sr {
+      .xp-sr {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -1509,21 +1518,21 @@
         clip: rect(0 0 0 0);
       }
       @media (max-width: 760px) {
-        .lab {
+        .xp {
           padding: 12px;
           border-radius: 20px;
         }
-        .lab-body {
+        .xp-body {
           grid-template-columns: minmax(0, 1fr);
         }
-        .lab-count {
+        .xp-count {
           margin-left: 0;
         }
-        .lab-tree {
+        .xp-tree {
           padding: 12px 10px 14px;
           gap: 10px;
         }
-        .lab-hub {
+        .xp-hub {
           position: static;
           display: flex;
           gap: 8px;
@@ -1540,26 +1549,26 @@
             transform: scale(0.94);
           }
         }
-        .lab-row {
+        .xp-row {
           grid-template-columns: 26px repeat(5, minmax(0, 1fr));
           gap: 5px;
         }
-        .lab-c {
+        .xp-c {
           font-size: 0.74rem;
         }
-        .lab-chip {
+        .xp-chip {
           min-height: 44px;
           padding: 4px 3px;
           border-radius: 10px;
           font-size: 0.7rem;
         }
-        .lab-chip .l {
+        .xp-chip .l {
           display: none;
         }
-        .lab-chip .s {
+        .xp-chip .s {
           display: inline;
         }
-        .lab-card {
+        .xp-card {
           min-height: 0;
         }
       }
@@ -1586,12 +1595,437 @@
           grid-column: 1;
         }
       }
+
+      /* caderno de experimento: títulos serifados, papel, tinta azul e marca-texto */
+      h1,
+      h2,
+      h3,
+      .toc-card > a,
+      .xp h2,
+      .xp-card h3 {
+        font-family: var(--head);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+      h2 {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        line-height: 1.12;
+      }
+      .top {
+        background: var(--bg);
+        border-bottom: 0;
+      }
+      .tabs {
+        flex: 0 1 auto;
+        margin: 0 auto;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg2);
+        box-shadow: 0 1px 0 var(--hard);
+      }
+      .tabs a:first-of-type,
+      .tabs a:last-of-type {
+        margin: 0;
+      }
+      .ink {
+        top: 4px;
+        background: var(--fg);
+      }
+      .tabs a[aria-selected="true"] {
+        color: var(--bg);
+        font-weight: 600;
+        transition: color 0.2s;
+      }
+      .shell {
+        padding-top: 28px;
+      }
+      .crumb {
+        font-family: var(--head);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+      .crumb b {
+        font-style: normal;
+        color: var(--fg);
+        background: var(--hl);
+        border-radius: 4px;
+        padding: 0 5px;
+      }
+      .js .page.active {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: clamp(22px, 4vw, 44px);
+        box-shadow:
+          0 1px 0 var(--hard),
+          var(--shadow);
+      }
+      .js #p-inicio-visao.active {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+      .card,
+      .ex,
+      details,
+      .bars,
+      .read div,
+      .stats div,
+      .flow div,
+      .funnel div,
+      .why,
+      .check,
+      .say,
+      #gloss .g,
+      .pager a {
+        background: var(--bg);
+      }
+      .ex .read div,
+      .body .read div,
+      .card .stats div,
+      .card .flow div,
+      .ex .why,
+      .ex .check,
+      .ex .say,
+      details .why,
+      details .check,
+      details .say,
+      .card .why,
+      .card .check,
+      .card .say,
+      .card .calc,
+      .card .formula,
+      .body .calc,
+      .body .formula {
+        background: var(--bg2);
+      }
+      .formula,
+      .calc {
+        background: var(--bg);
+      }
+      .why {
+        background: var(--note);
+        color: var(--note-fg);
+        border-radius: 4px 16px 16px 16px;
+      }
+      .ex .why,
+      details .why,
+      .card .why {
+        background: var(--note);
+      }
+      .why > b:first-child {
+        color: inherit;
+        background: var(--hl);
+        padding: 0 4px;
+        border-radius: 3px;
+      }
+      .ans {
+        background: var(--good-soft);
+        border: 1px solid var(--good);
+      }
+      .check {
+        border: 1px dashed var(--line2);
+      }
+      .steps li::before {
+        font-family: var(--head);
+        font-size: 0.95rem;
+        background: transparent;
+        color: var(--fill);
+        border: 2px solid var(--fill);
+      }
+      .flow .n {
+        font-family: var(--head);
+      }
+      .tablebox {
+        background: var(--bg);
+      }
+      th {
+        background: var(--bg3);
+      }
+      mark,
+      .hl {
+        color: inherit;
+        background: var(--hl);
+        border-radius: 3px;
+        padding: 0 3px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      /* abertura */
+      .hero {
+        position: relative;
+        padding: 64px 0 40px;
+      }
+      .pill {
+        font-family: var(--head);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--note-fg);
+        background: var(--note);
+        border-radius: 3px;
+        padding: 6px 14px;
+        transform: rotate(-2deg);
+        box-shadow: 0 6px 14px -10px var(--hard);
+      }
+      h1 {
+        font-size: clamp(2.5rem, 7vw, 4.6rem);
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        max-width: 15ch;
+      }
+      .grad {
+        position: relative;
+        display: inline-block;
+        color: var(--accent);
+      }
+      .scrib {
+        position: absolute;
+        left: -4%;
+        bottom: -0.2em;
+        width: 108%;
+        height: 0.36em;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .scrib path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: draw 0.9s 0.35s var(--ease) forwards;
+      }
+      .scrib path + path {
+        stroke-width: 2.5;
+        animation-delay: 0.75s;
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .lead {
+        font-family: var(--head);
+        font-size: 1.22rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .btn {
+        border: 1px solid var(--line2);
+        background: var(--bg2);
+        transition:
+          transform 0.25s var(--spring),
+          background 0.15s,
+          box-shadow 0.2s;
+      }
+      .btn:hover {
+        background: var(--bg2);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 0 var(--hard);
+      }
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: none;
+      }
+      .btn.main {
+        background: var(--fill);
+        color: var(--on-fill);
+        border-color: var(--fill);
+      }
+      .btn.main:hover {
+        opacity: 1;
+        background: var(--fill);
+      }
+
+      /* números com marca-texto */
+      .stats div {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+      }
+      .stats b {
+        position: relative;
+        display: inline-block;
+        font-family: var(--head);
+        font-size: 2.2rem;
+        z-index: 0;
+      }
+      .stats b::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -4px;
+        right: -6px;
+        bottom: 0.1em;
+        height: 0.42em;
+        background: var(--hl);
+        border-radius: 3px 8px 4px 10px;
+        transform: scaleX(0) rotate(-1deg);
+        transform-origin: left;
+        transition: transform 0.6s var(--ease);
+      }
+      .stats.in b::after {
+        transform: scaleX(1) rotate(-1deg);
+      }
+      .stats.in div:nth-child(2) b::after {
+        transition-delay: 0.15s;
+      }
+      .stats.in div:nth-child(3) b::after {
+        transition-delay: 0.3s;
+      }
+      .stats.in div:nth-child(4) b::after {
+        transition-delay: 0.45s;
+      }
+
+      /* sumário como fichas */
+      .toc-card {
+        position: relative;
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px 24px 22px;
+        box-shadow: 0 1px 0 var(--hard);
+        transition:
+          transform 0.35s var(--spring),
+          box-shadow 0.25s;
+      }
+      .toc-card:hover {
+        transform: translateY(-4px) rotate(-0.4deg);
+        box-shadow: 0 14px 28px -18px var(--hard);
+      }
+      .toc-n {
+        display: block;
+        font-family: var(--head);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--faint);
+        margin-bottom: 4px;
+      }
+      .toc-card > a {
+        font-size: 1.45rem;
+      }
+      .toc-card > a::after {
+        color: var(--fill);
+      }
+
+      /* lateral como índice do caderno */
+      .side {
+        counter-reset: pg;
+      }
+      .side a {
+        counter-increment: pg;
+        gap: 10px;
+      }
+      .side a::before {
+        content: counter(pg);
+        min-width: 1.2em;
+        font-family: var(--head);
+        font-style: italic;
+        color: var(--faint);
+        text-align: right;
+      }
+      .side a[aria-current] {
+        background: var(--bg2);
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 1px 0 var(--hard);
+      }
+      .side a[aria-current]::before {
+        color: var(--fill);
+        font-weight: 700;
+      }
+      .side-g {
+        font-family: var(--head);
+        font-size: 0.95rem;
+        color: var(--fg);
+      }
+
+      /* definição como bilhete */
+      .term {
+        text-decoration: underline solid var(--line2);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+      .term:hover,
+      .term:focus-visible,
+      .term.on {
+        color: inherit;
+        background: var(--hl);
+        text-decoration-color: transparent;
+      }
+      #tip {
+        background: var(--note);
+        color: var(--note-fg);
+        border: 0;
+        border-radius: 3px 3px 14px 3px;
+        box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.45);
+        transform: translateY(6px) rotate(-1.5deg);
+        transition:
+          opacity 0.15s,
+          transform 0.3s var(--spring),
+          visibility 0.15s;
+      }
+      #tip.on {
+        transform: rotate(-1deg);
+      }
+      #gloss .g {
+        border: 1px solid var(--line);
+      }
+      #gloss dt {
+        font-family: var(--head);
+        font-size: 1.05rem;
+      }
+
+      /* páginas vizinhas */
+      .pager a {
+        border: 1px solid var(--line);
+        transition:
+          transform 0.3s var(--spring),
+          background 0.15s;
+      }
+      .pager a:hover {
+        background: var(--bg);
+        transform: translateX(-3px);
+      }
+      .pager .next:hover {
+        transform: translateX(3px);
+      }
+      .pager small {
+        font-family: var(--head);
+        font-style: italic;
+        font-size: 0.88rem;
+      }
+
+      /* animação do experimento no papel */
+      .xp {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 1px 0 var(--hard),
+          var(--shadow);
+      }
+      @media (max-width: 760px) {
+        .js .page.active {
+          border-radius: 16px;
+          padding: 20px 16px;
+        }
+        .tabs {
+          margin: 0;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
           animation: none !important;
           transition: none !important;
+        }
+        .scrib path {
+          stroke-dashoffset: 0;
         }
         .bar i {
           transform: none;
@@ -1635,7 +2069,7 @@
         <section class="page active" id="p-inicio-visao">
           <div class="hero">
             <span class="pill">Experimento controlado com 120 execuções</span>
-            <h1>O que um agente de codificação <span class="grad">aprende</span> com o repositório?</h1>
+            <h1>O que um agente de codificação <span class="grad">aprende<svg class="scrib" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13 C 45 6, 95 15, 140 9 S 185 7, 197 8" /><path pathLength="1" d="M28 18 C 70 13, 120 19, 172 14" /></svg></span> com o repositório?</h1>
             <p class="lead">Um guia didático do artigo que testou o Claude Code em três níveis de contexto. Cada aba trata de uma etapa do estudo, e cada página cabe em uma leitura curta.</p>
             <div class="cta">
               <a class="btn main" href="#/contexto/pergunta">Começar pela pergunta <span>→</span></a>
@@ -1645,33 +2079,33 @@
             <div class="hints">
               <span class="keys"><kbd>←</kbd> <kbd>→</kbd> trocam de página</span>
               <span class="keys"><kbd>/</kbd> abre a busca</span>
-              <span>Passe o mouse ou toque nos termos pontilhados para ver a definição</span>
+              <span>Passe o mouse ou toque nos termos sublinhados para ver a definição</span>
             </div>
           </div>
-          <div class="lab" id="lab">
-            <div class="lab-intro">
+          <div class="xp" id="xp">
+            <div class="xp-intro">
               <h2>O caminho de cada tarefa</h2>
               <p>Cada uma das oito tarefas passa pelas três condições, roda cinco vezes e recebe nota da ferramenta e de pessoas. Clique em uma tarefa para pular até ela.</p>
             </div>
-            <p class="lab-sr">Animação do experimento. Oito tarefas, três condições de contexto, cinco execuções por célula, 120 implementações conferidas pelo Ruff e 48 avaliadas por duas pessoas.</p>
-            <div class="lab-top">
-              <div class="lab-tasks" id="labTasks" aria-label="Tarefas"><i class="lab-tink"></i></div>
-              <div class="lab-count">
-                <span><b id="labImpl">0</b>implementações</span>
-                <span><b id="labHum">0</b>com nota humana</span>
+            <p class="xp-sr">Animação do experimento. Oito tarefas, três condições de contexto, cinco execuções por célula, 120 implementações conferidas pelo Ruff e 48 avaliadas por duas pessoas.</p>
+            <div class="xp-top">
+              <div class="xp-tasks" id="xpTasks" aria-label="Tarefas"><i class="xp-tink"></i></div>
+              <div class="xp-count">
+                <span><b id="xpImpl">0</b>implementações</span>
+                <span><b id="xpHum">0</b>com nota humana</span>
               </div>
             </div>
-            <div class="lab-body">
-              <div class="lab-tree" id="labTree" aria-hidden="true">
-                <svg class="lab-wires" id="labWires"></svg>
-                <div class="lab-hub" id="labHub"><b>a-1</b><small>fsspec</small></div>
+            <div class="xp-body">
+              <div class="xp-tree" id="xpTree" aria-hidden="true">
+                <svg class="xp-wires" id="xpWires"></svg>
+                <div class="xp-hub" id="xpHub"><b>a-1</b><small>fsspec</small></div>
               </div>
-              <div class="lab-card" id="labCard"></div>
+              <div class="xp-card" id="xpCard"></div>
             </div>
-            <div class="lab-foot">
-              <button type="button" id="labPlay"></button>
-              <button type="button" id="labNext">Próximo passo</button>
-              <div class="lab-track"><i id="labBar"></i></div>
+            <div class="xp-foot">
+              <button type="button" id="xpPlay"></button>
+              <button type="button" id="xpNext">Próximo passo</button>
+              <div class="xp-track"><i id="xpBar"></i></div>
             </div>
           </div>
           <h2>O estudo em quatro passos</h2>
@@ -2786,7 +3220,7 @@
           }
           return dict[s] || dict[lowerFirst(s)] || null;
         }
-        var SKIP = "h1,h2,h3,summary,a,button,code,script,style,.term,.frac,.toc,#gloss,.lab-tree,.lab-card,.lab-tasks";
+        var SKIP = "h1,h2,h3,summary,a,button,code,script,style,.term,.frac,.toc,#gloss,.xp-tree,.xp-card,.xp-tasks";
         function annotate(page) {
           if (page.dataset.ok) return;
           page.dataset.ok = "1";
@@ -2815,7 +3249,7 @@
             }
           });
           $$("code", page).forEach(function (c) {
-            if (lookup(c.textContent) && !c.closest("h1,h2,h3,summary,a,#gloss,.lab-tree,.lab-card")) {
+            if (lookup(c.textContent) && !c.closest("h1,h2,h3,summary,a,#gloss,.xp-tree,.xp-card")) {
               c.classList.add("term");
               c.tabIndex = 0;
             }
@@ -2937,7 +3371,7 @@
           $("#prog").style.width = ((i + 1) / flat.length) * 100 + "%";
           doc.title = (f.tab.id === "inicio" ? "" : f.page.title + " | ") + "Convenções locais e agentes de codificação";
           window.scrollTo(0, 0);
-          $$(".bars", f.el).forEach(function (b) {
+          $$(".bars, .stats", f.el).forEach(function (b) {
             b.classList.remove("in");
             watch(b);
           });
@@ -2973,7 +3407,7 @@
 
         /* árvore animada do experimento */
         (function () {
-          var box = $("#lab");
+          var box = $("#xp");
           if (!box) return;
           var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var TASKS = ["a-1", "a-2", "a-3", "a-4", "b-1", "b-2", "b-3", "b-4"];
@@ -2990,21 +3424,21 @@
             { l: ["Nota humana", "Nota"], title: "Camada humana", text: "Duas das cinco execuções são sorteadas. P1 e P2 dão nota sem saber a condição." },
           ];
           var NS = "http://www.w3.org/2000/svg";
-          var tree = $("#labTree"),
-            wires = $("#labWires"),
-            hub = $("#labHub"),
-            card = $("#labCard"),
-            tasksEl = $("#labTasks"),
-            tink = $(".lab-tink", tasksEl),
-            playBtn = $("#labPlay");
+          var tree = $("#xpTree"),
+            wires = $("#xpWires"),
+            hub = $("#xpHub"),
+            card = $("#xpCard"),
+            tasksEl = $("#xpTasks"),
+            tink = $(".xp-tink", tasksEl),
+            playBtn = $("#xpPlay");
           var rows = CONDS.map(function (c, ci) {
-            var row = el("div", "lab-row");
+            var row = el("div", "xp-row");
             row.dataset.c = ci;
-            var label = el("span", "lab-c", c.id);
+            var label = el("span", "xp-c", c.id);
             row.appendChild(label);
             var chips = STEPS.map(function (s) {
               var txt = s ? s.l : c.l;
-              var ch = el("span", "lab-chip");
+              var ch = el("span", "xp-chip");
               ch.appendChild(el("span", "l", txt[0]));
               ch.appendChild(el("span", "s", txt[1]));
               row.appendChild(ch);
@@ -3083,7 +3517,7 @@
             });
             card.textContent = "";
             card.appendChild(inn);
-            var seg = el("div", "lab-seg");
+            var seg = el("div", "xp-seg");
             for (var i = 0; i < 5; i++) seg.appendChild(el("i", st.end || i <= st.s ? "on" : ""));
             card.appendChild(seg);
           }
@@ -3121,9 +3555,9 @@
             });
             geom();
             var cells = st.t * 3 + st.c;
-            tween($("#labImpl"), st.end ? 120 : cells * 5 + (st.s >= 2 ? 5 : 0));
-            tween($("#labHum"), st.end ? 48 : cells * 2 + (st.s >= 4 ? 2 : 0));
-            $("#labBar").style.width = (st.end ? 100 : ((cells * 5 + st.s + 1) / 120) * 100) + "%";
+            tween($("#xpImpl"), st.end ? 120 : cells * 5 + (st.s >= 2 ? 5 : 0));
+            tween($("#xpHum"), st.end ? 48 : cells * 2 + (st.s >= 4 ? 2 : 0));
+            $("#xpBar").style.width = (st.end ? 100 : ((cells * 5 + st.s + 1) / 120) * 100) + "%";
             if (st.end) {
               card.style.setProperty("--cc", "var(--good)");
               fill("Resultado", "O que o contexto mudou", [
@@ -3166,7 +3600,7 @@
             setBtn();
             loop();
           });
-          $("#labNext").addEventListener("click", function () {
+          $("#xpNext").addEventListener("click", function () {
             next();
             loop();
           });
