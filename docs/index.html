@@ -1608,8 +1608,24 @@
         letter-spacing: -0.015em;
       }
       h2 {
-        font-size: clamp(2rem, 4vw, 2.75rem);
-        line-height: 1.12;
+        font-size: clamp(1.55rem, 3vw, 2.05rem);
+        line-height: 1.18;
+      }
+      h1,
+      h2,
+      h3,
+      .toc-card > a,
+      .xp-card h3 {
+        text-wrap: balance;
+      }
+      p,
+      li,
+      dd,
+      .ans,
+      .why,
+      .check,
+      .say {
+        text-wrap: pretty;
       }
       .top {
         background: var(--bg);
@@ -1772,7 +1788,7 @@
         box-shadow: 0 6px 14px -10px var(--hard);
       }
       h1 {
-        font-size: clamp(2.5rem, 7vw, 4.6rem);
+        font-size: clamp(2.2rem, 6vw, 3.8rem);
         line-height: 1.1;
         letter-spacing: -0.025em;
         max-width: 15ch;
@@ -3237,6 +3253,28 @@
           return dict[s] || dict[lowerFirst(s)] || null;
         }
         var SKIP = "h1,h2,h3,summary,a,button,code,script,style,.term,.frac,.toc,#gloss,.xp-tree,.xp-card,.xp-tasks";
+        /* junta as duas últimas palavras de cada bloco com espaço fixo, para nenhuma ficar sozinha na linha */
+        var GLUE = "h1,h2,h3,p,li,dt,dd,summary,.cap,.toc-card > a";
+        function glue(root) {
+          $$(GLUE, root).forEach(function (b) {
+            if (b.closest(".xp, #tip")) return;
+            var w = doc.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+            var ts = [];
+            while (w.nextNode()) ts.push(w.currentNode);
+            var seen = false;
+            for (var k = ts.length - 1; k >= 0; k--) {
+              var t = ts[k].nodeValue;
+              for (var c = t.length - 1; c >= 0; c--) {
+                if (/\s/.test(t[c])) {
+                  if (seen) {
+                    ts[k].nodeValue = t.slice(0, c) + " " + t.slice(c + 1);
+                    return;
+                  }
+                } else seen = true;
+              }
+            }
+          });
+        }
         function annotate(page) {
           if (page.dataset.ok) return;
           page.dataset.ok = "1";
@@ -3350,6 +3388,10 @@
             x.el.classList.toggle("active", x === f);
           });
           annotate(f.el);
+          if (!f.el.dataset.glued) {
+            f.el.dataset.glued = "1";
+            glue(f.el);
+          }
           $$("a", tabsEl).forEach(function (a) {
             var on = a.dataset.tab === f.tab.id;
             a.setAttribute("aria-selected", on ? "true" : "false");
@@ -3534,12 +3576,15 @@
               if (k < 1) requestAnimationFrame(f);
             })(t0);
           }
+          function tie(t) {
+            return t.replace(/ (\S+)$/, " $1");
+          }
           function fill(k, title, texts) {
             var inn = el("div", "in");
             inn.appendChild(el("span", "k", k));
-            inn.appendChild(el("h3", "", title));
+            inn.appendChild(el("h3", "", tie(title)));
             texts.forEach(function (t) {
-              inn.appendChild(el("p", "", t));
+              inn.appendChild(el("p", "", tie(t)));
             });
             card.textContent = "";
             card.appendChild(inn);
