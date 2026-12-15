@@ -1773,7 +1773,7 @@
       }
       h1 {
         font-size: clamp(2.5rem, 7vw, 4.6rem);
-        line-height: 1.02;
+        line-height: 1.1;
         letter-spacing: -0.025em;
         max-width: 15ch;
       }
@@ -1849,7 +1849,8 @@
       }
       .stats b {
         position: relative;
-        display: inline-block;
+        display: table;
+        margin-bottom: 8px;
         font-family: var(--head);
         font-size: 2.2rem;
         z-index: 0;
@@ -1860,8 +1861,8 @@
         z-index: -1;
         left: -4px;
         right: -6px;
-        bottom: 0.1em;
-        height: 0.42em;
+        bottom: 0.08em;
+        height: 0.38em;
         background: var(--hl);
         border-radius: 3px 8px 4px 10px;
         transform: scaleX(0) rotate(-1deg);
@@ -2112,7 +2113,7 @@
           <div class="card sun">
             <ol class="steps">
               <li><b>A dúvida.</b> Quando uma IA escreve código para um projeto que já existe, ela segue o jeito daquele projeto ou escreve do jeito dela?</li>
-              <li><b>O experimento.</b> O agente Claude Code implementou as mesmas 8 tarefas em 3 situações. Na primeira ele só recebeu o enunciado. Na segunda ele também teve o repositório. Na terceira ele teve o repositório e um arquivo <code>AGENTS.md</code> com as convenções escritas.</li>
+              <li><b>O experimento.</b> O agente Claude Code implementou as mesmas 8 tarefas em 3 situações. São pedidos pequenos tirados de projetos reais, como acelerar um corretor ortográfico ou ler o fim de um arquivo compactado (<a href="#/metodo/tarefas">veja as oito</a>). Na primeira ele só recebeu o enunciado. Na segunda ele também teve o repositório. Na terceira ele teve o repositório e um arquivo <code>AGENTS.md</code> com as convenções escritas.</li>
               <li><b>A medida.</b> Uma ferramenta (o Ruff) conferiu formatação e regras de estilo nas 120 implementações. Duas pessoas avaliaram às cegas 48 delas em pontos que ferramenta nenhuma confere, como organização e testes.</li>
               <li><b>A resposta.</b> Ter o repositório bastou para a formatação e o estilo. O <code>AGENTS.md</code> acrescentou ganho nas práticas de teste.</li>
             </ol>
@@ -2270,7 +2271,22 @@
             <li>O enunciado chega em modo <i>zero-shot</i>, ou seja, sem exemplos de solução.</li>
             <li>O <i>commit</i> de origem é livre de coautoria declarada de IA e, quando possível, posterior à data de corte de treinamento do modelo.</li>
           </ul>
-          <p>O texto exato dos oito enunciados está na pasta <code>protocolo/tarefas</code> do <a href="https://github.com/amandadiasdev/vv-convencoes-locais-ia-publico/tree/main/protocolo/tarefas">repositório do estudo</a>. As tarefas se chamam a-1 a a-4 (repositório A) e b-1 a b-4 (repositório B).</p>
+          <p><b>O que cada tarefa pede.</b></p>
+              <p>No repositório A, o <b>fsspec</b>, uma biblioteca Python que trata disco, nuvem e arquivos compactados do mesmo jeito, como se fossem pastas:</p>
+              <ul>
+                <li><b>a-1, memória separada.</b> O sistema de arquivos em memória guardava tudo num espaço único, dividido por todas as cópias. A tarefa deixa criar cópias com espaço próprio, que começam vazias e não mexem umas nas outras.</li>
+                <li><b>a-2, repassar três pedidos.</b> Um sistema que prende o acesso a uma subpasta ainda não repassava três pedidos ao sistema de baixo: limpar o cache, dar a chave única de um arquivo e calcular o <i>checksum</i> (um número que confere se o arquivo mudou).</li>
+                <li><b>a-3, ler contando do fim.</b> Ao ler um trecho de um arquivo dentro de um pacote <code>.tar</code>, posições negativas passam a contar a partir do fim. No texto "data", começar em -2 devolve "ta".</li>
+                <li><b>a-4, endereços com nome composto.</b> A função que lê um endereço como <code>foo+bar-baz://host.example</code> passa a reconhecer o protocolo <code>foo+bar-baz</code>, que antes virava caminho de arquivo local.</li>
+              </ul>
+              <p>No repositório B, o <b>novelWriter</b>, um programa para escrever romances:</p>
+              <ul>
+                <li><b>b-1, corretor mais rápido.</b> O corretor ortográfico consultava o dicionário a cada palavra. A tarefa guarda em memória a resposta de cada palavra já vista, até 100.000 palavras, e esvazia essa memória ao trocar de idioma.</li>
+                <li><b>b-2, linha entre cenas.</b> Ao exportar o livro, a marca de linha horizontal atrapalhava as regras dos separadores de cena e seção. A tarefa faz a linha aparecer antes do separador sem quebrar essas regras.</li>
+                <li><b>b-3, nada de número repetido.</b> Cada documento do projeto tem um identificador único numa árvore. A árvore passa a recusar um identificador repetido e a esquecer tudo o que ficava abaixo de um item apagado.</li>
+                <li><b>b-4, juntar anotações.</b> Quando uma seção tinha duas anotações do mesmo tipo, como duas sinopses, a segunda apagava a primeira. A tarefa junta as duas, separadas por uma linha em branco.</li>
+              </ul>
+              <p>O texto exato dos oito enunciados está na pasta <code>protocolo/tarefas</code> do <a href="https://github.com/amandadiasdev/vv-convencoes-locais-ia-publico/tree/main/protocolo/tarefas">repositório do estudo</a>. As tarefas se chamam a-1 a a-4 (repositório A) e b-1 a b-4 (repositório B).</p>
         </section>
 
         <section class="page" id="p-metodo-condicoes">
@@ -3411,13 +3427,23 @@
           if (!box) return;
           var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var TASKS = ["a-1", "a-2", "a-3", "a-4", "b-1", "b-2", "b-3", "b-4"];
+          var ASKS = {
+            "a-1": "dar a cada cópia do sistema de arquivos em memória um espaço próprio",
+            "a-2": "fazer uma subpasta restrita repassar três pedidos ao sistema de baixo",
+            "a-3": "ler um trecho contando do fim dentro de um arquivo .tar",
+            "a-4": "reconhecer endereços com protocolo composto, como foo+bar-baz://",
+            "b-1": "guardar em memória as palavras que o corretor ortográfico já conferiu",
+            "b-2": "pôr a linha horizontal antes dos separadores de cena sem quebrar as regras deles",
+            "b-3": "recusar identificadores repetidos na árvore de documentos",
+            "b-4": "juntar anotações do mesmo tipo em vez de apagar a anterior",
+          };
           var CONDS = [
             { id: "C1", l: ["Pasta vazia", "Vazia"], title: "Pasta vazia", text: "Sem contexto. O agente trabalha em uma pasta vazia, sem o repositório. Esta condição é a linha de base." },
             { id: "C2", l: ["Repositório", "Repo"], title: "Cópia do repositório", text: "O agente recebe uma cópia do REPO no commit anterior à alteração original. Nenhuma convenção é descrita a ele." },
             { id: "C3", l: ["+ AGENTS.md", "+ AGENTS"], title: "Repositório e AGENTS.md", text: "Igual à C2, mais um AGENTS.md escrito pelos autores com as convenções do projeto." },
           ];
           var STEPS = [
-            { l: ["Enunciado", "Tarefa"], title: "O enunciado", text: "O agente recebe o pedido da tarefa TASK, com linguagem, versão e comportamento esperado." },
+            { l: ["Enunciado", "Tarefa"], title: "O enunciado", text: "O agente recebe o pedido da tarefa TASK, que é ASK. O enunciado traz linguagem, versão e comportamento esperado." },
             null,
             { l: ["5 execuções", "5×"], title: "Cinco execuções", text: "O Claude Code, com o modelo Claude Sonnet 5.5, roda a mesma célula cinco vezes, em ordem sorteada e sem acesso à web." },
             { l: ["Ruff", "Ruff"], title: "Camada de ferramenta", text: "O Ruff confere formatação e regras de estilo em todas as implementações da célula." },
@@ -3569,7 +3595,7 @@
             var c = CONDS[st.c],
               step = STEPS[st.s];
             card.style.setProperty("--cc", "var(--c" + (st.c + 1) + ")");
-            fill("Tarefa " + T + " / " + c.id + " / passo " + (st.s + 1) + " de 5", step ? step.title : c.title, [(step ? step.text : c.text).replace("TASK", T).replace("REPO", repo)]);
+            fill("Tarefa " + T + " / " + c.id + " / passo " + (st.s + 1) + " de 5", step ? step.title : c.title, [(step ? step.text : c.text).replace("TASK", T).replace("ASK", ASKS[T]).replace("REPO", repo)]);
           }
           function next() {
             if (st.end) st = { t: 0, c: 0, s: 0, end: false };
